@@ -87,6 +87,14 @@ figcaption{color:var(--mute);font-size:14px;margin-top:10px;max-width:760px}
 .flowR{animation:fr 7s linear infinite}.flowL{animation:fl 7s linear infinite}
 @keyframes fr{to{transform:translateX(240px)}}@keyframes fl{to{transform:translateX(-240px)}}
 @media(prefers-reduced-motion:reduce){.flowR,.flowL{animation:none}}
+.d .o{fill:var(--bg);stroke-width:1.6}.d .o.t{stroke:var(--teal)}.d .o.r{stroke:var(--rust)}.d .o.v{stroke:var(--vio)}
+.d .ox{font-weight:600;font-size:11.5px}.d .ox.t{fill:var(--teal)}.d .ox.r{fill:var(--rust)}.d .ox.v{fill:var(--vio)}
+.d .glow{opacity:0;stroke-width:2.6;pointer-events:none}
+.d .glow.t{fill:color-mix(in srgb,var(--teal) 30%,transparent);stroke:var(--teal)}.d .glow.r{fill:color-mix(in srgb,var(--rust) 30%,transparent);stroke:var(--rust)}
+.d .glow.v{fill:color-mix(in srgb,var(--vio) 30%,transparent);stroke:var(--vio)}.d .glow.k{fill:color-mix(in srgb,var(--teal) 22%,transparent);stroke:var(--teal)}
+.d .fill{fill:var(--rust)}.d .batch{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-dasharray:4 3}
+.d .pipe2{fill:color-mix(in srgb,var(--rust) 8%,var(--bg));stroke:var(--rust);stroke-width:1.2}
+.d .ctr{font:600 12px "JetBrains Mono",Consolas,monospace;fill:var(--rust)}.d .lg{font-size:11.5px;fill:var(--mute)}
 table{width:100%;border-collapse:collapse;font-size:14.5px;margin:12px 0 22px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
 th{font-weight:600;font-size:13.5px;color:var(--mute)}
@@ -134,7 +142,7 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px}
   <div class="wide">
     <h1>WebSocketLite</h1>
     <p class="lede">Typed, bidirectional RPC for .NET. Describe a service as a C# interface; a Roslyn source generator writes the client proxy, the server base class and compact binary messages. One link carries many independent channels in both directions, over a WebSocket, a Unix socket or plain memory.</p>
-    <div class="meta"><span>Version 20.2.0</span><a href="SDK.html">SDK reference</a><span>.NET 10 and 11</span><span>Wire protocol 20</span><span>By Kirill Prokopenko (<a href="mailto:websocketlite@outlook.com">websocketlite@outlook.com</a>)</span></div>
+    <div class="meta"><span>Version 20.2.0</span><a href="SDK.html">SDK reference</a><span>.NET 10 and 11</span><span>Wire protocol 20</span><span>By Kirill Prokopenko (<a href="mailto:websocketlite@outlook.com">websocketlite@outlook.com</a>)</span><a href="https://github.com/WebSocketLite/WebSocketLite">GitHub</a></div>
     <div class="install"><code>dotnet add package WebSocketLite</code><code>dotnet add package WebSocketLite.CodeGen</code></div>
   </div>
 </header>
@@ -209,6 +217,7 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px}
 <ul class="toc">
 <li><a href="#use-cases">Use cases</a></li>
 <li><a href="#overview">Overview</a></li>
+<li><a href="#link">How it works</a></li>
 <li><a href="#quick-start">Quick start</a></li>
 <li><a href="#samples">Samples</a></li>
 <li><a href="#architecture">Architecture</a></li>
@@ -319,6 +328,125 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px}
   <div class="card"><h4>Mesh</h4><p>Agents find each other by network and role, with Ed25519 membership certificates, and call each other by call sign over the best path.</p></div>
   <div class="card"><h4>Blazor WebAssembly</h4><p>Browsers are ordinary clients, with a fast path for large uploads and downloads and file uploads straight from an input.</p></div>
 </div>
+</div></section>
+
+<section id="link"><div class="wrap">
+<h2>How it works</h2>
+<p>Every link carries many channels at once, in both directions. The first four animations use the two peers of the picture at the top and follow frames on their way: through the loops of each side, past a large message, packed together with other frames and, for streams, onto a link of their own. The last three leave the single link: a proxy node relaying channels to workers, a mesh of agents finding each other and the path between them, and a browser reaching an agent through a chain of relays.</p>
+
+<h3>Three loops on every link</h3>
+<p>A proxy puts its call in the send queue, and the send loop writes it to the socket as a frame. On the other side the receive loop reads the frame and the dispatch loop runs the handler of its channel. The answer comes back the same way, and the caller's dispatch loop completes the waiting call. These three loops serve every channel of the link: there are no threads per call or per channel (more in <a href="#architecture">Inside a link</a>).</p>
+<figure>
+<svg class="d" data-lk="loops" viewBox="0 0 960 330" role="img" aria-label="A call on channel 1 leaves GreeterProxy, passes the left send loop, crosses the link, passes the right receive and dispatch loops and reaches GreeterBase; the answer returns through the right send loop and the left receive and dispatch loops. Channels 3 and 2 follow.">
+  <text x="480" y="136" text-anchor="middle" class="h">one call, three loops on each side</text>
+  <rect class="pipe" x="282" y="150" width="396" height="76"/><line x1="282" y1="188" x2="678" y2="188" class="ln tl dash" stroke-width="1"/>
+  <text x="480" y="250" text-anchor="middle" class="s">WebSocket or Unix domain socket</text>
+  <text x="480" y="272" text-anchor="middle" class="m">[flags:1][channel:2][envelope + serialized body]</text>
+  <text x="480" y="298" text-anchor="middle" class="lg">send writes · receive reads · dispatch runs handlers, completes calls</text>
+</svg>
+</figure>
+
+<h3>Large messages do not hold up small calls</h3>
+<p>A frame over the interleaving threshold (64 KB by default) is sent as chunks, and the send loop puts frames of other channels between them. A call on channel 1 does not wait for a 384 KB message on channel 3 to finish; the receiver joins the chunks back into one message. Frames of one channel always keep their order.</p>
+<figure>
+<svg class="d" data-lk="chunks" viewBox="0 0 960 330" role="img" aria-label="A 384 KB message drains from OrdersProxy as six chunks on channel 3 and fills up at OrdersBase; calls on channel 1 travel between the chunks and are answered before the message is complete.">
+  <text x="480" y="136" text-anchor="middle" class="h">a large message, in chunks</text>
+  <rect class="pipe" x="282" y="150" width="396" height="76"/><line x1="282" y1="188" x2="678" y2="188" class="ln tl dash" stroke-width="1"/>
+  <text x="480" y="250" text-anchor="middle" class="s">WebSocket, Unix domain socket</text>
+  <text x="480" y="272" text-anchor="middle" class="m">[0x20 | first | last][slot:1]([total:4])[data]</text>
+  <text x="480" y="298" text-anchor="middle" class="lg">384 KB on channel 3, sent in six chunks between channel 1 calls</text>
+</svg>
+</figure>
+
+<h3>Small frames travel together</h3>
+<p>When several frames wait in the send queue, the send loop packs them into one WebSocket message: one write and one read instead of one per frame. Requests and answers of any channel share a batch. A frame over 8 KB goes in a message of its own.</p>
+<figure>
+<svg class="d" data-lk="batch" viewBox="0 0 960 330" role="img" aria-label="Three small frames on channels 1 and 3 gather at the start of the link, cross inside one dashed WebSocket message and split up on arrival; a 12 KB frame crosses alone. A batch of a channel 2 call and two answers crosses back.">
+  <text x="480" y="136" text-anchor="middle" class="h">small frames, one message</text>
+  <rect class="pipe" x="282" y="150" width="396" height="76"/><line x1="282" y1="188" x2="678" y2="188" class="ln tl dash" stroke-width="1"/>
+  <text x="480" y="250" text-anchor="middle" class="s">WebSocket, Unix domain socket</text>
+  <text x="480" y="272" text-anchor="middle" class="m">[0x10]([length: varint][frame])...</text>
+  <text x="480" y="298" text-anchor="middle" class="lg">dashed outline: one WebSocket message carrying several frames</text>
+</svg>
+</figure>
+
+<h3>Streams have a link of their own</h3>
+<p>With <code>StreamLink</code> on (the default), each client link gets a second WebSocket for streams, joined with a one-time token and no second login. Stream items then never queue in front of calls: calls on the main link keep their latency while a stream runs at full speed. Unix socket and in-memory links carry streams on their one link.</p>
+<figure>
+<svg class="d" data-lk="stream" viewBox="0 0 960 360" role="img" aria-label="Stream items on channel 3 flow from OrdersBase to OrdersProxy on a second link, counted as they arrive, while calls on channels 1 and 2 and their answers cross the main link.">
+  <text x="480" y="136" text-anchor="middle" class="h">two links: calls and streams</text>
+  <rect class="pipe" x="282" y="150" width="396" height="76"/><line x1="282" y1="188" x2="678" y2="188" class="ln tl dash" stroke-width="1"/>
+  <text x="286" y="236" class="s" style="font-size:11px">stream link</text>
+  <rect class="pipe2" x="282" y="240" width="396" height="28"/>
+  <text x="480" y="292" text-anchor="middle" class="s">main link: calls · stream link: a second WebSocket for streams</text>
+  <text x="480" y="314" text-anchor="middle" class="m">[flags:1][channel:2][0xC8][kind][stream:2][items]</text>
+</svg>
+</figure>
+
+<h3>Proxy nodes relay channels</h3>
+<p>A client opens a channel to a worker through a proxy node. The node gives the channel a new id on its link to the worker and passes each frame on without deserializing it; answers come back the same way. Each hop keeps its own TLS, encryption and compression (more in <a href="#forwarding">Forwarding</a>).</p>
+<figure>
+<svg class="d" data-lk="forward" viewBox="0 0 960 260" role="img" aria-label="A call on channel 7 leaves the client, enters the proxy node's External endpoint, becomes channel 4 at the Internal endpoint and reaches Worker-1; the answer returns and becomes channel 7 again. A call on channel 9 reaches Worker-3 as channel 6.">
+  <rect class="box" x="20" y="40" width="220" height="180" rx="10"/><text class="h" x="40" y="66">client</text><text class="s" x="40" y="84">one link to the proxy node</text>
+  <rect class="row t" x="36" y="100" width="188" height="32" rx="6"/><text x="50" y="121">Worker-1 · channel 7</text><rect class="glow t" data-g="c7" x="36" y="100" width="188" height="32" rx="6"/>
+  <rect class="row v" x="36" y="142" width="188" height="32" rx="6"/><text x="50" y="163">Worker-3 · channel 9</text><rect class="glow v" data-g="c9" x="36" y="142" width="188" height="32" rx="6"/>
+  <text class="s" x="40" y="204">routes from GetRoutesAsync</text>
+  <rect class="box" x="330" y="40" width="300" height="180" rx="12"/><text class="h" x="480" y="66" text-anchor="middle">proxy node</text>
+  <rect class="row r" x="346" y="92" width="128" height="56" rx="8"/><text x="410" y="88" text-anchor="middle" font-weight="600">External</text><text class="s" x="410" y="164" text-anchor="middle">:443, TLS</text><rect class="glow r" data-g="ext" x="346" y="92" width="128" height="56" rx="8"/>
+  <rect class="row t" x="486" y="92" width="128" height="56" rx="8"/><text x="550" y="88" text-anchor="middle" font-weight="600">Internal</text><text class="s" x="550" y="164" text-anchor="middle">:9000</text><rect class="glow t" data-g="int" x="486" y="92" width="128" height="56" rx="8"/>
+  <text class="s" x="480" y="186" text-anchor="middle">rewrites the channel id,</text><text class="s" x="480" y="204" text-anchor="middle">passes the frame on as it is</text>
+  <line class="ln" x1="240" y1="120" x2="346" y2="120"/><text class="s" x="293" y="108" text-anchor="middle">wss · TLS</text>
+  <path class="ln" d="M614 112 C690 112 700 62 760 62"/><line class="ln" x1="614" y1="120" x2="760" y2="130"/><path class="ln" d="M614 128 C690 128 700 198 760 198"/>
+  <rect class="box" x="760" y="40" width="180" height="44" rx="8"/><text x="850" y="67" text-anchor="middle">Worker-1</text><rect class="glow k" data-g="w1" x="760" y="40" width="180" height="44" rx="8"/>
+  <rect class="box" x="760" y="108" width="180" height="44" rx="8"/><text x="850" y="135" text-anchor="middle">Worker-2</text>
+  <rect class="box" x="760" y="176" width="180" height="44" rx="8"/><text x="850" y="203" text-anchor="middle">Worker-3</text><rect class="glow k" data-g="w3" x="760" y="176" width="180" height="44" rx="8"/>
+  <text x="480" y="248" text-anchor="middle" class="lg">channel 7 on the client's link is channel 4 on Worker-1's link; the bytes in between stay as they are</text>
+</svg>
+</figure>
+
+<h3>The mesh finds agents and paths</h3>
+<p>When pricer-2 joins, its record spreads hop by hop as announces, so desk learns about it without a link to it. A call by call sign takes a direct link when there is one, dials one when the agent advertises an address (pricer-1), and otherwise goes as a route through the hub, which relays the frames as they are. When pricer-2 leaves, a withdrawal spreads the same way (more in <a href="#mesh">Mesh</a>).</p>
+<figure>
+<svg class="d" data-lk="mesh" viewBox="0 0 960 320" role="img" aria-label="pricer-2 links to the hub and its announce spreads to desk and pricer-1. desk calls pricer-2 by call sign through the hub, then dials pricer-1 directly and calls it over the new link. pricer-2 leaves and a withdrawal spreads.">
+  <line class="ln" x1="168" y1="170" x2="392" y2="170"/>
+  <line class="ln" x1="446" y1="160" x2="674" y2="90"/>
+  <line class="ln" data-g="eBD" x1="446" y1="180" x2="674" y2="232"/>
+  <path class="ln tl dash" data-g="eAC" d="M150 144 Q380 40 676 74" opacity="0"/>
+  <circle class="box" cx="140" cy="170" r="28"/><circle class="glow k" data-g="gA" cx="140" cy="170" r="28"/><text class="h" x="140" y="216" text-anchor="middle">desk</text>
+  <circle class="box" cx="420" cy="170" r="28"/><circle class="glow k" data-g="gB" cx="420" cy="170" r="28"/><text class="h" x="420" y="216" text-anchor="middle">hub</text>
+  <circle class="box" cx="700" cy="80" r="28"/><circle class="glow k" data-g="gC" cx="700" cy="80" r="28"/><text class="h" x="700" y="126" text-anchor="middle">pricer-1</text><text class="s" x="700" y="30" text-anchor="middle">advertises an address</text>
+  <g data-g="nD"><circle class="box" cx="700" cy="240" r="28"/><circle class="glow k" data-g="gD" cx="700" cy="240" r="28"/><text class="h" x="700" y="286" text-anchor="middle">pricer-2</text></g>
+  <text x="790" y="150" font-weight="600">desk sees</text>
+  <text class="s" x="790" y="172">hub · 1 hop</text>
+  <text class="s" data-g="s2" x="790" y="192">pricer-1 · 2 hops</text>
+  <text class="s" data-g="s3" x="790" y="212">pricer-2 · 2 hops</text>
+  <text x="400" y="306" text-anchor="middle" class="lg">announces spread hop by hop · a call by call sign: direct link, new direct link, or route</text>
+</svg>
+</figure>
+
+<h3>Browsers reach any agent through a gateway</h3>
+<p>A Blazor app is an ordinary client of a gateway agent. It opens a channel to a route such as <code>@agent1/algo-7</code>, and every agent on the way, down to the child process at the end, relays the frames without deserializing them. The call goes out once, and the worker's progress events come straight back to the browser, in order (more in <a href="#web-clients-and-child-agents">Web clients and child agents</a>).</p>
+<figure>
+<svg class="d" data-lk="relay" viewBox="0 0 960 220" role="img" aria-label="A Start call leaves the Blazor app and is relayed by the gateway, the hub and agent1 to the child process algo-7; progress events come back the same way and the app's progress counts up.">
+  <path class="ln tl" d="M90 66 V40 H880 V66"/>
+  <rect x="380" y="28" width="200" height="24" fill="var(--bg)"/><text x="480" y="45" text-anchor="middle" class="m tt">route @agent1/algo-7</text>
+  <rect class="box" x="20" y="70" width="140" height="56" rx="10"/><text class="h" x="90" y="91" text-anchor="middle">Blazor app</text><text class="ctr" data-g="pct" x="90" y="148" text-anchor="middle">progress 0%</text><rect class="glow k" data-g="n0" x="20" y="70" width="140" height="56" rx="10"/>
+  <rect class="row t" x="225" y="70" width="140" height="56" rx="10"/><text class="h" x="295" y="91" text-anchor="middle">gateway</text><rect class="glow t" data-g="n1" x="225" y="70" width="140" height="56" rx="10"/>
+  <rect class="box" x="430" y="70" width="140" height="56" rx="10"/><text class="h" x="500" y="91" text-anchor="middle">hub</text><rect class="glow k" data-g="n2" x="430" y="70" width="140" height="56" rx="10"/>
+  <rect class="row t" x="635" y="70" width="140" height="56" rx="10"/><text class="h" x="705" y="91" text-anchor="middle">agent1</text><rect class="glow t" data-g="n3" x="635" y="70" width="140" height="56" rx="10"/>
+  <rect class="row v" x="820" y="70" width="120" height="56" rx="10"/><text class="h" x="880" y="91" text-anchor="middle">algo-7</text><rect class="glow v" data-g="n4" x="820" y="70" width="120" height="56" rx="10"/>
+  <line class="ln" x1="160" y1="98" x2="225" y2="98"/><text class="s" x="192" y="146" text-anchor="middle">wss</text>
+  <line class="ln" x1="365" y1="98" x2="430" y2="98"/><text class="s" x="397" y="146" text-anchor="middle">mesh</text>
+  <line class="ln" x1="570" y1="98" x2="635" y2="98"/><text class="s" x="602" y="146" text-anchor="middle">mesh</text>
+  <line class="ln" x1="775" y1="98" x2="820" y2="98"/><text class="s" x="797" y="146" text-anchor="middle">unix</text>
+  <text class="s" x="90" y="170" text-anchor="middle">plain client</text>
+  <text class="s" x="295" y="170" text-anchor="middle">ClientNetworks: trading</text>
+  <text class="s" x="500" y="170" text-anchor="middle">relays frames as they are</text>
+  <text class="s" x="705" y="170" text-anchor="middle">AddChild("algo-7")</text>
+  <text class="s" x="880" y="170" text-anchor="middle">child process</text>
+  <text x="480" y="206" text-anchor="middle" class="lg">filled: the call · outlined: progress events coming back, in order</text>
+</svg>
+</figure>
 </div></section>
 
 <section id="quick-start"><div class="wrap">
@@ -1643,7 +1771,7 @@ decimal price = await pricer.QuoteAsync("EURUSD");</code></pre>
 </ol>
 <p>The mesh only works when links change, agents change or a channel is opened. Calls never pass through it: on a direct link a proxy is an ordinary proxy, on a route each relay rewrites two header bytes.</p>
 
-<h3>Web clients and child agents</h3>
+<h3 id="web-clients-and-child-agents">Web clients and child agents</h3>
 <p>A browser can't hold certificates or accept links, so it connects to a <strong>gateway agent</strong> as an ordinary client. The gateway's <code>ClientNetworks</code> decides which networks' agents it may list and reach as <code>@callsign</code> routes. An agent can also <strong>vouch for child processes</strong> it spawns: a child links to its parent as a plain client, with no certificate, and while it is connected the parent lists it in its own signed record as <code>parent/name</code>.</p>
 <figure>
 <svg class="d" viewBox="0 0 960 200" role="img" aria-label="A Blazor app reaches child process algo-7 through a gateway, a hub and its parent agent1, using the route @agent1/algo-7. The last hop is a Unix socket.">
@@ -2505,7 +2633,7 @@ dotnet run --project WebSocketLite.Tools -- network-key</code></pre>
 </div></section>
 
 </main>
-<footer><div class="wrap">WebSocketLite 20.2.0 · © 2026 Kirill Prokopenko (<a href="mailto:websocketlite@outlook.com">websocketlite@outlook.com</a>). All rights reserved. Evaluation only; any other use, commercial or not (including free and open-source projects), requires prior written authorization (LICENSE.txt).</div></footer>
+<footer><div class="wrap">WebSocketLite 20.2.0 · © 2026 Kirill Prokopenko (<a href="mailto:websocketlite@outlook.com">websocketlite@outlook.com</a>). All rights reserved. <a href="https://github.com/WebSocketLite/WebSocketLite">github.com/WebSocketLite/WebSocketLite</a> · Evaluation only; any other use, commercial or not (including free and open-source projects), requires prior written authorization (LICENSE.txt).</div></footer>
 
 <script>
 {
@@ -2603,6 +2731,259 @@ dotnet run --project WebSocketLite.Tools -- network-key</code></pre>
   document.addEventListener('focusout',hide);
   window.addEventListener('scroll',hide,{passive:true});
 })();
+</script>
+<script>
+// "How a link works": four animated figures. Each svg[data-lk] gets the two peers drawn in, then a clock per figure moves frame chips along paths.
+// One requestAnimationFrame loop runs only while a figure is on screen; with reduced motion every figure shows one still frame.
+{
+  const NS = 'http://www.w3.org/2000/svg';
+  const CLS = { 1: 't', 3: 'r', 2: 'v' }, RY = { 1: 114, 3: 154, 2: 194 };
+  const LX = 232, RX = 728, TOP = 169, BOT = 207, PL = 300, PR = 660;
+  const LOOPS = { Ls: [75, 270], Lr: [151, 270], Ld: [227, 270], Rs: [733, 270], Rr: [809, 270], Rd: [885, 270] };
+  const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const peer = (x, right) => {
+    const rows = right ? ['GreeterBase ← channel 1', 'OrdersBase ← channel 3', 'CallbackProxy · channel 2'] : ['GreeterProxy · channel 1', 'OrdersProxy · channel 3', 'CallbackBase ← channel 2'];
+    const side = right ? 'R' : 'L', chs = [1, 3, 2], loops = ['send', 'receive', 'dispatch'], keys = ['s', 'r', 'd'];
+    return `<rect class="box" x="${x}" y="30" width="262" height="280" rx="10"/><text class="h" x="${x + 20}" y="60">RpcPeer (Client / Server)</text><text class="s" x="${x + 20}" y="80">${right ? 'accepts, opens even channel ids' : 'dials, opens odd channel ids'}</text>`
+      + chs.map((ch, i) => `<rect class="row ${CLS[ch]}" x="${x + 20}" y="${98 + i * 40}" width="222" height="32" rx="6"/><text x="${x + 34}" y="${119 + i * 40}">${rows[i]}</text><rect class="glow ${CLS[ch]}" data-g="${side}${ch}" x="${x + 20}" y="${98 + i * 40}" width="222" height="32" rx="6"/>`).join('')
+      + `<text class="s" x="${x + 20}" y="238">three loops per link</text>`
+      + loops.map((n, i) => `<rect class="box" x="${x + 20 + i * 76}" y="248" width="70" height="44" rx="6"/><text x="${x + 55 + i * 76}" y="275" text-anchor="middle">${n}</text><rect class="glow k" data-g="${side}${keys[i]}" x="${x + 20 + i * 76}" y="248" width="70" height="44" rx="6"/>`).join('');
+  };
+  const across = (from, ch, lane) => {
+    const y = RY[ch], pts = [[LX, y, 'L' + ch], [PL, lane], [PR, lane], [RX, y, 'R' + ch]];
+    return from === 'R' ? pts.reverse() : pts;
+  };
+
+  class Stage {
+    constructor(svg, def) {
+      if (def.peers !== false) { svg.insertAdjacentHTML('afterbegin', peer(20, false) + peer(678, true)); }
+      svg.insertAdjacentHTML('beforeend', (def.extra || '') + '<g class="fl"></g>');
+      this.svg = svg; this.def = def; this.clock = 0; this.cycleAt = 0; this.ev = []; this.tw = []; this.visible = false;
+      this.layer = svg.querySelector('.fl');
+      this.g = {};
+      svg.querySelectorAll('[data-g]').forEach(e => { this.g[e.dataset.g] = e; });
+      if (def.init) { def.init(this); }
+      def.cycle(this);
+    }
+    at(t, fn) { this.ev.push({ t: this.cycleAt + t, fn }); }
+    tween(delay, dur, fn, end) { this.tw.push({ s: this.clock + delay, d: Math.max(1, dur), fn, end }); }
+    step(dt) {
+      this.clock += dt;
+      while (this.clock >= this.cycleAt + this.def.len) { this.cycleAt += this.def.len; this.def.cycle(this); }
+      for (let i = 0; i < this.ev.length; i++) {
+        const e = this.ev[i];
+        if (e.t <= this.clock) { this.ev.splice(i--, 1); e.fn(); }
+      }
+      for (let i = 0; i < this.tw.length; i++) {
+        const w = this.tw[i], local = this.clock - w.s;
+        if (local < 0) { continue; }
+        const p = Math.min(1, local / w.d);
+        w.fn(p, local);
+        if (p >= 1) { this.tw.splice(i--, 1); if (w.end) { w.end(); } }
+      }
+    }
+    el(tag, attrs, parent) {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) { e.setAttribute(k, attrs[k]); }
+      (parent || this.layer).appendChild(e);
+      return e;
+    }
+    chip(ch, label, o) {
+      const w = o.w || 60, h = o.h || 26, c = typeof ch === 'string' ? ch : CLS[ch], g = this.el('g', { opacity: 0 });
+      this.el('rect', { class: (o.outline ? 'o ' : 'f ') + c, x: -w / 2, y: -h / 2, width: w, height: h, rx: 4 }, g);
+      const t = this.el('text', { class: o.outline ? 'ox ' + c : 'fx', x: 0, y: 4, 'text-anchor': 'middle' }, g);
+      if (o.fs) { t.style.fontSize = o.fs + 'px'; }
+      t.textContent = label;
+      return g;
+    }
+    flash(name, delay, dur) {
+      const e = this.g[name];
+      if (!e) { return; }
+      this.tween(delay, dur || 560, p => { e.style.opacity = Math.sin(Math.PI * p).toFixed(3); }, () => { e.style.opacity = 0; });
+    }
+    // keys: [[t, x, y], ...], t in ms after delay; the element fades in and out at the ends.
+    move(el, keys, delay, o) {
+      const total = keys[keys.length - 1][0], fade = o && o.fade === 0 ? 0 : 140;
+      let k = 0;
+      this.tween(delay, total, (p, local) => {
+        const t = Math.min(local, total);
+        while (k < keys.length - 2 && t > keys[k + 1][0]) { k++; }
+        const a = keys[k], b = keys[k + 1] || a, span = b[0] - a[0], q = span > 0 ? (t - a[0]) / span : 1;
+        el.setAttribute('transform', `translate(${(a[1] + (b[1] - a[1]) * q).toFixed(1)} ${(a[2] + (b[2] - a[2]) * q).toFixed(1)})`);
+        el.setAttribute('opacity', fade ? Math.min(1, t / fade, (total - t) / fade).toFixed(3) : 1);
+      }, () => { if (!o || !o.keep) { el.remove(); } });
+    }
+    // points: [[x, y, glow, hold], ...] at a constant speed in px per ms; each glow flashes on arrival.
+    fly(delay, ch, label, points, speed, o) {
+      const keys = [];
+      let t = 0;
+      for (let i = 0; i < points.length; i++) {
+        const p = points[i];
+        if (i > 0) { t += dist(points[i - 1], p) / speed; }
+        keys.push([t, p[0], p[1]]);
+        if (p[2]) { this.flash(p[2], delay + t - 120, (p[3] || 0) + 520); }
+        if (p[3]) { t += p[3]; keys.push([t, p[0], p[1]]); }
+      }
+      this.move(this.chip(ch, label, o || {}), keys, delay, o);
+      return t;
+    }
+  }
+
+  const DEFS = {
+    // A call and its answer through send, link, receive and dispatch, one channel after another.
+    loops: { len: 4600, still: 1500, cycle(S) {
+      const trip = (from, ch, lane) => {
+        const a = from, b = from === 'L' ? 'R' : 'L', y = RY[ch];
+        return [[from === 'L' ? LX : RX, y, a + ch], [...LOOPS[a + 's'], a + 's', 170], [from === 'L' ? PL : PR, lane], [from === 'L' ? PR : PL, lane],
+          [...LOOPS[b + 'r'], b + 'r', 170], [...LOOPS[b + 'd'], b + 'd', 170], [from === 'L' ? RX : LX, y, b + ch]];
+      };
+      [[0, 1], [1550, 3], [3100, 2]].forEach(([t, ch]) => S.at(t, () => {
+        const ltr = ch !== 2, d = S.fly(0, ch, 'ch ' + ch, trip(ltr ? 'L' : 'R', ch, ltr ? TOP : BOT), 0.55);
+        S.fly(d + 200, ch, 'ch ' + ch, trip(ltr ? 'R' : 'L', ch, ltr ? BOT : TOP), 0.55, { outline: true });
+      }));
+    } },
+    // Six chunks of one channel 3 message, channel 1 calls between them; bars show the message draining and filling.
+    chunks: { len: 6400, still: 2500,
+      extra: '<rect class="fill" data-g="barL" x="0" y="0" width="214" height="3" rx="1.5" transform="translate(44 165) scale(0 1)"/><rect class="fill" data-g="barR" x="0" y="0" width="214" height="3" rx="1.5" transform="translate(702 165) scale(0 1)"/>',
+      cycle(S) {
+        const N = 6, bar = (name, x, a, b, delay, dur) => S.tween(delay, dur || 220, p => { S.g[name].setAttribute('transform', `translate(${x} 165) scale(${(a + (b - a) * p).toFixed(3)} 1)`); });
+        S.at(0, () => bar('barL', 44, 0, 1, 0, 300));
+        for (let i = 0; i < N; i++) {
+          S.at(400 + i * 600, () => {
+            bar('barL', 44, (N - i) / N, (N - i - 1) / N, 0);
+            const d = S.fly(0, 3, `3 · ${i + 1}/${N}`, [[LX, RY[3], i === 0 ? 'L3' : null], [PL, TOP], [PR, TOP], [RX, RY[3], i === N - 1 ? 'R3' : null]], 0.32);
+            bar('barR', 702, i / N, (i + 1) / N, d - 80);
+            if (i === N - 1) {
+              bar('barR', 702, 1, 0, d + 500, 300);
+              S.fly(d + 300, 3, 'ch 3', across('R', 3, BOT), 0.32, { outline: true });
+            }
+          });
+        }
+        [700, 1900, 3100].forEach(t => S.at(t, () => {
+          const d = S.fly(0, 1, 'ch 1', across('L', 1, TOP), 0.32);
+          S.fly(d + 200, 1, 'ch 1', across('R', 1, BOT), 0.32, { outline: true });
+        }));
+      } },
+    // Frames gather at the start of a lane, cross inside one dashed message and split up; a 12 KB frame crosses alone.
+    batch: { len: 5400, still: 1500, cycle(S) {
+      const sp = 0.3, W = 44, GAP = 4;
+      const batch = (t0, ltr, list, lane) => {
+        const n = list.length, span = n * W + (n - 1) * GAP, dir = ltr ? 1 : -1;
+        const x0 = ltr ? PL - 10 + W / 2 : PR + 10 - W / 2, dx = dir * (384 - span);
+        const gather = 220 * (n - 1) + 520, T0 = gather + 250, T1 = T0 + Math.abs(dx) / sp;
+        S.at(t0, () => {
+          const ol = S.el('g', { opacity: 0 });
+          S.el('rect', { class: 'batch', x: ltr ? x0 - W / 2 - 4 : x0 + W / 2 - span - 4, y: lane - 16, width: span + 8, height: 32, rx: 6 }, ol);
+          S.tween(gather, 200, p => ol.setAttribute('opacity', p.toFixed(3)));
+          S.move(ol, [[0, 0, 0], [Math.abs(dx) / sp, dx, 0]], T0, { fade: 0, keep: true });
+          S.tween(T1, 220, p => ol.setAttribute('opacity', (1 - p).toFixed(3)), () => ol.remove());
+          list.forEach(([ch, outline], j) => {
+            const y = RY[ch], sx = x0 + dir * j * (W + GAP), src = ltr ? [LX, y] : [RX, y], dst = ltr ? [RX, y] : [LX, y];
+            const start = 220 * j, arrive = start + dist(src, [sx, lane]) / sp, out = T1 + 120 + 160 * (n - 1 - j), end = out + dist([sx + dx, lane], dst) / sp;
+            S.flash((ltr ? 'L' : 'R') + ch, start - 100);
+            S.flash((ltr ? 'R' : 'L') + ch, end - 120);
+            S.move(S.chip(ch, 'ch ' + ch, { w: W, outline, fs: 11 }), [[0, src[0], src[1]], [arrive - start, sx, lane], [T0 - start, sx, lane], [T1 - start, sx + dx, lane], [out - start, sx + dx, lane], [end - start, dst[0], dst[1]]], start);
+          });
+        });
+      };
+      batch(0, true, [[1, false], [3, false], [1, false]], TOP);
+      S.at(1350, () => S.fly(0, 3, 'ch 3 · 12 KB', across('L', 3, TOP), sp, { w: 96 }));
+      batch(2500, false, [[2, false], [1, true], [3, true]], BOT);
+      S.at(4100, () => S.fly(0, 3, 'ch 3', across('R', 3, BOT), sp, { outline: true }));
+    } },
+    // Stream items on the stream link, counted at OrdersProxy, while calls cross the main link.
+    stream: { len: 2400, still: 1700,
+      extra: '<text class="ctr" data-g="ctr" x="256" y="160" text-anchor="end">0</text>',
+      cycle(S) {
+        for (let i = 0; i < 10; i++) {
+          S.at(i * 240, () => {
+            const d = S.fly(0, 3, 'item', [[RX, RY[3]], [PR, 254], [PL, 254], [LX, RY[3]]], 0.3, { w: 36, h: 18, fs: 10 });
+            S.tween(d - 60, 1, () => {}, () => { S.items = (S.items || 0) + 1; S.g.ctr.textContent = S.items; });
+          });
+        }
+        S.at(0, () => { const d = S.fly(0, 1, 'ch 1', across('L', 1, TOP), 0.32); S.fly(d + 150, 1, 'ch 1', across('R', 1, BOT), 0.32, { outline: true }); });
+        S.at(1200, () => { const d = S.fly(0, 2, 'ch 2', across('R', 2, BOT), 0.32); S.fly(d + 150, 2, 'ch 2', across('L', 2, TOP), 0.32, { outline: true }); });
+      } },
+    // A call through a proxy node: the channel id changes between External and Internal, the answer changes it back.
+    forward: { peers: false, len: 6000, still: 1400, cycle(S) {
+      const o = { w: 46, h: 20, fs: 11 }, oo = { w: 46, h: 20, fs: 11, outline: true }, sp = 0.3;
+      const call = (t, c, outer, inner, rowY, row, wy, w) => S.at(t, () => {
+        let d = S.fly(0, c, 'ch ' + outer, [[224, rowY, row], [300, 112], [410, 112, 'ext', 120], [480, 112]], sp, o);
+        d += S.fly(d, c, 'ch ' + inner, [[480, 112], [550, 112, 'int', 120], [640, 112], [700, (112 + wy) / 2], [850, wy, w]], sp, o) + 220;
+        d += S.fly(d, c, 'ch ' + inner, [[850, wy], [700, (132 + wy) / 2], [640, 132], [550, 132, 'int', 100], [480, 132]], sp, oo);
+        S.fly(d, c, 'ch ' + outer, [[480, 132], [410, 132, 'ext', 100], [300, 124], [224, rowY, row]], sp, oo);
+      });
+      call(0, 't', 7, 4, 116, 'c7', 62, 'w1');
+      call(3000, 'v', 9, 6, 158, 'c9', 198, 'w3');
+    } },
+    // pricer-2 joins and its announce spreads; desk calls it through the hub, then dials pricer-1 and calls it directly; pricer-2 leaves.
+    mesh: { peers: false, len: 12400, still: 3600,
+      init(S) { S.g.nD.setAttribute('opacity', 0); S.g.eBD.setAttribute('opacity', 0); S.g.s3.textContent = ''; },
+      cycle(S) {
+        const A = [140, 170], B = [420, 170], C = [700, 80], D = [700, 240], sp = 0.35;
+        const ARC = [[150, 144], [269, 101], [397, 75], [532, 66], [676, 74]];
+        const fade = (names, a, b, delay) => S.tween(delay, 400, p => { names.forEach(n => S.g[n].setAttribute('opacity', (a + (b - a) * p).toFixed(3))); });
+        const note = { w: 66, h: 18, fs: 10, outline: true };
+        const text = (name, value) => { S.g[name].textContent = value; };
+        S.at(0, () => { text('s3', ''); fade(['nD', 'eBD'], 0, 1, 0); });
+        S.at(500, () => {
+          const d = S.fly(0, 't', 'announce', [[...D, 'gD'], [...B, 'gB']], sp, note);
+          S.fly(d + 120, 't', 'announce', [B, [...C, 'gC']], sp, note);
+          const d2 = S.fly(d + 120, 't', 'announce', [B, [...A, 'gA']], sp, note);
+          S.tween(d + 120 + d2, 1, () => {}, () => text('s3', 'pricer-2 · 2 hops via hub'));
+        });
+        S.at(3000, () => {
+          const d = S.fly(0, 't', '@pricer-2', [[...A, 'gA'], [...B, 'gB', 150], [...D, 'gD']], sp, { w: 80 });
+          S.fly(d + 150, 't', '@pricer-2', [D, [...B, 'gB', 150], [...A, 'gA']], sp, { w: 80, outline: true });
+        });
+        S.at(7000, () => { fade(['eAC'], 0, 1, 0); text('s2', 'pricer-1 · direct link'); });
+        S.at(7300, () => {
+          const d = S.fly(0, 'r', 'pricer-1', [[...ARC[0], 'gA'], ...ARC.slice(1, 4), [...ARC[4], 'gC']], sp, { w: 70 });
+          S.fly(d + 150, 'r', 'pricer-1', [[...ARC[4], 'gC'], ARC[3], ARC[2], ARC[1], [...ARC[0], 'gA']], sp, { w: 70, outline: true });
+        });
+        S.at(10800, () => {
+          fade(['nD', 'eBD'], 1, 0, 0);
+          S.fly(0, 'r', 'withdraw', [B, [...C, 'gC']], sp, note);
+          const d = S.fly(0, 'r', 'withdraw', [[...B, 'gB'], [...A, 'gA']], sp, note);
+          S.tween(d, 1, () => {}, () => text('s3', ''));
+        });
+        S.at(11900, () => { fade(['eAC'], 1, 0, 0); text('s2', 'pricer-1 · 2 hops'); });
+      } },
+    // A Blazor call relayed hop by hop to a child process; its progress events come back the same way and count up.
+    relay: { peers: false, len: 7600, still: 3800, cycle(S) {
+      const X = [140, 295, 500, 705, 880];
+      S.at(0, () => {
+        S.g.pct.textContent = 'progress 0%';
+        const d = S.fly(0, 'v', 'Start', X.map((x, i) => [x, 104, 'n' + i, i > 0 && i < 4 ? 120 : 0]), 0.4, { w: 56, h: 18, fs: 10.5 });
+        for (let k = 1; k <= 10; k++) {
+          const e = S.fly(d + 200 + k * 300, 'v', 'event', X.slice().reverse().map(x => [x, 117]), 0.4, { w: 52, h: 18, fs: 10.5, outline: true });
+          S.tween(d + 200 + k * 300 + e - 80, 1, () => {}, () => { S.g.pct.textContent = 'progress ' + k * 10 + '%'; });
+        }
+      });
+    } }
+  };
+
+  const stages = [];
+  document.querySelectorAll('svg[data-lk]').forEach(svg => { const def = DEFS[svg.dataset.lk]; if (def) { stages.push(new Stage(svg, def)); } });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    stages.forEach(s => { for (let t = 0; t < s.def.still; t += 16) { s.step(16); } });
+  } else {
+    let last = 0, running = false;
+    const frame = ts => {
+      const dt = last ? Math.min(50, ts - last) : 0;
+      last = ts;
+      let any = false;
+      if (!document.hidden) { stages.forEach(s => { if (s.visible) { s.step(dt); any = true; } }); }
+      if (any) { requestAnimationFrame(frame); } else { running = false; last = 0; }
+    };
+    const linkObserver = new IntersectionObserver(es => {
+      es.forEach(e => { const s = stages.find(x => x.svg === e.target); if (s) { s.visible = e.isIntersecting; } });
+      if (!running && stages.some(s => s.visible)) { running = true; requestAnimationFrame(frame); }
+    });
+    stages.forEach(s => linkObserver.observe(s.svg));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !running && stages.some(s => s.visible)) { running = true; last = 0; requestAnimationFrame(frame); } });
+  }
+}
 </script>
 </body>
 </html>
