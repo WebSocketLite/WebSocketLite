@@ -142,7 +142,7 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px}
   <div class="wide">
     <h1>WebSocketLite</h1>
     <p class="lede">Typed, bidirectional RPC for .NET. Describe a service as a C# interface; a Roslyn source generator writes the client proxy, the server base class and compact binary messages. One link carries many independent channels in both directions, over a WebSocket, a Unix socket or plain memory.</p>
-    <div class="meta"><span>Version 20.2.0</span><a href="SDK.html">SDK reference</a><span>.NET 10 and 11</span><span>Wire protocol 20</span><span>By Kirill Prokopenko (<a href="mailto:websocketlite@outlook.com">websocketlite@outlook.com</a>)</span><a href="https://github.com/WebSocketLite/WebSocketLite">GitHub</a></div>
+    <div class="meta"><span>Version 20.2.1</span><a href="SDK.html">SDK reference</a><span>.NET 10 and 11</span><span>Wire protocol 20</span><span>By Kirill Prokopenko (<a href="mailto:websocketlite@outlook.com">websocketlite@outlook.com</a>)</span><a href="https://github.com/WebSocketLite/WebSocketLite">GitHub</a><a href="https://www.nuget.org/profiles/WebSocketLite">NuGet</a></div>
     <div class="install"><code>dotnet add package WebSocketLite</code><code>dotnet add package WebSocketLite.CodeGen</code></div>
   </div>
 </header>
@@ -212,7 +212,7 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px}
 <button class="menu" type="button" aria-controls="sections" aria-expanded="false">Menu</button>
 <nav class="sec" id="sections" aria-label="Sections">
 <a class="brand" href="#top">WebSocketLite</a>
-<p class="ver">Version 20.2.0</p>
+<p class="ver">Version 20.2.1</p>
 <a class="sdk" href="SDK.html">SDK reference: every type and method</a>
 <ul class="toc">
 <li><a href="#use-cases">Use cases</a></li>
@@ -461,9 +461,9 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px}
     &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
   &lt;/PropertyGroup&gt;
   &lt;ItemGroup&gt;
-    &lt;PackageReference Include="WebSocketLite" Version="20.2.0" /&gt;
-    &lt;PackageReference Include="WebSocketLite.CodeGen" Version="20.2.0" PrivateAssets="all" /&gt;
-    &lt;PackageReference Include="WebSocketLite.MemoryPack" Version="20.2.0" /&gt;
+    &lt;PackageReference Include="WebSocketLite" Version="20.2.1" /&gt;
+    &lt;PackageReference Include="WebSocketLite.CodeGen" Version="20.2.1" PrivateAssets="all" /&gt;
+    &lt;PackageReference Include="WebSocketLite.MemoryPack" Version="20.2.1" /&gt;
   &lt;/ItemGroup&gt;
 &lt;/Project&gt;</code></pre>
 <pre data-lang="C#"><code>using WebSocketLite.Shared;
@@ -1033,17 +1033,18 @@ room.TargetLost += _ =&gt; ShowOffline();                               // rebin
 <section id="architecture"><div class="wrap">
 <h2>Architecture</h2>
 <h3>Packages</h3>
+<p>All packages are on NuGet.org: <a href="https://www.nuget.org/profiles/WebSocketLite">nuget.org/profiles/WebSocketLite</a>.</p>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Package</th><th>Target</th><th>Reference it in</th><th>What it adds</th></tr></thead>
 <tbody>
-<tr><td><code>WebSocketLite</code></td><td>net10.0, net11.0</td><td>Every project that uses RPC</td><td>Peers, transports, configuration, encryption, compression, Blobs, loopback, Unix sockets, forwarding, mesh. <code>RpcServerHost</code> can listen with the built-in HttpListener</td></tr>
-<tr><td><code>WebSocketLite.CodeGen</code></td><td>netstandard2.0 analyzer</td><td>The contract project</td><td>Source generator: proxies, service bases, messages, contract ids, build-time checks</td></tr>
-<tr><td><code>WebSocketLite.MemoryPack</code></td><td>net10.0, net11.0</td><td>The contract project (one serializer is required)</td><td>MemoryPack for services' messages and stream items, the fastest for .NET to .NET; the default when several are referenced</td></tr>
-<tr><td><code>WebSocketLite.MessagePack</code></td><td>net10.0, net11.0</td><td>The contract project, instead of or next to MemoryPack</td><td>MessagePack for C#: smaller lists of DTOs, version tolerant, readable from other languages. The host picks with <code>"Serializer"</code></td></tr>
-<tr><td><code>WebSocketLite.Zstd</code></td><td>net10.0, net11.0</td><td>Projects whose links compress</td><td>Zstandard compression, then the default provider; without it the default is the built-in Brotli (not in browsers)</td></tr>
-<tr><td><code>WebSocketLite.XChaCha20</code></td><td>net10.0, net11.0</td><td>Nothing, usually: WebSocketLite.Blazor brings it</td><td>Managed XChaCha20-Poly1305 where the OS has none (browsers); elsewhere the OS cipher is used</td></tr>
-<tr><td><code>WebSocketLite.Kestrel</code></td><td>net10.0, net11.0</td><td>Server apps</td><td>Kestrel listener for <code>RpcServerHost</code> (found automatically) and <code>app.UseRpcBlobs(server)</code> for ASP.NET apps</td></tr>
-<tr><td><code>WebSocketLite.Blazor</code></td><td>net10.0, net11.0 Razor library</td><td>Blazor WebAssembly apps</td><td>Fast browser path for large payloads over HTTP, file uploads from <code>&lt;InputFile&gt;</code></td></tr>
+<tr><td><a href="https://www.nuget.org/packages/WebSocketLite"><code>WebSocketLite</code></a></td><td>net10.0, net11.0</td><td>Every project that uses RPC</td><td>Peers, transports, configuration, encryption, compression, Blobs, loopback, Unix sockets, forwarding, mesh. <code>RpcServerHost</code> can listen with the built-in HttpListener</td></tr>
+<tr><td><a href="https://www.nuget.org/packages/WebSocketLite.CodeGen"><code>WebSocketLite.CodeGen</code></a></td><td>netstandard2.0 analyzer</td><td>The contract project</td><td>Source generator: proxies, service bases, messages, contract ids, build-time checks</td></tr>
+<tr><td><a href="https://www.nuget.org/packages/WebSocketLite.MemoryPack"><code>WebSocketLite.MemoryPack</code></a></td><td>net10.0, net11.0</td><td>The contract project (one serializer is required)</td><td>MemoryPack for services' messages and stream items, the fastest for .NET to .NET; the default when several are referenced</td></tr>
+<tr><td><a href="https://www.nuget.org/packages/WebSocketLite.MessagePack"><code>WebSocketLite.MessagePack</code></a></td><td>net10.0, net11.0</td><td>The contract project, instead of or next to MemoryPack</td><td>MessagePack for C#: smaller lists of DTOs, version tolerant, readable from other languages. The host picks with <code>"Serializer"</code></td></tr>
+<tr><td><a href="https://www.nuget.org/packages/WebSocketLite.Zstd"><code>WebSocketLite.Zstd</code></a></td><td>net10.0, net11.0</td><td>Projects whose links compress</td><td>Zstandard compression, then the default provider; without it the default is the built-in Brotli (not in browsers)</td></tr>
+<tr><td><a href="https://www.nuget.org/packages/WebSocketLite.XChaCha20"><code>WebSocketLite.XChaCha20</code></a></td><td>net10.0, net11.0</td><td>Nothing, usually: WebSocketLite.Blazor brings it</td><td>Managed XChaCha20-Poly1305 where the OS has none (browsers); elsewhere the OS cipher is used</td></tr>
+<tr><td><a href="https://www.nuget.org/packages/WebSocketLite.Kestrel"><code>WebSocketLite.Kestrel</code></a></td><td>net10.0, net11.0</td><td>Server apps</td><td>Kestrel listener for <code>RpcServerHost</code> (found automatically) and <code>app.UseRpcBlobs(server)</code> for ASP.NET apps</td></tr>
+<tr><td><a href="https://www.nuget.org/packages/WebSocketLite.Blazor"><code>WebSocketLite.Blazor</code></a></td><td>net10.0, net11.0 Razor library</td><td>Blazor WebAssembly apps</td><td>Fast browser path for large payloads over HTTP, file uploads from <code>&lt;InputFile&gt;</code></td></tr>
 <tr><td><code>WebSocketLite.Tools</code></td><td>net10.0 tool</td><td>Your shell</td><td><code>wsl-tools</code>: mesh network keys and membership certificates</td></tr>
 </tbody></table></div>
 
@@ -2633,7 +2634,7 @@ dotnet run --project WebSocketLite.Tools -- network-key</code></pre>
 </div></section>
 
 </main>
-<footer><div class="wrap">WebSocketLite 20.2.0 · © 2026 Kirill Prokopenko (<a href="mailto:websocketlite@outlook.com">websocketlite@outlook.com</a>). All rights reserved. <a href="https://github.com/WebSocketLite/WebSocketLite">github.com/WebSocketLite/WebSocketLite</a> · Evaluation only; any other use, commercial or not (including free and open-source projects), requires prior written authorization (LICENSE.txt).</div></footer>
+<footer><div class="wrap">WebSocketLite 20.2.1 · © 2026 Kirill Prokopenko (<a href="mailto:websocketlite@outlook.com">websocketlite@outlook.com</a>). All rights reserved. <a href="https://github.com/WebSocketLite/WebSocketLite">github.com/WebSocketLite/WebSocketLite</a> · Evaluation only; any other use, commercial or not (including free and open-source projects), requires prior written authorization (LICENSE.txt).</div></footer>
 
 <script>
 {

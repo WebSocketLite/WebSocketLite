@@ -1,10 +1,12 @@
+**Interactive version:** [the full guide with diagrams and animations](https://websocketlite.github.io/WebSocketLite/) | **SDK reference:** [every public type and member](https://websocketlite.github.io/WebSocketLite/SDK.html) | **NuGet:** [all packages](https://www.nuget.org/profiles/WebSocketLite)
+
 # WebSocketLite
 
 A high-performance C# RPC framework over WebSockets. You describe a service as a C# interface, and a Roslyn source generator produces a typed client proxy, a server base class and request/response types for a pluggable serializer (MemoryPack or MessagePack). One connection carries many independent channels in both directions, with optional compression, encryption and forwarding, and a mesh layer finds agents by network and role and reaches them by call sign. Large binary payloads have their own fast path (Blobs), which can also leave the link over plain HTTP.
 
-**Author:** Kirill Prokopenko (websocketlite@outlook.com) | **Version:** 20.2.0 | **Target:** .NET 10 and .NET 11 | **License:** Proprietary, evaluation only
+**Author:** Kirill Prokopenko (websocketlite@outlook.com) | **GitHub:** [WebSocketLite/WebSocketLite](https://github.com/WebSocketLite/WebSocketLite) | **Version:** 20.2.1 | **Target:** .NET 10 and .NET 11 | **License:** Proprietary, evaluation only
 
-This file is meant to be complete: it covers every feature, how to turn it on in code and in configuration, and how to use it. You should not need to read the source to set WebSocketLite up. For every public type and member, and what each is for, see the SDK reference: [SDK.md](SDK.md) (also as a page with a searchable menu, [SDK.html](SDK.html)).
+This file is meant to be complete: it covers every feature, how to turn it on in code and in configuration, and how to use it. You should not need to read the source to set WebSocketLite up. For every public type and member, and what each is for, see the SDK reference: [SDK.md](https://github.com/WebSocketLite/WebSocketLite/blob/main/SDK.md) (also as a page with a searchable menu, [SDK.html](https://websocketlite.github.io/WebSocketLite/SDK.html)).
 
 ---
 
@@ -18,6 +20,64 @@ This file is meant to be complete: it covers every feature, how to turn it on in
 | **Collaboration, chat and dashboards**: web apps where many people see the same data change live | Live updates in the browser without polling; rooms, presence and messages to a single user; fast file uploads and downloads; the server can call the browser directly |
 | **Distributed systems and operations centres**: many services and sites working together as one network | Services find each other by name and role, with no central registry; messages take the best path through a network of nodes; only members with a valid certificate can join, and traffic is secured on every hop; keeps working when a node goes down: clients move and their rooms follow |
 | **Internal company platforms**: the communication layer between a company's own services and apps | Multiplatform (Linux, Windows desktop and web); several times the throughput of SignalR, with a smaller RAM and CPU footprint; reliable: automatic reconnects, resumable streams and failover; designed for 24/7 loads |
+
+---
+
+## What it is
+
+WebSocketLite is an RPC framework for services that talk to each other a lot: trading systems, game backends, worker fleets, browser dashboards. It keeps one long-lived link between two endpoints and carries every conversation over it, multiplexed. Its hot paths (the send, receive and dispatch loops, framing, relaying) allocate nothing per message.
+
+- **Contracts are interfaces.** Mark an interface `[RpcService]`. The generator emits a typed proxy, a service base and messages for your serializer (MemoryPack or MessagePack). Contract ids need no id file.
+- **Symmetric peers.** Client and server are roles, not capabilities. Either side calls the other, servers can dial clients, and node ids keep one link per pair.
+- **Channels.** Many independent channels share a link. One-way calls and events keep their order per channel; two-way calls run concurrently.
+- **The fastest transport.** In the same process, messages pass in memory by reference. On the same machine they go over a Unix domain socket. Otherwise a WebSocket carries them, with or without TLS.
+- **Security and compression.** TLS, or Curve25519 + XChaCha20/AES-GCM link encryption with an optional pre-shared key. Zstd, Brotli or LZ4. Per-method flags.
+- **Large payloads.** Blob methods stream raw bytes with one copy per side, interleaved with small calls, and can leave the link over a plain HTTP side channel.
+- **Forwarding.** A proxy node relays channels to workers behind it by rewriting two header bytes, without deserializing anything.
+- **Mesh.** Agents find each other by network and role, with Ed25519 membership certificates, and call each other by call sign over the best path.
+- **Blazor WebAssembly.** Browsers are ordinary clients, with a fast path for large uploads and downloads and file uploads straight from an input.
+
+---
+
+## How it works
+
+Every link carries many channels at once, in both directions. The first four points below follow frames over one link; the last three leave the single link. [README.html](https://websocketlite.github.io/WebSocketLite/) shows each one as an animation.
+
+- **Three loops on every link.** A proxy puts its call in the send queue, and the send loop writes it to the socket as a frame. On the other side the receive loop reads the frame and the dispatch loop runs the handler of its channel. The answer comes back the same way, and the caller's dispatch loop completes the waiting call. These three loops serve every channel of the link: there are no threads per call or per channel.
+- **Large messages do not hold up small calls.** A frame over the interleaving threshold (64 KB by default) is sent as chunks, and the send loop puts frames of other channels between them. A call on one channel does not wait for a large message on another channel to finish; the receiver joins the chunks back into one message. Frames of one channel always keep their order (section 19).
+- **Small frames travel together.** When several frames wait in the send queue, the send loop packs them into one WebSocket message: one write and one read instead of one per frame. Requests and answers of any channel share a batch. A frame over 8 KB goes in a message of its own.
+- **Streams have a link of their own.** With `StreamLink` on (the default), each client link gets a second WebSocket for streams, joined with a one-time token and no second login. Stream items then never queue in front of calls: calls on the main link keep their latency while a stream runs at full speed. Unix socket and in-memory links carry streams on their one link.
+- **Proxy nodes relay channels.** A client opens a channel to a worker through a proxy node. The node gives the channel a new id on its link to the worker and passes each frame on without deserializing it; answers come back the same way. Each hop keeps its own TLS, encryption and compression (section 17).
+- **The mesh finds agents and paths.** When an agent joins, its record spreads hop by hop as announces, so other agents learn about it without a link to it. A call by call sign takes a direct link when there is one, dials one when the agent advertises an address, and otherwise goes as a route through a hub, which relays the frames as they are. When an agent leaves, a withdrawal spreads the same way (section 18).
+- **Browsers reach any agent through a gateway.** A Blazor app is an ordinary client of a gateway agent. It opens a channel to a route such as `@agent1/algo-7`, and every agent on the way, down to the child process at the end, relays the frames without deserializing them. The call goes out once, and the worker's progress events come straight back to the browser, in order (sections 18.8 and 18.9).
+
+---
+
+## Compared with SignalR
+
+ASP.NET Core SignalR is the default choice for real-time .NET, and the closest thing to WebSocketLite. Both keep a long-lived connection and let either side call the other. They make different trade-offs: SignalR aims at reach (any browser, any network, several client languages, managed scale-out); WebSocketLite aims at .NET-to-.NET systems that need typed contracts, many concurrent conversations per link and low overhead. Measured results are in section 24.
+
+| Aspect | WebSocketLite | SignalR |
+|---|---|---|
+| Contract | A C# interface; generated typed proxy and service base on both sides, checked at compile time | Hub classes; clients call hub methods by string name; typed `Hub<T>` for server-to-client calls |
+| Serialization | Pluggable, binary: MemoryPack, MessagePack or your own (derive from `RpcSerializer`) | JSON or MessagePack |
+| Direction | Either peer hosts services and calls the other; servers can dial clients | Clients call hubs; servers invoke client handlers, with return values since .NET 7 |
+| Concurrency per connection | Many channels; two-way calls run concurrently, up to 256 in flight | One hub invocation at a time per client by default (`MaximumParallelInvocationsPerClient`) |
+| Head-of-line blocking | Large messages are chunked and interleaved, so small calls keep flowing | Messages go whole, in order; a large one delays everything behind it |
+| Streaming | `IAsyncEnumerable` and `ChannelReader` results and parameters in both directions, with credit-based flow control, cancellation from either side, and streams interleaved with other calls; Blobs for bulk bytes | `IAsyncEnumerable` and `ChannelReader` streams in both directions; the hub protocol has no per-stream flow-control message |
+| Transports | WebSocket; Unix socket on the same machine and in-memory in the same process, both automatic | WebSockets, with Server-Sent Events and long polling as fallbacks |
+| Hosting | Own listener (Kestrel or HttpListener) or inside an ASP.NET Core app | ASP.NET Core |
+| Reconnect | Automatic; channels, event subscriptions and group memberships restored, calls held while reconnecting | Automatic reconnect is opt-in; groups and per-connection state are rebuilt by app code |
+| Encryption | TLS, or its own Curve25519 + AES-GCM / XChaCha20 link encryption with an optional pre-shared key; `RequireEncryption` methods stay encrypted across relays | TLS |
+| Compression | Zstd, Brotli or LZ4 per message, with per-method levels | WebSocket permessage-deflate, if enabled on the socket |
+| Large payloads | Blob streaming with one copy per side, an HTTP side channel and one-time tickets | 32 KB message limit by default; streams or a separate HTTP upload |
+| Authentication | Per-channel tokens with cached decisions, a handshake validator, a pre-shared key | ASP.NET Core authentication and `[Authorize]` |
+| Server-to-server routing | Forwarding proxies; a mesh with networks, roles and call signs | None built in |
+| Fan-out and scale-out | Groups (rooms, users, filters, except / union / intersect), serialized once per send and kept across reconnects; reach agents through the mesh; no backplane | Groups and users, Redis backplane, Azure SignalR Service |
+| Clients | .NET, including Blazor WebAssembly | .NET, JavaScript / TypeScript, Java and more |
+| Support | One author | Microsoft, part of ASP.NET Core, large ecosystem |
+
+**When SignalR fits better:** plain JavaScript or mobile clients, browsers behind proxies that block WebSockets, groups that span many servers without a mesh, or a managed service to scale out. **When WebSocketLite fits better:** .NET services and Blazor apps that call each other heavily, need many independent conversations on one link, move large binary payloads, run several processes on one machine, or route between servers.
 
 ---
 
@@ -55,14 +115,16 @@ This file is meant to be complete: it covers every feature, how to turn it on in
 
 | Package | Target | Reference it in | What it adds |
 |---|---|---|---|
-| `WebSocketLite` | net10.0, net11.0 | Every project that uses RPC | Core: clients, servers, transport, configuration, encryption, compression, Blobs, HTTP blob transfers, loopback, Unix sockets, forwarding, mesh (networks, roles, call signs). `RpcServerHost` can listen with the built-in `HttpListener` |
-| `WebSocketLite.CodeGen` | netstandard2.0 (analyzer) | The **contract project** (where the `[RpcService]` interfaces live) | Source generator: proxies, service bases, request/response types, contract ids |
-| `WebSocketLite.MemoryPack` | net10.0, net11.0 | The **contract project** (one serializer package is required, see [section 3.1](#31-serializers)) | MemoryPack serializer for services' requests, responses and stream items (the fastest for .NET to .NET). Brings MemoryPack and its source generator |
-| `WebSocketLite.MessagePack` | net10.0, net11.0 | The **contract project**, instead of or next to MemoryPack | MessagePack for C# serializer (compact, version tolerant, readable from other languages). Brings MessagePack |
-| `WebSocketLite.Zstd` | net10.0, net11.0 | Server and clients that compress (the contract project is simplest) | Zstandard compression (`zstd`), then the default provider; without it the default is the built-in Brotli ([section 11](#11-compression)) |
-| `WebSocketLite.XChaCha20` | net10.0, net11.0 | Nothing, usually: `WebSocketLite.Blazor` brings it | Managed XChaCha20-Poly1305 for platforms whose OS has no ChaCha20-Poly1305 (browsers). Elsewhere the OS cipher is used |
-| `WebSocketLite.Kestrel` | net10.0, net11.0 | Server apps | Kestrel listener for `RpcServerHost` (picked up automatically when referenced), and `app.UseRpcBlobs(server)` for ASP.NET apps |
-| `WebSocketLite.Blazor` | net10.0, net11.0 (Razor library) | Blazor WebAssembly apps | Fast browser path for Blob payloads over HTTP, and file uploads straight from `<InputFile>` (`BrowserFiles`) |
+| [`WebSocketLite`](https://www.nuget.org/packages/WebSocketLite) | net10.0, net11.0 | Every project that uses RPC | Core: clients, servers, transport, configuration, encryption, compression, Blobs, HTTP blob transfers, loopback, Unix sockets, forwarding, mesh (networks, roles, call signs). `RpcServerHost` can listen with the built-in `HttpListener` |
+| [`WebSocketLite.CodeGen`](https://www.nuget.org/packages/WebSocketLite.CodeGen) | netstandard2.0 (analyzer) | The **contract project** (where the `[RpcService]` interfaces live) | Source generator: proxies, service bases, request/response types, contract ids |
+| [`WebSocketLite.MemoryPack`](https://www.nuget.org/packages/WebSocketLite.MemoryPack) | net10.0, net11.0 | The **contract project** (one serializer package is required, see [section 3.1](#31-serializers)) | MemoryPack serializer for services' requests, responses and stream items (the fastest for .NET to .NET). Brings MemoryPack and its source generator |
+| [`WebSocketLite.MessagePack`](https://www.nuget.org/packages/WebSocketLite.MessagePack) | net10.0, net11.0 | The **contract project**, instead of or next to MemoryPack | MessagePack for C# serializer (compact, version tolerant, readable from other languages). Brings MessagePack |
+| [`WebSocketLite.Zstd`](https://www.nuget.org/packages/WebSocketLite.Zstd) | net10.0, net11.0 | Server and clients that compress (the contract project is simplest) | Zstandard compression (`zstd`), then the default provider; without it the default is the built-in Brotli ([section 11](#11-compression)) |
+| [`WebSocketLite.XChaCha20`](https://www.nuget.org/packages/WebSocketLite.XChaCha20) | net10.0, net11.0 | Nothing, usually: `WebSocketLite.Blazor` brings it | Managed XChaCha20-Poly1305 for platforms whose OS has no ChaCha20-Poly1305 (browsers). Elsewhere the OS cipher is used |
+| [`WebSocketLite.Kestrel`](https://www.nuget.org/packages/WebSocketLite.Kestrel) | net10.0, net11.0 | Server apps | Kestrel listener for `RpcServerHost` (picked up automatically when referenced), and `app.UseRpcBlobs(server)` for ASP.NET apps |
+| [`WebSocketLite.Blazor`](https://www.nuget.org/packages/WebSocketLite.Blazor) | net10.0, net11.0 (Razor library) | Blazor WebAssembly apps | Fast browser path for Blob payloads over HTTP, and file uploads straight from `<InputFile>` (`BrowserFiles`) |
+
+All packages are on NuGet.org: [nuget.org/profiles/WebSocketLite](https://www.nuget.org/profiles/WebSocketLite).
 
 Namespaces: `WebSocketLite` (options, configuration, `RpcContracts`), `WebSocketLite.Shared` (attributes, flags, `RpcPeer`, `RpcChannel`, `IRpcBlob`), `WebSocketLite.Client` (`RpcClient`, `RpcClientFactory`), `WebSocketLite.Server` (`RpcServer`, `RpcServerHost`), `WebSocketLite.Blobs` (`RpcBlobs`, `RpcBlobTicket`, `RpcBlobException`), `WebSocketLite.Mesh` (`RpcMesh`, `RpcMeshOptions`, `RpcAgent`, `RpcNetworkKeys`), `WebSocketLite.Kestrel`, `WebSocketLite.Blazor`.
 
@@ -183,9 +245,9 @@ Put the `[RpcService]` interfaces and the DTOs they use in a class library that 
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="WebSocketLite" Version="20.2.0" />
-    <PackageReference Include="WebSocketLite.CodeGen" Version="20.2.0" PrivateAssets="all" />
-    <PackageReference Include="WebSocketLite.MemoryPack" Version="20.2.0" />
+    <PackageReference Include="WebSocketLite" Version="20.2.1" />
+    <PackageReference Include="WebSocketLite.CodeGen" Version="20.2.1" PrivateAssets="all" />
+    <PackageReference Include="WebSocketLite.MemoryPack" Version="20.2.1" />
   </ItemGroup>
 </Project>
 ```
@@ -2033,7 +2095,7 @@ Two differences matter most in the results. A, B and C have two CPU dies, each w
 
 Tables with absolute numbers are from machine A; the cross-machine tables show how the comparison holds on the others. Treat the numbers as relative: compare WebSocketLite with SignalR in the same cell rather than across tables, since repeated runs drift by 10-30% (E, a laptop, drifts most). SignalR runs with its defaults (one invocation at a time per connection; JSON sends `byte[]` as base64). Higher is better unless the column says otherwise.
 
-**Like with like.** Every comparison with SignalR pairs the same work: WebSocketLite plain against SignalR plain, and WebSocketLite with TLS against SignalR with TLS (on a TLS link WebSocketLite skips its own encryption, so both encrypt once, in TLS). WebSocketLite's own encryption (`UseEncryption` without TLS) has no SignalR counterpart: rows and columns marked **WSL only** show what that feature costs against WebSocketLite plain, and no ratio or count against SignalR includes them. Compression is each framework's own (zstd for WebSocketLite, permessage-deflate for SignalR), so compressed cells compare two different codecs on the same payload, not identical work. The raw results are in [WebSocketLite.Benchmark/BenchmarkResults](WebSocketLite.Benchmark/BenchmarkResults), one folder per machine for this run (`*-20261215-*`, next to the folders of earlier runs) plus `cross-5-machines.md`, every cell of this run side by side. Each folder also holds `push-1die` and `push-2dies`, the push suite pinned to 16 logical CPUs on one die and spread over two (section 24.9). The stream blocks are JSON-like text, so zstd has work to do. The in-process numbers (test suite) are from the 16-thread laptop (machine E) in [WebSocketLite.Tests/PerformanceResults](WebSocketLite.Tests/PerformanceResults) (`20261205-025738-*`). [README.html](README.html) has an interactive table of every cell on every machine, and a tooltip on every outlier with the machine, its setup, how it differs from the others and a reading of the cause.
+**Like with like.** Every comparison with SignalR pairs the same work: WebSocketLite plain against SignalR plain, and WebSocketLite with TLS against SignalR with TLS (on a TLS link WebSocketLite skips its own encryption, so both encrypt once, in TLS). WebSocketLite's own encryption (`UseEncryption` without TLS) has no SignalR counterpart: rows and columns marked **WSL only** show what that feature costs against WebSocketLite plain, and no ratio or count against SignalR includes them. Compression is each framework's own (zstd for WebSocketLite, permessage-deflate for SignalR), so compressed cells compare two different codecs on the same payload, not identical work. The raw results are in [WebSocketLite.Benchmark/BenchmarkResults](https://github.com/WebSocketLite/WebSocketLite/tree/main/WebSocketLite.Benchmark/BenchmarkResults), one folder per machine for this run (`*-20261215-*`, next to the folders of earlier runs) plus `cross-5-machines.md`, every cell of this run side by side. Each folder also holds `push-1die` and `push-2dies`, the push suite pinned to 16 logical CPUs on one die and spread over two (section 24.9). The stream blocks are JSON-like text, so zstd has work to do. The in-process numbers (test suite) are from the 16-thread laptop (machine E) in [WebSocketLite.Tests/PerformanceResults](https://github.com/WebSocketLite/WebSocketLite/tree/main/WebSocketLite.Tests/PerformanceResults) (`20261205-025738-*`). [README.html](https://websocketlite.github.io/WebSocketLite/) has an interactive table of every cell on every machine, and a tooltip on every outlier with the machine, its setup, how it differs from the others and a reading of the cause.
 
 **Where WebSocketLite leads.** Every stream cell on every machine: 240 of 240 head-to-head cells (plain, TLS, compressed, TLS and compressed), 1.19-11.3x SignalR MessagePack (24.5). Small calls next to a running stream, where streams get a WebSocket of their own: 4.3-102x SignalR's calls per second with a p99 8-204 times lower, while the stream itself moves 2-7x the bytes (24.5). Calls without compression: 231 of 240 cells (24.3). Push to clients: 163 of 180 plain cells and 164 of 180 TLS cells (24.9).
 
@@ -2053,7 +2115,7 @@ Tables with absolute numbers are from machine A; the cross-machine tables show h
 | `WebSocketLite.Benchmark --suite all` | Every suite, each against its own server process (on 32 or more logical CPUs also the push suite on half of them, one die and then two, about 25 minutes more): about 75 minutes in the runs below, about 2.5 hours with `--long` (2 s + 6 s per cell); `--parts` picks suites, `--cores N` limits both processes to N logical CPUs, `--auth off` or `on` keeps one auth setting | A folder `<machine>-<N>t-<time>` with `machine.json`, `summary.md`, `console.log` and each suite's md + csv |
 | `WebSocketLite.Benchmark report <folder> <folder>...` | Puts complete runs from several machines (or core counts) side by side | `cross-<time>.md` |
 
-To compare machines, `publish.ps1` builds a self-contained zip (no SDK needed on the target) with `run-full.cmd` / `run-full.sh` (it installs a trusted localhost certificate for the TLS cells first when needed) and `compare-runs.cmd`. Details: [WebSocketLite.Benchmark/README.md](WebSocketLite.Benchmark/README.md).
+To compare machines, `publish.ps1` builds a self-contained zip (no SDK needed on the target) with `run-full.cmd` / `run-full.sh` (it installs a trusted localhost certificate for the TLS cells first when needed) and `compare-runs.cmd`. Details: [WebSocketLite.Benchmark/README.md](https://github.com/WebSocketLite/WebSocketLite/blob/main/WebSocketLite.Benchmark/README.md).
 
 ### 24.2 Calls against SignalR (two processes)
 
