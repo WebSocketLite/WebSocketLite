@@ -1,32 +1,44 @@
-WebSocketLite License (evaluation only; every other use requires a separate written license)
+WebSocketLite License
 
 Copyright (c) 2026 Kirill Prokopenko (websocketlite@outlook.com). All rights reserved.
 
 This software, including the WebSocketLite libraries, packages, source generator, tools, examples, documentation and
 any related files (the "Software"), is proprietary and confidential. It is licensed, not sold.
 
-1. Evaluation. Subject to sections 2 to 7, you may install, reference and run the unmodified Software without charge,
-   only to assess whether to obtain a license from the copyright holder, for up to 30 days from first use per person
-   or organization, in development and test environments only. Evaluation does not include production use, serving
-   any customer or end user, or building, publishing or distributing anything that contains or depends on the
-   Software. This evaluation license is personal, non-exclusive, non-transferable and revocable, and it ends
-   automatically when its period ends or its conditions stop being met.
+1. Permitted uses. Subject to the terms of this license, you may install, reference and run the unmodified
+   Software and make the copies necessary for the following uses without charge or prior approval.
 
-2. Every other use requires a written license. Any use beyond section 1 requires a separate written license agreement
-   signed by the copyright holder, and is permitted only to the extent and for the term that agreement states. This
-   applies whether or not the use is commercial, including:
-   a) any production use, and any use by or for a business, client or employer;
-   b) any use in or for a product or service, whether it is sold, offered free of charge or supported by advertising;
-   c) any use in free, open-source, hobby, personal, educational or non-profit projects;
-   d) any use after the evaluation period.
+   a) Personal and educational use. You may use the Software for your own personal projects and for teaching,
+      learning and coursework. These permissions do not cover commercial use or use in an independent open-source
+      project.
 
-   Restrictions. Unless a signed license agreement expressly allows it, you may not:
-   a) use the Software beyond the evaluation of section 1;
+   b) Commercial evaluation. You or your organization may evaluate the Software in development and test
+      environments for 60 days from first use for commercial evaluation. You may build and test prototypes
+      to assess the Software. This permission does not cover production use, serving customers or end users,
+      or distributing the Software or prototypes. The evaluation period applies once per individual or
+      organization. At the end of the period, you must stop commercial evaluation unless you have obtained
+      a separate signed license.
+
+   These permissions are non-exclusive and non-transferable.
+
+2. Uses requiring a separate license. Any use outside section 1 requires a written license signed by the
+   copyright holder before that use begins. The signed license specifies the permitted uses and duration.
+
+   a) Independent open-source projects. Free licenses are available upon request. Email websocketlite@outlook.com
+      to request a license for your project. You must receive a signed license before using the Software in
+      the project, even if the project is personal or educational.
+   b) Commercial use. A commercial license is required for commercial production use, commercial evaluation
+      beyond 60 days and any other commercial use outside section 1(b).
+   c) Redistribution. Redistributing the Software, including as part of an application or library, requires
+      express permission in a signed license, even if you distribute it free of charge.
+
+   Restrictions. Except as expressly permitted by section 1 or a signed license agreement, you may not
+   a) use the Software for any other purpose,
    b) copy, redistribute, republish, mirror, rent, lease, lend or make the Software available to any third party,
-      including as part of another package, library, framework, application or service, or in a public repository;
-   c) modify, translate or create derivative works of the Software;
+      including as part of another package, library, framework, application or service, or in a public repository,
+   c) modify, translate or create derivative works of the Software,
    d) decompile, disassemble or reverse engineer the Software, or attempt to derive its source code, except to the
-      extent applicable law expressly permits this notwithstanding this restriction;
+      extent applicable law expressly permits this notwithstanding this restriction, or
    e) remove, alter or obscure any copyright, license or proprietary notice in the Software.
 
 3. Ownership. The Software and all copies, modifications and intellectual property rights in it remain the exclusive
