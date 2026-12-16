@@ -1,0 +1,77 @@
+@*
+    Copyright (c) 2026 Kirill Prokopenko (websocketlite@outlook.com).
+    Sample code under the MIT License: use, copy and change it freely, in any project.
+    The WebSocketLite packages it uses have their own license. See LICENSE.txt.
+*@
+
+@* The trader's account: who is signed in, the sign-in and the link, and who else is on the floor. A second page, so the
+   chat docked on the right can be seen following the trader (it belongs to the session, not to a page). *@
+@page "/account"
+@implements IDisposable
+@inject TraderSession Session
+@inject IJSRuntime Js
+
+<PageTitle>Account - trading desk</PageTitle>
+
+@if (Session.SignIn is { } signIn && Session.Floor is { } floor)
+{
+    <div class="page">
+        <h2>@signIn.DisplayName</h2>
+        <table class="facts">
+            <tr><th>Account</th><td>@signIn.Account</td></tr>
+            <tr><th>Previous login</th><td>@(signIn.PreviousLoginUtc is { } previous ? previous.ToLocalTime().ToString("g") : "This is your first")</td></tr>
+            <tr><th>Sign-in valid until</th><td>@Tokens.ExpiresUtc(signIn.Token).ToLocalTime().ToString("g") <span class="muted">(a signed token, checked once per channel by the gateway)</span></td></tr>
+            <tr><th>Call sign</th><td><code>@@@signIn.CallSign</code> <span class="muted">(other apps send private messages there, relayed by the gateway)</span></td></tr>
+            <tr><th>Link</th><td>@floor.Status</td></tr>
+            <tr><th>Execution reports</th><td>@(_seen == 0 ? "None shown in this browser yet" : $"Shown in this browser up to #{_seen}")</td></tr>
+        </table>
+
+        <h3>On the floor</h3>
+        <div class="traders">
+            @foreach (string trader in floor.Traders)
+            {
+                <span class="trader @(trader == signIn.Account ? "me" : null)">@trader</span>
+            }
+        </div>
+        <p class="muted">
+            The floor chat on the right comes with you to every page: it lives in the tab's session, with the floor channel,
+            not in a page. Sign-ins and sign-outs of other traders pop up wherever you are; a click on a pop-up opens the chat.
+        </p>
+    </div>
+}
+
+@code {
+    /// <summary>The last report sequence number this browser showed for the account.</summary>
+    private long _seen;
+    /// <summary>The floor this page listens to.</summary>
+    private TraderFloor? _floor;
+
+    /// <summary>Reads what the browser remembers and listens to the floor (the list of traders, the link state).</summary>
+    protected override async Task OnInitializedAsync()
+    {
+        if (!await Session.OpenAsync() || Session.SignIn is not { } signIn || Session.Floor is not { } floor)
+        {
+            return;
+        }
+        _floor = floor;
+        floor.Changed += OnChanged;
+        string? value = await Js.InvokeAsync<string?>("localStorage.getItem", $"wsl-desk:{signIn.Account}:seen");
+        _seen = long.TryParse(value, out long seq) ? seq : 0;
+    }
+
+    /// <summary>Renders again when the floor changed.</summary>
+    private void OnChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>Stops listening to the floor.</summary>
+    public void Dispose()
+    {
+        if (_floor is { } floor)
+        {
+            floor.Changed -= OnChanged;
+            _floor = null;
+        }
+    }
+}

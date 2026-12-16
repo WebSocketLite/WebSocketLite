@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The desk's one configuration file (the launcher reads the ports to wait for). -->
+    <None Include="..\TradingDesk.json" Link="tradingdesk.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Built before the launcher, in the same configuration; it runs them from their own output folders. -->
+    <ProjectReference Include="..\WebSocketLite.Examples.TradingDesk.Hub\WebSocketLite.Examples.TradingDesk.Hub.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\WebSocketLite.Examples.TradingDesk.Db\WebSocketLite.Examples.TradingDesk.Db.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\WebSocketLite.Examples.TradingDesk.Orders\WebSocketLite.Examples.TradingDesk.Orders.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\WebSocketLite.Examples.TradingDesk.MarketData\WebSocketLite.Examples.TradingDesk.MarketData.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\WebSocketLite.Examples.TradingDesk.Desk\WebSocketLite.Examples.TradingDesk.Desk.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\WebSocketLite.Examples.TradingDesk.Gateway\WebSocketLite.Examples.TradingDesk.Gateway.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

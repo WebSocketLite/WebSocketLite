@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- No precompressed copies in builds (publish still makes them). Incremental builds can keep a stale dotnet.js.gz,
+         whose boot list names app files of an earlier build: the page then stops with SRI errors and 404s. -->
+    <DisableBuildCompression>true</DisableBuildCompression>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.16" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WebSocketLite.Examples.TradingDesk.Shared\WebSocketLite.Examples.TradingDesk.Shared.csproj" />
+    <PackageReference Include="WebSocketLite" Version="$(WebSocketLiteVersion)" />
+    <PackageReference Include="WebSocketLite.Blazor" Version="$(WebSocketLiteVersion)" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,174 @@
+@*
+    Copyright (c) 2026 Kirill Prokopenko (websocketlite@outlook.com).
+    Sample code under the MIT License: use, copy and change it freely, in any project.
+    The WebSocketLite packages it uses have their own license. See LICENSE.txt.
+*@
+
+@* The architecture diagram (TradingDesk/architecture.svg, which the gateway serves at /architecture.svg) in a pop-up: the wheel zooms around the
+   pointer, dragging pans, the buttons zoom in steps or fit the window; Esc, the close button or a click outside closes it. *@
+
+@if (Open)
+{
+    <div class="arch-backdrop" @onclick="CloseAsync">
+        <div class="arch" @onclick:stopPropagation="true" @onkeydown="KeyAsync" tabindex="0" @ref="_box">
+            <div class="arch-bar">
+                <b>Architecture</b>
+                <span class="muted">wheel to zoom, drag to pan</span>
+                <button @onclick="() => ZoomCentre(1.25)">+</button>
+                <button @onclick="() => ZoomCentre(0.8)">−</button>
+                <button @onclick="Fit">Fit</button>
+                <span class="muted">@($"{_scale * 100:0}%")</span>
+                <a href="architecture.svg" target="_blank">Open in a tab</a>
+                <button class="arch-close" @onclick="CloseAsync" title="Close (Esc)">✕</button>
+            </div>
+            <div class="arch-view" @onwheel="Wheel" @onwheel:preventDefault="true"
+                 @onpointerdown="Down" @onpointerdown:preventDefault="true" @ondragstart:preventDefault="true" @onpointermove="Move" @onpointerup="Up" @onpointerleave="Up">
+                @* A background, not an img: the browser has nothing to drag or select, so a drag always pans. *@
+                <div class="arch-image" role="img" aria-label="TradingDesk architecture"
+                     style="left: @Px(_x); top: @Px(_y); width: @Percent(_scale); height: @Percent(_scale)"></div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    /// <summary>The zoom limits, relative to the fitted diagram.</summary>
+    private const double MinScale = 0.5, MaxScale = 8;
+
+    /// <summary>Whether the pop-up shows.</summary>
+    [Parameter] public bool Open { get; set; }
+    /// <summary>Called when the pop-up closes.</summary>
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    /// <summary>The pop-up, focused when it opens so Esc reaches it.</summary>
+    private ElementReference _box;
+    /// <summary>The zoom: 1 is the whole diagram fitted into the view (the image box is the view, object-fit: contain).</summary>
+    private double _scale = 1;
+    /// <summary>The diagram's top-left corner in the view, in pixels.</summary>
+    private double _x, _y;
+    /// <summary>The view's size for the zoom buttons (about right; the wheel zooms around the pointer exactly).</summary>
+    private const double ViewWidth = 1240, ViewHeight = 770;
+    /// <summary>The pointer while dragging, else null.</summary>
+    private (double X, double Y)? _drag;
+    /// <summary>Whether the pop-up was open at the last render (to fit and focus on opening).</summary>
+    private bool _wasOpen;
+
+    /// <summary>Fits the diagram when the pop-up opens.</summary>
+    protected override void OnParametersSet()
+    {
+        if (Open && !_wasOpen)
+        {
+            Fit();
+        }
+    }
+
+    /// <summary>Focuses the pop-up when it opens.</summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Open && !_wasOpen)
+        {
+            _wasOpen = true;
+            await _box.FocusAsync();
+        }
+        else if (!Open)
+        {
+            _wasOpen = false;
+        }
+    }
+
+    /// <summary>Whole diagram in view, centred.</summary>
+    private void Fit()
+    {
+        _scale = 1;
+        _x = 0;
+        _y = 0;
+    }
+
+    /// <summary>Zooms by <paramref name="factor"/> keeping the view point (<paramref name="px"/>, <paramref name="py"/>) still.</summary>
+    private void ZoomAt(double px, double py, double factor)
+    {
+        double scale = Math.Clamp(_scale * factor, MinScale, MaxScale);
+        double k = scale / _scale;
+        _x = px - (px - _x) * k;
+        _y = py - (py - _y) * k;
+        _scale = scale;
+    }
+
+    /// <summary>Zooms around the middle of the view.</summary>
+    private void ZoomCentre(double factor)
+    {
+        ZoomAt(ViewWidth / 2, ViewHeight / 2, factor);
+    }
+
+    /// <summary>The wheel zooms around the pointer (the image ignores the pointer, so offsets are the view's).</summary>
+    private void Wheel(WheelEventArgs e)
+    {
+        ZoomAt(e.OffsetX, e.OffsetY, e.DeltaY < 0 ? 1.15 : 1 / 1.15);
+    }
+
+    /// <summary>Starts a drag.</summary>
+    private void Down(PointerEventArgs e)
+    {
+        _drag = (e.ClientX, e.ClientY);
+    }
+
+    /// <summary>Pans while dragging.</summary>
+    private void Move(PointerEventArgs e)
+    {
+        if (_drag is { } from)
+        {
+            _x += e.ClientX - from.X;
+            _y += e.ClientY - from.Y;
+            _drag = (e.ClientX, e.ClientY);
+        }
+    }
+
+    /// <summary>Ends a drag.</summary>
+    private void Up(PointerEventArgs e)
+    {
+        _drag = null;
+    }
+
+    /// <summary>Esc closes, + and - zoom, 0 fits.</summary>
+    private async Task KeyAsync(KeyboardEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case "Escape":
+                await CloseAsync();
+                break;
+            case "+":
+            case "=":
+                ZoomCentre(1.25);
+                break;
+            case "-":
+                ZoomCentre(0.8);
+                break;
+            case "0":
+                Fit();
+                break;
+        }
+    }
+
+    /// <summary>Closes the pop-up.</summary>
+    private Task CloseAsync()
+    {
+        _drag = null;
+        return OnClose.InvokeAsync();
+    }
+
+    /// <summary>
+    /// The diagram's size as a percentage of the view. Sized rather than scaled with a transform: the browser draws the SVG
+    /// again at each size, so text stays sharp at any zoom (a scaled layer is a stretched bitmap).
+    /// </summary>
+    private static string Percent(double scale)
+    {
+        return (scale * 100).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
+    }
+
+    /// <summary>A CSS pixel length.</summary>
+    private static string Px(double value)
+    {
+        return value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "px";
+    }
+}

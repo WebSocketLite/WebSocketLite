@@ -1,0 +1,42 @@
+<Project>
+  <!--
+    Shared by every sample project: MSBuild imports this file before each project file.
+    The samples use the WebSocketLite packages from NuGet.org, at WebSocketLiteVersion.
+  -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <!-- The version of the WebSocketLite packages every sample references. -->
+    <WebSocketLiteVersion>21.1.1</WebSocketLiteVersion>
+  </PropertyGroup>
+
+  <!--
+    Packages from a local folder instead, for a version that is not on NuGet.org yet: set WslLocalPackages to the
+    folder that holds the .nupkg files, as a property (dotnet build -p:WslLocalPackages=C:\path\to\packages), an
+    environment variable, or in local.props next to this file (git-ignored, also read by Visual Studio):
+
+      <Project>
+        <PropertyGroup>
+          <WslLocalPackages>C:\path\to\packages</WslLocalPackages>
+          <WslLocalVersion>21.2.0</WslLocalVersion>
+        </PropertyGroup>
+      </Project>
+
+    WslLocalVersion is optional: without it the version comes from ..\WebSocketLite\ProductVersion.props when that
+    folder is next to this one, else it stays WebSocketLiteVersion. Local builds restore every package into
+    .packages-local\ here, not the machine-wide cache, so a package rebuilt under the same version number is never
+    shadowed by an older copy and never ends up in other solutions: delete .packages-local\ after repacking.
+  -->
+  <Import Project="$(MSBuildThisFileDirectory)local.props" Condition="Exists('$(MSBuildThisFileDirectory)local.props')" />
+
+  <PropertyGroup Condition="'$(WslLocalPackages)' != ''">
+    <WslSourceVersionFile>$(MSBuildThisFileDirectory)..\WebSocketLite\ProductVersion.props</WslSourceVersionFile>
+    <WslLocalVersion Condition="'$(WslLocalVersion)' == '' and Exists('$(WslSourceVersionFile)')">$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(WslSourceVersionFile)')), '&lt;AssemblyVersion&gt;\s*([^&lt;\s]+)').Groups[1].Value)</WslLocalVersion>
+    <WebSocketLiteVersion Condition="'$(WslLocalVersion)' != ''">$(WslLocalVersion)</WebSocketLiteVersion>
+    <RestoreAdditionalProjectSources>$(WslLocalPackages)</RestoreAdditionalProjectSources>
+    <RestorePackagesPath>$(MSBuildThisFileDirectory).packages-local\</RestorePackagesPath>
+    <RestoreConfigFile>$(MSBuildThisFileDirectory)nuget.local.config</RestoreConfigFile>
+  </PropertyGroup>
+</Project>

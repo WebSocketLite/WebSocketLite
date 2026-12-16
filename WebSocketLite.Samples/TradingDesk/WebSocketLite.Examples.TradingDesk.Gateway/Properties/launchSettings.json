@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "WebSocketLite.Examples.TradingDesk.Gateway": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "https://localhost:7443",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}
