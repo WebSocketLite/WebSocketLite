@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WebSocketLite SDK reference</title>
 <meta name="description" content="Every public type and member of WebSocketLite and its packages, and what each is for.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e4eaeb);--mute:light-dark(#596168,#97a4a7);
@@ -15,91 +12,113 @@
 --teal:light-dark(#0b5d63,#62c0c5);--tint:light-dark(#e6f0f0,#13282b)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 a{color:var(--teal);text-underline-offset:2px}
-h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.15;margin:0}
-h1{font-size:clamp(34px,5vw,48px)}
-h2{font-size:clamp(26px,3.4vw,34px);margin:0 0 16px}
-h3{font-size:21px;margin:0 0 6px;font-family:"JetBrains Mono",Consolas,monospace;font-weight:500}
-p{margin:0 0 12px}
-code{font:0.88em/1.5 "JetBrains Mono",Consolas,monospace;overflow-wrap:anywhere}
+h1,h2,h3{font-family:Georgia,"Iowan Old Style",Cambria,"Times New Roman",serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,7vw,64px);letter-spacing:-.01em}
+h2{font-size:clamp(27px,3vw,36px);margin:0 0 18px}
+h3{font-size:21px;margin:0 0 8px;font-family:ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;font-weight:500;line-height:1.3}
+p{margin:0 0 14px}
+code{font:0.88em/1.5 ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;overflow-wrap:anywhere}
 p code,li code,td code{background:var(--code);padding:1px 5px;border-radius:4px}
-.layout{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
-aside{position:sticky;top:0;height:100vh;overflow-y:auto;border-inline-end:1px solid var(--rule);background:var(--panel);padding:18px 14px 40px;scrollbar-width:thin}
-aside .brand{display:block;font:400 22px "Libre Caslon Text",Georgia,serif;color:var(--ink);text-decoration:none;margin:2px 6px 4px}
-aside .ver{color:var(--mute);font-size:13px;margin:0 6px 12px}
-aside input{width:100%;font:14px Inter,sans-serif;padding:8px 10px;border:1px solid var(--rule);border-radius:7px;background:var(--bg);color:var(--ink);margin-bottom:10px}
-aside ul{list-style:none;margin:0;padding:0}
-aside li{margin:0}
-aside a{display:block;color:var(--mute);text-decoration:none;font-size:13.5px;padding:3px 8px;border-radius:5px}
-aside a:hover,aside a:focus-visible,aside a.on{color:var(--ink);background:color-mix(in srgb,var(--teal) 12%,transparent)}
-aside a.ch{color:var(--ink);font-weight:600;font-size:14px;margin-top:8px}
-aside #toc > li > ul{display:none}
-aside #toc > li.open > ul,aside.filtering #toc > li > ul{display:block}
-aside ul ul a{padding-inline-start:18px;font-family:"JetBrains Mono",Consolas,monospace;font-size:12.5px}
-aside .back{margin:4px 0 8px}
-main{padding:36px clamp(16px,4vw,56px) 80px;max-width:1180px}
-header.top{border-bottom:1px solid var(--rule);padding-bottom:22px;margin-bottom:12px}
-header.top .meta{color:var(--mute);font-size:14px;margin-top:8px}
-section{padding:34px 0 10px;border-bottom:1px solid var(--rule)}
-article.type{padding:22px 0 8px;border-top:1px dashed var(--rule)}
+main{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px) 60px}
+header.top{padding:clamp(40px,5vw,66px) 0 28px;border-bottom:1px solid var(--rule)}
+.hero-kicker{display:flex;flex-wrap:wrap;gap:7px 14px;color:var(--mute);font-size:12.5px;letter-spacing:.02em;margin-bottom:13px}
+.hero-kicker span+span::before{content:"·";margin-right:14px;color:var(--mute)}
+.sub{font-size:clamp(19px,2.1vw,25px);font-weight:500;line-height:1.38;max-width:850px;margin:17px 0 0}
+.lede{font-size:clamp(16px,1.7vw,18px);color:var(--mute);max-width:780px;margin:14px 0 22px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:9px;margin:0}
+.action{display:inline-flex;align-items:center;gap:12px;padding:9px 15px;border:1px solid var(--rule);border-radius:7px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600;background:var(--bg)}
+.action.primary{color:var(--bg);background:var(--teal);border-color:var(--teal)}
+.action:hover{box-shadow:0 0 0 2px var(--tint)}
+.action:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+section{padding:clamp(32px,4vw,52px) 0 14px;border-bottom:1px solid var(--rule)}
+section:last-of-type{border-bottom:0}
+article.type{padding:24px 0 10px;border-top:1px dashed var(--rule)}
 article.type:first-of-type{border-top:0}
 .tmeta{color:var(--mute);font-size:13.5px;margin:0 0 8px}
-pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:12px 14px;margin:0 0 12px;overflow-x:auto;font-size:13px;line-height:1.55}
-pre code{white-space:pre;overflow-wrap:normal}
+nav.sec{position:fixed;top:0;bottom:0;left:0;width:280px;overflow-y:auto;scrollbar-width:thin;background:var(--panel);border-inline-end:1px solid var(--rule);z-index:20;padding:17px 12px 30px}
+nav.sec .brand{display:block;font:400 22px Georgia,"Iowan Old Style",Cambria,serif;color:var(--ink);text-decoration:none;padding:0 8px;margin-bottom:2px}
+nav.sec .ver{color:var(--mute);font-size:13px;margin:0 8px 10px}
+nav.sec .sdk{display:block;font-weight:600;color:var(--teal);border:1px solid var(--rule);background:var(--bg);border-radius:7px;padding:8px 10px;margin:0 0 10px;text-decoration:none;font-size:14px}
+nav.sec input{width:100%;font:14px system-ui,"Segoe UI",sans-serif;padding:8px 10px;border:1px solid var(--rule);border-radius:7px;background:var(--bg);color:var(--ink);margin:0 0 4px}
+nav.sec ul{list-style:none;margin:0;padding:0}
+nav.sec li{margin:0}
+nav.sec .grp{margin:14px 0 4px;padding:9px 8px 0;border-top:1px solid var(--rule);font-size:11.5px;font-weight:700;letter-spacing:.075em;text-transform:uppercase;color:var(--teal)}
+nav.sec a{display:block;color:var(--ink);text-decoration:none;font-size:14px;padding:5px 8px;border-radius:6px}
+nav.sec .toc > li > a{font-size:14px;padding:5px 8px 5px 14px;border-inline-start:2px solid var(--rule);border-radius:0 6px 6px 0}
+nav.sec .toc > li > a.on{border-inline-start-color:var(--teal)}
+nav.sec ul ul{display:none;margin:0 0 6px}
+nav.sec .toc > li.open > ul,nav.sec.filtering .toc > li > ul{display:block}
+nav.sec ul ul a{color:var(--mute);font:12.5px ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;padding:4px 8px 4px 30px;border-inline-start:2px solid var(--rule);border-radius:0 6px 6px 0}
+nav.sec a:hover,nav.sec a:focus-visible,nav.sec a.on{color:var(--ink);background:color-mix(in srgb,var(--teal) 12%,transparent)}
+nav.sec a.on{font-weight:600}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:0 0 12px;overflow-x:auto;font-size:13.5px;line-height:1.55;tab-size:4}
+pre code{font-size:inherit;white-space:pre;overflow-wrap:normal}
+pre .ck{color:light-dark(#0000ff,#569cd6)}pre .cx{color:light-dark(#8f08c4,#d8a0df)}pre .ct{color:light-dark(#2b91af,#4ec9b0)}pre .cm{color:light-dark(#74531f,#dcdcaa)}pre .cs{color:light-dark(#a31515,#d69d85)}pre .cc{color:light-dark(#008000,#57a64a)}pre .cd{color:light-dark(#808080,#608b4e)}pre .cn{color:light-dark(#098658,#b5cea8)}pre .cp{color:light-dark(#808080,#9b9b9b)}pre .cj{color:light-dark(#0451a5,#9cdcfe)}pre .ca{color:light-dark(#e50000,#9cdcfe)}pre .cg{color:light-dark(#800000,#569cd6)}
 pre.decl{border-inline-start:3px solid var(--teal)}
-.codebox{position:relative;margin:12px 0 18px}
+.codebox{position:relative;margin:14px 0 20px}
+.codebox pre{margin:0;padding-top:36px}
 .lang{position:absolute;top:8px;right:76px;font-size:12px;color:var(--mute)}
-.copy{position:absolute;top:6px;right:8px;font:500 12.5px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:3px 10px;cursor:pointer}
-.codebox pre{padding-top:36px}
-table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 18px}
-th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--rule);vertical-align:top}
-th{font-weight:600;font-size:13px;color:var(--mute)}
+.copy{position:absolute;top:6px;right:8px;font:500 12.5px system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:4px 10px;min-height:28px;cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:12px 0 22px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:13.5px;color:var(--mute)}
 table.members td:first-child{width:42%}
 table.members td:first-child code{background:none;padding:0;font-size:12.5px}
 .scroll{overflow-x:auto}
 .menu{display:none}
-@media(max-width:900px){
- .layout{display:block}
- aside{position:fixed;inset:0 auto 0 0;width:min(86vw,320px);z-index:10;transform:translateX(-100%);transition:transform .2s}
- aside.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}
- .menu{display:inline-block;position:sticky;top:8px;z-index:9;font:500 14px Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:7px;padding:7px 12px;margin:8px 0 0 12px;cursor:pointer}
- main{padding-top:12px}
- table.members td:first-child{width:auto}
-}
-@media(prefers-reduced-motion:reduce){aside{transition:none}}
+@media(min-width:1100px){body{padding-inline-start:280px}}
+@media(max-width:1099px){nav.sec{transform:translateX(-100%);transition:transform .2s;width:min(86vw,320px)}nav.sec.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}.menu{display:inline-block;position:fixed;top:10px;left:10px;z-index:19;font:500 14px system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:7px;padding:7px 12px;cursor:pointer}header.top{padding-top:56px}table.members td:first-child{width:auto}}
+@media(max-width:600px){table{font-size:13px}pre{font-size:12.5px;padding:14px}.codebox pre{padding-top:36px}}
+@media(prefers-reduced-motion:reduce){nav.sec{transition:none}}
 </style>
 </head>
 <body>
 <button class="menu" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
-<div class="layout">
-<aside id="nav" aria-label="Reference">
+<nav class="sec" id="nav" aria-label="Reference">
 <a class="brand" href="#top">WebSocketLite SDK</a>
-<p class="ver">Version 20.2.1 · <a href="README.html" style="display:inline;padding:0">README</a></p>
+<p class="ver">Version 21.1.1 · .NET 10 / 11</p>
+<a class="sdk" href="README.html">README: concepts and guide</a>
 <input id="filter" type="search" placeholder="Filter types" aria-label="Filter types">
-<ul id="toc">
+<p class="grp">Getting started</p>
+<ul class="toc">
 <li><a class="ch" href="#packages">Packages</a></li>
 <li><a class="ch" href="#services">Defining services</a><ul><li><a href="#t-rpcserviceattribute">RpcServiceAttribute</a></li><li><a href="#t-rpcmethodattribute">RpcMethodAttribute</a></li><li><a href="#t-rpcmethodflags">RpcMethodFlags</a></li><li><a href="#t-rpcgenerationmode">RpcGenerationMode</a></li><li><a href="#t-rpcinherit">RpcInherit</a></li><li><a href="#t-rpcincludeattribute">RpcIncludeAttribute</a></li><li><a href="#t-rpcexcludeattribute">RpcExcludeAttribute</a></li><li><a href="#t-stringformatterattribute">StringFormatterAttribute</a></li><li><a href="#t-istringformatter">IStringFormatter</a></li><li><a href="#t-stringformattern0attribute">StringFormatterN0Attribute</a></li><li><a href="#t-stringformattern2attribute">StringFormatterN2Attribute</a></li><li><a href="#t-stringformattern4attribute">StringFormatterN4Attribute</a></li><li><a href="#t-stringformatterpricen2attribute">StringFormatterPriceN2Attribute</a></li><li><a href="#t-stringformatterpricen4attribute">StringFormatterPriceN4Attribute</a></li><li><a href="#t-stringformatterdateattribute">StringFormatterDateAttribute</a></li><li><a href="#t-stringformatterdatetimef0attribute">StringFormatterDateTimeF0Attribute</a></li><li><a href="#t-stringformatterdatetimef2attribute">StringFormatterDateTimeF2Attribute</a></li><li><a href="#t-stringformatterdatetimef3attribute">StringFormatterDateTimeF3Attribute</a></li><li><a href="#t-stringformattertimef0attribute">StringFormatterTimeF0Attribute</a></li><li><a href="#t-stringformattertimef2attribute">StringFormatterTimeF2Attribute</a></li><li><a href="#t-stringformattertimef3attribute">StringFormatterTimeF3Attribute</a></li><li><a href="#t-stringformatterbytescountattribute">StringFormatterBytesCountAttribute</a></li><li><a href="#t-stringformatteritemscountattribute">StringFormatterItemsCountAttribute</a></li><li><a href="#t-stringformatteritemslistattribute">StringFormatterItemsListAttribute</a></li><li><a href="#t-stringformattertextattribute">StringFormatterTextAttribute</a></li></ul></li>
 <li><a class="ch" href="#generated">Generated code</a></li>
+</ul>
+<p class="grp">Hosting and connecting</p>
+<ul class="toc">
 <li><a class="ch" href="#hosting">Hosting a server</a><ul><li><a href="#t-rpcserver">RpcServer</a></li><li><a href="#t-rpcserverhost">RpcServerHost</a></li><li><a href="#t-rpcconnection">RpcConnection</a></li><li><a href="#t-rpclistener">RpcListener</a></li><li><a href="#t-ihttprequestprocessor">IHttpRequestProcessor</a></li></ul></li>
 <li><a class="ch" href="#clients">Connecting a client</a><ul><li><a href="#t-rpcclient">RpcClient</a></li><li><a href="#t-rpcclientfactory">RpcClientFactory</a></li><li><a href="#t-rpcclientoptionsrequesteddelegate">RpcClientOptionsRequestedDelegate</a></li><li><a href="#t-connectionmode">ConnectionMode</a></li><li><a href="#t-connectionstate">ConnectionState</a></li><li><a href="#t-connectionerror">ConnectionError</a></li><li><a href="#t-disconnectreason">DisconnectReason</a></li><li><a href="#t-rpcconnectionrejectedexception">RpcConnectionRejectedException</a></li></ul></li>
 <li><a class="ch" href="#peers">Peers, channels and calls</a><ul><li><a href="#t-rpcpeer">RpcPeer</a></li><li><a href="#t-irpcendpoint">IRpcEndpoint</a></li><li><a href="#t-rpcchannel">RpcChannel</a></li><li><a href="#t-irpcproxy">IRpcProxy</a></li><li><a href="#t-loopbackdetection">LoopbackDetection</a></li><li><a href="#t-irpcrequesthandler">IRpcRequestHandler</a></li><li><a href="#t-rpcrequestcontext">RpcRequestContext</a></li><li><a href="#t-rpcrequesteventargs">RpcRequestEventArgs</a></li><li><a href="#t-rpcresponseexception">RpcResponseException</a></li><li><a href="#t-rpcfailedresponse">RpcFailedResponse</a></li><li><a href="#t-rpcresponseerrorcode">RpcResponseErrorCode</a></li><li><a href="#t-irpcrequest">IRpcRequest</a></li><li><a href="#t-irpcresponse">IRpcResponse</a></li><li><a href="#t-rpctargetlostexception">RpcTargetLostException</a></li><li><a href="#t-rpcrouterequest">RpcRouteRequest</a></li></ul></li>
 <li><a class="ch" href="#config">Configuration and dependency injection</a><ul><li><a href="#t-rpcoptions">RpcOptions</a></li><li><a href="#t-rpcconnectionoptions">RpcConnectionOptions</a></li><li><a href="#t-rpcaddress">RpcAddress</a></li><li><a href="#t-rpccompressionlevel">RpcCompressionLevel</a></li><li><a href="#t-rpcconfiguration">RpcConfiguration</a></li><li><a href="#t-rpcconfigurationsource">RpcConfigurationSource</a></li><li><a href="#t-rpccomposition">RpcComposition</a></li><li><a href="#t-rpcstorage">RpcStorage</a></li><li><a href="#t-rpcstorageoptions">RpcStorageOptions</a></li><li><a href="#t-rpcstoragecleanup">RpcStorageCleanup</a></li></ul></li>
 <li><a class="ch" href="#contracts">Contracts</a><ul><li><a href="#t-rpccontracts">RpcContracts</a></li><li><a href="#t-rpccontractassembly">RpcContractAssembly</a></li><li><a href="#t-rpccontractidsattribute">RpcContractIdsAttribute</a></li></ul></li>
+</ul>
+<p class="grp">Messages and data</p>
+<ul class="toc">
 <li><a class="ch" href="#serializers">Serializers</a><ul><li><a href="#t-rpcserializer">RpcSerializer</a></li><li><a href="#t-rpccodec">RpcCodec</a></li><li><a href="#t-rpccodec">RpcCodec&lt;T&gt;</a></li><li><a href="#t-rpcserializers">RpcSerializers</a></li><li><a href="#t-rpcserializerproviderattribute">RpcSerializerProviderAttribute</a></li><li><a href="#t-rpcmemorypackserializer">RpcMemoryPackSerializer</a></li><li><a href="#t-rpcmessagepackserializer">RpcMessagePackSerializer</a></li><li><a href="#t-irpccontractvisitor">IRpcContractVisitor</a></li></ul></li>
 <li><a class="ch" href="#security">Encryption and compression</a><ul><li><a href="#t-rpcproviders">RpcProviders</a></li><li><a href="#t-irpcencryption">IRpcEncryption</a></li><li><a href="#t-irpccompression">IRpcCompression</a></li><li><a href="#t-irpcproviderpackage">IRpcProviderPackage</a></li><li><a href="#t-rpcproviderpackageattribute">RpcProviderPackageAttribute</a></li></ul></li>
 <li><a class="ch" href="#streams">Streams</a><ul><li><a href="#t-rpcstreamreader">RpcStreamReader&lt;T&gt;</a></li><li><a href="#t-rpcstreamstate">RpcStreamState</a></li><li><a href="#t-rpcstreamsession">RpcStreamSession</a></li><li><a href="#t-rpcstreamresume">RpcStreamResume</a></li><li><a href="#t-irpcstreamsessionstore">IRpcStreamSessionStore</a></li><li><a href="#t-irpcstreamsessionrecord">IRpcStreamSessionRecord</a></li><li><a href="#t-rpcfilestreamsessionstore">RpcFileStreamSessionStore</a></li><li><a href="#t-rpcmemorystreamsessionstore">RpcMemoryStreamSessionStore</a></li><li><a href="#t-irpcstreamjournal">IRpcStreamJournal</a></li><li><a href="#t-rpcmemorystreamjournal">RpcMemoryStreamJournal</a></li><li><a href="#t-rpcstreams">RpcStreams</a></li><li><a href="#t-irpcstreamresult">IRpcStreamResult&lt;T&gt;</a></li><li><a href="#t-irpcstreamrequest">IRpcStreamRequest</a></li><li><a href="#t-rpcstreamcontext">RpcStreamContext</a></li></ul></li>
 <li><a class="ch" href="#groups">Groups</a><ul><li><a href="#t-rpcgroups">RpcGroups</a></li><li><a href="#t-rpcgroup">RpcGroup</a></li><li><a href="#t-rpcgrouptarget">RpcGroupTarget</a></li><li><a href="#t-rpcgroupkind">RpcGroupKind</a></li><li><a href="#t-rpcgroupscope">RpcGroupScope</a></li><li><a href="#t-rpcgroupmember">RpcGroupMember</a></li><li><a href="#t-rpcgroupreply">RpcGroupReply&lt;T&gt;</a></li><li><a href="#t-rpcnone">RpcNone</a></li><li><a href="#t-rpclocalgroups">RpcLocalGroups</a></li><li><a href="#t-rpcmeshgroups">RpcMeshGroups</a></li></ul></li>
+<li><a class="ch" href="#queues">Durable queues</a><ul><li><a href="#t-rpcqueue">RpcQueue&lt;T&gt;</a></li><li><a href="#t-rpcqueuedelivery">RpcQueueDelivery&lt;T&gt;</a></li><li><a href="#t-rpcqueues">RpcQueues</a></li><li><a href="#t-rpcqueueoptions">RpcQueueOptions</a></li><li><a href="#t-rpcqueuesoptions">RpcQueuesOptions</a></li><li><a href="#t-rpcqueuedurability">RpcQueueDurability</a></li><li><a href="#t-rpcqueueoverflow">RpcQueueOverflow</a></li><li><a href="#t-rpcqueuedeadletterreason">RpcQueueDeadLetterReason</a></li><li><a href="#t-rpcqueueinfo">RpcQueueInfo</a></li><li><a href="#t-rpcqueuefullexception">RpcQueueFullException</a></li></ul></li>
 <li><a class="ch" href="#blobs">Large payloads and HTTP transfers</a><ul><li><a href="#t-irpcblob">IRpcBlob</a></li><li><a href="#t-rpcblobs">RpcBlobs</a></li><li><a href="#t-rpcblobticket">RpcBlobTicket</a></li><li><a href="#t-rpcuploadhandler">RpcUploadHandler</a></li><li><a href="#t-rpcdownloadhandler">RpcDownloadHandler</a></li><li><a href="#t-rpcblobexception">RpcBlobException</a></li><li><a href="#t-rpcblobendpoints">RpcBlobEndpoints</a></li></ul></li>
+</ul>
+<p class="grp">Platforms and networks</p>
+<ul class="toc">
 <li><a class="ch" href="#blazor">Blazor WebAssembly</a><ul><li><a href="#t-websocketliteblazorextensions">WebSocketLiteBlazorExtensions</a></li><li><a href="#t-browserfiles">BrowserFiles</a></li><li><a href="#t-browserfileinfo">BrowserFileInfo</a></li></ul></li>
 <li><a class="ch" href="#mesh">Mesh</a><ul><li><a href="#t-rpcmesh">RpcMesh</a></li><li><a href="#t-rpcmeshoptions">RpcMeshOptions</a></li><li><a href="#t-rpcmeshagent">RpcMeshAgent</a></li><li><a href="#t-rpcagent">RpcAgent</a></li><li><a href="#t-rpcmeshnetwork">RpcMeshNetwork</a></li><li><a href="#t-rpcagentping">RpcAgentPing</a></li><li><a href="#t-rpcmeshpath">RpcMeshPath</a></li><li><a href="#t-rpcmeshexception">RpcMeshException</a></li><li><a href="#t-rpcnetworkkeys">RpcNetworkKeys</a></li><li><a href="#t-rpcnetworkkeypair">RpcNetworkKeyPair</a></li><li><a href="#t-rpcmembershipcertificate">RpcMembershipCertificate</a></li></ul></li>
 <li><a class="ch" href="#infrastructure">Infrastructure</a><ul><li><a href="#t-channelfactoryregistry">ChannelFactoryRegistry</a></li></ul></li>
 </ul>
-</aside>
+</nav>
 <main id="top">
 <header class="top">
+<div class="hero-kicker"><span>.NET 10 / 11</span><span>Version 21.1.1</span><span>135 public types</span><span>719 members</span></div>
 <h1>SDK reference</h1>
-<p class="meta">Version 20.2.1 · 125 public types · 659 members · generated from the source</p>
+<p class="sub">Every public type and member of WebSocketLite and its packages, and what each is for.</p>
+<p class="lede">Generated from the source and its documentation comments. Filter the menu by type name.</p>
+<div class="hero-actions"><a class="action primary" href="README.html">README <span aria-hidden="true">&rarr;</span></a><a class="action" href="README.html#quick-start">Quick start</a><a class="action" href="https://github.com/WebSocketLite/WebSocketLite">GitHub</a></div>
 </header>
 <p>This reference lists every public type of WebSocketLite and its packages, grouped by what you use it for, with every public member and what it is for. The README explains the concepts and the wire in depth; this page is where you look up a type or a method.</p>
 <p>Most apps touch a small part of it: they mark interfaces with <code>[RpcService]</code>, host the generated <code>XxxBase</code> classes on an <code>RpcServerHost</code> or an <code>RpcClient</code>, call through the generated <code>XxxProxy</code>, and configure everything from the <code>Rpc</code> configuration section. The chapters are in that order. The library's own plumbing is internal and not listed; &quot;Infrastructure&quot; at the end explains what is left.</p>
@@ -143,6 +162,7 @@ public interface IChat
 <tr><td><code>RpcGenerationMode GenerationMode</code></td><td>Which methods are part of the service: all (default) or only those marked <code>[RpcMethod]</code>.</td></tr>
 <tr><td><code>RpcInherit Inherited</code></td><td>Whether the members of the interface's base interfaces are part of the service (default <code>RpcInherit.None</code>: only its own methods). <code>RpcIncludeAttribute</code> and <code>RpcExcludeAttribute</code> pick bases or members; an exclude always wins.</td></tr>
 <tr><td><code>bool Groups</code></td><td>Generates group sends: <code>XxxBase.Groups</code> (<code>RpcGroups</code>), an overload <code>MOneWay(RpcGroupTarget,...)</code> on <code>XxxBase</code> for every one-way method (no result, no stream, not Blob), the <code>IXxxBroadcast</code> interface and <code>XxxGroupTarget</code>, and a group call <code>MAsync(RpcGroupTarget,...)</code> returning one <code>RpcGroupReply</code> per member for every method without a stream or Blob payload. A method opts out with <code>[RpcMethod(Group = false)]</code>.</td></tr>
+<tr><td><code>Microsoft.Extensions.Logging.LogLevel LogLevel</code></td><td>The level at which the debug log of the transport writes this service's requests and responses, sent and received (default <code>LogLevel.Debug</code>). A method's <code>RpcMethodAttribute.LogLevel</code> replaces it. The generator writes the level into the request and response types, so choosing it costs nothing at run time.</td></tr>
 <tr><td><code>RpcServiceAttribute()</code></td><td>A service with every method and the link's settings.</td></tr>
 <tr><td><code>RpcServiceAttribute(RpcMethodFlags flags)</code></td><td>A service whose methods default to <code>flags</code>.</td></tr>
 <tr><td><code>RpcServiceAttribute(RpcGenerationMode generationMode)</code></td><td>A service with the given method selection.</td></tr>
@@ -158,6 +178,7 @@ public interface IChat
 <tr><td><code>RpcMethodFlags Flags</code></td><td>The method's compression, encryption and Blob flags.</td></tr>
 <tr><td><code>bool Ignore</code></td><td>If true, this method is excluded from code generation.</td></tr>
 <tr><td><code>bool Group</code></td><td>False: no group send or group call for this method on a service with <code>RpcServiceAttribute.Groups</code> (default true; streams and Blob methods never get them, methods with a result get only the group call).</td></tr>
+<tr><td><code>Microsoft.Extensions.Logging.LogLevel LogLevel</code></td><td>The level at which the transport logs this method's requests and responses, sent and received, e.g. <code>[RpcMethod(LogLevel = LogLevel.Information)]</code> to see them in a production log, or <code>LogLevel.Trace</code> for a chatty method. Default: the service's <code>RpcServiceAttribute.LogLevel</code>, else <code>LogLevel.Debug</code>. The generator writes the level into the request and response types as a constant; nothing is looked up per message.</td></tr>
 <tr><td><code>RpcMethodAttribute()</code></td><td>Includes the method (needed with <code>RpcGenerationMode.MarkedMethods</code>) without overrides.</td></tr>
 <tr><td><code>RpcMethodAttribute(RpcMethodFlags flags)</code></td><td>Includes the method with <code>flags</code>.</td></tr>
 <tr><td><code>RpcMethodAttribute(bool ignore)</code></td><td><code>[RpcMethod(ignore: true)]</code> leaves the method out of the service.</td></tr>
@@ -451,6 +472,7 @@ await host.StartAsync();</code></pre></div>
 <tr><td><code>IRpcRequestHandler[] Services</code></td><td>The services this server hosts, one handler per service (the generated <code>XxxBase</code> classes the handlers factory returned).</td></tr>
 <tr><td><code>RpcOptions Options</code></td><td>The options the server was created with.</td></tr>
 <tr><td><code>WebSocketLite.Blobs.RpcBlobs Blobs</code></td><td>HTTP transfers: large files uploaded or downloaded over plain HTTP(S) with a ticket a service method hands out (see <code>RpcBlobs</code>).</td></tr>
+<tr><td><code>WebSocketLite.Queues.RpcQueues Queues</code></td><td>The durable queues this server hosts (see <code>Queues.RpcQueues</code>): declared from <code>RpcOptions.Queues</code> or with <code>RpcQueues.Declare</code>; peers reach them with <code>RpcPeer.GetQueueAsync</code>.</td></tr>
 <tr><td><code>WebSocketLite.Mesh.RpcMesh? Mesh</code></td><td>The mesh layer (networks, roles, call signs; see <code>RpcMesh</code>) when <code>RpcOptions.Mesh</code> gives this server a call sign; null otherwise. Every link of this server, accepted or dialed, takes part.</td></tr>
 <tr><td><code>event Action&lt;RpcConnection&gt;? ClientConnected</code></td><td>Raised when a peer that dialed in has a usable link (handshake accepted).</td></tr>
 <tr><td><code>event Action&lt;RpcConnection, DisconnectReason&gt;? ClientDisconnected</code></td><td>Raised once when a dialed-in peer's link ends, with the reason.</td></tr>
@@ -652,6 +674,7 @@ RoomInfo[] rooms = await chat.ListRoomsAsync();</code></pre></div>
 <tr><td><code>bool HasHttpChannel</code></td><td>True when large Blob payloads of this link travel over the HTTP side channel (client: its probe succeeded; host: the client said so). See <code>RpcOptions.BlobPort</code>.</td></tr>
 <tr><td><code>Task&lt;T&gt; GetProxyAsync&lt;T&gt;(byte[]? authToken = null, LoopbackDetection loopback = LoopbackDetection.Auto) where T : RpcChannel, new()</code></td><td>Opens a new channel and returns a proxy that calls the remote side's implementation of the service. Each call opens a separate channel; dispose the proxy to release it. <code>loopback</code>: on a loopback link (a peer in this process), <code>LoopbackDetection.Auto</code> passes requests and responses by reference; <code>LoopbackDetection.Disabled</code> forces RPC: they are serialized as on a socket, in the same order. No effect on a socket link.</td></tr>
 <tr><td><code>Task&lt;T&gt; GetProxyAsync&lt;T&gt;(string route, byte[]? authToken = null, LoopbackDetection loopback = LoopbackDetection.Auto) where T : RpcChannel, new()</code></td><td>Opens a channel through a forwarding node (a proxy server) to the peer behind it that <code>route</code> names, and returns a proxy that calls that peer as if it were connected directly. The node relays the channel's frames without deserializing them. The proxy survives disconnects at every level: if the target goes away, calls in flight fail at once, <code>RpcChannel.TargetLost</code> fires and the channel keeps trying to rebind the route every reconnect interval (raising <code>RpcChannel.TargetRestored</code>); if this connection drops, the channel is rebound on reconnect. List the routes with <code>GetRoutesAsync</code>.</td></tr>
+<tr><td><code>Task&lt;WebSocketLite.Queues.RpcQueue&lt;T&gt;&gt; GetQueueAsync&lt;T&gt;(string name, string? route = null, byte[]? authToken = null)</code></td><td>Opens durable queue <code>name</code> on this peer (a server that declared it, see <code>RpcServer.Queues</code>), or with <code>route</code> on the agent or peer behind this one that the route names (a mesh <code>&quot;@callsign&quot;</code>, or a forwarding node's route), and returns a handle to publish and consume messages of type <code>T</code> (written with the link's serializer). The handle has a channel of its own, restored with the link; dispose it to close it. Fails with <code>RpcResponseException</code> (<code>RpcResponseErrorCode.QueueNotFound</code>) when the queue is not declared.</td></tr>
 <tr><td><code>Task&lt;string[]&gt; GetRoutesAsync&lt;T&gt;() where T : RpcChannel</code></td><td>Asks the remote node for the routes it forwards to that serve <code>T</code>. By default these are the names of the connected peers hosting the service; the node can change that (<code>RpcServer.RoutesProvider</code>).</td></tr>
 <tr><td><code>Task&lt;string[]&gt; GetRoutesAsync()</code></td><td>Asks the remote node for every route it forwards to, whatever service they host.</td></tr>
 <tr><td><code>ValueTask&lt;T&gt; GetSharedProxyAsync&lt;T&gt;(LoopbackDetection loopback = LoopbackDetection.Auto) where T : RpcChannel, new()</code></td><td>Returns this peer's shared proxy of type <code>T</code>, opening it on first use. Later calls return the same instance with no lookup cost beyond an array read. There is one shared proxy per <code>loopback</code> value: <code>LoopbackDetection.Auto</code> passes requests and responses by reference when the peer is in this process; <code>LoopbackDetection.Disabled</code> forces RPC (serialized, as on a socket) for that proxy's channel.</td></tr>
@@ -793,6 +816,8 @@ RoomInfo[] rooms = await chat.ListRoomsAsync();</code></pre></div>
 <tr><td><code>LinkLost = 5</code></td><td>A stream ended because its link (or, through a forwarding node, the link to its target) ended and it could not continue on the next one (see <code>RpcConnectionOptions.StreamResume</code>).</td></tr>
 <tr><td><code>Cancelled = 6</code></td><td>The producer of a stream was cancelled by its caller; reading the stream throws <code>OperationCanceledException</code>.</td></tr>
 <tr><td><code>SessionBusy = 7</code></td><td>A named stream session (<code>RpcStreamSession</code>) was opened while its producer still runs on another link (the server has not seen the old link end yet). Open it again shortly.</td></tr>
+<tr><td><code>QueueFull = 8</code></td><td>A queue publish was refused: the queue is full and rejects publishes (<code>Queues.RpcQueueFullException</code>).</td></tr>
+<tr><td><code>QueueNotFound = 9</code></td><td>The queue is not declared on the host (or the host has no queues), or the channel is not bound to one.</td></tr>
 </tbody></table></div>
 </article>
 <article class="type" id="t-irpcrequest">
@@ -802,6 +827,7 @@ RoomInfo[] rooms = await chat.ListRoomsAsync();</code></pre></div>
 <p>A request message: every generated <code>XxxRequest</code> and every core request implements it.</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
 <tr><td><code>RpcMethodFlags MethodFlags</code></td><td>The method's effective flags where the receiver must enforce them. The generator overrides this only for methods that require encryption: the receiving side then refuses the request if it arrived unencrypted. Not serialized.</td></tr>
+<tr><td><code>Microsoft.Extensions.Logging.LogLevel LogLevel</code></td><td>The level at which the transport logs this request when it sends or receives it: the method's <code>RpcMethodAttribute.LogLevel</code> (the generator overrides this only when it is not Debug). Not serialized.</td></tr>
 </tbody></table></div>
 </article>
 <article class="type" id="t-irpcresponse">
@@ -809,6 +835,9 @@ RoomInfo[] rooms = await chat.ListRoomsAsync();</code></pre></div>
 <p class="tmeta">interface in <code>WebSocketLite.Shared</code> · package WebSocketLite</p>
 <pre class="decl"><code>public partial interface IRpcResponse</code></pre>
 <p>A response message: every generated <code>XxxResponse</code>, <code>RpcFailedResponse</code> and every core response implements it.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>Microsoft.Extensions.Logging.LogLevel LogLevel</code></td><td>The level at which the transport logs this response when it sends or receives it: the method's <code>RpcMethodAttribute.LogLevel</code> (the generator overrides this only when it is not Debug). Not serialized.</td></tr>
+</tbody></table></div>
 </article>
 <article class="type" id="t-rpctargetlostexception">
 <h3>RpcTargetLostException</h3>
@@ -869,6 +898,7 @@ RoomInfo[] rooms = await chat.ListRoomsAsync();</code></pre></div>
 <tr><td><code>bool StreamLink</code></td><td>Gives streams a WebSocket of their own next to the link (default on). A client whose server hosts streaming services (or that hosts some itself) opens it right after the handshake, on <code>StreamPort</code> or the link's port; it joins the link with a one-time token and a proof of the link key, so there is no second handshake, login or key exchange. Stream items, credits and the calls that carry stream parameters go there, so a busy stream never queues ahead of the link's other calls (in WebSocketLite's queues, the socket buffers or a TCP retransmit). Not used on loopback, Unix socket or forwarded channels. Set false on either side to keep streams on the link.</td></tr>
 <tr><td><code>int StreamPort</code></td><td>Port that also accepts stream links (see <code>StreamLink</code>), with the same TLS setting, or 0 (default) for the listen port. <code>RpcServerHost</code> listens on it too; under ASP.NET, listen on it yourself. The handshake carries it, so clients find it without configuration.</td></tr>
 <tr><td><code>WebSocketLite.Mesh.RpcMeshOptions? Mesh</code></td><td>This endpoint's identity in the mesh: call sign, roles, networks with their membership certificates, network keys (see <code>RpcMesh</code>). Null (default), or no CallSign: no mesh. From configuration: the endpoint's <code>&quot;Mesh&quot;</code> section (keys usually under <code>Defaults:Mesh:Keys</code>).</td></tr>
+<tr><td><code>WebSocketLite.Queues.RpcQueuesOptions? Queues</code></td><td></td></tr>
 <tr><td><code>RpcOptions Clone()</code></td><td>A deep copy (addresses, connection options and mesh options included), so one template can configure several endpoints.</td></tr>
 </tbody></table></div>
 </article>
@@ -1587,6 +1617,138 @@ PostOneWay(room.Except(sender), roomId, text);</code></pre></div>
 </tbody></table></div>
 </article>
 </section>
+<section id="queues">
+<h2>Durable queues</h2>
+<p>A server hosts named queues (the <code>Queues</code> endpoint key, or <code>server.Queues.Declare</code>). Any peer opens one with <code>GetQueueAsync&lt;T&gt;(name)</code>, the server with <code>server.Queues.Get&lt;T&gt;(name)</code>, and gets an <code>RpcQueue&lt;T&gt;</code>: <code>PublishAsync</code> completes when the queue stored the message at its durability, <code>Consume</code> and <code>ConsumeAsync</code> take deliveries that are acknowledged, nacked (retried) or rejected (dead-lettered). Delivery is at least once; messages are journaled on disk unless the queue's durability is <code>None</code>.</p>
+<article class="type" id="t-rpcqueue">
+<h3>RpcQueue&lt;T&gt;</h3>
+<p class="tmeta">class in <code>WebSocketLite.Queues</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcQueue&lt;T&gt; : IAsyncDisposable</code></pre>
+<p>A handle to a durable queue on a server (<code>RpcPeer.GetQueueAsync</code>, or <code>RpcQueues.Get</code> in the server's own process). Publish with <code>PublishAsync</code>; consume with <code>Consume</code> (settle each delivery yourself) or <code>ConsumeAsync</code> (ack on return, nack on exception). Each message goes to one consumer; a message is removed only when acknowledged, and one a consumer did not acknowledge (it disconnected, crashed or nacked) is delivered again. Publishes are batched: those made while earlier ones wait for their confirm go together in the next batch, so many small publishes cost one frame and one journal write per batch. Over a client link, a batch whose confirm was lost with the link is sent again after the reconnect and stored once. Thread-safe for publishing; consume from one place at a time.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>string Name</code></td><td>The queue's name.</td></tr>
+<tr><td><code>int MaxInFlight</code></td><td>Batches waiting for their confirm at most; more publishes collect in the next batch meanwhile. Default 8.</td></tr>
+<tr><td><code>ValueTask PublishAsync(T message, TimeSpan ttl = default, TimeSpan delay = default)</code></td><td>Publishes <code>message</code>. Completes when the queue stored it at its durability (the publisher confirm; with Flush, also when it was consumed and acknowledged before the flush, as it then needs no fsync); not awaiting it is fire-and-forget (the message still goes, in order, in the next batch). <code>ttl</code>: dead-lettered (Expired) if not delivered within it (else the queue's MessageTtl); <code>delay</code>: not delivered before it. Fails with <code>RpcQueueFullException</code> when the queue is full and rejects.</td></tr>
+<tr><td><code>ValueTask FlushAsync()</code></td><td>Completes when every message published before the call is stored (or failed).</td></tr>
+<tr><td><code>IAsyncEnumerable&lt;RpcQueueDelivery&lt;T&gt;&gt; Consume(int prefetch = 64, CancellationToken cancellationToken = default)</code></td><td>Consumes the queue: yields each delivery as it arrives, with at most <code>prefetch</code> unsettled at a time (handed out, or waiting here). Settle each one with <code>RpcQueueDelivery.Ack</code>, <code>RpcQueueDelivery.Nack</code> or <code>RpcQueueDelivery.Reject</code>. Ends when <code>cancellationToken</code> is cancelled or the loop is left; deliveries received and not yet handed out then go back to the queue at once. One consumer per handle at a time.</td></tr>
+<tr><td><code>Task ConsumeAsync(Func&lt;RpcQueueDelivery&lt;T&gt;, CancellationToken, ValueTask&gt; handler, int prefetch = 64, int concurrency = 1, CancellationToken cancellationToken = default)</code></td><td>Consumes the queue with <code>handler</code> until <code>cancellationToken</code> is cancelled: a delivery is acknowledged when the handler returns and nacked (delivered again, after the queue's RetryDelay; dead-lettered after MaxAttempts) when it throws. Up to <code>concurrency</code> handlers run at once (1: one at a time, in order).</td></tr>
+<tr><td><code>Task&lt;RpcQueueInfo&gt; GetInfoAsync()</code></td><td>The queue's counters.</td></tr>
+<tr><td><code>ValueTask DisposeAsync()</code></td><td>Waits for unconfirmed publishes (briefly), then closes the handle: the consumer stops, the channel is released.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcqueuedelivery">
+<h3>RpcQueueDelivery&lt;T&gt;</h3>
+<p class="tmeta">struct in <code>WebSocketLite.Queues</code> · package WebSocketLite</p>
+<pre class="decl"><code>public readonly struct RpcQueueDelivery&lt;T&gt;</code></pre>
+<p>One delivery of a queue message (<code>RpcQueue.Consume</code>). Settle it once: <code>Ack</code> when handled, <code>Nack</code> to have it delivered again, <code>Reject</code> to dead-letter it. Settles are sent in batches.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>T Message</code></td><td>The message.</td></tr>
+<tr><td><code>long Sequence</code></td><td>The message's sequence number in its queue (increasing in publish order).</td></tr>
+<tr><td><code>int Attempt</code></td><td>This delivery's number: 1 the first time.</td></tr>
+<tr><td><code>bool Redelivered</code></td><td>True when the message was delivered before (and not acknowledged).</td></tr>
+<tr><td><code>DateTimeOffset EnqueuedAt</code></td><td>When the message was published.</td></tr>
+<tr><td><code>RpcQueueDeadLetterReason DeadLetterReason</code></td><td>In a dead-letter queue: why the message was dead-lettered; otherwise None.</td></tr>
+<tr><td><code>void Ack()</code></td><td>Handled: the queue removes the message.</td></tr>
+<tr><td><code>void Nack(TimeSpan delay = default)</code></td><td>Not handled: delivered again after <code>delay</code> (default: the queue's RetryDelay, else at once); dead-lettered after the queue's MaxAttempts.</td></tr>
+<tr><td><code>void Reject()</code></td><td>Never to be handled: dead-lettered now (reason Rejected).</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcqueues">
+<h3>RpcQueues</h3>
+<p class="tmeta">class in <code>WebSocketLite.Queues</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcQueues</code></pre>
+<p>The durable queues a server hosts (<code>RpcServer.Queues</code>): declared from <code>RpcOptions.Queues</code> when the server is made, or with <code>Declare</code>. Peers reach a queue with <code>RpcPeer.GetQueueAsync</code> (also along mesh routes); the server itself with <code>Get</code>. A durable queue keeps its journal in <code>queues/&lt;server name&gt;/&lt;queue&gt;/</code> of the endpoint's storage folder (<code>RpcStorageOptions.Path</code>) and picks up where it was when it is declared again after a restart.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>string[] Names</code></td><td>The names of the declared queues.</td></tr>
+<tr><td><code>void Declare(string name, RpcQueueOptions? options = null)</code></td><td>Declares queue <code>name</code> (letters, digits, '.', '-' and '_') with <code>options</code> (default: the configured <code>Queues:Defaults</code>). A durable queue opens its journal now and recovers what it holds. Declaring a queue again does nothing (its first options stay).</td></tr>
+<tr><td><code>bool Exists(string name)</code></td><td>True when queue <code>name</code> is declared.</td></tr>
+<tr><td><code>RpcQueueInfo GetInfo(string name)</code></td><td>The counters of queue <code>name</code>; throws when it is not declared.</td></tr>
+<tr><td><code>long Purge(string name)</code></td><td>Removes every ready and delayed message of queue <code>name</code> (unacknowledged ones stay); returns how many.</td></tr>
+<tr><td><code>RpcQueue&lt;T&gt; Get&lt;T&gt;(string name)</code></td><td>A handle to queue <code>name</code> in this process: publish and consume without a link (deliveries handed over in memory, written with the server's serializer). Throws when the queue is not declared and <code>RpcQueuesOptions.AutoCreate</code> is off.</td></tr>
+<tr><td><code>void Close()</code></td><td>Closes every queue: what was stored stays on disk for the next start, consumers get nothing more. Declaring a queue again opens it again (the host declares the configured ones when it starts again). <code>RpcServerHost.StopAsync</code> calls it; call it yourself when the server is hosted elsewhere and stops.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcqueueoptions">
+<h3>RpcQueueOptions</h3>
+<p class="tmeta">class in <code>WebSocketLite.Queues</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcQueueOptions</code></pre>
+<p>The settings of one queue (<code>RpcQueues.Declare</code>, or <code>Queues:Declare:&lt;name&gt;</code> in an endpoint's configuration over <code>Queues:Defaults</code>). Durations take <code>&quot;500ms&quot;</code>, <code>&quot;45s&quot;</code>, <code>&quot;30m&quot;</code>, <code>&quot;12h&quot;</code>, <code>&quot;3d&quot;</code> or a TimeSpan; sizes take bytes or <code>&quot;64KB&quot;</code>, <code>&quot;1MB&quot;</code>, <code>&quot;1GB&quot;</code>.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RpcQueueDurability Durability</code></td><td>How messages are kept. Default <code>RpcQueueDurability.Flush</code>.</td></tr>
+<tr><td><code>long MaxLength</code></td><td>Ready messages (waiting or delayed, in memory and on disk) kept at most; 0 (default) for no limit.</td></tr>
+<tr><td><code>long MaxBytes</code></td><td>Bytes of ready message bodies kept at most; 0 (default) for no limit.</td></tr>
+<tr><td><code>RpcQueueOverflow Overflow</code></td><td>What a publish to a full queue does. Default <code>RpcQueueOverflow.RejectPublish</code>.</td></tr>
+<tr><td><code>TimeSpan MessageTtl</code></td><td>A message not delivered within this time of its publish is dead-lettered (reason Expired) instead. Zero (default): none.</td></tr>
+<tr><td><code>int MaxAttempts</code></td><td>A message delivered this many times without an ack is dead-lettered (reason Rejected). 0 (default): no limit. At most 255.</td></tr>
+<tr><td><code>TimeSpan RetryDelay</code></td><td>How long a nacked message, or one whose consumer went away, waits before it is delivered again. Zero (default): at once, at the head of the queue.</td></tr>
+<tr><td><code>string? DeadLetter</code></td><td>The queue on the same server that gets this queue's dead letters; null (default): they are dropped (logged).</td></tr>
+<tr><td><code>long MemoryLimit</code></td><td>Bytes of message bodies a durable queue keeps in memory for delivery; the rest wait on disk and are read back in order. Default 32 MB.</td></tr>
+<tr><td><code>long SegmentSize</code></td><td>Size at which a durable queue starts a new journal segment file. A segment is deleted once all its messages are acknowledged. Default 64 MB.</td></tr>
+<tr><td><code>RpcQueueOptions Clone()</code></td><td>A copy, to change without touching this one.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcqueuesoptions">
+<h3>RpcQueuesOptions</h3>
+<p class="tmeta">class in <code>WebSocketLite.Queues</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcQueuesOptions</code></pre>
+<p>The queues of a server endpoint (<code>RpcOptions.Queues</code>; <code>&quot;Queues&quot;</code> in its configuration section): <code> &quot;Queues&quot;: { &quot;AutoCreate&quot;: false, &quot;Defaults&quot;: { &quot;Durability&quot;: &quot;Flush&quot;, &quot;MaxAttempts&quot;: 5 }, &quot;Declare&quot;: { &quot;orders&quot;: { &quot;RetryDelay&quot;: &quot;10s&quot;, &quot;DeadLetter&quot;: &quot;orders.dead&quot; }, &quot;orders.dead&quot;: { } } }</code></p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>const string SectionName = &quot;Queues&quot;</code></td><td>The configuration key in an endpoint's section or <code>Defaults</code>.</td></tr>
+<tr><td><code>bool AutoCreate</code></td><td>A peer that opens a queue that was not declared creates it with <code>Defaults</code>. Default false: it gets an error.</td></tr>
+<tr><td><code>RpcQueueOptions Defaults</code></td><td>The settings of queues declared without their own and the basis of each <code>Declare</code> entry's.</td></tr>
+<tr><td><code>Dictionary&lt;string, RpcQueueOptions&gt; Declare</code></td><td>The queues the server declares when it starts, by name (letters, digits, '.', '-' and '_').</td></tr>
+<tr><td><code>RpcQueuesOptions Clone()</code></td><td>A deep copy.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcqueuedurability">
+<h3>RpcQueueDurability</h3>
+<p class="tmeta">enum in <code>WebSocketLite.Queues</code> · package WebSocketLite</p>
+<pre class="decl"><code>public enum RpcQueueDurability : byte</code></pre>
+<p>How a queue keeps its messages (<code>RpcQueueOptions.Durability</code>).</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>Flush = 0</code></td><td>Written to the queue's journal and flushed to disk (fsync) before the publish is confirmed: survives a power loss. Publishes that arrive while a flush runs share the next one (group commit).</td></tr>
+<tr><td><code>Write = 1</code></td><td>Written to the journal (the operating system's cache) before the confirm: survives the process, not a power loss.</td></tr>
+<tr><td><code>None = 2</code></td><td>Memory only: lost when the server stops. Bounded by <code>RpcQueueOptions.MaxLength</code> / <code>RpcQueueOptions.MaxBytes</code>.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcqueueoverflow">
+<h3>RpcQueueOverflow</h3>
+<p class="tmeta">enum in <code>WebSocketLite.Queues</code> · package WebSocketLite</p>
+<pre class="decl"><code>public enum RpcQueueOverflow : byte</code></pre>
+<p>What a full queue does with a publish (<code>RpcQueueOptions.Overflow</code>).</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RejectPublish = 0</code></td><td>The publish fails (<code>RpcQueueFullException</code>); nothing of its batch is stored.</td></tr>
+<tr><td><code>DropHead = 1</code></td><td>The oldest ready messages are dead-lettered (reason <code>RpcQueueDeadLetterReason.Overflow</code>) to make room.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcqueuedeadletterreason">
+<h3>RpcQueueDeadLetterReason</h3>
+<p class="tmeta">enum in <code>WebSocketLite.Queues</code> · package WebSocketLite</p>
+<pre class="decl"><code>public enum RpcQueueDeadLetterReason : byte</code></pre>
+<p>Why a message was dead-lettered (<code>RpcQueueDelivery.DeadLetterReason</code> in the dead-letter queue).</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>None = 0</code></td><td>Not a dead letter.</td></tr>
+<tr><td><code>Rejected = 1</code></td><td>Rejected by a consumer, or delivered <code>RpcQueueOptions.MaxAttempts</code> times without an ack.</td></tr>
+<tr><td><code>Expired = 2</code></td><td>Older than its TTL (<code>RpcQueueOptions.MessageTtl</code> or the publish's own) before it was delivered.</td></tr>
+<tr><td><code>Overflow = 3</code></td><td>Dropped from the head of a full queue (<code>RpcQueueOverflow.DropHead</code>).</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcqueueinfo">
+<h3>RpcQueueInfo</h3>
+<p class="tmeta">record in <code>WebSocketLite.Queues</code> · package WebSocketLite</p>
+<pre class="decl"><code>public readonly record struct RpcQueueInfo(string Name, long Ready, long Unacked, long Delayed, int Consumers, long Published, long Acked, long DeadLettered, RpcQueueDurability Durability)</code></pre>
+<p>A queue's counters (<code>RpcQueue.GetInfoAsync</code>, <code>RpcQueues.GetInfo</code>).</p>
+</article>
+<article class="type" id="t-rpcqueuefullexception">
+<h3>RpcQueueFullException</h3>
+<p class="tmeta">class in <code>WebSocketLite.Queues</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcQueueFullException : Exception</code></pre>
+<p>A publish to a full queue with <code>RpcQueueOverflow.RejectPublish</code>: nothing of its batch was stored.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>string Queue</code></td><td>The queue's name.</td></tr>
+</tbody></table></div>
+</article>
+</section>
 <section id="blobs">
 <h2>Large payloads and HTTP transfers</h2>
 <p>A <code>Blob</code> method sends a raw <code>byte[]</code> without serializing or compressing it, in interleaved chunks straight into the receiver's array. For files, a service hands out a one-time <code>RpcBlobTicket</code> and the client uploads or downloads over plain HTTP(S) next to the link, which is what browsers do fastest. With a <code>BlobPort</code>, large Blob payloads take that HTTP side channel by themselves.</p>
@@ -1717,6 +1879,7 @@ PostOneWay(room.Except(sender), roomId, text);</code></pre></div>
 <tr><td><code>Task&lt;RpcAgent&gt; WaitForAgentAsync(string callSign, CancellationToken cancellationToken = default)</code></td><td>Waits until agent <code>callSign</code> is visible and returns it (at once when it already is).</td></tr>
 <tr><td><code>RpcAgent? Get(string callSign)</code></td><td>The agent with <code>callSign</code>, or null when this endpoint does not see it.</td></tr>
 <tr><td><code>Task&lt;T&gt; GetProxyAsync&lt;T&gt;(string callSign, byte[]? authToken = null, LoopbackDetection loopback = LoopbackDetection.Auto, CancellationToken cancellationToken = default) where T : RpcChannel, new()</code></td><td>Opens a channel to the agent <code>callSign</code> and returns its proxy, over the fastest path there is: a direct link when one is up (in memory, Unix socket or WebSocket); else, with <code>RpcMeshOptions.DirectLinks</code>, a new direct link to an address the agent advertises (in memory when it is in this process, a Unix socket when it is on this machine); else, or when that dial fails, a channel relayed along the route (each node on the way forwards its frames without deserializing them). A relayed channel keeps its route: when the route breaks, calls fail with <code>RpcTargetLostException</code> and the channel rebinds when a route is back (<code>RpcChannel.TargetRestored</code>). Dispose the proxy to release the channel. Throws <code>RpcMeshException</code> when no route is known.</td></tr>
+<tr><td><code>Task&lt;WebSocketLite.Queues.RpcQueue&lt;T&gt;&gt; GetQueueAsync&lt;T&gt;(string callSign, string name, byte[]? authToken = null, CancellationToken cancellationToken = default)</code></td><td>Opens the queue <code>name</code> that the agent <code>callSign</code> hosts, over the same paths as <code>GetProxyAsync</code>: a direct link when there is one or one can be dialed, else a channel relayed along the route. Throws <code>RpcMeshException</code> when no route is known.</td></tr>
 <tr><td><code>Task&lt;RpcPeer?&gt; ConnectAsync(string callSign, CancellationToken cancellationToken = default)</code></td><td>The direct link to the agent <code>callSign</code>: the neighbour's peer when one is up, or a new link dialed to an address it advertises (<code>RpcMeshOptions.DirectLinks</code>). Null when there is none and none can be made (the agent is then reached through the route, see <code>GetProxyAsync</code>). A failed dial is not retried for 30 seconds.</td></tr>
 <tr><td><code>void Update(string[]? roles = null, IReadOnlyDictionary&lt;string, string&gt;? metadata = null, string? description = null)</code></td><td>Changes this endpoint's roles, metadata and/or description (null keeps the current value) and announces the new record to every neighbour that shares a network with it, from where it spreads.</td></tr>
 <tr><td><code>string AddChild(string name, string[]? roles = null, string? description = null, IReadOnlyDictionary&lt;string, string&gt;? metadata = null, int processId = 0)</code></td><td>Parent side: declares a child agent, a process linked to this agent as a plain client (no Mesh section, no certificate) whose endpoint <code>RpcOptions.Name</code> is <code>name</code>. While it is connected, this agent vouches for it in its own record: every member that sees this agent sees the child as <code>CallSign/name</code>, in this agent's networks, with the services it hosts and the <code>roles</code> given here (in each network, only those this agent's own certificate allows). Calls and channels to it (<code>GetProxyAsync</code>, web clients' <code>&quot;@CallSign/name&quot;</code> routes) are relayed through this agent. It leaves when its link drops and returns when it reconnects. Declare it before or after it connects; the name is 1 to 255 UTF-8 bytes without '/'. Returns the child's call sign. Gate who may connect with the server's HandshakeValidator: the name is what identifies the child.</td></tr>
@@ -1885,14 +2048,13 @@ PostOneWay(room.Except(sender), roomId, text);</code></pre></div>
 </section>
 
 </main>
-</div>
 <script>
 (function(){
-  var filter=document.getElementById('filter'),aside=document.getElementById('nav');
+  var filter=document.getElementById('filter'),aside=document.getElementById('nav');var chapters=aside.querySelectorAll('.toc > li');
   filter.addEventListener('input',function(){
     var q=filter.value.trim().toLowerCase();
     aside.classList.toggle('filtering',q.length>0);
-    document.querySelectorAll('#toc > li').forEach(function(ch){
+    chapters.forEach(function(ch){
       var any=false;
       ch.querySelectorAll('li').forEach(function(li){
         var hit=!q||li.textContent.toLowerCase().indexOf(q)>=0;
@@ -1901,6 +2063,7 @@ PostOneWay(room.Except(sender), roomId, text);</code></pre></div>
       var title=ch.querySelector('a.ch').textContent.toLowerCase();
       ch.style.display=(!q||any||title.indexOf(q)>=0)?'':'none';
     });
+    aside.querySelectorAll('.grp').forEach(function(g){var ul=g.nextElementSibling,shown=false;ul.querySelectorAll(':scope > li').forEach(function(li){if(li.style.display!=='none'){shown=true;}});g.style.display=ul.style.display=shown?'':'none';});
   });
   var menu=document.querySelector('.menu');
   menu.addEventListener('click',function(){var o=aside.classList.toggle('open');menu.setAttribute('aria-expanded',o);});
@@ -1908,13 +2071,66 @@ PostOneWay(room.Except(sender), roomId, text);</code></pre></div>
   document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){
     navigator.clipboard.writeText(b.parentNode.querySelector('code').textContent).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1200);});
   });});
-  var links={};document.querySelectorAll('#toc a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+  var links={};aside.querySelectorAll('.toc a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
   var current=null;
-  function openChapter(a){var li=a.closest('#toc > li');document.querySelectorAll('#toc > li.open').forEach(function(o){if(o!==li){o.classList.remove('open');}});if(li){li.classList.add('open');}}
+  function openChapter(a){var li=a.closest('.toc > li');aside.querySelectorAll('.toc > li.open').forEach(function(o){if(o!==li){o.classList.remove('open');}});if(li){li.classList.add('open');}}
   var io=new IntersectionObserver(function(entries){entries.forEach(function(en){
     if(en.isIntersecting){var a=links[en.target.id];if(a){if(current){current.classList.remove('on');}a.classList.add('on');current=a;openChapter(a);}}
   });},{rootMargin:'0px 0px -80% 0px'});
   document.querySelectorAll('section[id],article[id]').forEach(function(el){io.observe(el);});
+})();
+</script>
+<script>
+// Syntax colors in the style of Visual Studio (light and dark): C#, JSON, XML, shell. Runs once over every pre; the text stays as it was.
+(function(){
+  var KW=new Set('abstract as base bool byte char checked class const decimal default delegate double enum event explicit extern false fixed float implicit in int interface internal is lock long namespace new null object operator out override params private protected public readonly ref sbyte sealed short sizeof stackalloc static string struct this true typeof uint ulong unchecked unsafe ushort using virtual void volatile var dynamic nameof record init required scoped file global managed unmanaged notnull get set add remove value where partial async with and or not when let from select orderby group into join on equals by ascending descending args'.split(' '));
+  var CTL=new Set('break case catch continue do else finally for foreach goto if return switch throw try while yield await'.split(' '));
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function span(c,s){return '<span class="'+c+'">'+esc(s)+'</span>';}
+  function cs(src){
+    var re=/(\/\/\/[^\n]*)|(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(\$?@"(?:[^"]|"")*"|\$?"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)+')|(\b0x[0-9a-fA-F_]+\b|\b\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?[fFdDmMuUlL]*\b)|(#[a-z]+\b[^\n]*)|([A-Za-z_]\w*)|([\s\S])/g;
+    var out='',m,prev='',prevWord='',ns=false;
+    while((m=re.exec(src))){
+      if(m[1]){out+=span('cd','///')+m[1].slice(3).replace(/(<[^>]*>)|([^<]+)/g,function(x,t,tx){return t?span('cd',t):span('cc',tx);});}
+      else if(m[2]){out+=span('cc',m[2]);}
+      else if(m[3]){out+=span('cs',m[3]);}
+      else if(m[4]){out+=span('cn',m[4]);}
+      else if(m[5]){out+=span('cp',m[5]);}
+      else if(m[6]){
+        var w=m[6],rest=src.slice(re.lastIndex,re.lastIndex+200),cls=null;
+        if((prevWord==='using'||prevWord==='namespace')&&/^[\w.]*\s*[;{\n]/.test(rest)){ns=true;}
+        if(ns){out+=esc(w);if(!/^\./.test(rest)){ns=false;}prevWord=w;prev='';continue;}
+        if(CTL.has(w)){cls='cx';}
+        else if(KW.has(w)&&!(prev==='.'&&!/^(base|this)$/.test(w))){cls='ck';}
+        else if(/^\s*(<[\w\s,.<>?\[\]]*>)?\s*\(/.test(rest)&&!/^(class|interface|struct|record|enum|new)$/.test(prevWord)){cls=/^[A-Z]/.test(w)&&(prev==='['||prevWord==='new')?'ct':'cm';}
+        else if(/^[A-Z]/.test(w)&&(prev!=='.'||/^(class|interface|struct|record|enum)$/.test(prevWord))&&(
+          /^(class|interface|struct|record|enum|new|typeof|is|as|params|readonly|static|const|where)$/.test(prevWord)||prev==='<'||prev===','&&/<[^>]*$/.test(src.slice(Math.max(0,m.index-80),m.index))||prev==='['||prev===':'||prev==='('&&/^\s*\)\s*[\w(]/.test(rest)||
+          /^\s*(<|\[\]|\?\s|\?\[|\?>|\?,|\?\))/.test(rest)||/^\s*>/.test(rest)&&/<[^>]*$/.test(src.slice(Math.max(0,m.index-80),m.index))||/^\s+@?[a-z_]\w*\s*([=;,)(:{]|=>|$)/.test(rest)||/^\.[A-Z]/.test(rest)||/^I[A-Z]/.test(w))){cls='ct';}
+        out+=cls?span(cls,w):esc(w);
+        prevWord=w;prev='';continue;
+      }
+      else{out+=esc(m[7]);if(!/\s/.test(m[7])){prev=m[7];prevWord='';}continue;}
+      prev='';prevWord='';
+    }
+    return out;
+  }
+  function json(src){
+    return src.replace(/(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")(\s*:)?|(\b-?\d+(?:\.\d+)?\b)|\b(true|false|null)\b|([&<>])/g,function(x,c,s,colon,n,k,e){
+      if(c){return span('cc',c);}if(s){return colon?span('cj',s)+colon:span('cs',s);}if(n){return span('cn',n);}if(k){return span('ck',k);}return esc(e);});
+  }
+  function xml(src){
+    return src.replace(/(<!--[\s\S]*?-->)|(<\/?)([\w.:-]+)([^>]*?)(\/?>)|([&<>])/g,function(x,c,open,name,attrs,close,e){
+      if(c){return span('cc',c);}if(e){return esc(e);}
+      return span('ck',open)+span('cg',name)+attrs.replace(/([\w.:-]+)(=)("[^"]*")|([^]+?)/g,function(y,an,eq,av,o){return an?span('ca',an)+esc(eq)+span('ck',av):esc(o);})+span('ck',close);});
+  }
+  function shell(src){
+    return src.replace(/(#[^\n]*|\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")|([&<>])/g,function(x,c,s,e){if(c){return span('cc',c);}if(s){return span('cs',s);}return esc(e);});
+  }
+  document.querySelectorAll('pre').forEach(function(pre){
+    var code=pre.querySelector('code')||pre,lang=(pre.getAttribute('data-lang')||(pre.parentNode.querySelector('.lang')||{}).textContent||(pre.classList.contains('decl')?'C#':'')).toLowerCase();
+    var f=lang==='c#'||lang==='csharp'||lang==='razor'?cs:lang==='json'?json:lang==='xml'?xml:lang==='shell'||lang==='bash'||lang==='powershell'?shell:null;
+    if(f){code.innerHTML=f(code.textContent);}
+  });
 })();
 </script>
 </body>

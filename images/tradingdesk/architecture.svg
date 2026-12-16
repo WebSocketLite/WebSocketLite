@@ -1,0 +1,267 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1030" width="1500" height="1030" font-family="Segoe UI, system-ui, sans-serif" font-size="13">
+  <!--
+    Copyright (c) 2026 Kirill Prokopenko (websocketlite@outlook.com). All rights reserved.
+    Evaluation only. No commercial or production use, including in free or open-source projects,
+    without prior written authorization from the copyright holder. See LICENSE.txt.
+  -->
+  <defs>
+    <marker id="tls" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f8a4c"/>
+    </marker>
+    <marker id="plain" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/>
+    </marker>
+    <marker id="flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+    </marker>
+    <style>
+      .zone-label { font-size: 13px; font-weight: 700; letter-spacing: .06em; fill: #374151; }
+      .zone-note { font-size: 12px; fill: #4b5563; }
+      .box { fill: #ffffff; stroke: #9ca3af; stroke-width: 1.2; }
+      .title { font-size: 15px; font-weight: 700; fill: #111827; }
+      .sub { font-size: 12px; fill: #374151; }
+      .mono { font-family: Consolas, monospace; font-size: 12px; fill: #1f2937; }
+      .tag { font-size: 11px; font-weight: 600; }
+      .lbl { font-size: 11.5px; fill: #1f2937; }
+      .lbl-tls { font-size: 11.5px; fill: #166534; font-weight: 600; }
+      .lbl-flow { font-size: 11.5px; fill: #1d4ed8; }
+      .tls { stroke: #1f8a4c; stroke-width: 3.5; fill: none; }
+      .plain { stroke: #4b5563; stroke-width: 2; fill: none; }
+      .flow { stroke: #2563eb; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="1500" height="1030" fill="#ffffff"/>
+  <text x="20" y="34" font-size="20" font-weight="700" fill="#111827">WebSocketLite trading desk: nodes, roles and links</text>
+  <text x="20" y="56" class="zone-note">Arrows point from the side that dials to the side that listens. Every process reads TradingDesk/TradingDesk.json (one endpoint section each); the Launcher starts them all. All back-end nodes are mesh agents.</text>
+
+  <!-- Zones -->
+  <rect x="15" y="75" width="335" height="860" rx="10" fill="#f3f6fb" stroke="#c7d2e3"/>
+  <text x="30" y="100" class="zone-label">BROWSERS (UNTRUSTED CLIENTS)</text>
+  <text x="30" y="118" class="zone-note">Blazor WebAssembly, one tab per trader (up to 3)</text>
+
+  <rect x="385" y="75" width="330" height="860" rx="10" fill="#fff7ed" stroke="#f1c99b"/>
+  <text x="400" y="100" class="zone-label">EDGE</text>
+  <text x="400" y="118" class="zone-note">The only node a browser can reach</text>
+
+  <rect x="735" y="75" width="750" height="860" rx="10" fill="#eff8f1" stroke="#b9dcc3"/>
+  <text x="750" y="100" class="zone-label">BACK END (TRUSTED NETWORK)</text>
+  <text x="750" y="118" class="zone-note">Plain WebSockets: no TLS, no link encryption, compression off (Unix sockets off so the hops are WebSockets)</text>
+
+  <!-- Client-server boundary -->
+  <line x1="367" y1="70" x2="367" y2="945" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="10 6"/>
+  <text x="20" y="962" font-size="12" font-weight="700" fill="#111827">LAUNCHER</text>
+  <text x="20" y="978" font-size="11.5" fill="#374151">One console starts all 6 programs in order;</text>
+  <text x="20" y="994" font-size="11.5" fill="#374151">every node stops with it (--parent).</text>
+  <text x="372" y="962" font-size="12" font-weight="700" fill="#b91c1c">CLIENT-SERVER BOUNDARY</text>
+  <text x="372" y="978" font-size="11.5" fill="#b91c1c">TLS (dev certificate), password login,</text>
+  <text x="372" y="994" font-size="11.5" fill="#b91c1c">signed 8 h tokens checked once per channel</text>
+  <line x1="725" y1="70" x2="725" y2="945" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="4 5"/>
+  <text x="732" y="962" font-size="12" font-weight="700" fill="#c2410c">TRUST BOUNDARY</text>
+  <text x="732" y="978" font-size="11.5" fill="#c2410c">Mesh networks: "market" = browser-routable (gateway ClientNetworks),</text>
+  <text x="732" y="994" font-size="11.5" fill="#c2410c">"backend" = back end only (orders, db and the desks are in "backend" alone)</text>
+
+  <!-- Browser apps -->
+  <g>
+    <rect x="35" y="140" width="295" height="160" rx="8" class="box"/>
+    <text x="50" y="164" class="title">Trader app: alice</text>
+    <text x="50" y="184" class="sub">Blazor WASM, RpcClient (Name = account)</text>
+    <text x="50" y="202" class="sub">Pages: /login, / (desk), /account; floor chat</text>
+    <text x="50" y="220" class="sub">docked on every page. DeskProxy, FloorProxy,</text>
+    <text x="50" y="238" class="sub">MarketDataProxy @marketdata, TraderProxy @gateway/bob</text>
+    <text x="50" y="256" class="sub">Hosts ITrader (Whisper) as child agent</text>
+    <text x="50" y="274" class="mono">gateway/alice</text>
+    <text x="50" y="292" class="sub">Token in sessionStorage, last seq in localStorage</text>
+  </g>
+  <g>
+    <rect x="35" y="330" width="295" height="110" rx="8" class="box"/>
+    <text x="50" y="354" class="title">Trader app: bob</text>
+    <text x="50" y="374" class="sub">Same app, another tab or window</text>
+    <text x="50" y="392" class="sub">Child agent</text>
+    <text x="128" y="392" class="mono">gateway/bob</text>
+    <text x="50" y="410" class="sub">Each tab: one WebSocket + a stream link</text>
+    <text x="50" y="428" class="sub">(second WebSocket for streams)</text>
+  </g>
+  <g>
+    <rect x="35" y="470" width="295" height="80" rx="8" class="box"/>
+    <text x="50" y="494" class="title">Trader app: carol</text>
+    <text x="50" y="514" class="sub">Child agent</text>
+    <text x="130" y="514" class="mono">gateway/carol</text>
+    <text x="50" y="532" class="sub">Accounts: alice, bob, carol (db seeds)</text>
+  </g>
+
+  <!-- What browsers call -->
+  <g>
+    <rect x="35" y="590" width="295" height="330" rx="8" fill="#ffffff" stroke="#c7d2e3"/>
+    <text x="50" y="614" class="title">What an app uses</text>
+    <text x="50" y="638" class="lbl">IDesk.SignIn  <tspan class="tag" fill="#166534">RequireEncryption</tspan></text>
+    <text x="50" y="656" class="lbl">IDesk.PlaceOrder  <tspan class="tag" fill="#166534">RequireEncryption</tspan></text>
+    <text x="50" y="674" class="lbl">IDesk.Reports(afterSeq) stream  <tspan class="tag" fill="#7c3aed">RequireCompression</tspan></text>
+    <text x="50" y="692" class="lbl">IFloor.Join(resumed) / Leave / Traders / Say</text>
+    <text x="50" y="710" class="lbl">IFloor pushes: Print, Chat, Presence, Notice</text>
+    <text x="50" y="728" class="lbl">IMarketData.Instruments  <tspan class="tag" fill="#7c3aed">RequireCompression</tspan></text>
+    <text x="50" y="746" class="lbl">IMarketData.Quote (call), Ticks (server stream)</text>
+    <text x="50" y="764" class="lbl">ITrader.Whisper  <tspan class="tag" fill="#166534">RequireEncryption</tspan></text>
+    <text x="50" y="790" class="sub">RequireEncryption: WSL-encrypted inside TLS too,</text>
+    <text x="50" y="806" class="sub">and on plain hops (never sent in plaintext).</text>
+    <text x="50" y="826" class="sub">RequireCompression: compressed even where the</text>
+    <text x="50" y="842" class="sub">link has compression off (zstd; browsers lack Brotli).</text>
+    <text x="50" y="868" class="sub">Gateway restart: apps reconnect, channels and</text>
+    <text x="50" y="884" class="sub">streams restore, Join again; report streams</text>
+    <text x="50" y="900" class="sub">reopen after the last sequence number shown.</text>
+  </g>
+
+  <!-- Gateway -->
+  <g>
+    <rect x="405" y="200" width="290" height="420" rx="8" class="box" stroke="#ea580c" stroke-width="2"/>
+    <text x="420" y="226" class="title">Gateway</text>
+    <text x="420" y="246" class="sub">ASP.NET (Kestrel), https://localhost:7443</text>
+    <text x="420" y="264" class="sub">Serves the Blazor app (static files) and its</text>
+    <text x="420" y="282" class="sub">WebSocket: RegisterClientAsync (TLS link)</text>
+    <text x="420" y="306" class="sub">Mesh agent</text>
+    <text x="500" y="306" class="mono">gateway</text>
+    <text x="420" y="324" class="sub">Role: gateway, networks: backend + market</text>
+    <text x="420" y="342" class="sub">ClientNetworks: market (apps may route</text>
+    <text x="420" y="360" class="sub">to @marketdata, @gateway/&lt;name&gt; only)</text>
+    <text x="420" y="378" class="sub">DirectLinks: off (relays via hub)</text>
+    <text x="420" y="402" class="title" font-size="13">Hosts</text>
+    <text x="420" y="420" class="sub">DeskService: sign-in (asks Db), tokens,</text>
+    <text x="420" y="438" class="sub">orders onto the queue, Reports passthrough</text>
+    <text x="420" y="456" class="sub">FloorService: mesh group "floor" (members =</text>
+    <text x="420" y="474" class="sub">apps), presence per trader (tabs counted:</text>
+    <text x="420" y="492" class="sub">signed in/out, lost, back), chat, user notices</text>
+    <text x="420" y="516" class="title" font-size="13">Checks</text>
+    <text x="420" y="534" class="sub">Token HMAC once per channel (SetTrust),</text>
+    <text x="420" y="552" class="sub">account stamped from the channel, never</text>
+    <text x="420" y="570" class="sub">from the browser; refuses unknown routes</text>
+    <text x="420" y="596" class="sub">Seeds: hub 9300, orders 9301, db 9303</text>
+  </g>
+
+  <!-- Hub -->
+  <g>
+    <rect x="985" y="140" width="250" height="110" rx="8" class="box"/>
+    <text x="1000" y="164" class="title">Hub  <tspan class="mono">:9300</tspan></text>
+    <text x="1000" y="184" class="sub">Mesh agent "hub", role hub</text>
+    <text x="1000" y="202" class="sub">Networks: backend + market</text>
+    <text x="1000" y="220" class="sub">Hosts nothing: relays routed channels</text>
+    <text x="1000" y="238" class="sub">and gossip (seed of every agent)</text>
+  </g>
+
+  <!-- Orders -->
+  <g>
+    <rect x="760" y="320" width="320" height="250" rx="8" class="box"/>
+    <text x="775" y="344" class="title">Orders  <tspan class="mono">:9301</tspan></text>
+    <text x="775" y="364" class="sub">Mesh agent "orders", role orders, network: backend</text>
+    <text x="775" y="388" class="title" font-size="13">Durable queues (RpcQueues, on disk)</text>
+    <text x="775" y="406" class="sub">"orders": 3 attempts, 1 s apart, TTL 10 min</text>
+    <text x="775" y="424" class="sub">"orders.dead": read in process, becomes</text>
+    <text x="775" y="442" class="sub">a Rejected report + a notice</text>
+    <text x="775" y="466" class="title" font-size="13">Execution journal (IExecutions)</text>
+    <text x="775" y="484" class="sub">FIX-style reports, per-account seq, fsync,</text>
+    <text x="775" y="502" class="sub">once per (order, leg); Replay(afterSeq)</text>
+    <text x="775" y="526" class="sub">FloorFeed: every fill to mesh group "floor"</text>
+    <text x="775" y="544" class="mono">storage/queues, storage/executions</text>
+    <text x="775" y="560" class="sub">Survives restarts (queue + journal)</text>
+  </g>
+
+  <!-- Db -->
+  <g>
+    <rect x="760" y="680" width="320" height="170" rx="8" class="box"/>
+    <text x="775" y="704" class="title">Db  <tspan class="mono">:9303</tspan></text>
+    <text x="775" y="724" class="sub">Mesh agent "db", role db, network: backend</text>
+    <text x="775" y="748" class="title" font-size="13">IAccounts.Verify  <tspan class="tag" fill="#166534">RequireEncryption</tspan></text>
+    <text x="775" y="766" class="sub">SQLite: trader accounts, salted PBKDF2-SHA256,</text>
+    <text x="775" y="784" class="sub">last login, lockout after 5 wrong passwords</text>
+    <text x="775" y="802" class="sub">ITradeStore.Save: every fill, from desk1-3</text>
+    <text x="775" y="826" class="mono">data/tradingdesk.db</text>
+    <text x="775" y="842" class="sub">Called by the gateway and the desks</text>
+  </g>
+
+  <!-- Market data -->
+  <g>
+    <rect x="1150" y="320" width="315" height="210" rx="8" class="box"/>
+    <text x="1165" y="344" class="title">MarketData  <tspan class="mono">:9302</tspan></text>
+    <text x="1165" y="364" class="sub">Mesh agent "marketdata", role marketdata</text>
+    <text x="1165" y="382" class="sub">Networks: backend + market (browser-routable)</text>
+    <text x="1165" y="406" class="title" font-size="13">IMarketData</text>
+    <text x="1165" y="424" class="sub">A simulated market: 12 instruments,</text>
+    <text x="1165" y="442" class="sub">ticks every 250 ms, quotes widen with size</text>
+    <text x="1165" y="466" class="sub">Browsers: @marketdata (relayed by the</text>
+    <text x="1165" y="484" class="sub">gateway and the hub): instruments, ticks,</text>
+    <text x="1165" y="502" class="sub">quotes. Desks: quotes over direct links</text>
+  </g>
+
+  <!-- Dealing desks -->
+  <g>
+    <rect x="1150" y="680" width="315" height="170" rx="8" class="box"/>
+    <text x="1165" y="704" class="title">Desk  <tspan class="sub">(3 processes, no listener)</tspan></text>
+    <text x="1165" y="724" class="sub">Mesh agents "desk1", "desk2", "desk3",</text>
+    <text x="1165" y="742" class="sub">role execution, network: backend</text>
+    <text x="1165" y="766" class="title" font-size="13">Dealing desks (execution workers)</text>
+    <text x="1165" y="784" class="sub">Compete for "orders" (2 at a time each);</text>
+    <text x="1165" y="802" class="sub">desk n fills in n legs at a firm quote</text>
+    <text x="1165" y="820" class="sub">asked over a direct link to marketdata</text>
+    <text x="1165" y="838" class="sub">Over 1,000,000: refuses (to the DLQ)</text>
+  </g>
+
+  <!-- Links: browsers to gateway (TLS) -->
+  <path d="M330,220 C365,220 370,300 405,300" class="tls" marker-end="url(#tls)"/>
+  <path d="M330,385 C365,385 370,340 405,340" class="tls" marker-end="url(#tls)"/>
+  <path d="M330,510 C365,510 370,380 405,380" class="tls" marker-end="url(#tls)"/>
+  <rect x="245" y="138" width="0" height="0"/>
+  <text x="390" y="500" class="lbl-tls" transform="rotate(-90 390 500)">wss:// TLS WebSocket</text>
+
+  <!-- Links: gateway to back end (plain) -->
+  <path d="M695,230 L985,180" class="plain" marker-end="url(#plain)"/>
+  <text x="760" y="196" class="lbl" transform="rotate(-9.8 760 196)">plain WS: mesh link, relays @marketdata</text>
+  <path d="M695,420 L760,420" class="plain" marker-end="url(#plain)"/>
+  <text x="698" y="412" class="lbl" font-size="10.5">plain WS</text>
+  <path d="M695,580 C730,580 725,740 760,740" class="plain" marker-end="url(#plain)"/>
+  <text x="640" y="660" class="lbl" font-size="10.5">plain WS</text>
+
+  <!-- Links: back-end agents to the hub (plain) -->
+  <path d="M960,320 L1040,250" class="plain" marker-end="url(#plain)"/>
+  <path d="M1300,320 L1190,250" class="plain" marker-end="url(#plain)"/>
+  <path d="M1080,770 L1100,770 L1100,250" class="plain" marker-end="url(#plain)"/>
+  <path d="M1465,730 L1478,730 L1478,195 L1235,195" class="plain" marker-end="url(#plain)"/>
+  <text x="1270" y="188" class="lbl">plain WS (seed)</text>
+  <path d="M1300,680 L1300,530" class="plain" marker-end="url(#plain)"/>
+  <text x="1308" y="610" class="lbl">direct link (DirectLinks)</text>
+  <path d="M1150,815 L1080,815" class="plain" marker-end="url(#plain)"/>
+  <text x="1115" y="808" class="lbl" font-size="10.5" text-anchor="middle">direct</text>
+  <text x="1115" y="831" class="lbl" font-size="10.5" text-anchor="middle">Save</text>
+
+  <!-- Logical flows over the mesh -->
+  <path d="M1150,745 C1120,745 1130,520 1080,520" class="flow" marker-end="url(#flow)"/>
+  <text x="1136" y="610" class="lbl-flow" transform="rotate(-90 1136 610)">consume "orders", Record</text>
+
+  <!-- Flow notes in the gateway zone -->
+  <g>
+    <rect x="405" y="650" width="290" height="270" rx="8" fill="#ffffff" stroke="#f1c99b"/>
+    <text x="420" y="674" class="title" font-size="13">An order, end to end</text>
+    <text x="420" y="696" class="lbl">1. App: PlaceOrder (TLS + WSL-encrypted)</text>
+    <text x="420" y="714" class="lbl">2. Gateway: token check, publish to "orders"</text>
+    <text x="420" y="732" class="lbl">    (confirmed on disk), notice "queued"</text>
+    <text x="420" y="750" class="lbl">3. desk1, desk2 or desk3 takes it, fills, calls</text>
+    <text x="420" y="768" class="lbl">    Record per leg (journal), Save (db), acks</text>
+    <text x="420" y="786" class="lbl">4. Orders: journal (seq), tape to "floor"</text>
+    <text x="420" y="804" class="lbl">5. Gateway: Reports stream to the app</text>
+    <text x="420" y="822" class="lbl">    (compressed), tape to every app</text>
+    <text x="420" y="846" class="lbl">Refused 3 times: orders.dead, Rejected report</text>
+    <text x="420" y="870" class="title" font-size="13">Peer to peer</text>
+    <text x="420" y="890" class="lbl">alice -&gt; @gateway/bob: Whisper, relayed by</text>
+    <text x="420" y="908" class="lbl">the gateway between two TLS links</text>
+  </g>
+
+  <!-- Legend -->
+  <g>
+    <rect x="760" y="870" width="705" height="55" rx="8" fill="#ffffff" stroke="#b9dcc3"/>
+    <line x1="775" y1="890" x2="825" y2="890" class="tls"/>
+    <text x="832" y="894" class="lbl">WebSocket over TLS</text>
+    <line x1="965" y1="890" x2="1015" y2="890" class="plain"/>
+    <text x="1022" y="894" class="lbl">plain WebSocket (mesh link)</text>
+    <line x1="1200" y1="890" x2="1250" y2="890" class="flow"/>
+    <text x="1257" y="894" class="lbl">logical flow over the mesh</text>
+    <text x="775" y="914" class="lbl">On any hop, per method: <tspan class="tag" fill="#166534">RequireEncryption</tspan> encrypts and <tspan class="tag" fill="#7c3aed">RequireCompression</tspan> compresses, whatever the link settings.</text>
+  </g>
+</svg>

@@ -1,0 +1,276 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1030" width="1500" height="1030" font-family="Segoe UI, system-ui, sans-serif" font-size="13">
+  <!--
+    Copyright (c) 2026 Kirill Prokopenko (websocketlite@outlook.com). All rights reserved.
+    Evaluation only. No commercial or production use, including in free or open-source projects,
+    without prior written authorization from the copyright holder. See LICENSE.txt.
+  -->
+  <defs>
+    <marker id="tp-tls" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f8a4c"/>
+    </marker>
+    <marker id="tp-plain" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/>
+    </marker>
+    <marker id="tp-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+    </marker>
+    <style>
+      .tp-zl { font-size: 13px; font-weight: 700; letter-spacing: .06em; fill: #374151; }
+      .tp-zn { font-size: 12px; fill: #4b5563; }
+      .tp-box { fill: #ffffff; stroke: #9ca3af; stroke-width: 1.2; }
+      .tp-infra { fill: #fefce8; stroke: #ca8a04; stroke-width: 1.6; }
+      .tp-t { font-size: 15px; font-weight: 700; fill: #111827; }
+      .tp-s { font-size: 12px; fill: #374151; }
+      .tp-m { font-family: Consolas, monospace; font-size: 12px; fill: #1f2937; }
+      .tp-l { font-size: 11.5px; fill: #1f2937; }
+      .tp-tls { stroke: #1f8a4c; stroke-width: 3.5; fill: none; }
+      .tp-plain { stroke: #4b5563; stroke-width: 2; fill: none; }
+      .tp-flow { stroke: #2563eb; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="1500" height="1030" fill="#ffffff"/>
+  <text x="20" y="34" font-size="20" font-weight="700" fill="#111827">The same trading desk from third-party parts</text>
+  <text x="20" y="56" class="tp-zn">SignalR for the browser link, YARP as the edge router, gRPC between services, RabbitMQ for the order queue and the reports, Redis as the SignalR backplane, PostgreSQL for accounts and executions, Consul for discovery.</text>
+
+  <!-- Zones -->
+  <rect x="15" y="75" width="335" height="860" rx="10" fill="#f3f6fb" stroke="#c7d2e3"/>
+  <text x="30" y="100" class="tp-zl">BROWSERS</text>
+  <text x="30" y="118" class="tp-zn">Blazor WebAssembly, one tab per trader</text>
+
+  <rect x="385" y="75" width="330" height="860" rx="10" fill="#fff7ed" stroke="#f1c99b"/>
+  <text x="400" y="100" class="tp-zl">EDGE</text>
+  <text x="400" y="118" class="tp-zn">TLS termination, routing, hubs</text>
+
+  <rect x="735" y="75" width="750" height="860" rx="10" fill="#eff8f1" stroke="#b9dcc3"/>
+  <text x="750" y="100" class="tp-zl">BACK END</text>
+  <text x="750" y="118" class="tp-zn">Yellow boxes: infrastructure to install, secure, back up, upgrade and monitor</text>
+
+  <line x1="367" y1="70" x2="367" y2="945" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="10 6"/>
+  <line x1="725" y1="70" x2="725" y2="945" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="4 5"/>
+
+  <!-- Browser app -->
+  <g>
+    <rect x="35" y="140" width="295" height="250" rx="8" class="tp-box"/>
+    <text x="50" y="164" class="tp-t">Trader app</text>
+    <text x="50" y="184" class="tp-s">Blazor WASM, two SignalR HubConnections:</text>
+    <text x="50" y="202" class="tp-m">/hubs/desk</text>
+    <text x="140" y="202" class="tp-s">(gateway)</text>
+    <text x="50" y="220" class="tp-m">/hubs/market</text>
+    <text x="150" y="220" class="tp-s">(YARP to marketdata)</text>
+    <text x="50" y="244" class="tp-s">JWT bearer token from SignIn, sent as</text>
+    <text x="50" y="262" class="tp-s">access_token on each connection</text>
+    <text x="50" y="286" class="tp-s">Handlers registered by method name:</text>
+    <text x="50" y="304" class="tp-s">On("Print"), On("Chat"), On("Presence"),</text>
+    <text x="50" y="322" class="tp-s">On("Notice"), On("Whisper"), On("Report")</text>
+    <text x="50" y="346" class="tp-s">Reconnect: WithAutomaticReconnect, then the</text>
+    <text x="50" y="364" class="tp-s">app rejoins groups and restarts the report and</text>
+    <text x="50" y="382" class="tp-s">tick streams itself (last seq in localStorage)</text>
+  </g>
+
+  <g>
+    <rect x="35" y="420" width="295" height="500" rx="8" fill="#ffffff" stroke="#c7d2e3"/>
+    <text x="50" y="444" class="tp-t">What an app uses</text>
+    <text x="50" y="468" class="tp-l">DeskHub.SignIn, PlaceOrder (TLS only)</text>
+    <text x="50" y="486" class="tp-l">DeskHub.Reports(afterSeq): IAsyncEnumerable</text>
+    <text x="50" y="504" class="tp-l">DeskHub.Join / Leave / Traders / Say</text>
+    <text x="50" y="522" class="tp-l">DeskHub.Whisper(to, text): Clients.User(to)</text>
+    <text x="50" y="540" class="tp-l">MarketHub.Instruments, Quote</text>
+    <text x="50" y="558" class="tp-l">MarketHub.Ticks: IAsyncEnumerable stream</text>
+    <text x="50" y="584" class="tp-s">Contracts in four forms, kept in step by hand:</text>
+    <text x="50" y="602" class="tp-s">hub interfaces (Hub&lt;T&gt; for pushes),</text>
+    <text x="50" y="620" class="tp-s">.proto files for gRPC, AMQP message classes</text>
+    <text x="50" y="638" class="tp-s">and routing keys, the SQL schema</text>
+    <text x="50" y="664" class="tp-s">Encryption: TLS on the browser hop; inside,</text>
+    <text x="50" y="682" class="tp-s">mTLS on every link (Consul Connect or a</text>
+    <text x="50" y="700" class="tp-s">service mesh) or nothing: no per-method choice</text>
+    <text x="50" y="726" class="tp-s">Compression: permessage-deflate on the</text>
+    <text x="50" y="744" class="tp-s">browser socket if enabled, gzip on gRPC;</text>
+    <text x="50" y="762" class="tp-s">no per-method setting</text>
+    <text x="50" y="788" class="tp-s">Peer to peer: no route to another browser;</text>
+    <text x="50" y="806" class="tp-s">the gateway relays Whisper through the</text>
+    <text x="50" y="824" class="tp-s">Redis backplane to the trader's connections</text>
+    <text x="50" y="850" class="tp-s">Concurrency: one hub invocation at a time per</text>
+    <text x="50" y="868" class="tp-s">connection unless</text>
+    <text x="50" y="886" class="tp-m">MaximumParallelInvocationsPerClient</text>
+    <text x="50" y="904" class="tp-s">is raised</text>
+  </g>
+
+  <!-- Gateway -->
+  <g>
+    <rect x="405" y="140" width="290" height="560" rx="8" class="tp-box" stroke="#ea580c" stroke-width="2"/>
+    <text x="420" y="166" class="tp-t">Gateway</text>
+    <text x="420" y="186" class="tp-s">ASP.NET Core, https://localhost:7443</text>
+    <text x="420" y="204" class="tp-s">Serves the Blazor app (static files)</text>
+    <text x="420" y="228" class="tp-t" font-size="13">YARP reverse proxy</text>
+    <text x="420" y="246" class="tp-s">/hubs/market to the marketdata instances</text>
+    <text x="420" y="264" class="tp-s">listed in Consul (WebSocket proxied)</text>
+    <text x="420" y="288" class="tp-t" font-size="13">DeskHub (SignalR)</text>
+    <text x="420" y="306" class="tp-s">SignIn: SQL against PostgreSQL, PBKDF2,</text>
+    <text x="420" y="324" class="tp-s">lockout; issues a JWT; [Authorize] on the rest</text>
+    <text x="420" y="342" class="tp-s">PlaceOrder: publish to RabbitMQ with</text>
+    <text x="420" y="360" class="tp-s">publisher confirms</text>
+    <text x="420" y="378" class="tp-s">Reports(afterSeq): SQL replay, then live</text>
+    <text x="420" y="396" class="tp-s">from a RabbitMQ consumer per gateway,</text>
+    <text x="420" y="414" class="tp-s">handed to the caller's stream</text>
+    <text x="420" y="432" class="tp-s">Floor: SignalR group "floor"; presence</text>
+    <text x="420" y="450" class="tp-s">(tabs per trader) kept in Redis by app code,</text>
+    <text x="420" y="468" class="tp-s">since SignalR has no group events</text>
+    <text x="420" y="486" class="tp-s">Tape: consumer of the "tape" exchange,</text>
+    <text x="420" y="504" class="tp-s">Clients.Group("floor").Print(...)</text>
+    <text x="420" y="528" class="tp-t" font-size="13">Checks</text>
+    <text x="420" y="546" class="tp-s">JWT validated per connection; the account</text>
+    <text x="420" y="564" class="tp-s">taken from the token's claims</text>
+    <text x="420" y="588" class="tp-t" font-size="13">Scale-out</text>
+    <text x="420" y="606" class="tp-s">More gateways need the Redis backplane</text>
+    <text x="420" y="624" class="tp-s">and sticky sessions, or Azure SignalR</text>
+    <text x="420" y="642" class="tp-s">Service</text>
+    <text x="420" y="666" class="tp-s">Packages: SignalR, Yarp.ReverseProxy,</text>
+    <text x="420" y="684" class="tp-s">RabbitMQ.Client, Npgsql, StackExchange.Redis</text>
+  </g>
+
+  <g>
+    <rect x="405" y="720" width="290" height="200" rx="8" fill="#ffffff" stroke="#f1c99b"/>
+    <text x="420" y="744" class="tp-t">An order, end to end</text>
+    <text x="420" y="766" class="tp-s">1. App: DeskHub.PlaceOrder (TLS)</text>
+    <text x="420" y="784" class="tp-s">2. Gateway: publish to "orders", confirmed</text>
+    <text x="420" y="802" class="tp-s">3. A desk consumes it, asks marketdata</text>
+    <text x="420" y="820" class="tp-s">for a quote over gRPC, writes the fill and</text>
+    <text x="420" y="838" class="tp-s">an outbox row in one SQL transaction, acks</text>
+    <text x="420" y="856" class="tp-s">4. Outbox relay: "reports" and "tape"</text>
+    <text x="420" y="874" class="tp-s">5. Gateway: report to the trader's stream,</text>
+    <text x="420" y="892" class="tp-s">print to the floor group</text>
+    <text x="420" y="910" class="tp-s">Refused 3 times: delivery-limit, then DLX</text>
+  </g>
+
+  <!-- Redis -->
+  <g>
+    <rect x="760" y="150" width="330" height="170" rx="8" class="tp-infra"/>
+    <text x="775" y="176" class="tp-t">Redis <tspan class="tp-m">:6379</tspan></text>
+    <text x="775" y="198" class="tp-s">SignalR backplane: groups and users across</text>
+    <text x="775" y="216" class="tp-s">gateway and marketdata instances (pub/sub)</text>
+    <text x="775" y="240" class="tp-s">Presence: a hash of open tabs per trader,</text>
+    <text x="775" y="258" class="tp-s">with expiry, so a crashed gateway's tabs</text>
+    <text x="775" y="276" class="tp-s">do not stay online forever</text>
+    <text x="775" y="300" class="tp-s">Persistence (RDB / AOF) and failover: Sentinel</text>
+  </g>
+
+  <!-- Consul -->
+  <g>
+    <rect x="1130" y="150" width="335" height="170" rx="8" class="tp-infra"/>
+    <text x="1145" y="176" class="tp-t">Consul <tspan class="tp-m">:8500</tspan></text>
+    <text x="1145" y="198" class="tp-s">Service catalog and health checks: every</text>
+    <text x="1145" y="216" class="tp-s">service registers; YARP and the desks look</text>
+    <text x="1145" y="234" class="tp-s">up marketdata</text>
+    <text x="1145" y="258" class="tp-s">Consul Connect (Envoy sidecars) for mTLS</text>
+    <text x="1145" y="276" class="tp-s">and intentions (who may call whom), or</text>
+    <text x="1145" y="294" class="tp-s">Kubernetes with Istio or Linkerd instead</text>
+  </g>
+
+  <!-- RabbitMQ -->
+  <g>
+    <rect x="760" y="380" width="330" height="230" rx="8" class="tp-infra"/>
+    <text x="775" y="406" class="tp-t">RabbitMQ <tspan class="tp-m">:5672</tspan></text>
+    <text x="775" y="428" class="tp-s">Quorum queue "orders": x-delivery-limit 3,</text>
+    <text x="775" y="446" class="tp-s">dead-letter exchange to "orders.dead",</text>
+    <text x="775" y="464" class="tp-s">x-message-ttl 10 min; retry delay through a</text>
+    <text x="775" y="482" class="tp-s">TTL queue or the delayed-message plugin</text>
+    <text x="775" y="506" class="tp-s">Topic exchange "reports" (routing key =</text>
+    <text x="775" y="524" class="tp-s">account), fanout exchange "tape"</text>
+    <text x="775" y="548" class="tp-s">A consumer of "orders.dead" turns a dead</text>
+    <text x="775" y="566" class="tp-s">order into a Rejected report</text>
+    <text x="775" y="590" class="tp-s">Erlang runtime, 3 nodes for quorum queues</text>
+  </g>
+
+  <!-- MarketData -->
+  <g>
+    <rect x="1130" y="380" width="335" height="230" rx="8" class="tp-box"/>
+    <text x="1145" y="406" class="tp-t">MarketData</text>
+    <text x="1145" y="428" class="tp-s">ASP.NET Core service, two faces:</text>
+    <text x="1145" y="452" class="tp-s">MarketHub (SignalR) for browsers, reached</text>
+    <text x="1145" y="470" class="tp-s">through YARP: Instruments, Ticks stream</text>
+    <text x="1145" y="494" class="tp-s">gRPC MarketData.Quote (HTTP/2) for the</text>
+    <text x="1145" y="512" class="tp-s">desks, from a .proto file</text>
+    <text x="1145" y="536" class="tp-s">Same simulated market: 12 instruments,</text>
+    <text x="1145" y="554" class="tp-s">ticks every 250 ms</text>
+    <text x="1145" y="578" class="tp-s">Registers in Consul; joins the Redis</text>
+    <text x="1145" y="596" class="tp-s">backplane when there is more than one</text>
+  </g>
+
+  <!-- PostgreSQL -->
+  <g>
+    <rect x="760" y="670" width="330" height="240" rx="8" class="tp-infra"/>
+    <text x="775" y="696" class="tp-t">PostgreSQL <tspan class="tp-m">:5432</tspan></text>
+    <text x="775" y="718" class="tp-s">accounts: salted PBKDF2 hashes, last login,</text>
+    <text x="775" y="736" class="tp-s">failed attempts</text>
+    <text x="775" y="760" class="tp-s">executions: per-account sequence (a counter</text>
+    <text x="775" y="778" class="tp-s">row locked in the transaction), unique</text>
+    <text x="775" y="796" class="tp-s">execution id so a redelivery inserts nothing</text>
+    <text x="775" y="820" class="tp-s">outbox: reports waiting to be published,</text>
+    <text x="775" y="838" class="tp-s">so a crash between commit and publish</text>
+    <text x="775" y="856" class="tp-s">loses no report</text>
+    <text x="775" y="880" class="tp-s">Takes the place of the orders journal and</text>
+    <text x="775" y="898" class="tp-s">the SQLite file; replication for failover</text>
+  </g>
+
+  <!-- Desks -->
+  <g>
+    <rect x="1130" y="670" width="335" height="240" rx="8" class="tp-box"/>
+    <text x="1145" y="696" class="tp-t">Desk workers (desk1-3)</text>
+    <text x="1145" y="718" class="tp-s">Worker services, RabbitMQ consumers with</text>
+    <text x="1145" y="736" class="tp-s">prefetch 2, competing for "orders"</text>
+    <text x="1145" y="760" class="tp-s">Per leg: gRPC Quote from marketdata (found</text>
+    <text x="1145" y="778" class="tp-s">in Consul), then one SQL transaction: the</text>
+    <text x="1145" y="796" class="tp-s">execution row and its outbox row</text>
+    <text x="1145" y="820" class="tp-s">Ack after the commit; nack (requeue) on a</text>
+    <text x="1145" y="838" class="tp-s">refusal, so the delivery limit applies</text>
+    <text x="1145" y="862" class="tp-s">Outbox relay: a loop that publishes outbox</text>
+    <text x="1145" y="880" class="tp-s">rows to "reports" and "tape" with confirms</text>
+    <text x="1145" y="898" class="tp-s">and deletes them</text>
+  </g>
+
+  <!-- Links: browser to gateway (TLS) -->
+  <path d="M330,250 C365,250 370,250 403,250" class="tp-tls" marker-end="url(#tp-tls)"/>
+  <text x="334" y="241" class="tp-l" fill="#166534" font-weight="600">wss:// x2</text>
+
+  <!-- Gateway to Redis -->
+  <path d="M695,200 L758,200" class="tp-plain" marker-end="url(#tp-plain)"/>
+  <!-- Gateway to Consul (lookup), routed above Redis -->
+  <path d="M695,160 L720,160 L720,138 L1300,138 L1300,148" class="tp-flow" marker-end="url(#tp-flow)"/>
+  <text x="1310" y="133" class="tp-l" fill="#1d4ed8">service lookup</text>
+  <!-- Gateway to MarketData (YARP), between the rows -->
+  <path d="M695,350 L1300,350 L1300,378" class="tp-plain" marker-end="url(#tp-plain)"/>
+  <text x="900" y="344" class="tp-l">YARP: proxied SignalR WebSocket</text>
+  <!-- Gateway to RabbitMQ, both ways -->
+  <path d="M697,470 L758,470" class="tp-plain" marker-start="url(#tp-plain)" marker-end="url(#tp-plain)"/>
+  <text x="702" y="462" class="tp-l">AMQP</text>
+  <!-- Gateway to PostgreSQL -->
+  <path d="M695,660 L725,660 L725,760 L758,760" class="tp-plain" marker-end="url(#tp-plain)"/>
+  <text x="729" y="752" class="tp-l">SQL</text>
+  <text x="702" y="194" class="tp-l">RESP</text>
+  <!-- MarketData to Redis -->
+  <path d="M1130,420 L1112,420 L1112,240 L1092,240" class="tp-plain" marker-end="url(#tp-plain)"/>
+  <!-- Desks to RabbitMQ -->
+  <path d="M1130,720 L1112,720 L1112,560 L1092,560" class="tp-plain" marker-end="url(#tp-plain)"/>
+  <!-- Desks to PostgreSQL -->
+  <path d="M1130,800 L1092,800" class="tp-plain" marker-end="url(#tp-plain)"/>
+  <text x="1094" y="818" class="tp-l">SQL</text>
+  <!-- Desks to MarketData (gRPC) -->
+  <path d="M1300,670 L1300,612" class="tp-plain" marker-end="url(#tp-plain)"/>
+  <text x="1306" y="648" class="tp-l">gRPC (HTTP/2)</text>
+
+  <!-- Legend -->
+  <g>
+    <rect x="760" y="945" width="705" height="40" rx="6" fill="#ffffff" stroke="#d1d5db"/>
+    <line x1="775" y1="965" x2="815" y2="965" class="tp-tls"/>
+    <text x="822" y="969" class="tp-l">WebSocket over TLS</text>
+    <line x1="950" y1="965" x2="990" y2="965" class="tp-plain"/>
+    <text x="997" y="969" class="tp-l">plain TCP: AMQP, gRPC, SQL, RESP</text>
+    <line x1="1215" y1="965" x2="1255" y2="965" class="tp-flow"/>
+    <text x="1262" y="969" class="tp-l">lookup (Consul)</text>
+  </g>
+  <text x="20" y="962" font-size="12" font-weight="700" fill="#111827">TO RUN</text>
+  <text x="20" y="978" font-size="11.5" fill="#374151">3 programs of your own (gateway, marketdata, desks) and 4 servers: Redis,</text>
+  <text x="20" y="994" font-size="11.5" fill="#374151">RabbitMQ, PostgreSQL, Consul (plus Envoy sidecars for mTLS). 5 protocols,</text>
+  <text x="20" y="1010" font-size="11.5" fill="#374151">5 client libraries, 4 configuration formats.</text>
+</svg>
