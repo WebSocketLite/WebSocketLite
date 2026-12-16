@@ -1,4 +1,4 @@
-**Interactive version:** [the full guide with diagrams and animations](https://websocketlite.github.io/WebSocketLite/) | **SDK reference:** [every public type and member](https://websocketlite.github.io/WebSocketLite/SDK.html) | **NuGet:** [all packages](https://www.nuget.org/profiles/WebSocketLite)
+**Interactive version:** [the full guide with diagrams and animations](https://websocketlite.github.io/WebSocketLite/) | **SDK reference:** [every public type and member](https://websocketlite.github.io/WebSocketLite/SDK.html) | **Samples:** (https://github.com/WebSocketLite/WebSocketLite.Samples) |  **NuGet:** [all packages](https://www.nuget.org/profiles/WebSocketLite)
 
 # WebSocketLite
 
