@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" font-family="system-ui,Segoe UI,sans-serif">
+<style>text{font-size:12.5px;fill:#1d2327}.h{font-size:15px;font-weight:600}.s{fill:#5d6870}.m{font:12px ui-monospace,Consolas,monospace}.box{fill:#f5f7f8;stroke:#d6dcdf;stroke-width:1.2}.row.t{fill:#e2eeee;stroke:#0b5d63}.row.r{fill:#f4e6e2;stroke:#a9442a}.row.v{fill:#e8e7f2;stroke:#504c9c}.ln{stroke-width:1.4;fill:none}.tl{stroke:#0b5d63}.rl{stroke:#a9442a}.tag{fill:#ffffff;stroke:#d6dcdf}</style>
+<rect width="960" height="350" fill="#ffffff"/>
+  <line class="ln tl" x1="181.1" y1="80.3" x2="301.1" y2="158.3"/>
+  <line class="ln rl" x1="178.9" y1="83.7" x2="298.9" y2="161.7"/>
+  <line class="ln tl" x1="180.3" y1="150.0" x2="300.3" y2="168.0"/>
+  <line class="ln rl" x1="179.7" y1="154.0" x2="299.7" y2="172.0"/>
+  <line class="ln tl" x1="179.3" y1="220.1" x2="299.3" y2="178.1"/>
+  <line class="ln rl" x1="180.7" y1="223.9" x2="300.7" y2="181.9"/>
+  <line class="ln tl" x1="178.7" y1="290.5" x2="298.7" y2="188.5"/>
+  <line class="ln rl" x1="181.3" y1="293.5" x2="301.3" y2="191.5"/>
+  <line class="ln tl" x1="442.3" y1="165.0" x2="572.3" y2="65.0"/>
+  <line class="ln tl" x1="444.5" y1="167.9" x2="574.5" y2="67.9"/>
+  <line class="ln tl" x1="446.7" y1="170.7" x2="576.7" y2="70.7"/>
+  <line class="ln tl" x1="448.9" y1="173.6" x2="578.9" y2="73.6"/>
+  <line class="ln rl" x1="451.1" y1="176.4" x2="581.1" y2="76.4"/>
+  <line class="ln rl" x1="453.3" y1="179.3" x2="583.3" y2="79.3"/>
+  <line class="ln rl" x1="455.5" y1="182.1" x2="585.5" y2="82.1"/>
+  <line class="ln rl" x1="457.7" y1="185.0" x2="587.7" y2="85.0"/>
+  <line class="ln tl" x1="741.7" y1="63.3" x2="841.7" y2="163.3"/>
+  <line class="ln tl" x1="739.5" y1="65.5" x2="839.5" y2="165.5"/>
+  <line class="ln tl" x1="737.4" y1="67.6" x2="837.4" y2="167.6"/>
+  <line class="ln tl" x1="735.3" y1="69.7" x2="835.3" y2="169.7"/>
+  <line class="ln rl" x1="733.2" y1="71.8" x2="833.2" y2="171.8"/>
+  <line class="ln rl" x1="731.1" y1="73.9" x2="831.1" y2="173.9"/>
+  <line class="ln rl" x1="728.9" y1="76.1" x2="828.9" y2="176.1"/>
+  <line class="ln rl" x1="726.8" y1="78.2" x2="826.8" y2="178.2"/>
+  <line class="ln rl" x1="724.7" y1="80.3" x2="824.7" y2="180.3"/>
+  <line class="ln rl" x1="722.6" y1="82.4" x2="822.6" y2="182.4"/>
+  <line class="ln rl" x1="720.5" y1="84.5" x2="820.5" y2="184.5"/>
+  <line class="ln rl" x1="718.3" y1="86.7" x2="818.3" y2="186.7"/>
+  <line class="ln tl" x1="450.0" y1="162.4" x2="580.0" y2="162.4"/>
+  <line class="ln tl" x1="450.0" y1="166.0" x2="580.0" y2="166.0"/>
+  <line class="ln tl" x1="450.0" y1="169.6" x2="580.0" y2="169.6"/>
+  <line class="ln tl" x1="450.0" y1="173.2" x2="580.0" y2="173.2"/>
+  <line class="ln rl" x1="450.0" y1="176.8" x2="580.0" y2="176.8"/>
+  <line class="ln rl" x1="450.0" y1="180.4" x2="580.0" y2="180.4"/>
+  <line class="ln rl" x1="450.0" y1="184.0" x2="580.0" y2="184.0"/>
+  <line class="ln rl" x1="450.0" y1="187.6" x2="580.0" y2="187.6"/>
+  <line class="ln tl" x1="730.0" y1="158.5" x2="830.0" y2="158.5"/>
+  <line class="ln tl" x1="730.0" y1="161.5" x2="830.0" y2="161.5"/>
+  <line class="ln tl" x1="730.0" y1="164.5" x2="830.0" y2="164.5"/>
+  <line class="ln tl" x1="730.0" y1="167.5" x2="830.0" y2="167.5"/>
+  <line class="ln rl" x1="730.0" y1="170.5" x2="830.0" y2="170.5"/>
+  <line class="ln rl" x1="730.0" y1="173.5" x2="830.0" y2="173.5"/>
+  <line class="ln rl" x1="730.0" y1="176.5" x2="830.0" y2="176.5"/>
+  <line class="ln rl" x1="730.0" y1="179.5" x2="830.0" y2="179.5"/>
+  <line class="ln rl" x1="730.0" y1="182.5" x2="830.0" y2="182.5"/>
+  <line class="ln rl" x1="730.0" y1="185.5" x2="830.0" y2="185.5"/>
+  <line class="ln rl" x1="730.0" y1="188.5" x2="830.0" y2="188.5"/>
+  <line class="ln rl" x1="730.0" y1="191.5" x2="830.0" y2="191.5"/>
+  <line class="ln tl" x1="457.7" y1="165.0" x2="587.7" y2="265.0"/>
+  <line class="ln tl" x1="455.5" y1="167.9" x2="585.5" y2="267.9"/>
+  <line class="ln tl" x1="453.3" y1="170.7" x2="583.3" y2="270.7"/>
+  <line class="ln tl" x1="451.1" y1="173.6" x2="581.1" y2="273.6"/>
+  <line class="ln rl" x1="448.9" y1="176.4" x2="578.9" y2="276.4"/>
+  <line class="ln rl" x1="446.7" y1="179.3" x2="576.7" y2="279.3"/>
+  <line class="ln rl" x1="444.5" y1="182.1" x2="574.5" y2="282.1"/>
+  <line class="ln rl" x1="442.3" y1="185.0" x2="572.3" y2="285.0"/>
+  <line class="ln tl" x1="718.3" y1="263.3" x2="818.3" y2="163.3"/>
+  <line class="ln tl" x1="720.5" y1="265.5" x2="820.5" y2="165.5"/>
+  <line class="ln tl" x1="722.6" y1="267.6" x2="822.6" y2="167.6"/>
+  <line class="ln tl" x1="724.7" y1="269.7" x2="824.7" y2="169.7"/>
+  <line class="ln rl" x1="726.8" y1="271.8" x2="826.8" y2="171.8"/>
+  <line class="ln rl" x1="728.9" y1="273.9" x2="828.9" y2="173.9"/>
+  <line class="ln rl" x1="731.1" y1="276.1" x2="831.1" y2="176.1"/>
+  <line class="ln rl" x1="733.2" y1="278.2" x2="833.2" y2="178.2"/>
+  <line class="ln rl" x1="735.3" y1="280.3" x2="835.3" y2="180.3"/>
+  <line class="ln rl" x1="737.4" y1="282.4" x2="837.4" y2="182.4"/>
+  <line class="ln rl" x1="739.5" y1="284.5" x2="839.5" y2="184.5"/>
+  <line class="ln rl" x1="741.7" y1="286.7" x2="841.7" y2="186.7"/>
+  <rect class="row v" x="20" y="60" width="160" height="44" rx="10"/><text class="h" x="100" y="80" text-anchor="middle">Blazor app</text><text class="s" x="100" y="98" text-anchor="middle">browser</text>
+  <rect class="row v" x="20" y="130" width="160" height="44" rx="10"/><text class="h" x="100" y="150" text-anchor="middle">desktop app</text><text class="s" x="100" y="168" text-anchor="middle">client</text>
+  <rect class="row v" x="20" y="200" width="160" height="44" rx="10"/><text class="h" x="100" y="220" text-anchor="middle">mobile app</text><text class="s" x="100" y="238" text-anchor="middle">client</text>
+  <rect class="row v" x="20" y="270" width="160" height="44" rx="10"/><text class="h" x="100" y="290" text-anchor="middle">partner service</text><text class="s" x="100" y="308" text-anchor="middle">client</text>
+  <rect class="row t" x="300" y="125" width="150" height="100" rx="10"/><text class="h" x="375" y="173" text-anchor="middle">hub</text><text class="s" x="375" y="191" text-anchor="middle">gateway agent</text>
+  <rect class="box" x="580" y="45" width="150" height="60" rx="10"/><text class="h" x="655" y="73" text-anchor="middle">pricer-1</text><text class="s" x="655" y="91" text-anchor="middle">worker</text>
+  <rect class="box" x="580" y="145" width="150" height="60" rx="10"/><text class="h" x="655" y="173" text-anchor="middle">risk-2</text><text class="s" x="655" y="191" text-anchor="middle">worker</text>
+  <rect class="box" x="580" y="245" width="150" height="60" rx="10"/><text class="h" x="655" y="273" text-anchor="middle">orders-3</text><text class="s" x="655" y="291" text-anchor="middle">worker</text>
+  <rect class="row r" x="830" y="125" width="110" height="100" rx="10"/><text class="h" x="885" y="173" text-anchor="middle">data</text><text class="s" x="885" y="191" text-anchor="middle">store, queues</text>
+  <rect x="223" y="149" width="34" height="18" rx="9" class="tag"/><text class="m" x="240" y="163" text-anchor="middle">1-1</text>
+  <rect x="498" y="159" width="34" height="18" rx="9" class="tag"/><text class="m" x="515" y="173" text-anchor="middle">4-4</text>
+  <rect x="768" y="159" width="34" height="18" rx="9" class="tag"/><text class="m" x="785" y="173" text-anchor="middle">4-8</text>
+  <line class="ln tl" x1="250" y1="330" x2="280" y2="330"/><text class="s" x="288" y="334">call socket</text><line class="ln rl" x1="390" y1="330" x2="420" y2="330"/><text class="s" x="428" y="334">stream link</text><text class="s" x="520" y="334">each line pair or bundle is one link: one handshake, one key exchange</text>
+</svg>

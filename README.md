@@ -1,4 +1,4 @@
-**Interactive version:** [the full guide with diagrams and animations](https://websocketlite.github.io/WebSocketLite/) | **SDK reference:** [every public type and member](https://websocketlite.github.io/WebSocketLite/SDK.html) | **Samples:** (https://github.com/WebSocketLite/WebSocketLite.Samples) |  **NuGet:** [all packages](https://www.nuget.org/profiles/WebSocketLite)
+**Interactive version:** [the full guide with diagrams and animations](https://websocketlite.github.io/WebSocketLite/) | **SDK reference:** [every public type and member](https://websocketlite.github.io/WebSocketLite/SDK.html) | **NuGet:** [all packages](https://www.nuget.org/profiles/WebSocketLite)
 
 # WebSocketLite
 
@@ -8,14 +8,14 @@ Strongly typed bidirectional RPC, real-time broadcasting, resumable streams, dur
 
 `High Throughput` · `Low Latency` · `Low Allocation` · `Automatic Reconnection` · `Durable Messaging` · `Service Discovery` · `Blazor Native`
 
-**[Quick start](#2-quick-start)** · [Performance at a glance](#performance-at-a-glance) · [SDK reference](https://websocketlite.github.io/WebSocketLite/SDK.html) · [GitHub](https://github.com/WebSocketLite/WebSocketLite) · [NuGet](https://www.nuget.org/profiles/WebSocketLite)
+**[Quick start](#18-quick-start)** · [Performance at a glance](#performance-at-a-glance) · [SDK reference](https://websocketlite.github.io/WebSocketLite/SDK.html) · [GitHub](https://github.com/WebSocketLite/WebSocketLite) · [NuGet](https://www.nuget.org/profiles/WebSocketLite)
 
 ```powershell
 dotnet add package WebSocketLite
 dotnet add package WebSocketLite.CodeGen
 ```
 
-**Author:** Kirill Prokopenko (websocketlite@outlook.com) | **GitHub:** [WebSocketLite/WebSocketLite](https://github.com/WebSocketLite/WebSocketLite) | **Version:** 21.1.1 | **Target:** .NET 10 and .NET 11 | **License:** Proprietary, evaluation only
+**Author:** Kirill Prokopenko (websocketlite@outlook.com) | **GitHub:** [WebSocketLite/WebSocketLite](https://github.com/WebSocketLite/WebSocketLite) | **Version:** 21.1.6 | **Target:** .NET 10 and .NET 11 | **License:** [Free for personal and educational use · 60-day commercial evaluation](#licensing)
 
 This file is meant to be complete: it covers every feature, how to turn it on in code and in configuration, and how to use it. You should not need to read the source to set WebSocketLite up. For every public type and member, and what each is for, see the SDK reference: [SDK.md](https://github.com/WebSocketLite/WebSocketLite/blob/main/SDK.md) (also as a page with a searchable menu, [SDK.html](https://websocketlite.github.io/WebSocketLite/SDK.html)).
 
@@ -25,18 +25,18 @@ This file is meant to be complete: it covers every feature, how to turn it on in
 
 One programming model for service calls, events, streams and messaging, from local processes to distributed networks.
 
-- **[Strongly typed RPC](#4-defining-services).** Define services as C# interfaces. A source generator writes typed proxies, service bases and binary messages for your serializer (MemoryPack or MessagePack) at build time; contract ids need no id file.
-- **[Bidirectional channels](#7-calling-in-both-directions-events-auth-tokens).** Client and server are roles, not capabilities: both peers host and call services, and servers can dial clients. Many independent channels share one link; one-way calls and events keep their order per channel, two-way calls run concurrently.
-- **[Resumable streaming](#42-streams-iasyncenumerablet-and-channelreadert).** `IAsyncEnumerable<T>` and `ChannelReader<T>` in both directions, with flow control. Streams resume after a dropped link or a restart, and a dedicated stream WebSocket keeps bulk traffic away from latency-sensitive calls.
-- **[Durable queues](#8-durable-queues-rpcqueuet).** Server-hosted queues with a journal that survives restarts: publisher confirms, competing consumers, acknowledgements, retries, delays and dead letters.
-- **[Real-time broadcasting](#71-groups-one-call-to-many-channels).** Send to groups, rooms or single users, serialized once per send. Memberships come back with their channels after a reconnect.
-- **[Flexible transports](#17-loopback-same-process).** In the same process, messages pass in memory by reference; on the same machine they go over a [Unix domain socket](#18-unix-domain-sockets-same-machine); otherwise over a WebSocket, with or without TLS.
-- **[Security and compression](#12-security-tls-encryption-pre-shared-key).** TLS, or Curve25519 + XChaCha20/AES-GCM link encryption with an optional pre-shared key; per-channel authentication; zstd, Brotli or LZ4; encryption and compression chosen per method.
-- **[Large binary payloads](#15-large-payloads-blobs).** Blob methods stream raw bytes with one copy per side, interleaved with small calls, and can leave the link over a plain HTTP side channel.
-- **[Transparent forwarding](#19-forwarding-proxy-nodes).** A proxy node relays channels to workers behind it by rewriting two header bytes, without deserializing anything.
-- **[Distributed mesh](#20-mesh-networks-roles-and-call-signs).** Agents find each other by network and role, with Ed25519 membership certificates, and call each other by call sign over a direct link or relays.
-- **[Built-in resilience](#72-mesh-groups-group-calls-failover-and-queries).** Automatic reconnection, restored channels and subscriptions, resumable streams, and groups that follow clients when they fail over to another mesh agent.
-- **[Blazor WebAssembly](#16-blazor-webassembly).** Browser apps use the same typed contracts as the back end, with a fast path for large uploads and downloads and file uploads straight from an input.
+- **[Strongly typed RPC](#2-defining-services).** Define services as C# interfaces. A source generator writes typed proxies, service bases and binary messages for your serializer (MemoryPack or MessagePack) at build time; contract ids need no id file.
+- **[Bidirectional channels](#5-calling-in-both-directions-events-auth-tokens).** Client and server are roles, not capabilities: both peers host and call services, and servers can dial clients. Many independent channels share one link; one-way calls and events keep their order per channel, two-way calls run concurrently.
+- **[Resumable streaming](#22-streams-iasyncenumerablet-and-channelreadert).** `IAsyncEnumerable<T>` and `ChannelReader<T>` in both directions, with flow control. Streams resume after a dropped link or a restart, and a dedicated stream WebSocket keeps bulk traffic away from latency-sensitive calls.
+- **[Durable queues](#6-durable-queues-rpcqueuet).** Server-hosted queues with a journal that survives restarts: publisher confirms, competing consumers, acknowledgements, retries, delays and dead letters.
+- **[Real-time broadcasting](#51-groups-one-call-to-many-channels).** Send to groups, rooms or single users, serialized once per send. Memberships come back with their channels after a reconnect.
+- **[Flexible transports](#13-loopback-same-process).** In the same process, messages pass in memory by reference; on the same machine they go over a [Unix domain socket](#14-unix-domain-sockets-same-machine); otherwise over a WebSocket, with or without TLS.
+- **[Security and compression](#8-security-tls-encryption-pre-shared-key).** TLS, or Curve25519 + XChaCha20/AES-GCM link encryption with an optional pre-shared key; per-channel authentication; zstd, Brotli or LZ4; encryption and compression chosen per method.
+- **[Large binary payloads](#11-large-payloads-blobs).** Blob methods stream raw bytes with one copy per side, interleaved with small calls, and can leave the link over a plain HTTP side channel.
+- **[Transparent forwarding](#15-forwarding-proxy-nodes).** A proxy node relays channels to workers behind it by rewriting two header bytes, without deserializing anything.
+- **[Distributed mesh](#16-mesh-networks-roles-and-call-signs).** Agents find each other by network and role, with Ed25519 membership certificates, and call each other by call sign over a direct link or relays.
+- **[Built-in resilience](#52-mesh-groups-group-calls-failover-and-queries).** Automatic reconnection, restored channels and subscriptions, resumable streams, and groups that follow clients when they fail over to another mesh agent.
+- **[Blazor WebAssembly](#12-blazor-webassembly).** Browser apps use the same typed contracts as the back end, with a fast path for large uploads and downloads and file uploads straight from an input.
 
 Zero-allocation hot paths: the send, receive and dispatch loops, framing and relaying. The architecture is in [How it works](#how-it-works).
 
@@ -44,15 +44,16 @@ Zero-allocation hot paths: the send, receive and dispatch loops, framing and rel
 
 ## Performance at a glance
 
-Selected results from the published two-process loopback benchmarks: client and server in separate processes on one machine.
+Selected results from the published two-process loopback benchmarks: client and server in separate processes on one machine; the median of five machines, their range in brackets.
 
-| | WebSocketLite | SignalR MessagePack | Scenario |
+|  | WebSocketLite | Competitor | Scenario |
 |---|--:|--:|---|
-| **Concurrent RPC throughput** | **3.31M calls/s** | 892K calls/s (its peak) | 64-byte echo, 128 connections with 16 calls in flight each, Kestrel |
-| **RPC latency during streaming** | **169 µs p99** | 15,557 µs p99 | 64-byte echo calls alongside a 16 KB server-to-client stream, with the default stream link (a WebSocket of its own) |
-| **Streaming throughput** | **2,375 MB/s** | 338 MB/s | The same mixed workload: the stream's own throughput |
+| **Concurrent RPC throughput** | **3.27M calls/s** (1.76M-4.38M) | SignalR MessagePack: 834K calls/s (its peak) | 64-byte echo, 128 connections with 16 calls in flight each, Kestrel |
+| **RPC latency during streaming** | **187 µs p99** (64-320) | SignalR MessagePack: 14,770 µs p99 | 64-byte echo calls alongside a 16 KB server-to-client stream, with the default stream link (a WebSocket of its own) |
+| **Streaming throughput** | **1,679 MB/s** (1,336-3,228) | SignalR MessagePack: 409 MB/s | The same mixed workload: the stream's own throughput |
+| **Durable queue delivery** | **516K messages/s** (D 620K, E 412K) | RabbitMQ persistent queue: 57K messages/s | 1 KB messages from a durable queue (`Flush`: on disk before it is confirmed) to 4 consumers, in Linux containers; the average of D and E, the two machines that ran RabbitMQ (in Docker) |
 
-Author-published measurements on machine A (Ryzen 9 9950X), .NET 10, WebSocketLite 20.1.0, MemoryPack, TLS off. These are distinct benchmark scenarios, not physical-network throughput or independent measurements. Test setup and every result: [section 26](#26-performance); against SignalR: [Compared with SignalR](#compared-with-signalr).
+Author-published measurements on five Windows machines (Ryzen 9 9950X, 7940HX and 7940HS), .NET 10, WebSocketLite 21.1.4, MemoryPack, TLS off. These are distinct benchmark scenarios, not physical-network throughput or independent measurements. Test setup and every result: [section 26](#26-performance); against SignalR: [Compared with SignalR](#27-compared-with-signalr).
 
 ---
 
@@ -91,10 +92,10 @@ Five ways to talk over WebSocketLite, shown on one mesh: two Blazor apps are cli
 | Way | Who starts it | What it is for | Code |
 |---|---|---|---|
 | **Client → server** | The client opens a proxy and calls | Requests with answers, one-way commands kept in order | `var market = await client.GetProxyAsync<MarketProxy>("@pricer-1");` then `await market.QuoteAsync("EURUSD")`; against one server, `GetProxyAsync<MarketProxy>()` |
-| **Server callbacks** | The server, on a channel a client opened, or through the caller's peer | Events, notifications, asking the client something; no dial back to the browser needed | `sender.QuoteChangedOneWay(quote)` (raises `QuoteChangedReceived` in the app), or `await sender.Peer.GetProxyAsync<AlertsProxy>()` (section 7) |
-| **Server streaming** | The client calls a method that returns `IAsyncEnumerable<T>` | Live data while the call runs, with flow control; streams also go client to server and both ways | `await foreach (Tick t in market.TicksAsync("EURUSD", ct))` (section 4.2) |
-| **Peer to peer** | Either side, by call sign | Services that call each other both ways, with calls and streams, over a direct link or a route; browsers cannot accept connections, so two Blazor apps talk through the gateway, which declares them child agents | `await mesh.GetProxyAsync<MarketProxy>("pricer-1")` from desk-1 (a direct link), `GetProxyAsync<DeskProxy>("desk-1")` back; between the apps, `gateway.Mesh.AddChild("app-2")` on the gateway and `client.GetProxyAsync<ChatProxy>("@gateway/app-2")` in app 1 (section 20) |
-| **Queues** | A producer publishes; consumers take when they run | Work that must not be lost while nobody is consuming: here both apps publish orders, `pricer-1` and `desk-1` compete for them, and each pushes a fill to both apps through a mesh group | Apps: `await client.GetQueueAsync<Order>("orders", "@orders-1")`; consumers: `await mesh.GetQueueAsync<Order>("orders-1", "orders")` (a direct link when it can dial `orders-1`, else via the hub), then `FilledOneWay(Groups["fills"], fill)` (sections 8 and 7.1) |
+| **Server callbacks** | The server, on a channel a client opened, or through the caller's peer | Events, notifications, asking the client something; no dial back to the browser needed | `sender.QuoteChangedOneWay(quote)` (raises `QuoteChangedReceived` in the app), or `await sender.Peer.GetProxyAsync<AlertsProxy>()` (section 5) |
+| **Server streaming** | The client calls a method that returns `IAsyncEnumerable<T>` | Live data while the call runs, with flow control; streams also go client to server and both ways | `await foreach (Tick t in market.TicksAsync("EURUSD", ct))` (section 2.2) |
+| **Peer to peer** | Either side, by call sign | Services that call each other both ways, with calls and streams, over a direct link or a route; browsers cannot accept connections, so two Blazor apps talk through the gateway, which declares them child agents | `await mesh.GetProxyAsync<MarketProxy>("pricer-1")` from desk-1 (a direct link), `GetProxyAsync<DeskProxy>("desk-1")` back; between the apps, `gateway.Mesh.AddChild("app-2")` on the gateway and `client.GetProxyAsync<ChatProxy>("@gateway/app-2")` in app 1 (section 16) |
+| **Queues** | A producer publishes; consumers take when they run | Work that must not be lost while nobody is consuming: here both apps publish orders, `pricer-1` and `desk-1` compete for them, and each pushes a fill to both apps through a mesh group | Apps: `await client.GetQueueAsync<Order>("orders", "@orders-1")`; consumers: `await mesh.GetQueueAsync<Order>("orders-1", "orders")` (a direct link when it can dial `orders-1`, else via the hub), then `FilledOneWay(Groups["fills"], fill)` (sections 6 and 5.1) |
 
 In this picture the relays (the gateway, and the hub for agents behind it) pass every message on without deserializing it: they rewrite the channel id and pass the frame on. Security is per hop (TLS or WSL encryption on each link), and an auth token travels with the channel to the agent that checks it.
 
@@ -102,15 +103,16 @@ In this picture the relays (the gateway, and the hub for agents behind it) pass 
 
 ## How it works
 
-Every link carries many channels at once, in both directions. The first four points below follow frames over one link; the last three leave the single link. [README.html](https://websocketlite.github.io/WebSocketLite/) shows each one as an animation.
+Every link carries many channels at once, in both directions. The first five points below follow frames between two peers; the last three go beyond the pair. [README.html](https://websocketlite.github.io/WebSocketLite/) shows each one as an animation.
 
 - **Three loops on every link.** A proxy puts its call in the send queue, and the send loop writes it to the socket as a frame. On the other side the receive loop reads the frame and the dispatch loop runs the handler of its channel. The answer comes back the same way, and the caller's dispatch loop completes the waiting call. These three loops serve every channel of the link: there are no threads per call or per channel.
-- **Large messages do not hold up small calls.** A frame over the interleaving threshold (64 KB by default) is sent as chunks, and the send loop puts frames of other channels between them. A call on one channel does not wait for a large message on another channel to finish; the receiver joins the chunks back into one message. Frames of one channel always keep their order (section 21).
+- **Large messages do not hold up small calls.** A frame over the interleaving threshold (64 KB by default) is sent as chunks, and the send loop puts frames of other channels between them. A call on one channel does not wait for a large message on another channel to finish; the receiver joins the chunks back into one message. Frames of one channel always keep their order (section 24).
 - **Small frames travel together.** When several frames wait in the send queue, the send loop packs them into one WebSocket message: one write and one read instead of one per frame. Requests and answers of any channel share a batch. A frame over 8 KB goes in a message of its own.
 - **Streams have a link of their own.** With `StreamLink` on (the default), each client link gets a second WebSocket for streams, joined with a one-time token and no second login. Stream items then never queue in front of calls: calls on the main link keep their latency while a stream runs at full speed. Unix socket and in-memory links carry streams on their one link.
-- **Proxy nodes relay channels.** A client opens a channel to a worker through a proxy node. The node gives the channel a new id on its link to the worker and passes each frame on without deserializing it; answers come back the same way. Each hop keeps its own TLS, encryption and compression (section 19).
-- **The mesh finds agents and paths.** When an agent joins, its record spreads hop by hop as announces, so other agents learn about it without a link to it. A call by call sign takes a direct link when there is one, dials one when the agent advertises an address, and otherwise goes as a route through a hub, which relays the frames as they are. When an agent leaves, a withdrawal spreads the same way (section 20).
-- **Browsers reach any agent through a gateway.** A Blazor app is an ordinary client of a gateway agent. It opens a channel to a route such as `@agent1/algo-7`, and every agent on the way, down to the child process at the end, relays the frames without deserializing them. The call goes out once, and the worker's progress events come straight back to the browser, in order (sections 20.8 and 20.9).
+- **A link can spread over several sockets.** Each socket's loops run one send and one receive at a time, so one socket tops out at a few GB/s. A link can join more: `CallLinks` WebSockets for calls and `StreamLinks` stream links, all with the link's one-time token. A new channel takes the call socket with the least traffic at that moment and keeps it, so a channel's order holds; the streams of a channel take the least busy stream link. 1-1 (the default) fits apps and browsers; 4-4 or 4-8 fit busy pairs of servers (section 4.3).
+- **Proxy nodes relay channels.** A client opens a channel to a worker through a proxy node. The node gives the channel a new id on its link to the worker and passes each frame on without deserializing it; answers come back the same way. Each hop keeps its own TLS, encryption and compression (section 15).
+- **The mesh finds agents and paths.** When an agent joins, its record spreads hop by hop as announces, so other agents learn about it without a link to it. A call by call sign takes a direct link when there is one, dials one when the agent advertises an address, and otherwise goes as a route through a hub, which relays the frames as they are. When an agent leaves, a withdrawal spreads the same way (section 16).
+- **Browsers reach any agent through a gateway.** A Blazor app is an ordinary client of a gateway agent. It opens a channel to a route such as `@agent1/algo-7`, and every agent on the way, down to the child process at the end, relays the frames without deserializing them. The call goes out once, and the worker's progress events come straight back to the browser, in order (sections 16.8 and 16.9).
 
 ---
 
@@ -191,7 +193,7 @@ Every process reads one file, `TradingDesk.json`, and starts the endpoint of its
 }
 ```
 
-The keys are `open` to keep the example short; a real deployment issues Ed25519 membership certificates with `wsl-tools` (section 20.2). The browser app's own `wwwroot/appsettings.json` holds only the address to dial. Encryption and compression are chosen per method in the contracts, not per link:
+The keys are `open` to keep the example short; a real deployment issues Ed25519 membership certificates with `wsl-tools` (section 16.2). The browser app's own `wwwroot/appsettings.json` holds only the address to dial. Encryption and compression are chosen per method in the contracts, not per link:
 
 ```csharp
 [RpcService]
@@ -284,188 +286,44 @@ For comparison, here is how the same functionality is usually assembled from com
 
 ---
 
-## Compared with SignalR
-
-ASP.NET Core SignalR is the default choice for real-time .NET, and the closest thing to WebSocketLite. Both keep a long-lived connection and let either side call the other. They make different trade-offs: SignalR aims at reach (any browser, any network, several client languages, managed scale-out); WebSocketLite aims at .NET-to-.NET systems that need typed contracts, many concurrent conversations per link and low overhead. Measured results are in section 26.
-
-| Aspect | WebSocketLite | SignalR |
-|---|---|---|
-| Contract | A C# interface; generated typed proxy and service base on both sides, checked at compile time | Hub classes; clients call hub methods by string name; typed `Hub<T>` for server-to-client calls |
-| Serialization | Pluggable, binary: MemoryPack, MessagePack or your own (derive from `RpcSerializer`) | JSON or MessagePack |
-| Direction | Either peer hosts services and calls the other; servers can dial clients | Clients call hubs; servers invoke client handlers, with return values since .NET 7 |
-| Concurrency per connection | Many channels; two-way calls run concurrently, up to 256 in flight | One hub invocation at a time per client by default (`MaximumParallelInvocationsPerClient`) |
-| Head-of-line blocking | Large messages are chunked and interleaved, so small calls keep flowing | Messages go whole, in order; a large one delays everything behind it |
-| Streaming | `IAsyncEnumerable` and `ChannelReader` results and parameters in both directions, with credit-based flow control, cancellation from either side, and streams interleaved with other calls; Blobs for bulk bytes | `IAsyncEnumerable` and `ChannelReader` streams in both directions; the hub protocol has no per-stream flow-control message |
-| Transports | WebSocket; Unix socket on the same machine and in-memory in the same process, both automatic | WebSockets, with Server-Sent Events and long polling as fallbacks |
-| Hosting | Own listener (Kestrel or HttpListener) or inside an ASP.NET Core app | ASP.NET Core |
-| Reconnect | Automatic; channels, event subscriptions and group memberships restored, calls held while reconnecting | Automatic reconnect is opt-in; groups and per-connection state are rebuilt by app code |
-| Encryption | TLS, or its own Curve25519 + AES-GCM / XChaCha20 link encryption with an optional pre-shared key; `RequireEncryption` methods stay encrypted across relays | TLS |
-| Compression | Zstd, Brotli or LZ4 per message, with per-method levels | WebSocket permessage-deflate, if enabled on the socket |
-| Large payloads | Blob streaming with one copy per side, an HTTP side channel and one-time tickets | 32 KB message limit by default; streams or a separate HTTP upload |
-| Authentication | Per-channel tokens with cached decisions, a handshake validator, a pre-shared key | ASP.NET Core authentication and `[Authorize]` |
-| Server-to-server routing | Forwarding proxies; a mesh with networks, roles and call signs | None built in |
-| Fan-out and scale-out | Groups (rooms, users, filters, except / union / intersect), serialized once per send and kept across reconnects; reach agents through the mesh; no backplane | Groups and users, Redis backplane, Azure SignalR Service |
-| Durable queues | `RpcQueue<T>`: messages stored on the server (fsync, OS cache or memory), publisher confirms, competing consumers with acks, retries, dead letters, TTL and delays | None built in; a separate broker |
-| Clients | .NET, including Blazor WebAssembly | .NET, JavaScript / TypeScript, Java and more |
-| Support | One author | Microsoft, part of ASP.NET Core, large ecosystem |
-
-**When SignalR fits better:** plain JavaScript or mobile clients, browsers behind proxies that block WebSockets, groups that span many servers without a mesh, or a managed service to scale out. **When WebSocketLite fits better:** .NET services and Blazor apps that call each other heavily, need many independent conversations on one link, move large binary payloads, run several processes on one machine, or route between servers.
-
----
-
 ## Contents
 
-1. [Packages](#1-packages)
-2. [Quick start](#2-quick-start)
-3. [Contract projects and code generation](#3-contract-projects-and-code-generation)
-4. [Defining services](#4-defining-services)
-5. [Hosting a server](#5-hosting-a-server)
-6. [Clients](#6-clients)
-7. [Calling in both directions, events, auth tokens](#7-calling-in-both-directions-events-auth-tokens), [groups](#71-groups-one-call-to-many-channels), [mesh groups](#72-mesh-groups-group-calls-failover-and-queries)
-8. [Durable queues](#8-durable-queues-rpcqueuet)
-9. [Queues compared with RabbitMQ](#9-queues-compared-with-rabbitmq)
-10. [Configuration reference](#10-configuration-reference)
-11. [Contract registration (servers)](#11-contract-registration-servers)
-12. [Security: TLS, encryption, pre-shared key](#12-security-tls-encryption-pre-shared-key)
-13. [Compression](#13-compression)
-14. [Method and service flags](#14-method-and-service-flags)
-15. [Large payloads: Blobs](#15-large-payloads-blobs)
-16. [Blazor WebAssembly](#16-blazor-webassembly)
-17. [Loopback (same process)](#17-loopback-same-process)
-18. [Unix domain sockets (same machine)](#18-unix-domain-sockets-same-machine)
-19. [Forwarding (proxy nodes)](#19-forwarding-proxy-nodes)
-20. [Mesh: networks, roles and call signs](#20-mesh-networks-roles-and-call-signs)
-21. [Large messages, interleaving and batching](#21-large-messages-interleaving-and-batching)
-22. [Events reference](#22-events-reference)
-23. [Errors and exceptions](#23-errors-and-exceptions)
-24. [Wire format and limits](#24-wire-format-and-limits)
-25. [Setup checklist for a new project](#25-setup-checklist-for-a-new-project)
+1. [Contract projects and code generation](#1-contract-projects-and-code-generation)
+2. [Defining services](#2-defining-services)
+3. [Hosting a server](#3-hosting-a-server)
+4. [Clients](#4-clients)
+5. [Calling in both directions, events, auth tokens](#5-calling-in-both-directions-events-auth-tokens), [groups](#51-groups-one-call-to-many-channels), [mesh groups](#52-mesh-groups-group-calls-failover-and-queries)
+6. [Durable queues: `RpcQueue<T>`](#6-durable-queues-rpcqueuet)
+7. [Contract registration (servers)](#7-contract-registration-servers)
+8. [Security: TLS, encryption, pre-shared key](#8-security-tls-encryption-pre-shared-key)
+9. [Compression](#9-compression)
+10. [Method and service flags](#10-method-and-service-flags)
+11. [Large payloads: Blobs](#11-large-payloads-blobs)
+12. [Blazor WebAssembly](#12-blazor-webassembly)
+13. [Loopback (same process)](#13-loopback-same-process)
+14. [Unix domain sockets (same machine)](#14-unix-domain-sockets-same-machine)
+15. [Forwarding (proxy nodes)](#15-forwarding-proxy-nodes)
+16. [Mesh: networks, roles and call signs](#16-mesh-networks-roles-and-call-signs)
+17. [Packages](#17-packages)
+18. [Quick start](#18-quick-start)
+19. [Setup checklist for a new project](#19-setup-checklist-for-a-new-project)
+20. [Configuration reference](#20-configuration-reference)
+21. [Events reference](#21-events-reference)
+22. [Errors and exceptions](#22-errors-and-exceptions)
+23. [Dependencies and building](#23-dependencies-and-building)
+24. [Large messages, interleaving and batching](#24-large-messages-interleaving-and-batching)
+25. [Wire format and limits](#25-wire-format-and-limits)
 26. [Performance](#26-performance)
-27. [Dependencies and building](#27-dependencies-and-building)
+27. [Compared with SignalR](#27-compared-with-signalr)
+28. [Queues compared with RabbitMQ](#28-queues-compared-with-rabbitmq)
+29. [Compared with WCF](#29-compared-with-wcf)
+30. [Other benchmarks](#30-other-benchmarks)
 
 ---
 
-## 1. Packages
+## 1. Contract projects and code generation
 
-| Package | Target | Reference it in | What it adds |
-|---|---|---|---|
-| [`WebSocketLite`](https://www.nuget.org/packages/WebSocketLite) | net10.0, net11.0 | Every project that uses RPC | Core: clients, servers, transport, configuration, encryption, compression, Blobs, HTTP blob transfers, loopback, Unix sockets, forwarding, mesh (networks, roles, call signs). `RpcServerHost` can listen with the built-in `HttpListener` |
-| [`WebSocketLite.CodeGen`](https://www.nuget.org/packages/WebSocketLite.CodeGen) | netstandard2.0 (analyzer) | The **contract project** (where the `[RpcService]` interfaces live) | Source generator: proxies, service bases, request/response types, contract ids |
-| [`WebSocketLite.MemoryPack`](https://www.nuget.org/packages/WebSocketLite.MemoryPack) | net10.0, net11.0 | The **contract project** (one serializer package is required, see [section 3.1](#31-serializers)) | MemoryPack serializer for services' requests, responses and stream items (the fastest for .NET to .NET). Brings MemoryPack and its source generator |
-| [`WebSocketLite.MessagePack`](https://www.nuget.org/packages/WebSocketLite.MessagePack) | net10.0, net11.0 | The **contract project**, instead of or next to MemoryPack | MessagePack for C# serializer (compact, version tolerant, readable from other languages). Brings MessagePack |
-| [`WebSocketLite.Zstd`](https://www.nuget.org/packages/WebSocketLite.Zstd) | net10.0, net11.0 | Server and clients that compress (the contract project is simplest) | Zstandard compression (`zstd`), then the default provider; without it the default is the built-in Brotli ([section 13](#13-compression)) |
-| [`WebSocketLite.XChaCha20`](https://www.nuget.org/packages/WebSocketLite.XChaCha20) | net10.0, net11.0 | Nothing, usually: `WebSocketLite.Blazor` brings it | Managed XChaCha20-Poly1305 for platforms whose OS has no ChaCha20-Poly1305 (browsers). Elsewhere the OS cipher is used |
-| [`WebSocketLite.Kestrel`](https://www.nuget.org/packages/WebSocketLite.Kestrel) | net10.0, net11.0 | Server apps | Kestrel listener for `RpcServerHost` (picked up automatically when referenced), and `app.UseRpcBlobs(server)` for ASP.NET apps |
-| [`WebSocketLite.Blazor`](https://www.nuget.org/packages/WebSocketLite.Blazor) | net10.0, net11.0 (Razor library) | Blazor WebAssembly apps | Fast browser path for Blob payloads over HTTP, and file uploads straight from `<InputFile>` (`BrowserFiles`) |
-
-All packages are on NuGet.org: [nuget.org/profiles/WebSocketLite](https://www.nuget.org/profiles/WebSocketLite).
-
-Namespaces: `WebSocketLite` (options, configuration, `RpcContracts`), `WebSocketLite.Shared` (attributes, flags, `RpcPeer`, `RpcChannel`, `IRpcBlob`), `WebSocketLite.Client` (`RpcClient`, `RpcClientFactory`), `WebSocketLite.Server` (`RpcServer`, `RpcServerHost`), `WebSocketLite.Blobs` (`RpcBlobs`, `RpcBlobTicket`, `RpcBlobException`), `WebSocketLite.Mesh` (`RpcMesh`, `RpcMeshOptions`, `RpcAgent`, `RpcNetworkKeys`), `WebSocketLite.Kestrel`, `WebSocketLite.Blazor`.
-
-The DI extension methods (`AddRpcServerHost`, `AddRpcServer`, `AddRpcClient`, `AddRpcConfiguration`, `GetRpcServerHost`, ...) live in `WebSocketLite.Client.RpcComposition` and extend `IServiceCollection` / `IServiceProvider`.
-
----
-
-## 2. Quick start
-
-Three projects: a contract project shared by both sides, a server and a client.
-
-**Contract project** (`My.Contracts.csproj`, references `WebSocketLite` and `WebSocketLite.CodeGen`, see [section 3](#3-contract-projects-and-code-generation)):
-
-```csharp
-using WebSocketLite.Shared;
-
-namespace My.Contracts
-{
-    [RpcService]
-    public interface IGreeter
-    {
-        string SayHello(string name);
-        Task<int> AddAsync(int a, int b);
-    }
-}
-```
-
-Build once (it fails once with WSL001 "Build again" while the generator writes `IGreeter.g.cs`; build again). You now have `GreeterProxy`, `GreeterBase`, `SayHelloRequest`/`SayHelloResponse` and `AddRequest`/`AddResponse`.
-
-**Server** (references `My.Contracts`, `WebSocketLite`, `WebSocketLite.Kestrel`):
-
-```csharp
-public sealed class Greeter : GreeterBase
-{
-    public Greeter(RpcServer server) : base(server) { }
-
-    protected override string SayHello(GreeterProxy sender, SayHelloRequest request, CancellationToken ct)
-        => $"Hello, {request.Name}!";
-
-    protected override Task<int>? AddAsync(GreeterProxy sender, AddRequest request, CancellationToken ct)
-        => Task.FromResult(request.A + request.B);
-}
-
-// Program.cs
-var configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
-var services = new ServiceCollection()
-    .AddSingleton<IConfiguration>(configuration)
-    .AddRpcServerHost("Main", (sp, server) => [new Greeter(server)]);
-var provider = services.BuildServiceProvider();
-
-RpcContracts.Register(provider.GetRpcConfiguration());   // servers register their contract assemblies
-RpcServerHost host = provider.GetRpcServerHost("Main");
-await host.StartAsync();                                  // returns once listening
-```
-
-```json
-// appsettings.json (server)
-{
-  "Rpc": {
-    "Contracts": [ "My.Contracts" ],
-    "Endpoints": {
-      "Main": { "Listen": { "Port": 8080 } }
-    }
-  }
-}
-```
-
-**Client** (references `My.Contracts`, `WebSocketLite`):
-
-```csharp
-var services = new ServiceCollection()
-    .AddSingleton<IConfiguration>(configuration)
-    .AddRpcClient("Server");
-var provider = services.BuildServiceProvider();
-
-RpcClient client = provider.GetRpcClient("Server");
-await client.ConnectAsync(ConnectionMode.Wait);           // returns once the link is up
-
-GreeterProxy greeter = await client.GetProxyAsync<GreeterProxy>();
-string text = await greeter.SayHelloAsync("World");       // "Hello, World!"
-int sum = await greeter.AddAsync(2, 3);                   // 5
-greeter.SayHelloOneWay("fire and forget");
-```
-
-```json
-// appsettings.json (client): a name and where to dial; the server sends every other link setting
-{
-  "Rpc": {
-    "Endpoints": {
-      "Server": { "Name": "My Client", "Dial": [ { "Host": "localhost", "Port": 8080 } ] }
-    }
-  }
-}
-```
-
-**Runnable samples** are in the [WebSocketLite.Samples](https://github.com/WebSocketLite/WebSocketLite.Samples) repository (how to run each: [README.md](https://github.com/WebSocketLite/WebSocketLite.Samples#readme)); they use the NuGet packages, so they build with the .NET SDK alone:
-
-| Folder | Shows |
-|---|---|
-| [GettingStarted](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/GettingStarted) | The smallest thing to run: one service (sign-in, chat from the server to every client, three calls and a Blob upload), a console server, a console client and a Blazor client |
-| [TradingDesk](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/TradingDesk) | Everything together: Blazor traders behind an HTTPS gateway, a hub, an orders node, a SQLite db node, a market data node and three dealing desks on a mesh, started by one launcher; a login page, a floor chat, quotes, a price stream, an order queue, FIX-style execution reports replayed after restarts, mesh groups, app-to-app messages, per-method encryption and compression |
-
----
-
-## 3. Contract projects and code generation
-
-Put the `[RpcService]` interfaces and the DTOs they use in a class library that both server and client reference, together with a serializer package ([section 3.1](#31-serializers)).
+Put the `[RpcService]` interfaces and the DTOs they use in a class library that both server and client reference, together with a serializer package ([section 1.1](#11-serializers)).
 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
@@ -475,9 +333,9 @@ Put the `[RpcService]` interfaces and the DTOs they use in a class library that 
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="WebSocketLite" Version="21.1.1" />
-    <PackageReference Include="WebSocketLite.CodeGen" Version="21.1.1" PrivateAssets="all" />
-    <PackageReference Include="WebSocketLite.MemoryPack" Version="21.1.1" />
+    <PackageReference Include="WebSocketLite" Version="21.1.4" />
+    <PackageReference Include="WebSocketLite.CodeGen" Version="21.1.4" PrivateAssets="all" />
+    <PackageReference Include="WebSocketLite.MemoryPack" Version="21.1.4" />
   </ItemGroup>
 </Project>
 ```
@@ -487,12 +345,12 @@ Put the `[RpcService]` interfaces and the DTOs they use in a class library that 
 What the generator does:
 - It writes `<Interface>.g.cs` **next to the source file** (MemoryPack's generator needs real files). Check these files in.
 - When a `.g.cs` file changes, that build fails once with **WSL001** ("... was out of date and has been regenerated. Build again."). Build again.
-- It checks `[RpcInclude]` / `[RpcExclude]` and generated names at build time (WSL002 to WSL007, see [section 4.1](#41-inherited-members-inherited-rpcinclude-rpcexclude)).
-- It numbers the methods: services in full-name order, then their methods in name order, from 0. Each proxy lists its codes in a nested enum, `XxxProxy.Methods` (for example `OrdersProxy.Methods.Count`), for reference and logs. A method's request gets type id 2 * code and its response 2 * code + 1, inside the assembly's range (see [section 11](#11-contract-registration-servers)). There is no id file to keep: the same sources give the same ids on every machine. Adding, removing or renaming a method can renumber others, which is fine because both sides must be built from the same contracts anyway (the handshake compares them and refuses a mismatch).
+- It checks `[RpcInclude]` / `[RpcExclude]` and generated names at build time (WSL002 to WSL007, see [section 2.1](#21-inherited-members-inherited-rpcinclude-rpcexclude)).
+- It numbers the methods: services in full-name order, then their methods in name order, from 0. Each proxy lists its codes in a nested enum, `XxxProxy.Methods` (for example `OrdersProxy.Methods.Count`), for reference and logs. A method's request gets type id 2 * code and its response 2 * code + 1, inside the assembly's range (see [section 7](#7-contract-registration-servers)). There is no id file to keep: the same sources give the same ids on every machine. Adding, removing or renaming a method can renumber others, which is fine because both sides must be built from the same contracts anyway (the handshake compares them and refuses a mismatch).
 - It gives the generated request, response and event types the attributes of the serializers the project references, and an id table with a `Visit` method that hands each contract type to the serializer without reflection.
 - DTOs used as parameters or results must be serializable by the chosen serializer: `[MemoryPackable] partial` for MemoryPack, `[MessagePackObject]` with `[Key(n)]` for MessagePack (both on one type is fine), or types the serializer handles natively (primitives, strings, arrays, lists, dictionaries, `DateTime`, `Guid`, `decimal`, tuples...).
 
-### 3.1 Serializers
+### 1.1 Serializers
 
 WebSocketLite has no serializer of its own for your types: its own messages (handshake, pings, channel and mesh control) use a small built-in format, and services' requests, responses and stream items go through a serializer package. Reference one in the contract project:
 
@@ -513,7 +371,7 @@ Writing your own: derive from `RpcSerializer` (`Name`, an `Id` from 3 to 15, `Cr
 
 ---
 
-## 4. Defining services
+## 2. Defining services
 
 ```csharp
 [RpcService]                                   // optional flags and generation mode, see below
@@ -527,7 +385,7 @@ public interface IOrders
     OrderSummary Summary(DateTime day);         // a positional record works too
 
     [RpcMethod(RpcMethodFlags.RequireEncryption)]
-    byte[] Sign(byte[] data);                   // per-method flags, see section 14
+    byte[] Sign(byte[] data);                   // per-method flags, see section 10
 
     [RpcMethod(ignore: true)]
     void LocalOnly();                           // not part of the contract
@@ -540,22 +398,22 @@ public interface IOrders
 
 | Type | Use |
 |---|---|
-| `IOrdersRemote` | The narrow view of the service: `MAsync` and `MOneWay` for exactly the methods the service includes (see [4.1](#41-inherited-members-inherited-rpcinclude-rpcexclude)). `OrdersProxy` implements it. Write code that only calls the service against it, and mock it in tests: `IOrdersRemote orders = await client.GetProxyAsync<OrdersProxy>();` |
-| `OrdersProxy` | The client side of a channel. For each method `M`: `Task<T> MAsync(...)` (or `Task MAsync(...)`), `void MOneWay(...)` (fire and forget, no answer, ordered with other one-way calls on the channel) and `event MDelegate MReceived` (raised when the **other side** calls `M` on this channel, see [section 7](#7-calling-in-both-directions-events-auth-tokens)). Disposable: `Dispose()` releases the channel |
+| `IOrdersRemote` | The narrow view of the service: `MAsync` and `MOneWay` for exactly the methods the service includes (see [4.1](#21-inherited-members-inherited-rpcinclude-rpcexclude)). `OrdersProxy` implements it. Write code that only calls the service against it, and mock it in tests: `IOrdersRemote orders = await client.GetProxyAsync<OrdersProxy>();` |
+| `OrdersProxy` | The client side of a channel. For each method `M`: `Task<T> MAsync(...)` (or `Task MAsync(...)`), `void MOneWay(...)` (fire and forget, no answer, ordered with other one-way calls on the channel) and `event MDelegate MReceived` (raised when the **other side** calls `M` on this channel, see [section 5](#5-calling-in-both-directions-events-auth-tokens)). Disposable: `Dispose()` releases the channel |
 | `OrdersBase` | The service. Derive from it and override either `M(OrdersProxy sender, MRequest request, CancellationToken ct)` (sync) or `MAsync(...)` returning `Task`/`Task<T>` (return `null` from the async one to fall back to the sync one). Constructor: `base(IRpcEndpoint endpoint)`, which is an `RpcServer` or an `RpcClient`. Also `Channels` (the proxies peers opened to this service), `OnPeerConnected`, `OnPeerDisconnected`, `OnChannelAdded`, `OnChannelRemoved`, `Endpoint` |
 | `MRequest`, `MResponse` | Serializable types: parameters as public fields named after the parameters (capitalized: `request.Id`), the result as `response.Result` (tuple and record results by element name) |
 | `MEventArgs`, `MDelegate` | The arguments of `MReceived`: `Sender`, `Request`, `Response` (set it to answer), `CancellationToken` |
-| With `[RpcService(Groups = true)]` | `OrdersBase.Groups`, group overloads `MOneWay(RpcGroupTarget group, ...)` on `OrdersBase`, `IOrdersBroadcast` and `OrdersGroupTarget`: see [7.1](#71-groups-one-call-to-many-channels) |
+| With `[RpcService(Groups = true)]` | `OrdersBase.Groups`, group overloads `MOneWay(RpcGroupTarget group, ...)` on `OrdersBase`, `IOrdersBroadcast` and `OrdersGroupTarget`: see [7.1](#51-groups-one-call-to-many-channels) |
 
-Inside a handler, `sender` is the channel the call came in on: `sender.Peer` is the calling connection (call it back, see section 7), and `sender.AuthToken` is the token it sent.
+Inside a handler, `sender` is the channel the call came in on: `sender.Peer` is the calling connection (call it back, see section 5), and `sender.AuthToken` is the token it sent.
 
 A handler that throws makes the caller's call fail with `RpcResponseException` (the message is in `ex.Response.ErrorMessage`).
 
-**Descriptive parameters in logs:** attributes such as `[StringFormatterText(mask: true)]` or `[StringFormatterN2]` on parameters and `[return: ...]` decide how the generated `ToString()` of requests and responses prints each value in the RPC debug log, see [4.3](#43-descriptive-parameters-in-rpc-logs).
+**Descriptive parameters in logs:** attributes such as `[StringFormatterText(mask: true)]` or `[StringFormatterN2]` on parameters and `[return: ...]` decide how the generated `ToString()` of requests and responses prints each value in the RPC debug log, see [4.3](#23-descriptive-parameters-in-rpc-logs).
 
 **Names:** the generated types are named after the method (`Async` suffix dropped) in the interface's namespace, so two methods that end up with the same name in one namespace clash: overloads, `Get` and `GetAsync`, or two services in one namespace that both have (or both inherit) `GetQuotes`. The generator reports **WSL006** and skips the second one. Rename one, move one service to its own namespace, or leave one out with `[RpcExclude]`.
 
-### 4.1 Inherited members: `Inherited`, `[RpcInclude]`, `[RpcExclude]`
+### 2.1 Inherited members: `Inherited`, `[RpcInclude]`, `[RpcExclude]`
 
 By default a service is made of its interface's **own** methods only: methods it inherits from base interfaces are not part of the contract. You choose what to take from the bases.
 
@@ -629,7 +487,7 @@ public interface IHistoryRpc : IHistoricalData
 
 **What a left-out member means.** It gets no request or response type, no proxy method, no handler method in `XxxBase`, and no entry in the generated `IXxxRemote`: code that tries to call it does not compile, and no peer can reach it, even though the class that implements the interface still has the method. A base interface does not need `[RpcService]`; if it has one, it is a service of its own, and the derived service gets its own types for the members it includes (in its own namespace, see **Names** above).
 
-**Ids.** Included members get method codes like own ones (`XxxProxy.Methods`, see [section 3](#3-contract-projects-and-code-generation)). Including or excluding a member can renumber others; both sides must be built from the same contracts, and the handshake refuses a mismatch.
+**Ids.** Included members get method codes like own ones (`XxxProxy.Methods`, see [section 1](#1-contract-projects-and-code-generation)). Including or excluding a member can renumber others; both sides must be built from the same contracts, and the handshake refuses a mismatch.
 
 **Build-time checks:**
 
@@ -642,7 +500,7 @@ public interface IHistoryRpc : IHistoricalData
 | WSL006 | Error | Two methods would generate the same type names in one namespace (see **Names** above) |
 | WSL007 | Error | The wrong form for the place: arguments on a method-level attribute, or none on a service-level one |
 
-### 4.2 Streams: `IAsyncEnumerable<T>` and `ChannelReader<T>`
+### 2.2 Streams: `IAsyncEnumerable<T>` and `ChannelReader<T>`
 
 A method can return a stream, take streams as parameters, or both. Items flow one by one while the call runs, in both directions (a server can stream to a client and a client to a server: the peers are symmetric).
 
@@ -716,15 +574,15 @@ A method that returns a stream has a single handler method (no sync/async pair),
 
 | Topic | Behaviour |
 |---|---|
-| Flow control | Credit based: a producer sends at most `StreamWindow` items (default 256, section 10.4) ahead of what the consumer has read; the consumer gives credit back every half window. Large items are also paced by bytes: with items over 2 KB the producer keeps about 512 KB unacknowledged (fewer items in flight, sized to the running average), tells the consumer, and the consumer credits every half of that, so a link with a large socket buffer never holds megabytes of one stream. A slow consumer holds the producer (its `MoveNextAsync` / `ReadAsync` waits), nothing piles up in memory, and the producer does not pull items from its source while it has no credit |
-| Ordering | Items arrive in order. Several streams and calls on one channel and on other channels interleave without blocking each other; an item larger than `InterleavingThreshold` is chunked like any message (section 21) |
+| Flow control | Credit based: a producer sends at most `StreamWindow` items (default 256, section 20.4) ahead of what the consumer has read; the consumer gives credit back every half window. Large items are also paced by bytes: with items over 2 KB the producer keeps about 512 KB unacknowledged (fewer items in flight, sized to the running average), tells the consumer, and the consumer credits every half of that, so a link with a large socket buffer never holds megabytes of one stream. A slow consumer holds the producer (its `MoveNextAsync` / `ReadAsync` waits), nothing piles up in memory, and the producer does not pull items from its source while it has no credit |
+| Ordering | Items arrive in order. Several streams and calls on one channel and on other channels interleave without blocking each other; an item larger than `InterleavingThreshold` is chunked like any message (section 24) |
 | End and errors | The consumer's loop ends when the producer completes. A producer that throws ends the consumer with `RpcResponseException` carrying the message. A stream result can be enumerated once |
 | Cancellation | Breaking out of `await foreach`, cancelling the call's token or the `WithCancellation` token, or disposing the reader stops the producer: its token is cancelled and it is disposed. Cancelling the token of a call with stream parameters stops the producers and fails the call with `OperationCanceledException` |
 | Link loss | A stream a client reads from a server waits for the link to come back and continues (below, `StreamResume`, 2 minutes by default). Every other stream on the link ends: the consumer gets `RpcResponseException` with `ErrorCode = LinkLost`, the producer's token is cancelled |
-| Stream link | Streams get a WebSocket of their own next to the link (`StreamLink`, on by default, section 10.3): the client opens it right after the handshake when either side hosts a streaming service, to the same host and port (or the server's `StreamPort`), and joins it to the link with a one-time token and a proof of the link key, so there is no second login, key exchange or client in `server.Clients`. Stream items, credit and the calls that carry stream parameters go there; everything else stays on the link, so a busy stream never sits in front of small calls (not in WebSocketLite's queues, not in the socket buffers, not behind a TCP retransmit); on the same machine 4 small callers next to a 16 KB stream went from 12.5k to 56k calls/s (p99 9.5 ms -> 0.27 ms), and on a 20 ms link with 1% loss calls stay at their own 31 ms instead of 450 ms. A call with a stream result stays on the link in order with the channel's other calls; a call with stream parameters goes on the stream link ahead of its items, so it may overtake calls sent before it on the same channel. If the stream link drops, the link is closed too and its streams resume on the next one like after any link loss; if it can't be opened, streams stay on the link. Not used on loopback, Unix socket or forwarded channels (a relay passes their items on its own links) |
+| Stream link | Streams get a WebSocket of their own next to the link (`StreamLink`, on by default, section 20.3): the client opens it right after the handshake when either side hosts a streaming service, to the same host and port (or the server's `StreamPort`), and joins it to the link with a one-time token and a proof of the link key, so there is no second login, key exchange or client in `server.Clients`. Stream items, credit and the calls that carry stream parameters go there; everything else stays on the link, so a busy stream never sits in front of small calls (not in WebSocketLite's queues, not in the socket buffers, not behind a TCP retransmit); on the same machine 4 small callers next to a 16 KB stream went from 12.5k to 56k calls/s (p99 9.5 ms -> 0.27 ms), and on a 20 ms link with 1% loss calls stay at their own 31 ms instead of 450 ms. A call with a stream result stays on the link in order with the channel's other calls; a call with stream parameters goes on the stream link ahead of its items, so it may overtake calls sent before it on the same channel. If the stream link drops, the link is closed too and its streams resume on the next one like after any link loss; if it can't be opened, streams stay on the link. Not used on loopback, Unix socket or forwarded channels (a relay passes their items on its own links). `StreamLinks` gives a link more than one stream link (section 4.3) |
 | Timeouts | A streaming call is not subject to `RequestTimeout`: it lasts as long as its streams |
-| Security and compression | Items follow the method's flags like any message (section 14): `RequireEncryption` items are always encrypted and refused if they arrive in plaintext |
-| Loopback | On an in-memory link (section 17) the consumer pulls straight from the producer's enumerator or reader, by reference: no serialization and no credit frames. With `LoopbackDetection.Disabled` items are serialized and credited as on a socket |
+| Security and compression | Items follow the method's flags like any message (section 10): `RequireEncryption` items are always encrypted and refused if they arrive in plaintext |
+| Loopback | On an in-memory link (section 13) the consumer pulls straight from the producer's enumerator or reader, by reference: no serialization and no credit frames. With `LoopbackDetection.Disabled` items are serialized and credited as on a socket |
 | Forwarding, Unix socket, mesh | Streams work through forwarding nodes and mesh relays (each hop relays the items with its own settings; credit flows end to end) and over a Unix socket link |
 | Cost | No allocation per item beyond the item itself (a `byte[]` item is a new array on the receiver; an `int` stream measures about 1 byte per item, both ends together, from the occasional credit frame): a fixed ring of `StreamWindow` slots per stream, pooled send buffers, no extra threads or timers |
 | Blob | The `Blob` flag does not apply to a method with streams |
@@ -820,7 +678,7 @@ protected override async IAsyncEnumerable<Execution> Executions(BrokerProxy send
 
 | Topic | Behaviour |
 |---|---|
-| The store | Per stream of a session: its id (a Guid made on first use), the number of items committed and, for a stream this side produces, a journal of the items sent and not committed yet (`IRpcStreamJournal`). In `RpcStreamSession.Store` or `RpcStreamSession.DefaultStore`; the server's own in `RpcServer.StreamSessions` (default `RpcStreamSession.DefaultStore`). Default: `RpcFileStreamSessionStore`, one file for all session records (streams/sessions.wsl in the storage folder, `Rpc:Storage:Path`, section 10.2; default LocalApplicationData/WebSocketLite/&lt;entry assembly&gt;) of fixed 128-byte slots (`SessionSlots`, 4096 by default, about 512 KB; a deleted or expired name's slot is reused), mapped into memory: a commit is one 8-byte write at the session's own position in the page cache (it survives a crash of the process at once; the client's heartbeat flushes it to disk). Journals: one file per producing stream (journals/&lt;id&gt;.wslj), plain positional writes to the page cache (no fsync: a crash of the process loses nothing, a power cut may), trimmed as the consumer commits. Slots are cache-line aligned; one process opens the file at a time, so give a second instance of the same app its own directory. In Blazor WebAssembly `AddWebSocketLiteBlazor` installs the browser store: ids and counts in localStorage (a commit is an 8-byte write into a pinned array that JavaScript flushes once per turn of the event loop), journals in IndexedDB, loaded before the client connects, so a reloaded tab continues its sessions like a restarted desktop process. `RpcMemoryStreamSessionStore` keeps them in memory. Cleanup: a session not opened or closed for `SessionTimeout` (default 3 days) is deleted with its journal, and so is a journal no session refers to; open sessions and journals are never touched (section 10.2). Your own store: `IRpcStreamSessionStore` (`Open`, `Delete`, `OpenJournal`, `ReadyAsync`, `Cleanup`) |
+| The store | Per stream of a session: its id (a Guid made on first use), the number of items committed and, for a stream this side produces, a journal of the items sent and not committed yet (`IRpcStreamJournal`). In `RpcStreamSession.Store` or `RpcStreamSession.DefaultStore`; the server's own in `RpcServer.StreamSessions` (default `RpcStreamSession.DefaultStore`). Default: `RpcFileStreamSessionStore`, one file for all session records (streams/sessions.wsl in the storage folder, `Rpc:Storage:Path`, section 20.2; default LocalApplicationData/WebSocketLite/&lt;entry assembly&gt;) of fixed 128-byte slots (`SessionSlots`, 4096 by default, about 512 KB; a deleted or expired name's slot is reused), mapped into memory: a commit is one 8-byte write at the session's own position in the page cache (it survives a crash of the process at once; the client's heartbeat flushes it to disk). Journals: one file per producing stream (journals/&lt;id&gt;.wslj), plain positional writes to the page cache (no fsync: a crash of the process loses nothing, a power cut may), trimmed as the consumer commits. Slots are cache-line aligned; one process opens the file at a time, so give a second instance of the same app its own directory. In Blazor WebAssembly `AddWebSocketLiteBlazor` installs the browser store: ids and counts in localStorage (a commit is an 8-byte write into a pinned array that JavaScript flushes once per turn of the event loop), journals in IndexedDB, loaded before the client connects, so a reloaded tab continues its sessions like a restarted desktop process. `RpcMemoryStreamSessionStore` keeps them in memory. Cleanup: a session not opened or closed for `SessionTimeout` (default 3 days) is deleted with its journal, and so is a journal no session refers to; open sessions and journals are never touched (section 20.2). Your own store: `IRpcStreamSessionStore` (`Open`, `Delete`, `OpenJournal`, `ReadyAsync`, `Cleanup`) |
 | Commit | `AutoCommit` (default): an item is committed when the consumer asks for the next one, so after a crash only the item in hand comes again. `AutoCommit = false`: `Commit()` (all read so far) or `Commit(sequence)`. `reader.Sequence` is the session-wide index of `Current`, `reader.Committed` the count committed, `reader.SessionId` the id |
 | Server commit | The client gives credit back only for committed items, so the server keeps exactly the items not committed yet (at most one `StreamWindow`). With manual commits the stream waits once a window of items is read and not committed |
 | Client restarts, server kept the producer | Since the old link dropped the server's producer waits (`StreamResume`, 2 minutes by default), registered under the session id. The new call takes it over: the server sends the items from the client's committed count again and goes on; the handler is not called again |
@@ -832,7 +690,7 @@ protected override async IAsyncEnumerable<Execution> Executions(BrokerProxy send
 | Forgetting | `store.Delete(name)` starts the name over (a new session id from item 0). A completed stream keeps its count: reopening it asks the handler for the items after it |
 | Cost | Without a session: nothing. With one: a pointer write per item on the consumer (auto-commit), a journal write per Items frame on the producer (to the page cache, or IndexedDB in a browser) and 24 bytes per stream in the call's request (`Sessions`: id and from) |
 
-### 4.3 Descriptive parameters in RPC logs
+### 2.3 Descriptive parameters in RPC logs
 
 Every generated request and response type has a `ToString()` that names the call and lists its parameters (or its result) by name: `Type: PlaceOrderRequest; Symbol: MSFT; Quantity: 1,500`. WebSocketLite logs each message it sends with that text, so with debug logging on you get a readable trace of every call without writing any logging code. Attributes on the parameters and on the return value (`[return: ...]`) choose how each value is printed, for example to mask a password or to show the size of an array instead of its contents.
 
@@ -854,10 +712,10 @@ public interface IOrders
 With `WebSocketLite.Transport.RpcTransport` at `Debug`, every node logs what it sends and what it receives (pings only at `Trace`), so the caller logs the request it sent and the response it got, and the handler's side the request it got and the response it sent:
 
 ```
-TwoWay request sent to desk-1/3 (#17): Type: PlaceOrderRequest; Symbol: MSFT; Quantity: 1,500; Limit: (Market); Pin: (***); Document: 48,213 byte(s); SentAt: 2026-12-05 14:03:27.415
-TwoWay request received from client-7/3 (#17): Type: PlaceOrderRequest; Symbol: MSFT; Quantity: 1,500; Limit: (Market); Pin: (***); Document: 48,213 byte(s); SentAt: 2026-12-05 14:03:27.415
-TwoWay response sent to client-7/3 (#17): Type: PlaceOrderResponse; Result: 1,234.50
-TwoWay response received from desk-1/3 (#17): Type: PlaceOrderResponse; Result: 1,234.50
+TwoWay request sent to desk-1/3 (#): Type: PlaceOrderRequest; Symbol: MSFT; Quantity: 1,500; Limit: (Market); Pin: (***); Document: 48,213 byte(s); SentAt: 2026-12-05 14:03:27.415
+TwoWay request received from client-7/3 (#): Type: PlaceOrderRequest; Symbol: MSFT; Quantity: 1,500; Limit: (Market); Pin: (***); Document: 48,213 byte(s); SentAt: 2026-12-05 14:03:27.415
+TwoWay response sent to client-7/3 (#): Type: PlaceOrderResponse; Result: 1,234.50
+TwoWay response received from desk-1/3 (#): Type: PlaceOrderResponse; Result: 1,234.50
 ```
 
 A group send logs one `Group message sent to ...` line per member link; a relay passes frames on without reading them, so it logs nothing for them.
@@ -896,11 +754,11 @@ Notes:
 
 ---
 
-## 5. Hosting a server
+## 3. Hosting a server
 
 A server is an `RpcServer` (services, connections, settings). It can be hosted three ways.
 
-### 5.1 `RpcServerHost`: the library listens itself (recommended)
+### 3.1 `RpcServerHost`: the library listens itself (recommended)
 
 ```csharp
 services.AddRpcServerHost("Main", (sp, server) => [new Greeter(server), new Orders(server)]);
@@ -926,9 +784,9 @@ Prefer Kestrel: HttpListener is much slower for messages of 16 KB and up, and on
 
 **Plain HTTP requests** on the HttpListener host: pass an `IHttpRequestProcessor` (`Task<bool> ProcessRequestAsync(HttpListenerContext)`, return `true` when handled) as the last argument of `AddRpcServerHost`. Kestrel ignores it (with a warning) and answers other requests with 400. Blob transfer requests (`/ws/blob/...`) are always served, on both listeners.
 
-`RpcServerHost` also does by itself what an ASP.NET app must do by hand: it enables loopback links for its port (section 17), opens its Unix socket (section 18), serves Blob transfers (section 15) and starts dialing the `Dial` addresses.
+`RpcServerHost` also does by itself what an ASP.NET app must do by hand: it enables loopback links for its port (section 13), opens its Unix socket (section 14), serves Blob transfers (section 11) and starts dialing the `Dial` addresses.
 
-### 5.2 Your own ASP.NET Core app (Kestrel)
+### 3.2 Your own ASP.NET Core app (Kestrel)
 
 ```csharp
 builder.Services.AddRpcServer("Main", (sp, server) => [new Greeter(server)]);   // or AddRpcServer(new RpcOptions {...}, ...)
@@ -951,33 +809,33 @@ app.Use(async (context, next) =>
     }
 });
 
-rpc.EnableLoopback(port);       // optional: in-process clients dialing this port link in memory (section 17)
-rpc.EnableUnixSocket(port);     // optional: same-machine clients move to a Unix socket (section 18)
+rpc.EnableLoopback(port);       // optional: in-process clients dialing this port link in memory (section 13)
+rpc.EnableUnixSocket(port);     // optional: same-machine clients move to a Unix socket (section 14)
 rpc.StartDialing();             // optional: dial the configured Dial addresses
 ```
 
 Pass `transportEncrypted: true` when the socket came in over TLS: the link then skips WebSocketLite's own encryption instead of encrypting twice. You configure Kestrel's ports and certificates yourself. Clients dial `ws(s)://host:port/ws/`, the fixed path.
 
-### 5.3 Several endpoints in one process
+### 3.3 Several endpoints in one process
 
-Each named endpoint under `Rpc:Endpoints` is its own server, client or host: `AddRpcServerHost("External", ...)`, `AddRpcServerHost("Internal", ...)`, `AddRpcClient("Upstream")`. See [section 19](#19-forwarding-proxy-nodes) for relaying between them.
+Each named endpoint under `Rpc:Endpoints` is its own server, client or host: `AddRpcServerHost("External", ...)`, `AddRpcServerHost("Internal", ...)`, `AddRpcClient("Upstream")`. See [section 15](#15-forwarding-proxy-nodes) for relaying between them.
 
-### 5.4 Server API
+### 3.4 Server API
 
 | Member | Purpose |
 |---|---|
 | `Clients`, `Peers` | Connected peers (copy-on-write snapshots, safe to iterate) |
-| `ClientConnected`, `ClientDisconnected`, `ClientStateChanged`, `PeerConnected`, `PeerDisconnected` | Connection events (section 22) |
+| `ClientConnected`, `ClientDisconnected`, `ClientStateChanged`, `PeerConnected`, `PeerDisconnected` | Connection events (section 21) |
 | `HandshakeValidator` | `Func<RpcConnection, string?>`: return a reason to refuse a connection in the handshake, or null to accept (the connection's `Name`, `RemoteNodeId` are known) |
-| `ForwardTarget`, `ForwardTo`, `RoutesProvider`, `GetRoutes(...)` | Forwarding (section 19) |
-| `Blobs` | Blob transfer tickets (section 15) |
+| `ForwardTarget`, `ForwardTo`, `RoutesProvider`, `GetRoutes(...)` | Forwarding (section 15) |
+| `Blobs` | Blob transfer tickets (section 11) |
 | `Options` | The server's `RpcOptions` |
 
 ---
 
-## 6. Clients
+## 4. Clients
 
-### 6.1 Creating and connecting
+### 4.1 Creating and connecting
 
 ```csharp
 services.AddRpcClient("Server");                                          // endpoint "Server" from configuration
@@ -1002,7 +860,7 @@ var client = new RpcClient(new RpcOptions
 
 After the first link, the client **reconnects by itself** after any drop. Channels it opened are restored on the new link, event subscriptions included, and the same proxy objects stay valid. Calls in flight when the link drops fail (`InvalidOperationException` "transport disconnected", or a timeout). `DisconnectAsync()` closes the link and stops reconnecting; `DisposeAsync()` too.
 
-**Connecting, then Connected.** A link is `ConnectionState.Connecting` from the moment its socket opens until its handshake was accepted and the client's channels were restored; only then is it `Connected` (`StateChanged(Connected)`, before `Connected` / `Reconnected`). So `Connected` always means usable. Calls, one-way requests and `GetProxyAsync` made while a link is `Connecting` are held, in the order they were made, and go out once it is usable, behind the handshake and the restored channels. That includes a link the server moves to its Unix socket (section 18): what was held goes out on the socket link. If the link fails before it is usable, the held calls fail with `InvalidOperationException` and can be retried. A server accepts nothing but the handshake on a link it has not accepted yet: any other request gets `RpcResponseException` with `ErrorCode = NotReady` (`ex.IsRetryable`) and is not acted on. On the server, an accepted link is `Connected` once its handshake is accepted.
+**Connecting, then Connected.** A link is `ConnectionState.Connecting` from the moment its socket opens until its handshake was accepted and the client's channels were restored; only then is it `Connected` (`StateChanged(Connected)`, before `Connected` / `Reconnected`). So `Connected` always means usable. Calls, one-way requests and `GetProxyAsync` made while a link is `Connecting` are held, in the order they were made, and go out once it is usable, behind the handshake and the restored channels. That includes a link the server moves to its Unix socket (section 14): what was held goes out on the socket link. If the link fails before it is usable, the held calls fail with `InvalidOperationException` and can be retried. A server accepts nothing but the handshake on a link it has not accepted yet: any other request gets `RpcResponseException` with `ErrorCode = NotReady` (`ex.IsRetryable`) and is not acted on. On the server, an accepted link is `Connected` once its handshake is accepted.
 
 With several `Dial` addresses, a client tries them in turn (failover).
 
@@ -1010,13 +868,13 @@ With several `Dial` addresses, a client tries them in turn (failover).
 
 **`RpcClientFactory`** (`services.AddRpcClientFactory()`, `provider.GetRpcClientFactory()`) caches one connected client per address: `await factory.GetClientAsync(new RpcAddress("host", 8080), "My Client", ConnectionMode.Connect)`.
 
-### 6.2 Proxies (channels)
+### 4.2 Proxies (channels)
 
 ```csharp
 GreeterProxy a = await client.GetProxyAsync<GreeterProxy>();                  // a new channel each call
-GreeterProxy b = await client.GetProxyAsync<GreeterProxy>(authToken: token);  // carries an auth token (section 7)
+GreeterProxy b = await client.GetProxyAsync<GreeterProxy>(authToken: token);  // carries an auth token (section 5)
 GreeterProxy s = await client.GetSharedProxyAsync<GreeterProxy>();            // one shared channel per peer and type
-WorkerProxy  w = await client.GetProxyAsync<WorkerProxy>("Worker-1");          // a routed channel (section 19)
+WorkerProxy  w = await client.GetProxyAsync<WorkerProxy>("Worker-1");          // a routed channel (section 15)
 a.Dispose();                                                                   // releases the channel on both sides
 ```
 
@@ -1024,9 +882,79 @@ A channel is cheap: a 16-bit id on the link. Calls on one channel are ordered as
 
 `client.State` (`ConnectionState`), `client.IsLoopback`, `client.IsUnixSocket`, `client.HasHttpChannel` (Blob side channel in use) describe the current link.
 
+### 4.3 Several sockets per link: `CallLinks`, `StreamLinks`
+
+A link is one connection between two peers: one handshake, one key exchange, one set of channels. Underneath, it can use more than one WebSocket. Each socket has its own send, receive and dispatch loops, and those loops bound what one socket carries: on a fast desktop about 2.5 GB/s of payload each way, less with encryption, and less still when many large calls queue behind each other. Clients and apps never come near that; a pair of servers that trade many large calls or several busy streams can. For them the link joins more sockets, and the channels and streams spread over them.
+
+| Profile | `CallLinks` | `StreamLinks` | Sockets | Fits |
+|---|--:|--:|--:|---|
+| 1-0 | 1 | 0 | 1 | The fewest connections: calls and stream items share one socket. Unix socket and in-memory links always work this way |
+| 1-1 (default) | 1 | 1 | 2 | Apps, services, Blazor: a stream runs at full speed next to the calls without adding to their latency (section 2.2) |
+| 4-4 | 4 | 4 | 8 | Busy server-to-server pairs: many large calls or callbacks in flight, several streams |
+| 4-8 | 4 | 8 | 12 | Servers that run many streams at once to one peer |
+
+![Clients on 1-1 links to a hub; 4-4 links from the hub to three workers, 4-8 links from the workers to a data service](images/multi-link.svg)
+
+Clients keep the default 1-1; the links between servers that carry the heavy traffic take 4-4 or 4-8. Each is still one link, with one handshake and one set of channels.
+
+```jsonc
+// appsettings.json: the client's endpoint
+"Rpc": { "Endpoints": { "Pricer": { "Dial": [{ "Host": "pricer", "Port": 9000 }], "CallLinks": 4, "StreamLinks": 4 } } }
+```
+
+```csharp
+var client = new RpcClient(new RpcOptions
+{
+    Name = "Desk",
+    Dial = [new RpcAddress("pricer", 9000)],
+    CallLinks = 4,      // WebSockets for calls
+    StreamLinks = 4,    // WebSockets for streams (0: streams on the call sockets)
+}, null, null);
+await client.ConnectAsync(ConnectionMode.Wait);
+Console.WriteLine($"{client.CallLinks} call sockets, {client.StreamLinks} stream links");   // what the host granted
+```
+
+- **Asked by the client, granted by the host.** The client asks in its handshake; the host grants each up to its `MaxLinks` (default 16, at most 64; set it to 1 to keep every client at one call socket). The client then joins the other sockets right after the handshake, before its channels are restored, each with the link's one-time token and a proof derived from the link key: no second login, no second key exchange. Each socket encrypts with its own key derived from the link key. `client.CallLinks` and `client.StreamLinks` (also on a server's `RpcConnection`) show what the link got.
+- **New work goes where the traffic is lightest.** Each socket keeps a running send rate (bytes per 50 ms, averaged over the last few windows), the frames waiting in its send queue, and how many channels it was given a moment ago. A new channel goes on the call socket with the least of that, and each side picks for its own sends, so a busy socket is avoided in both directions. The first stream of a channel picks the least busy stream link the same way, and the channel's later streams follow it. A socket that went quiet is a candidate again within 200 ms. A channel never moves: its frames take one socket each way, so the order rules of section 4.2 hold as on one socket.
+- **Use several channels.** One channel sends on one socket, so the spread comes from channels: give each worker, task or stream of work its own proxy (`GetProxyAsync`) rather than one shared proxy for all.
+- **One link, one fate.** If any socket of a link drops, the link drops: the client reconnects and restores its channels and streams as after any dropped link (section 4.1, streams in section 2.2). A socket that fails to join leaves the link with fewer.
+- **Where it does not apply.** Unix socket and in-memory links use one connection and have no socket limit to lift. A Blazor client can ask for more sockets, but WebAssembly in the browser runs on one thread, so more sockets add connections and no speed: keep 1-1 there. The HTTP side channel for Blobs (section 11.2) is unchanged.
+- **How many.** More sockets than the CPU has cores to run their loops cost more than they bring. On the five machines of section 30.4, 4 call sockets gave the most for large calls (2-8x one socket from 16 KB up) and 2 to 4 for small ones; 4 to 8 stream links gave the most for streams (2.5-7.7x); 16 of either ran no faster than 8, and small calls on 16 sockets ran slower than on one on most machines.
+
+Measured with the benchmark's `--suite links` on five machines (client and server in two processes, 64 calls or streams in flight, each on its own channel): calls or items per second on one socket, then the gain over one socket, both the median of the five machines (every cell with its range in section 30.4):
+
+| Pattern | Size | 1 socket | 2 | 4 | 8 | 16 |
+|---|---|--:|--:|--:|--:|--:|
+| Calls, plain | 64 B | 580,847 | 1.37x | 1.20x | 1.11x | 0.92x |
+| Calls, plain | 16 KB | 68,288 | 1.66x | 2.07x | 2.12x | 2.19x |
+| Calls, plain | 64 KB | 5,138 | 3.64x | 7.77x | 7.57x | 6.83x |
+| Calls, TLS | 16 KB | 33,692 | 1.75x | 2.71x | 2.92x | 2.86x |
+| Streams, plain | 1 KB | 967,475 | 1.92x | 4.19x | 5.47x | 4.12x |
+| Streams, plain | 16 KB | 89,580 | 1.84x | 3.26x | 3.25x | 3.33x |
+| Streams, WSL encryption | 1 KB | 745,330 | 1.98x | 5.69x | 7.72x | 5.94x |
+| Streams, TLS | 16 KB | 76,742 | 1.76x | 2.93x | 3.25x | 2.99x |
+
+Against WCF, which opens one connection per call or stream in flight, a 4-4 link turns the 16 KB calls and callbacks WCF led into a lead of 1.2-5.0x on all five machines, and with TLS its streams move about WCF's bytes (section 29.2).
+
+**Recommended between servers: 4-4.** From the links suite and WSL scaled on the five machines:
+
+| Setting | Value | Why |
+|---|--:|---|
+| `CallLinks` | 4 | Large calls gain the most at 4 (16 KB 2.1-2.7x one socket, 64 KB 3.4-7.8x, median) and small calls 1.2-1.9x; 8 adds at most 10% and 16 makes small calls slower. A 4-4 link beat WCF's connection per call on every machine |
+| `StreamLinks` | 4 | Streams 2.4-5.7x one stream link. 8 pays only for many concurrent streams of small items (64 B and 1 KB: 3.7-7.7x) on hosts with 32 threads or more, and gives the same or less from 16 KB up |
+| `MaxLinks` (host) | 16 (default) | Grants 4-4 and 4-8 and caps what a peer can ask for |
+| Clients, Blazor | 1-1 (default) | One socket is not their limit, and WebAssembly runs on one thread |
+
+```jsonc
+// appsettings.json of a server that dials another server
+"Rpc": { "Endpoints": { "Orders": { "Dial": [{ "Host": "orders", "Port": 9000 }], "CallLinks": 4, "StreamLinks": 4 } } }
+```
+
+Queue consumers that drain a backlog side by side on one shared 4-4 link get about 0.6x of what they get on a connection each (section 28.2): give a consumer that must drain fast a link of its own.
+
 ---
 
-## 7. Calling in both directions, events, auth tokens
+## 5. Calling in both directions, events, auth tokens
 
 **Either side can host services and call the other.** A client passes services in `AddRpcClient(..., (sp, client) => [new MyCallbacks(client)])`; a server's service calls back through the caller's peer:
 
@@ -1056,7 +984,7 @@ orders.OrderFilledReceived += e => Console.WriteLine($"filled {e.Request.Id}");
 
 **Servers dialing clients:** a client can `Listen` too, and a server can `Dial` it. Node ids keep exactly one link per pair of nodes even if both dial.
 
-**Auth tokens:** `GetProxyAsync<T>(authToken: bytes)` attaches a token to every call on that channel. The handler reads it as `sender.AuthToken` and decides. The library doesn't interpret tokens: they are your access control. A pre-shared key (section 12) is not access control.
+**Auth tokens:** `GetProxyAsync<T>(authToken: bytes)` attaches a token to every call on that channel. The handler reads it as `sender.AuthToken` and decides. The library doesn't interpret tokens: they are your access control. A pre-shared key (section 8) is not access control.
 
 **Checking a token once per channel:** verifying a token (a certificate signature, a database lookup) on every call is wasted work, so a channel can remember the decision. Check on the channel's first call (the token arrives with calls), store the result with `SetTrust`, and read it on later calls with `TryGetTrust`: one reference compare and one `Environment.TickCount64` read, no allocation. The decision holds while the channel's `AuthToken` is the same token (a call that carries the same bytes keeps the channel's array, so the reference changes only when the token does) and until the expiry tick, so expiry is enforced without timers. A new token or a passed expiry makes `TryGetTrust` return false and the handler checks again; `ClearTrust()` forgets the decision, for example when the trusted keys change.
 
@@ -1077,9 +1005,9 @@ private bool IsTrusted(RpcChannel channel)
 
 The expiry is a `TickCount64` value (milliseconds, monotonic). Capping it (an hour above) bounds the drift between a certificate's wall-clock expiry and the tick. The level is yours to define (for example 1 member, 2 manager).
 
-### 7.1 Groups: one call to many channels
+### 5.1 Groups: one call to many channels
 
-A group is a live set of channels of one service that one call reaches: a chat room, every tab of a user, every channel except the sender. You build a group once and pass it to a generated overload of a one-way method; the library keeps its members current as channels open, close, change user, drop with their link and come back with a reconnect. On an endpoint with a mesh the same groups are mesh-wide (section 7.2), and a group call collects every member's answer.
+A group is a live set of channels of one service that one call reaches: a chat room, every tab of a user, every channel except the sender. You build a group once and pass it to a generated overload of a one-way method; the library keeps its members current as channels open, close, change user, drop with their link and come back with a reconnect. On an endpoint with a mesh the same groups are mesh-wide (section 5.2), and a group call collects every member's answer.
 
 **Turning it on.** Add `Groups = true` to the service. The generator then emits, for that service only:
 
@@ -1087,7 +1015,7 @@ A group is a live set of channels of one service that one call reaches: a chat r
 |-----------|------------|
 | `XxxBase.Groups` | The service's `RpcGroups`: explicit groups by name, `All`, one group per user, filters, derived groups |
 | `void MOneWay(RpcGroupTarget group, ...)` on `XxxBase` | For every method with no result, no stream and no Blob payload. Builds the request once and sends it to every member |
-| `Task<RpcGroupReply<T>[]> MAsync(RpcGroupTarget group, ..., CancellationToken)` on `XxxBase` | For every method without a stream or Blob payload: calls every member and returns one reply per member (section 7.2) |
+| `Task<RpcGroupReply<T>[]> MAsync(RpcGroupTarget group, ..., CancellationToken)` on `XxxBase` | For every method without a stream or Blob payload: calls every member and returns one reply per member (section 5.2) |
 | `IXxxBroadcast` | The one-way calls of the service, implemented by `XxxProxy` (one channel) and `XxxGroupTarget` (a group) |
 | `XxxGroupTarget` / `XxxBase.ForGroup(group)` | A group as an `IXxxBroadcast`, for code written against the interface (and test doubles) |
 
@@ -1172,7 +1100,7 @@ An explicit group and a user group are the same object for the same name while a
 | Never comes back | Parked entries older than `Groups.Grace` (default 2 minutes; at least four times the link's reconnect interval) are dropped the next time a channel of the service parks or comes back. There is no timer. `Groups.ParkedCount` shows how many are waiting |
 | Server restart | Groups are not durable: user and rule groups rebuild as clients reconnect and call `SetUser` again; explicit rooms need the client or the app to join again, for example in `OnChannelAdded` |
 
-**How a send works.** `MessageOneWay(group, ...)` builds the request once and calls `Groups.Send(target, request, flags)`. It reads the member array once, serializes the request once per serializer in use among the members (usually one) into a pooled, reference-counted buffer, and queues that buffer on each member's link. Each link's send loop writes its own envelope head (the type id from its contract layout and the channel's token) in front of the shared bytes, then compresses and encrypts with that link's settings, as for any call. Members on an in-memory link (section 17) get the request object by reference, so do not change a request once sent. Nothing is allocated per member, and nothing per send in steady state (measured by `GroupTests.GroupSend_AllocatesNothingPerMember`).
+**How a send works.** `MessageOneWay(group, ...)` builds the request once and calls `Groups.Send(target, request, flags)`. It reads the member array once, serializes the request once per serializer in use among the members (usually one) into a pooled, reference-counted buffer, and queues that buffer on each member's link. Each link's send loop writes its own envelope head (the type id from its contract layout and the channel's token) in front of the shared bytes, then compresses and encrypts with that link's settings, as for any call. Members on an in-memory link (section 13) get the request object by reference, so do not change a request once sent. Nothing is allocated per member, and nothing per send in steady state (measured by `GroupTests.GroupSend_AllocatesNothingPerMember`).
 
 - Ordering per member is that of one-way calls: a group send and direct calls on the same channel arrive in the order they were made.
 - A slow member holds nobody: its copy waits in its own link's queue.
@@ -1184,9 +1112,9 @@ An explicit group and a user group are the same object for the same name while a
 **Compared with a loop over `Channels`.** `foreach (var ch in Channels) ch.MessageOneWay(...)` serializes the request once per channel and allocates a message per channel; a group send serializes once and allocates nothing per member, and its members follow reconnects.
 
 
-### 7.2 Mesh groups, group calls, failover and queries
+### 5.2 Mesh groups, group calls, failover and queries
 
-On an endpoint with a mesh (section 20), groups are mesh-wide: `Groups["room"]`, `Groups.All` and `Groups.User(id)` reach their members on every agent of the service's mesh network. That covers a room whose members are connected to different servers, or every tab of a user wherever it is connected. The service code is the same as in 7.1. No agent owns a mesh group: each agent keeps its own members in the group of the same name and service, and only announces to the mesh that it has members. A send reaches each member once, along the mesh routes. Without a mesh the same calls give local groups. `Groups.Local` keeps a group on one agent even when there is a mesh.
+On an endpoint with a mesh (section 16), groups are mesh-wide: `Groups["room"]`, `Groups.All` and `Groups.User(id)` reach their members on every agent of the service's mesh network. That covers a room whose members are connected to different servers, or every tab of a user wherever it is connected. The service code is the same as in 7.1. No agent owns a mesh group: each agent keeps its own members in the group of the same name and service, and only announces to the mesh that it has members. A send reaches each member once, along the mesh routes. Without a mesh the same calls give local groups. `Groups.Local` keeps a group on one agent even when there is a mesh.
 
 ```csharp
 public sealed class ChatService : ChatBase
@@ -1251,7 +1179,7 @@ public sealed class ChatService : ChatBase
 
 **Queries.** `await group.CountAsync()` and `await group.ListAsync()` work on every group. For a mesh group they ask, hop by hop, the agents that announced members; each answers once from its own arrays, and agents that do not answer within `RequestTimeout` are left out. `ListAsync` returns `RpcGroupMember(Agent, Peer, User)`: the agent's call sign, the peer's name and the channel's user.
 
-**Groups follow the client.** With `Groups.FollowClients` (default true), the server tells the client which rooms (explicit groups, local and mesh) each of its channels is in. When the client restores the channel, it names those rooms again. A client that reconnects after the grace period, or fails over to another server of the service (another address in its `Dial` list, another agent), is put back in its rooms with no app code. Parked memberships (section 7.1) take precedence while they are valid.
+**Groups follow the client.** With `Groups.FollowClients` (default true), the server tells the client which rooms (explicit groups, local and mesh) each of its channels is in. When the client restores the channel, it names those rooms again. A client that reconnects after the grace period, or fails over to another server of the service (another address in its `Dial` list, another agent), is put back in its rooms with no app code. Parked memberships (section 5.1) take precedence while they are valid.
 
 Because the client names its own rooms, set `Groups.RestoreFilter = (channel, group) => ...` when being in a room is a privilege. It is asked for each named room (outside the lock), and returning false leaves the channel out of that room. `FollowClients = false` keeps room names on the server. Routed channels (through forwarding or mesh routes) do not carry room names.
 
@@ -1263,9 +1191,9 @@ Because the client names its own rooms, set `Groups.RestoreFilter = (channel, gr
 
 Mesh records carry their group tags, and the channel reserve carries the room names. A local group call is an ordinary two-way request on each member's channel. Peers of 18.x and 19 refuse each other in the handshake.
 
-## 8. Durable queues: `RpcQueue<T>`
+## 6. Durable queues: `RpcQueue<T>`
 
-A server can host named queues, like a message broker. Producers publish messages, the server stores them, and each message goes to one of the queue's consumers, which acknowledges it once it is handled. Messages wait while no consumer runs, survive a restart of the server (unless the queue keeps them in memory only), and go to another consumer when one fails or disconnects before acknowledging. Groups (7.1) are the other way to fan out: a group message goes to every member that is connected now and is not stored.
+A server can host named queues, like a message broker. Producers publish messages, the server stores them, and each message goes to one of the queue's consumers, which acknowledges it once it is handled. Messages wait while no consumer runs, survive a restart of the server (unless the queue keeps them in memory only), and go to another consumer when one fails or disconnects before acknowledging. Groups (5.1) are the other way to fan out: a group message goes to every member that is connected now and is not stored.
 
 **Declaring queues.** In the server's configuration (or in code with `server.Queues.Declare(name, options)`):
 
@@ -1305,7 +1233,7 @@ A server can host named queues, like a message broker. Producers publish message
 | `MemoryLimit` | `32MB` | Message bytes kept in memory; beyond it, messages stay on disk and are read back in order as consumers catch up |
 | `SegmentSize` | `64MB` | Size of one journal file |
 
-Durations and sizes take the forms of section 10.2. The queue files live in `<Storage.Path>/queues/<server name>/<queue>/`; a browser keeps no files, so its queues are memory only.
+Durations and sizes take the forms of section 20.2. The queue files live in `<Storage.Path>/queues/<server name>/<queue>/`; a browser keeps no files, so its queues are memory only.
 
 **Publishing.** Any peer of the server, or the server itself, opens a queue by name and publishes:
 
@@ -1320,7 +1248,7 @@ await orders.FlushAsync();                                                     /
 RpcQueue<OrderPlaced> local = server.Queues.Get<OrderPlaced>("orders");        // the server's own handle, no link
 ```
 
-`T` is any type the link's serializer handles (a MemoryPack or MessagePack type, `string`, `byte[]`). `PublishAsync` completes when the queue stored the message at its durability: that is the publisher confirm. With `Flush`, a publish whose messages were all delivered and acknowledged before the flush is confirmed then, without waiting for the disk (as RabbitMQ does): a consumed message needs no fsync to be safe. Publishes are batched: up to `MaxInFlight` (8) batches wait for their confirm at a time, and what is published meanwhile goes in the next batch, so many small publishes cost few messages on the wire. A batch that was sent when the link dropped is sent again when the client reconnects, and the server stores it once. `GetQueueAsync<T>(name, route)` also opens a queue through a forwarding node or a mesh route (sections 19 and 20), like any channel.
+`T` is any type the link's serializer handles (a MemoryPack or MessagePack type, `string`, `byte[]`). `PublishAsync` completes when the queue stored the message at its durability: that is the publisher confirm. With `Flush`, a publish whose messages were all delivered and acknowledged before the flush is confirmed then, without waiting for the disk (as RabbitMQ does): a consumed message needs no fsync to be safe. Publishes are batched: up to `MaxInFlight` (8) batches wait for their confirm at a time, and what is published meanwhile goes in the next batch, so many small publishes cost few messages on the wire. A batch that was sent when the link dropped is sent again when the client reconnects, and the server stores it once. `GetQueueAsync<T>(name, route)` also opens a queue through a forwarding node or a mesh route (sections 15 and 16), like any channel.
 
 **Across nodes.** A queue is opened on a channel like any service, so it can also be reached through a route: `GetQueueAsync<T>("orders", "@orders-agent")` opens the queue of the mesh agent `orders-agent` through the hub or gateway in between (an agent writes `mesh.GetQueueAsync<T>("orders-agent", "orders")`, which also takes a direct link when there is one), and a browser behind a gateway agent does the same with the gateway's `ClientNetworks`. The relays pass the frames on as they are; publish confirms, deliveries and acknowledgements cross every hop, and the queue stays on the agent that hosts it.
 
@@ -1364,228 +1292,7 @@ await foreach (RpcQueueDelivery<OrderPlaced> delivery in orders.Consume(prefetch
 
 ---
 
-## 9. Queues compared with RabbitMQ
-
-WebSocketLite queues do the job of a RabbitMQ work queue for .NET services that already talk over WebSocketLite: named durable queues, publisher confirms, prefetch, acknowledgements and dead letters. There is no separate broker to run. The queue lives in a server you already have, on the links you already have.
-
-| | WebSocketLite queues | RabbitMQ |
-|---|---|---|
-| Where the queue runs | Inside a WebSocketLite server (any mesh agent can host queues) | A separate broker process (Erlang), clustered for availability |
-| Protocol and security | The WebSocketLite link: TLS or WSL encryption, the link's compression, auth tokens checked once per channel | AMQP 0-9-1 (also MQTT, STOMP with plugins), TLS, users and virtual hosts |
-| Who can connect | .NET peers, Blazor WebAssembly in the browser (straight over the WebSocket), any node through a gateway or mesh route (`GetQueueAsync<T>(name, "@agent")`) | Clients in many languages; browsers through the Web STOMP or Web MQTT plugin |
-| Publisher confirms | Every publish; batched automatically (`MaxInFlight` batches in flight) | Opt in per channel |
-| Durability | Per queue: `Flush` (fsync, grouped), `Write` (OS cache), `None` (memory) | Durable queues with persistent or transient messages |
-| Delivery | Round robin over consumers, prefetch per consumer, ack / nack with retry delay / reject / release, `Redelivered` flag | Round robin, prefetch (basic.qos), ack / nack / reject, redelivered flag |
-| Limits and expiry | `MaxLength`, `MaxBytes`, overflow reject or drop-head, message TTL (per queue or per publish) | Max length and bytes, overflow policies, per-queue and per-message TTL |
-| Delayed messages | Built in (`PublishAsync(message, delay: ...)`) | A plugin (delayed message exchange) |
-| Retries and dead letters | `MaxAttempts`, `RetryDelay`, dead-letter queue with the reason | Dead-letter exchanges; retry delays through TTL and a second queue; delivery limit on quorum queues |
-| A consumer goes away | Its unacknowledged messages return to the front of the queue at once (the link ended) | Requeued when the channel or connection closes |
-| Routing | By queue name; fan-out to connected peers with groups (not stored) | Exchanges (direct, topic, fanout, headers) and bindings |
-| Replication | None: a queue lives on one server | Quorum queues replicate over Raft |
-| Priorities | No | Priority queues |
-| Management | `server.Queues` API: `GetInfo` (ready, unacked, delayed, consumers, published, acked, dead-lettered), `Purge`, configuration | Management UI and HTTP API, Prometheus metrics |
-
-**When to use which.** Use WebSocketLite queues when the producers and consumers are WebSocketLite peers and you want durable hand-off without another service to deploy, secure and monitor: work queues between agents, jobs from a Blazor app, outboxes. Use RabbitMQ when a queue must survive the loss of its machine (quorum queues), when you need exchange routing, or when non-.NET systems use the same broker.
-
-**Measured.** The benchmark suite (`--suite queue`, section 26.10) runs both side by side: in Docker, RabbitMQ 4 in one container, the WebSocketLite benchmark server in a second and the client in a third, on one Docker network, so both brokers are one network hop away and write to the same disk. One laptop, cells of 1 s, messages per second:
-
-| 64 B messages | WSL `Flush` | RabbitMQ persistent | WSL `None` | RabbitMQ transient |
-|---|--:|--:|--:|--:|
-| Publish, 256 in flight | 82,700 * | 39,100 | 475,900 | 29,500 |
-| Drain a backlog, 1 consumer | 310,700 | 24,900 | 342,700 | 24,600 |
-| Drain a backlog, 4 consumers | 1,367,500 | 67,100 | 1,189,000 | 61,700 |
-| Publish and consume at once, 1 consumer | 216,100 | 28,200 | 348,000 | 24,100 |
-| One message in flight (publish to confirm) | 1,600 | 1,000 | 3,600 | 2,700 |
-
-| 1 KB messages | WSL `Flush` | RabbitMQ persistent |
-|---|--:|--:|
-| Publish, 256 in flight | 64,200 * | 39,300 |
-| Drain a backlog, 4 consumers | 572,600 | 56,300 |
-| Publish and consume at once, 1 consumer | 108,200 | 22,000 |
-
-\* Measured in Ubuntu on WSL2 on the same laptop (the same Linux kernel and disk as Docker Desktop's VM), with the WebSocketLite rows only; RabbitMQ is from the Docker run. The multi-machine benchmark measures both on each machine.
-
-Draining is where the gap is largest: a WebSocketLite consumer gets batches of up to 256 messages pushed down its link, and a Flush queue confirms a publish whose messages were all acknowledged before its flush without waiting for the disk, as RabbitMQ does. One message in flight costs one fsync either way.
-
----
-
-## 10. Configuration reference
-
-### 10.1 Layout
-
-All settings live in one section (`Rpc` by default):
-
-```json
-{
-  "Rpc": {
-    "Contracts": [ "My.Contracts, 100", "Other.Contracts" ],
-    "Storage": { "Path": "D:/OrderData/rpc", "SessionTimeout": "3d", "CleanupInterval": "1h" },
-    "Defaults": {
-      "UseCompression": true,
-      "PingInterval": "00:00:05"
-    },
-    "Endpoints": {
-      "Main": {
-        "Name": "Order Server",
-        "Listen": { "Host": "0.0.0.0", "Port": 8443 },
-        "UseTls": true,
-        "UseEncryption": true,
-        "MaxMessageSize": 268435456,
-        "BlobPort": 8443
-      },
-      "Upstream": {
-        "Dial": [ { "Host": "10.0.0.5", "Port": 9000 } ]
-      }
-    }
-  }
-}
-```
-
-- `Contracts` (servers only): the contract assemblies (section 11).
-- `Storage`: where WebSocketLite keeps what it writes to disk, how long, and when it cleans up (section 10.2).
-- `Defaults` is applied first, then each endpoint's own keys on top, so an endpoint lists only what differs.
-- Keys are flat: the `RpcOptions` keys and the `RpcConnectionOptions` keys sit side by side in an endpoint. The nested objects are `Mesh` (section 20.3) and `Queues` (section 8).
-- `Name` defaults to the endpoint's key.
-
-### 10.2 Storage (`RpcStorageOptions`)
-
-Named stream session records and journals (`streams/`, section 4.2) and, once a path is set, default Unix socket files (`sockets/`, when the path fits a socket: 100 bytes; else the runtime or temp folder) live in one folder. `Rpc:Storage` sets it for the process (`RpcStorage.Options` in code; set it before the first named session opens); `Storage` in `Defaults` or an endpoint is read over the process's values into `RpcOptions.Storage`, so it lists only what differs: a server then keeps its sessions and journals in its own folder (`RpcServer.StreamSessions`) and cleans them with its own timeout. Not used in a browser (Blazor keeps sessions in localStorage and journals in IndexedDB, cleaned the same way).
-
-| Key | Default | Meaning |
-|---|---|---|
-| `Path` | LocalApplicationData/WebSocketLite/&lt;entry assembly&gt; (an endpoint: the process's) | The folder, created on first use. Give a second instance of the same app its own: one process opens a session file at a time |
-| `SessionTimeout` | `3d` | A session not opened or closed for this long is deleted with its journal (opening the name again starts from the first item); so is a journal no session refers to that was not written for as long. Open sessions and journals stay. `0` keeps them for ever |
-| `CleanupInterval` | `1h` | How often the cleanup runs, process-wide. Checked on the client heartbeat and the server sweeper (no thread or timer of its own), run on the thread pool, so it runs while the process has links. `0`: only when called |
-| `CleanupOnStart` | `true` | A session store cleans up what expired while the process was away when it is first used |
-| `SessionSlots` | `4096` | Sessions one session file holds (128 bytes each); a file made with more keeps them |
-| `JournalCompactBytes` | `1MB` | A journal file moves its kept items to the front once more than this (and more than it keeps) lies before them |
-
-Durations take `500ms`, `45s`, `30m`, `12h`, `3d` (fractions allowed) or a TimeSpan (`1.00:00:00`); sizes take bytes or `64KB`, `1MB`, `1GB`.
-
-What the cleanup removes: expired sessions and their journals in every store of the process (the default store, servers' own stores, the browser store; a store not used yet in this process is opened for the cleanup and released again, and skipped when another process has it), journals no session refers to, the server's records of streams it read (`"\0" + session id`), and Unix socket files of processes that are gone. Run it yourself at any time:
-
-```csharp
-RpcStorageCleanup removed = RpcStorage.Cleanup();        // or await RpcStorage.CleanupAsync()
-Console.WriteLine( sessions, {removed.Journals} journals, {removed.Files} files");
-RpcStorageCleanup last = RpcStorage.LastCleanup;        // what the last run removed
-store.Cleanup(TimeSpan.FromHours(12));                  // one store, with its own timeout
-```
-
-### 10.3 Endpoint keys (`RpcOptions`)
-
-| Key | Default | Side | Meaning |
-|---|---|---|---|
-| `Name` | endpoint key (machine name in code) | both | Name the other side sees (logs, routes) |
-| `Listen` | none | server, or a client that accepts | `{ "Host": "...", "Port": N }`; leave `Host` out (or `*`, `0.0.0.0`) for all interfaces |
-| `Dial` | none | client, or a server that dials | Array of addresses. A client tries them in turn; a server dials all of them |
-| `UseTls` | `false` | both | wss/https for Listen and Dial. A dialer must know it, so it isn't sent by the server |
-| `SocketSendBufferSize` | `4194304` (4 MB) | both, Windows only | TCP send buffer of the sockets WebSocketLite dials and of its Kestrel listener. Windows defaults to 64 KB, which stalls a link with more than about 1 MB in flight (16 KB calls at 128 in flight: p99 21 ms instead of 2-4 ms). `0` keeps the system default. Ignored elsewhere: Linux and macOS size the buffer themselves. Under your own ASP.NET host set it on Kestrel: `builder.WebHost.UseSockets(o => o.CreateBoundListenSocket = ep => { var s = SocketTransportOptions.CreateDefaultBoundListenSocket(ep); s.SendBufferSize = 4 << 20; return s; })` |
-| `Listener` | `Auto` | `RpcServerHost` | `Auto`, `Kestrel` or `HttpListener` (section 5.1) |
-| `CertificatePath`, `CertificatePassword` | none | Kestrel host | `.pfx` for TLS; setting the path turns TLS on |
-| `PreSharedKey` | none | both (same value) | Base64, at least 32 bytes once decoded (section 12) |
-| `Loopback` | `true` | both | In-memory links within one process (section 17) |
-| `UnixSocket` | `true` | both | Unix domain socket links on one machine (section 18) |
-| `UnixSocketPath` | `wsl-<port>-<pid>.sock` in `sockets/` of the storage folder when one is configured and the path fits, else in `XDG_RUNTIME_DIR` or the temp folder | listener | Where the socket file goes (at most 103 bytes) |
-| `Storage` | the process's (`Rpc:Storage`, `RpcStorage.Options`) | both | This endpoint's storage, read over the process's (section 10.2): a server's named stream sessions and journals (`streams/`) and their timeout, and the default Unix socket file (`sockets/`, when the path fits) |
-| `MachineId` | OS machine id + machine name | both | Overrides how "same machine" is decided (containers sharing a socket folder) |
-| `Forward` | none | server | Name of another endpoint whose peers routed channels are relayed to (section 19) |
-| `NodeId` | random per process; for a mesh agent, derived from its call sign | both | Node identity for one-link-per-pair |
-| `BlobPort` | `0` (off) | server | Port that serves Blob HTTP transfers, and turns on the transparent HTTP side channel for Blob calls (section 15). Use the listen port itself or another one |
-| `BlobOrigins` | any | server | Browser origins allowed to send Blob transfers (CORS), e.g. `[ "https://app.example.com" ]` |
-| `HttpBlobs` | `true` | both | Set `false` to keep every Blob payload on the link even when the server has a `BlobPort` |
-| `StreamLink` | `true` | both | Gives streams a WebSocket of their own next to the link (section 4.2): opened by the client after the handshake, joined with a one-time token, no extra configuration. `false` on either side keeps streams on the link |
-| `StreamPort` | `0` (the listen port) | server | Port that also accepts stream links, same host and TLS; `RpcServerHost` listens on it too (under your own ASP.NET host, map it yourself). Sent in the handshake: clients need nothing |
-
-### 10.4 Link keys (`RpcConnectionOptions`)
-
-These belong to the **server**. It sends them to every client in the handshake, whichever side dialed, and the client uses them from then on. Setting them on a client endpoint logs a warning.
-
-| Key | Default | Meaning |
-|---|---|---|
-| `UseCompression` | `false` | Compress messages unless a service or method says otherwise (section 13) |
-| `CompressionProvider` | `zstd` with WebSocketLite.Zstd, else `brotli` | `zstd` (WebSocketLite.Zstd), `brotli`, a name registered with `RpcProviders.RegisterCompression`, or a type name `"Namespace.Type, Assembly"` implementing `IRpcCompression` |
-| `CompressionLevel` | `Low` | `Low`, `Medium`, `High` |
-| `UseEncryption` | `false` | Encrypt messages unless a service or method says otherwise (section 12). Over TLS the link skips it |
-| `EncryptionProvider` | `auto` | `auto` (AES-GCM when both sides have AES hardware, else XChaCha20), `chacha20`, `aesgcm`, or a type name implementing `IRpcEncryption` |
-| `BufferSize` | `4096` | Initial receive buffer of a link; it grows to fit the messages received, up to 64 KB |
-| `MaxMessageSize` | `16777216` (16 MB) | Largest message accepted; a peer that sends more is disconnected. Includes Blob payloads: **raise it for large uploads** (e.g. `268435456`). 0 or negative disables the limit |
-| `InterleavingThreshold` | `65536` (min `16384`) | Messages larger than this are sent in chunks interleaved with other traffic (section 21) |
-| `ConnectTimeout` | `00:00:05` | One connection attempt, handshake included |
-| `ReconnectInterval` | `00:00:05` | Delay between attempts while disconnected |
-| `PingInterval` | `00:00:05` | Client heartbeat; `00:00:00` disables it |
-| `RequestTimeout` | `00:00:30` | An unanswered two-way call fails after this (`TimeoutException`). **Raise it if single calls carry very large payloads over slow links**. Streaming calls are exempt (section 4.2) |
-| `StreamWindow` | `256` (max `32768`) | Credit window of a stream: items a producer may send before the consumer has read them (section 4.2) |
-| `StreamResume` | `00:02:00` | How long a stream a client reads from a server waits for a dropped link to come back before it fails with `LinkLost`; zero turns it off (section 4.2) |
-| `Serializer` | empty | Serializer of services' messages and stream items: `MemoryPack`, `MessagePack` or your own; empty picks the only one the process has, MemoryPack when there are several (section 3.1). Clients must have it |
-
-A provider name that doesn't exist fails when the server is built, not on each connection.
-
-### 10.5 Loading the configuration
-
-```csharp
-services.AddSingleton<IConfiguration>(configuration);   // section "Rpc" of the app's configuration (default)
-services.AddRpcConfiguration("WebSocketLite");          // another key of the same configuration
-services.AddRpcConfiguration(configuration.GetSection("Services:Rpc"));   // a section you already have
-services.AddRpcConfigurationJson("""{ "Endpoints": { "Main": { "Listen": { "Port": 8080 } } } }""");   // root = section content
-services.AddRpcConfiguration(jsonElement);              // System.Text.Json JsonElement
-services.AddRpcConfiguration(jsonNode);                 // System.Text.Json.Nodes JsonNode
-```
-
-The last `AddRpcConfiguration*` call wins. Invalid JSON throws `FormatException`; a missing endpoint throws and lists the endpoints that exist. `provider.GetRpcConfiguration()` returns the source (pass it to `RpcContracts.Register`).
-
-Without DI: `RpcOptions options = RpcConfiguration.Load(configuration, "Main")` (also `Load(json, "Main")`, `JsonElement`, `JsonNode`, `RpcConfigurationSource`), and `RpcContracts.Register(RpcConfigurationSource.FromJson(json))`.
-
-### 10.6 In code
-
-**Everything configuration does can be done in code**, with no configuration at all: each JSON key is the property of the same name on `RpcOptions`, `RpcOptions.Connection` (`RpcConnectionOptions`) or `RpcOptions.Mesh` (`RpcMeshOptions`, section 20.3). The only keys that live outside an endpoint map to calls: `Contracts` is `RpcContracts.Register(new RpcContractAssembly("Trading.Shared", 100), ...)` and `Forward` is `externalServer.ForwardTarget = internalServer`. Pass the options to `new RpcServer(options, serviceProvider, null, handlers)` + `new RpcServerHost(server)`, `new RpcClient(options, null, loggerFactory, handlers)`, `RpcMeshAgent.StartAsync(options, ...)`, or the DI overloads that take an `RpcOptions` (`AddRpcServerHost(options, ...)`, `AddRpcServer(options, ...)`).
-
-```csharp
-RpcContracts.Register(new RpcContractAssembly("Trading.Shared"));      // "Contracts"
-var full = new RpcOptions
-{
-    Name = "Gateway", Listen = new RpcAddress(443), UseTls = true, CertificatePath = "gateway.pfx", CertificatePassword = secret,
-    Dial = [new RpcAddress("10.0.0.5", 9000)], Loopback = true, UnixSocket = true, BlobPort = 443, BlobOrigins = ["https://app.example.com"],
-    PreSharedKey = psk, NodeId = 0, Listener = RpcListener.Kestrel,
-    Connection = new RpcConnectionOptions
-    {
-        UseCompression = true, UseEncryption = true, CompressionProvider = "zstd", EncryptionProvider = "auto",
-        CompressionLevel = RpcCompressionLevel.Low, MaxMessageSize = 64 * 1024 * 1024, InterleavingThreshold = 64 * 1024,
-        ConnectTimeout = TimeSpan.FromSeconds(5), ReconnectInterval = TimeSpan.FromSeconds(5),
-        PingInterval = TimeSpan.FromSeconds(5), RequestTimeout = TimeSpan.FromSeconds(30),
-    },
-    Mesh = new RpcMeshOptions
-    {
-        CallSign = "gateway", Roles = ["gateway"],
-        Networks = new() { ["trading"] = gatewayCertificate },
-        Keys = new() { ["trading"] = tradingPublicKey },
-        Seeds = [new RpcAddress("hub.local", 9000)], ClientNetworks = ["trading"],
-        Metadata = new() { ["region"] = "eu" }, Description = "web gateway",
-        Advertise = [new RpcAddress("gateway.example.com", 443)], MaxHops = 16, DirectLinks = true,
-    },
-};
-```
-
-```csharp
-var options = new RpcOptions
-{
-    Name = "Main",
-    Listen = new RpcAddress(8080),                        // all interfaces; new RpcAddress("localhost", 8080) for one host
-    Dial = [new RpcAddress("10.0.0.5", 9000)],
-    UseTls = false,
-    BlobPort = 8080,
-    Connection = new RpcConnectionOptions
-    {
-        UseCompression = true,
-        UseEncryption = true,
-        MaxMessageSize = 256 * 1024 * 1024,
-        RequestTimeout = TimeSpan.FromSeconds(60),
-    },
-};
-```
-
----
-
-## 11. Contract registration (servers)
+## 7. Contract registration (servers)
 
 Servers (hosts) list their contract assemblies and register them once at startup, before any connection opens. **Clients register nothing**: the server sends its layout in the handshake.
 
@@ -1613,9 +1320,9 @@ RpcContracts.Register(new RpcContractAssembly("My.Contracts", 100), new RpcContr
 
 ---
 
-## 12. Security: TLS, encryption, pre-shared key
+## 8. Security: TLS, encryption, pre-shared key
 
-**TLS** (recommended for anything public): Kestrel with `UseTls` or `CertificatePath` (section 5.1), or your ASP.NET app's HTTPS with `transportEncrypted: true`. Clients set `"UseTls": true`. Over TLS, WebSocketLite's own link encryption is skipped automatically; methods marked `RequireEncryption` are still encrypted end to end.
+**TLS** (recommended for anything public): Kestrel with `UseTls` or `CertificatePath` (section 3.1), or your ASP.NET app's HTTPS with `transportEncrypted: true`. Clients set `"UseTls": true`. Over TLS, WebSocketLite's own link encryption is skipped automatically; methods marked `RequireEncryption` are still encrypted end to end.
 
 **WebSocketLite encryption** (`"UseEncryption": true` on the server):
 - One Curve25519 key exchange per connection, in the handshake.
@@ -1632,11 +1339,11 @@ RpcContracts.Register(new RpcContractAssembly("My.Contracts", 100), new RpcContr
 
 A malformed or short key throws at startup. A mismatched key fails the key confirmation ("PreSharedKey differs between peers, or the link was tampered with"). The key never goes on the wire. It authenticates both ends; it is not access control (use auth tokens).
 
-**Per-method control:** `RequireEncryption` (never sent in plaintext; a request that arrives unencrypted is refused, and forwarding keeps such frames encrypted on every hop) and `SkipEncryption` (section 14).
+**Per-method control:** `RequireEncryption` (never sent in plaintext; a request that arrives unencrypted is refused, and forwarding keeps such frames encrypted on every hop) and `SkipEncryption` (section 10).
 
 ---
 
-## 13. Compression
+## 9. Compression
 
 `"UseCompression": true` on the server compresses every message of 1 KB and more (smaller ones and incompressible ones go as they are), unless flags say otherwise.
 
@@ -1649,11 +1356,11 @@ A malformed or short key throws at startup. A mismatched key fails the key confi
 
 The host resolves the name before sending it, so every client gets the same concrete provider (a server without WebSocketLite.Zstd sends `brotli`). A client that lacks it refuses the link and says what to reference. Blazor clients with compression: reference `WebSocketLite.Zstd` on both sides (browsers have no Brotli). Your own provider: `RpcProviders.RegisterCompression("name", level => new MyCompression(level))` on both sides, or a type name.
 
-Blob payloads are never compressed (section 15).
+Blob payloads are never compressed (section 11).
 
 ---
 
-## 14. Method and service flags
+## 10. Method and service flags
 
 Flags resolve per dimension: **method > service > server settings**. Compression (on/off and level) and encryption are decided separately, so `[RpcMethod(RpcMethodFlags.CompressionHigh)]` keeps a service-level `RequireEncryption`. An answer uses the same settings as its request.
 
@@ -1667,7 +1374,7 @@ public interface IVault
     [RpcMethod(RpcMethodFlags.CompressionHigh)]           // heavy compression, still encrypted
     string GetReport(DateTime day);
 
-    [RpcMethod(RpcMethodFlags.Blob | RpcMethodFlags.SkipEncryption)]   // large raw payload, see section 15
+    [RpcMethod(RpcMethodFlags.Blob | RpcMethodFlags.SkipEncryption)]   // large raw payload, see section 11
     int Store(string name, byte[] data);
 }
 ```
@@ -1679,9 +1386,9 @@ public interface IVault
 | `CompressionLow` / `CompressionMedium` / `CompressionHigh` | Compress at that level (implies compression on). One per method or service |
 | `RequireEncryption` | Always encrypted (WebSocketLite encryption, even over TLS); refused if it arrives unencrypted |
 | `SkipEncryption` | Never encrypted by WebSocketLite (TLS still applies) |
-| `Blob` | Send the method's binary payload as a Blob (section 15). **Opt-in only, never automatic** |
+| `Blob` | Send the method's binary payload as a Blob (section 11). **Opt-in only, never automatic** |
 
-**Authorization per method** is not a flag: the library carries a token per channel and leaves the decision to you, so each handler checks what it needs. Combine the flags above (how a method travels) with a check at the top of the handler (who may call it), cached per channel as in section 7:
+**Authorization per method** is not a flag: the library carries a token per channel and leaves the decision to you, so each handler checks what it needs. Combine the flags above (how a method travels) with a check at the top of the handler (who may call it), cached per channel as in section 5:
 
 ```csharp
 [RpcService(RpcMethodFlags.CompressionLow)]
@@ -1740,21 +1447,21 @@ public sealed class AccountsService : AccountsBase
 AccountsProxy accounts = await client.GetProxyAsync<AccountsProxy>(authToken: token);
 ```
 
-Use a separate channel (another `GetProxyAsync` with its own token) when one client acts with two identities. Who may connect at all is decided earlier, by `HandshakeValidator` (section 5.4).
+Use a separate channel (another `GetProxyAsync` with its own token) when one client acts with two identities. Who may connect at all is decided earlier, by `HandshakeValidator` (section 3.4).
 
 ---
 
-## 15. Large payloads: Blobs
+## 11. Large payloads: Blobs
 
 A normal `byte[]` parameter is serialized inside the message: it is copied several times, compressed and encrypted as one block, and reassembled on the other side. That works, but a 100 MB call costs seconds. WebSocketLite has three faster ways. Pick by situation:
 
 | Situation | Use |
 |---|---|
-| A method that takes or returns a large `byte[]` / `ReadOnlyMemory<byte>` | **`[RpcMethod(RpcMethodFlags.Blob)]`** (13.1). Add **`BlobPort`** on the server so large payloads take HTTP transparently (13.2) |
-| A file to stream to or from disk without holding it in memory, or a browser upload from `<InputFile>` | **Blob tickets** (13.3): the method returns an `RpcBlobTicket`, the bytes go over HTTP as a stream |
-| Blazor WebAssembly client | All of the above plus the **WebSocketLite.Blazor** package (section 16) |
+| A method that takes or returns a large `byte[]` / `ReadOnlyMemory<byte>` | **`[RpcMethod(RpcMethodFlags.Blob)]`** (11.1). Add **`BlobPort`** on the server so large payloads take HTTP transparently (11.2) |
+| A file to stream to or from disk without holding it in memory, or a browser upload from `<InputFile>` | **Blob tickets** (11.3): the method returns an `RpcBlobTicket`, the bytes go over HTTP as a stream |
+| Blazor WebAssembly client | All of the above plus the **WebSocketLite.Blazor** package (section 12) |
 
-### 15.1 The `Blob` flag
+### 11.1 The `Blob` flag
 
 ```csharp
 [RpcService]
@@ -1784,7 +1491,7 @@ What changes:
 - A `null` array arrives as an empty one. The sender must not modify the array until the call completes (one-way: until sent). On a loopback link the array is passed by reference (no copy at all).
 - Both sides must have the contract with the flag (it changes the generated types), which they do because they share the contract project.
 
-### 15.2 Transparent HTTP side channel (`BlobPort`)
+### 11.2 Transparent HTTP side channel (`BlobPort`)
 
 Turn it on with one server setting:
 
@@ -1802,11 +1509,11 @@ From then on, **Blob payloads of 1 MB and more leave the WebSocket and travel ov
 - **Forwarding** works: each hop picks its own best way.
 - **Turn it off** with `"HttpBlobs": false` on either side.
 - **Security:** each link gets a random token in the handshake (only on TLS or unencrypted links). Payload ids are random and single-use, and the server accepts uploads only for links that are up, at most `MaxMessageSize` each.
-- **Browsers:** allow the app's origin with `BlobOrigins` (default: any origin; requests carry no credentials). For Blazor, add WebSocketLite.Blazor (section 16), or a browser client keeps payloads on the link (HttpClient in a browser is slower than the WebSocket).
+- **Browsers:** allow the app's origin with `BlobOrigins` (default: any origin; requests carry no credentials). For Blazor, add WebSocketLite.Blazor (section 12), or a browser client keeps payloads on the link (HttpClient in a browser is slower than the WebSocket).
 
 `client.HasHttpChannel` tells whether a link uses it.
 
-### 15.3 Blob tickets: streaming files over HTTP
+### 11.3 Blob tickets: streaming files over HTTP
 
 For files you don't want in memory, and for browser uploads straight from a file input, a service hands out a one-time **ticket** and the bytes go over HTTP as a stream.
 
@@ -1863,7 +1570,7 @@ await client.DownloadAsync(down, destinationStream);
 Uri url = client.GetBlobUri(up);                         // the full URL, e.g. for another HTTP client
 ```
 
-**Browser:** `BrowserFiles.UploadFileAsync(client, ticket, inputFile.Element)` from WebSocketLite.Blazor sends the file straight from `<InputFile>` (section 16).
+**Browser:** `BrowserFiles.UploadFileAsync(client, ticket, inputFile.Element)` from WebSocketLite.Blazor sends the file straight from `<InputFile>` (section 12).
 
 Behaviour:
 - Served at `/ws/blob/<ticket id>` (POST or PUT for uploads, GET for downloads) on the server's port, or on `BlobPort` when set (the ticket carries the port). `RpcServerHost` serves it on Kestrel and HttpListener; ASP.NET apps add `app.UseRpcBlobs(server)`. It answers CORS preflights (`BlobOrigins`).
@@ -1871,7 +1578,7 @@ Behaviour:
 - Upload responses: 204 when the handler finished, 413 when the body is over `maxLength`, 404 for an unknown, used or expired ticket, 500 when the handler threw. `UploadAsync`/`DownloadAsync` throw `RpcBlobException` (with `StatusCode`) on a refusal.
 - `server.Blobs.Revoke(ticket)` withdraws an unused ticket; `server.Blobs.Pending` counts them.
 
-### 15.4 Measured (100 MB, localhost)
+### 11.4 Measured (100 MB, localhost)
 
 | Client | Path | Time |
 |---|---|---|
@@ -1884,11 +1591,11 @@ Behaviour:
 | Browser | file from `<InputFile>` with a ticket | 0.37-0.45 s (https), 0.18 s (http) |
 | Browser, ws without TLS, WebSocketLite encryption on | any RPC path | over 100 s (managed XChaCha20 in WebAssembly): **use TLS for Blazor** |
 
-The .NET rows from the 18.0.0 run, per transport, are in [24.7](#267-large-payloads).
+The .NET rows from the 18.0.0 run, per transport, are in [24.7](#302-large-payloads).
 
 ---
 
-## 16. Blazor WebAssembly
+## 12. Blazor WebAssembly
 
 A Blazor WebAssembly app is an ordinary WebSocketLite client.
 
@@ -1948,7 +1655,7 @@ Recommendations for browsers:
 
 ---
 
-## 17. Loopback (same process)
+## 13. Loopback (same process)
 
 When an endpoint dials a local host name (`localhost`, `127.0.0.1`, the machine name) and a port that an `RpcServerHost` (or a listening `RpcClient`) **in the same process** serves, the link is made in memory: requests and responses are handed over by reference, with no serialization, socket, compression or encryption. Ordering and handler concurrency are exactly those of a socket link. Proxies, events, forwarding and reconnects all work the same.
 
@@ -1959,19 +1666,19 @@ When an endpoint dials a local host name (`localhost`, `127.0.0.1`, the machine 
 
 ---
 
-## 18. Unix domain sockets (same machine)
+## 14. Unix domain sockets (same machine)
 
 When a client dials a server on the **same machine but another process**, the link moves to a Unix domain socket: no TCP, HTTP upgrade or WebSocket masking, and about 2x the throughput of a WebSocket. Everything above the socket is unchanged.
 
 - On by default (`"UnixSocket": true`); both ends must allow it. `client.IsUnixSocket` tells.
-- The listener binds `UnixSocketPath` (default `wsl-<port>-<pid>.sock` in `XDG_RUNTIME_DIR` or the temp folder). The dialer learns the path in the handshake, redials there, and remembers it for reconnects (except over TLS). Any failure falls back to the WebSocket. The client stays `Connecting` through the move, and calls made meanwhile go out on the socket link (section 6.1).
+- The listener binds `UnixSocketPath` (default `wsl-<port>-<pid>.sock` in `XDG_RUNTIME_DIR` or the temp folder). The dialer learns the path in the handshake, redials there, and remembers it for reconnects (except over TLS). Any failure falls back to the WebSocket. The client stays `Connecting` through the move, and calls made meanwhile go out on the socket link (section 4.1).
 - "Same machine" is decided by a hashed machine id (`MachineId` overrides it, e.g. for containers that share a socket folder).
 - Compression and link encryption are turned off on a socket link (the key exchange and PreSharedKey check still run; `RequireEncryption` methods stay encrypted).
 - Needs Linux, macOS or Windows 10 1803 and later; never in a browser. Under ASP.NET call `server.EnableUnixSocket(port)` / `DisableUnixSocketAsync()`.
 
 ---
 
-## 19. Forwarding (proxy nodes)
+## 15. Forwarding (proxy nodes)
 
 A proxy node gives clients channels to workers behind it, relaying their frames without deserializing them.
 
@@ -1999,11 +1706,11 @@ string[] all = await client.GetRoutesAsync();                      // every rout
 
 ---
 
-## 20. Mesh: networks, roles and call signs
+## 16. Mesh: networks, roles and call signs
 
 The mesh layer lets every endpoint (server or client) find other agents by **network** and **role**, see their call signs, names and details, and open a proxy to any of them by **call sign** over the fastest path, even when there is no direct link. You only configure the usual `Dial`/`Listen` links; the directory spreads over them.
 
-### 20.1 Concepts
+### 16.1 Concepts
 
 - **Agent:** an endpoint with a mesh identity: a unique **call sign**, its endpoint `Name`, **roles** (`"pricer"`, `"worker"`...), the **networks** it belongs to, free-form `Metadata` (key/value) and `Description` (any text), plus what the library adds: hashed machine id, process id, the addresses it can be dialed at (`Advertise`) and its WebSocketLite version.
 - **Network:** a named group with an Ed25519 key pair. The **network owner** keeps the private key and signs one **membership certificate** per agent (network, call sign, allowed roles, expiry). Every agent has the network's **public key** in its configuration and checks every certificate against it. An agent can't claim a network, another agent's call sign, or a role its certificate doesn't allow: such claims are dropped. A network can also be **open** (no certificates, anyone configured with it may join).
@@ -2012,7 +1719,7 @@ The mesh layer lets every endpoint (server or client) find other agents by **net
 
 Example: A links to B; B links to C and D. A, B and D are in `trading`, B and C in `ops`. A sees B (1 hop) and D (2 hops, through B) but not C; C sees only B; B sees everyone; A sees B only as a member of `trading`.
 
-### 20.2 Keys and certificates
+### 16.2 Keys and certificates
 
 Use the `wsl-tools` command line (project `WebSocketLite.Tools`, `dotnet run --project WebSocketLite.Tools -- <command>`) or the `RpcNetworkKeys` class.
 
@@ -2037,7 +1744,7 @@ RpcMembershipCertificate info = RpcNetworkKeys.ReadCertificate(cert);     // Net
 
 Certificates are checked at startup (an agent whose own certificate is invalid, expired, for another call sign or another network, or whose network has no key, fails to start with `InvalidOperationException`), on every record received, and again when you query (an expired membership disappears from results without any timer). To revoke an agent, rotate the network key or issue short-lived certificates.
 
-### 20.3 Configuration
+### 16.3 Configuration
 
 Per endpoint, a `Mesh` section; the keys usually go once under `Defaults`:
 
@@ -2072,7 +1779,7 @@ Per endpoint, a `Mesh` section; the keys usually go once under `Defaults`:
 | `Description` | none | Free-form text other members see (prose, JSON, a URL...) |
 | `Advertise` | servers: the listen address (machine name when listening on all interfaces); clients: none | Addresses other agents may dial directly, `[ { "Host": "...", "Port": N } ]`, with this endpoint's `UseTls`. `[]` = never dialed directly |
 | `Seeds` | none | Addresses of agents to link to and keep (`RpcMeshAgent`, or any mesh server): each is dialed, kept and redialed when it drops. The same list can go to every agent (under `Defaults`): an agent skips its own address, and two agents seeding each other keep one link |
-| `ClientNetworks` | none | Networks whose members peers outside the mesh (Blazor and other plain clients of this agent) may list (`GetRoutesAsync`) and reach by `"@callsign"` through it (18.8). Each must be in `Networks` or `Transit` |
+| `ClientNetworks` | none | Networks whose members peers outside the mesh (Blazor and other plain clients of this agent) may list (`GetRoutesAsync`) and reach by `"@callsign"` through it (16.8). Each must be in `Networks` or `Transit` |
 | `MaxHops` | `16` | Longer routes are dropped |
 | `DirectLinks` | `true` | Let `GetProxyAsync` dial an agent's advertised address when it isn't a neighbour |
 
@@ -2080,7 +1787,7 @@ Per endpoint, a `Mesh` section; the keys usually go once under `Defaults`:
 
 In code, the same settings are `RpcOptions.Mesh = new RpcMeshOptions { CallSign = ..., Roles = [...], Networks = new() { ["trading"] = cert }, Keys = new() { ["trading"] = publicKey }, Metadata = ..., Description = ... }`. Any `RpcServer` or `RpcClient` whose options have a `Mesh` with a `CallSign` gets a mesh: `server.Mesh` / `client.Mesh` (`RpcMesh`, null otherwise). Every link of that endpoint takes part: accepted connections, dialed links, a client's link to its server, and direct links the mesh dials itself.
 
-### 20.4 Discovering agents
+### 16.4 Discovering agents
 
 ```csharp
 RpcMesh mesh = server.Mesh!;                       // or client.Mesh!
@@ -2093,7 +1800,7 @@ RpcAgent? one       = mesh.Get("pricer-1");                          // by call 
 RpcMeshNetwork[] networks = mesh.GetNetworks();                      // each of my networks with its visible members
 RpcAgent[] ready    = await mesh.WaitForAsync("trading", "pricer", count: 2, ct);  // waits until 2 pricers are visible
 RpcAgent arrived    = await mesh.WaitForAgentAsync("pricer-1", ct);  // waits until it is visible
-string[] children   = mesh.Children;                                // this agent's connected child agents (18.9)
+string[] children   = mesh.Children;                                // this agent's connected child agents (16.9)
 await mesh.JoinAsync(ct);                                           // the first neighbour's directory arrived
 bool joined         = mesh.IsJoined;                                // a link to a neighbour sharing a network is up
 RpcAgent me         = mesh.Self;                                     // how others see this endpoint
@@ -2115,7 +1822,7 @@ mesh.AgentLeft    += callSign => ...;     // no longer reachable (it left, or ev
 
 Change your own record at runtime (it spreads to every member): `mesh.Update(roles: [...], metadata: ..., description: "...")` (null keeps a value).
 
-### 20.5 Calling an agent by call sign
+### 16.5 Calling an agent by call sign
 
 ```csharp
 PricerProxy pricer = await mesh.GetProxyAsync<PricerProxy>("pricer-1");
@@ -2126,17 +1833,17 @@ decimal price = await pricer.QuoteAsync("EURUSD");
 
 1. **A direct link that is up** to that agent (whatever its transport: in memory, Unix socket or WebSocket).
 2. **A new direct link** to an address the agent advertises (`DirectLinks`, on by default). The dial is an ordinary `RpcClient` link, so it is made **in memory** when the agent is in the same process, over a **Unix socket** when it is on the same machine, and over a WebSocket otherwise. It joins the mesh like any link, so the agent's `Path` becomes `Loopback`/`UnixSocket`/`WebSocket` with 1 hop and later calls reuse it. A failed dial is not retried for 30 seconds.
-3. **The route**: a channel opened through the next hop with the route `@<callsign>`; each node on the way forwards it to its own next hop, relaying frames without deserializing them (as in section 19, each hop with its own TLS, encryption and compression). A node relays only for a link that shares one of the target's networks.
+3. **The route**: a channel opened through the next hop with the route `@<callsign>`; each node on the way forwards it to its own next hop, relaying frames without deserializing them (as in section 15, each hop with its own TLS, encryption and compression). A node relays only for a link that shares one of the target's networks.
 
 `mesh.ConnectAsync(callSign)` returns the direct peer (steps 1-2) or null when only the route works. Errors: `RpcMeshException` when the agent isn't known or has no route. A relayed channel keeps its route: if the route breaks, calls fail with `RpcTargetLostException`, `TargetLost` fires, the channel retries every reconnect interval and `TargetRestored` fires once a route is back (the same agent may have restarted). An open proxy does not move to a faster path by itself; get a new proxy to use one. Direct links the mesh dialed are closed when their agent becomes unreachable and when the endpoint stops (`RpcServerHost.StopAsync`, `client.DisconnectAsync()`); on a server they count among `server.Peers`, on a client among `client.Peers`, with the usual peer events.
 
 Agents that are plain clients (no `Listen`) advertise nothing, so they are reached through their server; a listening client accepts one link at a time, so don't advertise its address unless it has no other link.
 
-### 20.6 Relays and transit
+### 16.6 Relays and transit
 
 A node carries (stores and relays) only the networks it belongs to. If a hub that is not a member must connect two members of a network, list that network in the hub's `Transit` with the network's public key: the hub then relays the network's records and channels, but doesn't list its members (`Find` returns nothing for it) and isn't listed in it. Without `Transit`, members connected only through a non-member never see each other: that is deliberate, so a network's membership never leaks to a node outside it.
 
-### 20.7 Worked example: from keys to a call
+### 16.7 Worked example: from keys to a call
 
 Three agents in one network, `trading`: a hub, a pricer and a trading desk. Every agent gets the **same seed list** (the hub and the pricer); each links to every seed but itself and keeps those links. The desk finds the pricers, sees the route to each, and calls one by call sign.
 
@@ -2263,7 +1970,7 @@ Console.WriteLine($"{current.CallSign}: hops={current.Hops} path={current.Path} 
 
 With only the hub as a seed and `"DirectLinks": false` on the desk (or `"Advertise": []` on the pricer), the proxy goes through the hub: `Path` stays `Hop`, `Via` stays `hub`, and every call is relayed by the hub without being deserialized.
 
-### 20.8 Web clients (Blazor) through a gateway agent
+### 16.8 Web clients (Blazor) through a gateway agent
 
 A browser can't hold a network's certificates, accept links or join the mesh. It doesn't need to: it connects to a **gateway agent** like any WebSocketLite client, and the gateway lets it reach the workers of chosen networks by call sign. The browser's channel to a worker is relayed by the gateway (and by any agents on the route) without being deserialized, so calls go to the worker and the worker's events come straight back to the browser, in order.
 
@@ -2290,7 +1997,7 @@ await using RpcMeshAgent gateway = await sp.StartRpcMeshAgentAsync("Gateway");
 gateway.Server.HandshakeValidator = connection => /* your check, or null to accept */ null;   // who may connect
 ```
 
-**Worker** (an ordinary agent in `trading`; its service pushes events on the caller's channel, as in section 7):
+**Worker** (an ordinary agent in `trading`; its service pushes events on the caller's channel, as in section 5):
 
 ```csharp
 services.AddRpcMeshAgent("Worker", (sp, server) => [new AlgoService(server)]);
@@ -2310,7 +2017,7 @@ protected override void Start(AlgoServiceProxy sender, StartRequest request, Can
 }
 ```
 
-**Blazor app** (a plain client: `Rpc:Endpoints:Gateway` in `wwwroot/appsettings.json` with `Name`, `Dial` and `"UseTls": true`, no `Mesh`; see section 16):
+**Blazor app** (a plain client: `Rpc:Endpoints:Gateway` in `wwwroot/appsettings.json` with `Name`, `Dial` and `"UseTls": true`, no `Mesh`; see section 12):
 
 ```csharp
 RpcClient client = sp.GetRpcClient("Gateway");
@@ -2325,10 +2032,10 @@ algo.StartOneWay(steps: 1000);
 
 - Routes are `"@callsign"`. `GetRoutesAsync<T>()` lists the reachable agents of the gateway's `ClientNetworks` that host `T` (each agent's record carries its services: `RpcAgent.Services`, `RpcAgent.Hosts<T>()`); `GetRoutesAsync()` lists them all. Agents of other networks are neither listed nor reachable from a web client, even if the gateway is in them.
 - If the worker goes away, calls fail with `RpcTargetLostException`, `algo.TargetLost` fires, and the channel rebinds (`TargetRestored`) when a worker with that call sign is back, with its event subscriptions. If the browser's link drops, the client reconnects and rebinds its channels.
-- Security: the web client never sees certificates or the directory beyond the route names. Decide who may connect with `HandshakeValidator`, pass auth tokens to `GetProxyAsync(route, authToken)` and check them in the worker (`sender.AuthToken`), and use TLS (section 12). Blob payloads cross the gateway as in section 19.
+- Security: the web client never sees certificates or the directory beyond the route names. Decide who may connect with `HandshakeValidator`, pass auth tokens to `GetProxyAsync(route, authToken)` and check them in the worker (`sender.AuthToken`), and use TLS (section 8). Blob payloads cross the gateway as in section 15.
 - The same works for any non-mesh client, e.g. a console app that shouldn't hold certificates.
 
-### 20.9 Child agents: worker processes without certificates
+### 16.9 Child agents: worker processes without certificates
 
 An agent often spawns its own processes: one per broker connection, one per backtest. They don't need certificates or a mesh identity of their own. Each links to its parent as a **plain client**, and the parent **vouches** for it: while the child is connected, the parent lists it inside its own (signed) record, so every member that sees the parent sees the child as `parent/name`, and web clients of a gateway see it too. Channels to the child are relayed through the parent like any route.
 
@@ -2380,9 +2087,9 @@ algo.StartOneWay(steps: 1000);
 - The parent reaches its child directly (`mesh.GetProxyAsync<T>("agent1/algo-7")` uses the child's link). `mesh.Children` lists the connected children; `PingAsync("agent1/algo-7")` measures the round trip through the parent.
 - Call signs and child names can't contain `/`.
 
-### 20.10 Notes
+### 16.10 Notes
 
-- **Where the mesh works, and where it doesn't:** the mesh runs when links come up or drop, when an agent changes, and when a channel is opened (to pick the path). Calls never go through it. On a direct link (in memory, Unix socket or WebSocket) a proxy's calls are exactly those of an ordinary proxy. On a relayed route each relay rewrites two header bytes and passes the frame on without deserializing it (the forwarding path of section 19; it converts only when its two links use different encryption or compression).
+- **Where the mesh works, and where it doesn't:** the mesh runs when links come up or drop, when an agent changes, and when a channel is opened (to pick the path). Calls never go through it. On a direct link (in memory, Unix socket or WebSocket) a proxy's calls are exactly those of an ordinary proxy. On a relayed route each relay rewrites two header bytes and passes the frame on without deserializing it (the forwarding path of section 15; it converts only when its two links use different encryption or compression).
 - Mesh traffic is control traffic on each link's system channel (core contracts 18-22: hello, announce, withdraw, ping and its answer), handled under one lock per endpoint, apart from calls; it never touches the per-call paths. Messages are batched per link and change.
 - Every agent in a mesh needs this version of WebSocketLite (the core contract layout changed).
 - Two agents with the same call sign and valid certificates (a copied certificate): the newer record (higher `Version`) wins. Issue one certificate per agent.
@@ -2392,66 +2099,125 @@ algo.StartOneWay(steps: 1000);
 
 ---
 
-## 21. Large messages, interleaving and batching
+## 17. Packages
 
-- Messages larger than `InterleavingThreshold` (default 64 KB, minimum 16 KB) are sent as chunks interleaved with other channels' traffic, so a large message doesn't hold up small calls. The order within a channel is kept. Chunks are the threshold size while other messages wait, and up to 8 times that when the link is idle.
-- Small messages queued behind each other are batched into one WebSocket message (one write), without adding latency.
-- Interleaving orders what WebSocketLite sends, not what the network already holds: a busy stream keeps up to about 512 KB in the socket's buffers, and every call queues behind it there (and behind its TCP retransmits on a lossy network). So streams go on a WebSocket of their own by default (`StreamLink`, section 4.2) and calls never wait behind them.
-- For really large payloads use Blobs (section 15).
+| Package | Target | Reference it in | What it adds |
+|---|---|---|---|
+| [`WebSocketLite`](https://www.nuget.org/packages/WebSocketLite) | net10.0, net11.0 | Every project that uses RPC | Core: clients, servers, transport, configuration, encryption, compression, Blobs, HTTP blob transfers, loopback, Unix sockets, forwarding, mesh (networks, roles, call signs). `RpcServerHost` can listen with the built-in `HttpListener` |
+| [`WebSocketLite.CodeGen`](https://www.nuget.org/packages/WebSocketLite.CodeGen) | netstandard2.0 (analyzer) | The **contract project** (where the `[RpcService]` interfaces live) | Source generator: proxies, service bases, request/response types, contract ids |
+| [`WebSocketLite.MemoryPack`](https://www.nuget.org/packages/WebSocketLite.MemoryPack) | net10.0, net11.0 | The **contract project** (one serializer package is required, see [section 1.1](#11-serializers)) | MemoryPack serializer for services' requests, responses and stream items (the fastest for .NET to .NET). Brings MemoryPack and its source generator |
+| [`WebSocketLite.MessagePack`](https://www.nuget.org/packages/WebSocketLite.MessagePack) | net10.0, net11.0 | The **contract project**, instead of or next to MemoryPack | MessagePack for C# serializer (compact, version tolerant, readable from other languages). Brings MessagePack |
+| [`WebSocketLite.Zstd`](https://www.nuget.org/packages/WebSocketLite.Zstd) | net10.0, net11.0 | Server and clients that compress (the contract project is simplest) | Zstandard compression (`zstd`), then the default provider; without it the default is the built-in Brotli ([section 9](#9-compression)) |
+| [`WebSocketLite.XChaCha20`](https://www.nuget.org/packages/WebSocketLite.XChaCha20) | net10.0, net11.0 | Nothing, usually: `WebSocketLite.Blazor` brings it | Managed XChaCha20-Poly1305 for platforms whose OS has no ChaCha20-Poly1305 (browsers). Elsewhere the OS cipher is used |
+| [`WebSocketLite.Kestrel`](https://www.nuget.org/packages/WebSocketLite.Kestrel) | net10.0, net11.0 | Server apps | Kestrel listener for `RpcServerHost` (picked up automatically when referenced), and `app.UseRpcBlobs(server)` for ASP.NET apps |
+| [`WebSocketLite.Blazor`](https://www.nuget.org/packages/WebSocketLite.Blazor) | net10.0, net11.0 (Razor library) | Blazor WebAssembly apps | Fast browser path for Blob payloads over HTTP, and file uploads straight from `<InputFile>` (`BrowserFiles`) |
 
----
+All packages are on NuGet.org: [nuget.org/profiles/WebSocketLite](https://www.nuget.org/profiles/WebSocketLite).
 
-## 22. Events reference
+Namespaces: `WebSocketLite` (options, configuration, `RpcContracts`), `WebSocketLite.Shared` (attributes, flags, `RpcPeer`, `RpcChannel`, `IRpcBlob`), `WebSocketLite.Client` (`RpcClient`, `RpcClientFactory`), `WebSocketLite.Server` (`RpcServer`, `RpcServerHost`), `WebSocketLite.Blobs` (`RpcBlobs`, `RpcBlobTicket`, `RpcBlobException`), `WebSocketLite.Mesh` (`RpcMesh`, `RpcMeshOptions`, `RpcAgent`, `RpcNetworkKeys`), `WebSocketLite.Kestrel`, `WebSocketLite.Blazor`.
 
-**`RpcClient`:** `Connected` (first link up), `Reconnected` (link restored, channels rebound), `Disconnected(DisconnectReason)` (`Graceful`, `Error`, `RemoteClosed`, `Timeout`) are `Func<Task>`-style and awaited; `PeerConnected(RpcPeer)`, `PeerDisconnected(RpcPeer, DisconnectReason)`, `ChannelReserved(RpcChannel)`, `ChannelReleased(RpcChannel)`, `StateChanged(ConnectionState)` (`Connecting` when a link starts, `Connected` once it is usable: handshake accepted, channels restored; section 6.1).
-
-**`RpcServer`:** `ClientConnected(RpcConnection)`, `ClientDisconnected(RpcConnection, DisconnectReason)`, `ClientStateChanged(RpcConnection)`, `PeerConnected(RpcPeer)`, `PeerDisconnected(RpcPeer, DisconnectReason)`. `PeerConnected` is raised before the peer can send anything, so services can subscribe to its channel events without missing any.
-
-**`RpcMesh`:** `AgentJoined(RpcAgent)`, `AgentUpdated(RpcAgent)`, `AgentLeft(string callSign)` (section 20.4).
-
-**Services (`XxxBase`):** override `OnPeerConnected`, `OnPeerDisconnected`, `OnChannelAdded`, `OnChannelRemoved`.
-
-**Channels (`XxxProxy`):** `MReceived` per method, `TargetLost`, `TargetRestored`, `RequestReceived` (any request without a typed handler).
-
-**Streams (`RpcStreamReader<T>`):** `Interrupted` (the link dropped, the stream waits for it), `Resumed` (it continues), raised on the thread pool; `State`, `WaitResumedAsync()`; named sessions: `SessionId`, `Sequence`, `Committed`, `Commit()` (section 4.2).
+The DI extension methods (`AddRpcServerHost`, `AddRpcServer`, `AddRpcClient`, `AddRpcConfiguration`, `GetRpcServerHost`, ...) live in `WebSocketLite.Client.RpcComposition` and extend `IServiceCollection` / `IServiceProvider`.
 
 ---
 
-## 23. Errors and exceptions
+## 18. Quick start
 
-| Exception | When |
+Three projects: a contract project shared by both sides, a server and a client.
+
+**Contract project** (`My.Contracts.csproj`, references `WebSocketLite` and `WebSocketLite.CodeGen`, see [section 1](#1-contract-projects-and-code-generation)):
+
+```csharp
+using WebSocketLite.Shared;
+
+namespace My.Contracts
+{
+    [RpcService]
+    public interface IGreeter
+    {
+        string SayHello(string name);
+        Task<int> AddAsync(int a, int b);
+    }
+}
+```
+
+Build once (it fails once with WSL001 "Build again" while the generator writes `IGreeter.g.cs`; build again). You now have `GreeterProxy`, `GreeterBase`, `SayHelloRequest`/`SayHelloResponse` and `AddRequest`/`AddResponse`.
+
+**Server** (references `My.Contracts`, `WebSocketLite`, `WebSocketLite.Kestrel`):
+
+```csharp
+public sealed class Greeter : GreeterBase
+{
+    public Greeter(RpcServer server) : base(server) { }
+
+    protected override string SayHello(GreeterProxy sender, SayHelloRequest request, CancellationToken ct)
+        => $"Hello, {request.Name}!";
+
+    protected override Task<int>? AddAsync(GreeterProxy sender, AddRequest request, CancellationToken ct)
+        => Task.FromResult(request.A + request.B);
+}
+
+// Program.cs
+var configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
+var services = new ServiceCollection()
+    .AddSingleton<IConfiguration>(configuration)
+    .AddRpcServerHost("Main", (sp, server) => [new Greeter(server)]);
+var provider = services.BuildServiceProvider();
+
+RpcContracts.Register(provider.GetRpcConfiguration());   // servers register their contract assemblies
+RpcServerHost host = provider.GetRpcServerHost("Main");
+await host.StartAsync();                                  // returns once listening
+```
+
+```json
+// appsettings.json (server)
+{
+  "Rpc": {
+    "Contracts": [ "My.Contracts" ],
+    "Endpoints": {
+      "Main": { "Listen": { "Port": 8080 } }
+    }
+  }
+}
+```
+
+**Client** (references `My.Contracts`, `WebSocketLite`):
+
+```csharp
+var services = new ServiceCollection()
+    .AddSingleton<IConfiguration>(configuration)
+    .AddRpcClient("Server");
+var provider = services.BuildServiceProvider();
+
+RpcClient client = provider.GetRpcClient("Server");
+await client.ConnectAsync(ConnectionMode.Wait);           // returns once the link is up
+
+GreeterProxy greeter = await client.GetProxyAsync<GreeterProxy>();
+string text = await greeter.SayHelloAsync("World");       // "Hello, World!"
+int sum = await greeter.AddAsync(2, 3);                   // 5
+greeter.SayHelloOneWay("fire and forget");
+```
+
+```json
+// appsettings.json (client): a name and where to dial; the server sends every other link setting
+{
+  "Rpc": {
+    "Endpoints": {
+      "Server": { "Name": "My Client", "Dial": [ { "Host": "localhost", "Port": 8080 } ] }
+    }
+  }
+}
+```
+
+**Runnable samples** are in the [WebSocketLite.Samples](https://github.com/WebSocketLite/WebSocketLite.Samples) repository (how to run each: [README.md](https://github.com/WebSocketLite/WebSocketLite.Samples#readme)); they use the NuGet packages, so they build with the .NET SDK alone:
+
+| Folder | Shows |
 |---|---|
-| `RpcResponseException` | The remote handler threw, or refused the call (`ex.Response.ErrorMessage`, `ErrorCode`). A stream (section 4.2) ends with it when its producer throws, and with `ErrorCode = LinkLost` when the link ends (for a stream a client reads from a server, when the link does not come back within `StreamResume`). Also "Method X requires encryption." for a `RequireEncryption` call that arrived unencrypted, `ErrorCode = NotReady` (`ex.IsRetryable`) for a request that reached the peer before the link's handshake was accepted, and `ErrorCode = SessionBusy` (`ex.IsRetryable`) for a named stream session whose producer still runs on another link. A handler that throws `RpcResponseException` with an error code of its own keeps that code and message |
-| `TimeoutException` ("RPC request timed out.") | No answer within `RequestTimeout` |
-| `InvalidOperationException` | The link is down (the call must be retried; the client reconnects by itself), or more than 256 two-way calls are in flight |
-| `RpcTargetLostException` | A routed channel's worker went away (section 19), or a mesh route broke (section 20) |
-| `RpcMeshException` | `RpcMesh.GetProxyAsync` / `ConnectAsync`: the call sign is not visible or has no route (section 20) |
-| `RpcConnectionRejectedException` | The server refused the connection in the handshake (validator, duplicate link, key confirmation failure / PreSharedKey mismatch, contract mismatch) |
-| `RpcBlobException` (`StatusCode`) | A Blob ticket transfer was refused (404 unknown, used or expired ticket; 413 too large; 500 handler failed) |
-| `RpcQueueFullException` (`Queue`) | A publish to a full queue whose `Overflow` is `RejectPublish` (section 8). Opening a queue that is not declared (without `AutoCreate`) fails with `RpcResponseException`, `ErrorCode = QueueNotFound` |
-| `FormatException` / `InvalidOperationException` at startup | Invalid configuration JSON, unknown endpoint, bad PreSharedKey, unknown provider, invalid contract list, incomplete mesh identity or a refused own certificate (section 20.2) |
+| [GettingStarted](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/GettingStarted) | The smallest thing to run: one service (sign-in, chat from the server to every client, three calls and a Blob upload), a console server, a console client and a Blazor client |
+| [TradingDesk](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/TradingDesk) | Everything together: Blazor traders behind an HTTPS gateway, a hub, an orders node, a SQLite db node, a market data node and three dealing desks on a mesh, started by one launcher; a login page, a floor chat, quotes, a price stream, an order queue, FIX-style execution reports replayed after restarts, mesh groups, app-to-app messages, per-method encryption and compression |
 
 ---
 
-## 24. Wire format and limits
-
-- WebSocket path `/ws/`, binary messages. Wire protocol 21; peers with another version are refused in the handshake.
-- Frame: `[Flags:1][ChannelId:2 LE][Envelope]`. Envelope: `[Head:1]([CallbackId:2 LE] two-way only)[TypeId:2 LE]([TokenLength: varint][Token])[Body]`; head bits 0-1 kind (0 one-way, 1 request, 2 response), 0x04 auth token present, bits 4-7 serializer id (0 for WebSocketLite's own messages, ids below 50, in its built-in format). Flags: 0x01 compressed, 0x02 encrypted, 0x08 encryption required.
-- Batch: `[0x10]([Length: varint][Frame])...`.
-- Chunk: `[0x20 | First 0x80 | Last 0x40][Slot:1]([Total:4])[data]`, at most 8 large messages in flight per direction.
-- Blob stream: first chunk `[0x20|0x80|0x10(|0x40)][Slot][Total:4][FrameLength:4][Frame][piece]`, then `[0x20(|0x40)][Slot][piece]`. Pieces are encrypted one by one when the frame is, and never compressed.
-- Blob reference (HTTP side channel): `[0x70][0][Length:4][FrameLength:4][Frame][Id:16]`.
-- Channels: 16-bit ids (the dialer opens odd ids, the acceptor even); channel 0 is the system channel.
-- Stream frame (section 4.2): an ordinary frame of the call's channel whose payload is `[0xC8][Kind:1][StreamId:2 LE][Body]`; kinds 1 item (the serialized item; the serializer id in the high 4 bits of the kind byte, as for 6), 2 complete, 3 error (`[Code:1][UTF-8 message]`), 4 cancel, 5 credit (`[Count:4 LE]`), 6 items (`([Length: 7-bit varint][Item])...`: a producer packs the items its source has ready, as far as its credit goes, into one frame of up to 32 KB (below the interleaving threshold), sent as soon as the source has to wait; the consumer is woken once per frame). Stream ids are per channel, chosen by the caller; frames from the side that did not open the stream carry bit 0x8000. An id is reused only after both sides sent and received a final frame.
-- 256 two-way calls in flight per link. `MaxMessageSize` per message (16 MB default). Blob HTTP threshold 1 MB.
-- HTTP endpoints under `/ws/blob/`: `<ticket>` (tickets), `u/<token>/<id>`, `d/<token>/<id>`, `p/<token>` (side channel).
-- Mesh (section 20): one-way `MeshHello`, `MeshAnnounce`, `MeshWithdraw` and two-way `MeshPing` on the system channel (core contracts 18-22); routed channels name the agent as route `@<callsign>`.
-- Groups (section 7.2): one-way `GroupMessage` and two-way `GroupQuery` on the system channel, one-way `ChannelGroups` from host to client (core contracts 23-26); `ReserveChannel` carries the channel's group names.
-- Queues (section 8): on a channel of the queue service, two-way `QueueOpen`, `QueueInfo` and `QueuePublish` (`[1][Batch:8][Count:4][Length:4]` then records `[Length:4][Flags:1]([TTL ms: varint])([Delay ms: varint])[message]`), one-way `QueueSubscribe` (prefetch), `QueueDeliver` (`[1][Count:4][Length:4]` then records `[Tag:8][Seq:8][Enqueued:8][Attempt:1][Flags:1][Length: varint][message]`) and `QueueAck` (`[1][Count:4][Length:4]` then `[Op:1][Tag:8]([Delay ms: varint])`; ops ack, nack, reject, release) (core contracts 27-34). The flags byte carries the serializer id in its high 4 bits; messages are serialized once by the publisher and passed on as bytes.
-
----
-
-## 25. Setup checklist for a new project
+## 19. Setup checklist for a new project
 
 1. **Contract project:** reference `WebSocketLite`, `WebSocketLite.CodeGen` (`PrivateAssets="all"`) and a serializer, `WebSocketLite.MemoryPack` or `WebSocketLite.MessagePack`. Add `WebSocketLite.Zstd` if links will compress. Write `[RpcService]` interfaces and DTOs the serializer handles (`[MemoryPackable] partial` or `[MessagePackObject]`). Build twice (WSL001 the first time). Check in the `.g.cs` files.
 2. **Server app:** reference the contract project, `WebSocketLite` and `WebSocketLite.Kestrel`. Implement `XxxBase` classes. Add `Rpc` to appsettings.json with `Contracts` and an endpoint with `Listen` (plus `UseTls`/`CertificatePath` for TLS). Then `AddRpcServerHost("Name", (sp, server) => [...])`, `RpcContracts.Register(provider.GetRpcConfiguration())`, `await GetRpcServerHost("Name").StartAsync()`. Under ASP.NET instead: `AddRpcServer`, `RegisterClientAsync` in a middleware, `UseRpcBlobs`.
@@ -2465,31 +2231,296 @@ algo.StartOneWay(steps: 1000);
 
 ---
 
+## 20. Configuration reference
+
+### 20.1 Layout
+
+All settings live in one section (`Rpc` by default):
+
+```json
+{
+  "Rpc": {
+    "Contracts": [ "My.Contracts, 100", "Other.Contracts" ],
+    "Storage": { "Path": "D:/OrderData/rpc", "SessionTimeout": "3d", "CleanupInterval": "1h" },
+    "Defaults": {
+      "UseCompression": true,
+      "PingInterval": "00:00:05"
+    },
+    "Endpoints": {
+      "Main": {
+        "Name": "Order Server",
+        "Listen": { "Host": "0.0.0.0", "Port": 8443 },
+        "UseTls": true,
+        "UseEncryption": true,
+        "MaxMessageSize": 268435456,
+        "BlobPort": 8443
+      },
+      "Upstream": {
+        "Dial": [ { "Host": "10.0.0.5", "Port": 9000 } ]
+      }
+    }
+  }
+}
+```
+
+- `Contracts` (servers only): the contract assemblies (section 7).
+- `Storage`: where WebSocketLite keeps what it writes to disk, how long, and when it cleans up (section 20.2).
+- `Defaults` is applied first, then each endpoint's own keys on top, so an endpoint lists only what differs.
+- Keys are flat: the `RpcOptions` keys and the `RpcConnectionOptions` keys sit side by side in an endpoint. The nested objects are `Mesh` (section 16.3) and `Queues` (section 6).
+- `Name` defaults to the endpoint's key.
+
+### 20.2 Storage (`RpcStorageOptions`)
+
+Named stream session records and journals (`streams/`, section 2.2) and, once a path is set, default Unix socket files (`sockets/`, when the path fits a socket: 100 bytes; else the runtime or temp folder) live in one folder. `Rpc:Storage` sets it for the process (`RpcStorage.Options` in code; set it before the first named session opens); `Storage` in `Defaults` or an endpoint is read over the process's values into `RpcOptions.Storage`, so it lists only what differs: a server then keeps its sessions and journals in its own folder (`RpcServer.StreamSessions`) and cleans them with its own timeout. Not used in a browser (Blazor keeps sessions in localStorage and journals in IndexedDB, cleaned the same way).
+
+| Key | Default | Meaning |
+|---|---|---|
+| `Path` | LocalApplicationData/WebSocketLite/&lt;entry assembly&gt; (an endpoint: the process's) | The folder, created on first use. Give a second instance of the same app its own: one process opens a session file at a time |
+| `SessionTimeout` | `3d` | A session not opened or closed for this long is deleted with its journal (opening the name again starts from the first item); so is a journal no session refers to that was not written for as long. Open sessions and journals stay. `0` keeps them for ever |
+| `CleanupInterval` | `1h` | How often the cleanup runs, process-wide. Checked on the client heartbeat and the server sweeper (no thread or timer of its own), run on the thread pool, so it runs while the process has links. `0`: only when called |
+| `CleanupOnStart` | `true` | A session store cleans up what expired while the process was away when it is first used |
+| `SessionSlots` | `4096` | Sessions one session file holds (128 bytes each); a file made with more keeps them |
+| `JournalCompactBytes` | `1MB` | A journal file moves its kept items to the front once more than this (and more than it keeps) lies before them |
+
+Durations take `500ms`, `45s`, `30m`, `12h`, `3d` (fractions allowed) or a TimeSpan (`1.00:00:00`); sizes take bytes or `64KB`, `1MB`, `1GB`.
+
+What the cleanup removes: expired sessions and their journals in every store of the process (the default store, servers' own stores, the browser store; a store not used yet in this process is opened for the cleanup and released again, and skipped when another process has it), journals no session refers to, the server's records of streams it read (`"\0" + session id`), and Unix socket files of processes that are gone. Run it yourself at any time:
+
+```csharp
+RpcStorageCleanup removed = RpcStorage.Cleanup();        // or await RpcStorage.CleanupAsync()
+Console.WriteLine( sessions, {removed.Journals} journals, {removed.Files} files");
+RpcStorageCleanup last = RpcStorage.LastCleanup;        // what the last run removed
+store.Cleanup(TimeSpan.FromHours(12));                  // one store, with its own timeout
+```
+
+### 20.3 Endpoint keys (`RpcOptions`)
+
+| Key | Default | Side | Meaning |
+|---|---|---|---|
+| `Name` | endpoint key (machine name in code) | both | Name the other side sees (logs, routes) |
+| `Listen` | none | server, or a client that accepts | `{ "Host": "...", "Port": N }`; leave `Host` out (or `*`, `0.0.0.0`) for all interfaces |
+| `Dial` | none | client, or a server that dials | Array of addresses. A client tries them in turn; a server dials all of them |
+| `UseTls` | `false` | both | wss/https for Listen and Dial. A dialer must know it, so it isn't sent by the server |
+| `SocketSendBufferSize` | `4194304` (4 MB) | both, Windows only | TCP send buffer of the sockets WebSocketLite dials and of its Kestrel listener. Windows defaults to 64 KB, which stalls a link with more than about 1 MB in flight (16 KB calls at 128 in flight: p99 21 ms instead of 2-4 ms). `0` keeps the system default. Ignored elsewhere: Linux and macOS size the buffer themselves. Under your own ASP.NET host set it on Kestrel: `builder.WebHost.UseSockets(o => o.CreateBoundListenSocket = ep => { var s = SocketTransportOptions.CreateDefaultBoundListenSocket(ep); s.SendBufferSize = 4 << 20; return s; })` |
+| `Listener` | `Auto` | `RpcServerHost` | `Auto`, `Kestrel` or `HttpListener` (section 3.1) |
+| `CertificatePath`, `CertificatePassword` | none | Kestrel host | `.pfx` for TLS; setting the path turns TLS on |
+| `PreSharedKey` | none | both (same value) | Base64, at least 32 bytes once decoded (section 8) |
+| `Loopback` | `true` | both | In-memory links within one process (section 13) |
+| `UnixSocket` | `true` | both | Unix domain socket links on one machine (section 14) |
+| `UnixSocketPath` | `wsl-<port>-<pid>.sock` in `sockets/` of the storage folder when one is configured and the path fits, else in `XDG_RUNTIME_DIR` or the temp folder | listener | Where the socket file goes (at most 103 bytes) |
+| `Storage` | the process's (`Rpc:Storage`, `RpcStorage.Options`) | both | This endpoint's storage, read over the process's (section 20.2): a server's named stream sessions and journals (`streams/`) and their timeout, and the default Unix socket file (`sockets/`, when the path fits) |
+| `MachineId` | OS machine id + machine name | both | Overrides how "same machine" is decided (containers sharing a socket folder) |
+| `Forward` | none | server | Name of another endpoint whose peers routed channels are relayed to (section 15) |
+| `NodeId` | random per process; for a mesh agent, derived from its call sign | both | Node identity for one-link-per-pair |
+| `BlobPort` | `0` (off) | server | Port that serves Blob HTTP transfers, and turns on the transparent HTTP side channel for Blob calls (section 11). Use the listen port itself or another one |
+| `BlobOrigins` | any | server | Browser origins allowed to send Blob transfers (CORS), e.g. `[ "https://app.example.com" ]` |
+| `HttpBlobs` | `true` | both | Set `false` to keep every Blob payload on the link even when the server has a `BlobPort` |
+| `StreamLink` | `true` | both | Gives streams WebSockets of their own next to the link (section 2.2): opened by the client after the handshake, joined with the link's token, no extra configuration. `false` on either side keeps streams on the link |
+| `StreamLinks` | `1` | both | How many stream links a link has (section 4.3): a channel's streams take the least busy one, so many busy streams to one peer pack, encrypt and write in parallel. `0` keeps streams on the link; the host grants at most `MaxLinks` |
+| `StreamPort` | `0` (the listen port) | server | Port that also accepts stream links, same host and TLS; `RpcServerHost` listens on it too (under your own ASP.NET host, map it yourself). Sent in the handshake: clients need nothing |
+| `CallLinks` | `1` | client | WebSockets per link for calls (section 4.3): above 1 the client joins the others right after the handshake and each new channel sends on the least busy one, so many busy channels pack, encrypt and write in parallel. The host grants at most `MaxLinks` |
+| `MaxLinks` | `16` | server | The most WebSockets one client link may use for calls (`CallLinks`) and for streams (`StreamLinks`) |
+
+### 20.4 Link keys (`RpcConnectionOptions`)
+
+These belong to the **server**. It sends them to every client in the handshake, whichever side dialed, and the client uses them from then on. Setting them on a client endpoint logs a warning.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `UseCompression` | `false` | Compress messages unless a service or method says otherwise (section 9) |
+| `CompressionProvider` | `zstd` with WebSocketLite.Zstd, else `brotli` | `zstd` (WebSocketLite.Zstd), `brotli`, a name registered with `RpcProviders.RegisterCompression`, or a type name `"Namespace.Type, Assembly"` implementing `IRpcCompression` |
+| `CompressionLevel` | `Low` | `Low`, `Medium`, `High` |
+| `UseEncryption` | `false` | Encrypt messages unless a service or method says otherwise (section 8). Over TLS the link skips it |
+| `EncryptionProvider` | `auto` | `auto` (AES-GCM when both sides have AES hardware, else XChaCha20), `chacha20`, `aesgcm`, or a type name implementing `IRpcEncryption` |
+| `BufferSize` | `4096` | Initial receive buffer of a link; it grows to fit the messages received, up to 64 KB |
+| `MaxMessageSize` | `16777216` (16 MB) | Largest message accepted; a peer that sends more is disconnected. Includes Blob payloads: **raise it for large uploads** (e.g. `268435456`). 0 or negative disables the limit |
+| `InterleavingThreshold` | `65536` (min `16384`) | Messages larger than this are sent in chunks interleaved with other traffic (section 24) |
+| `ConnectTimeout` | `00:00:05` | One connection attempt, handshake included |
+| `ReconnectInterval` | `00:00:05` | Delay between attempts while disconnected |
+| `PingInterval` | `00:00:05` | Client heartbeat; `00:00:00` disables it |
+| `RequestTimeout` | `00:00:30` | An unanswered two-way call fails after this (`TimeoutException`). **Raise it if single calls carry very large payloads over slow links**. Streaming calls are exempt (section 2.2) |
+| `StreamWindow` | `256` (max `32768`) | Credit window of a stream: items a producer may send before the consumer has read them (section 2.2) |
+| `StreamResume` | `00:02:00` | How long a stream a client reads from a server waits for a dropped link to come back before it fails with `LinkLost`; zero turns it off (section 2.2) |
+| `Serializer` | empty | Serializer of services' messages and stream items: `MemoryPack`, `MessagePack` or your own; empty picks the only one the process has, MemoryPack when there are several (section 1.1). Clients must have it |
+
+A provider name that doesn't exist fails when the server is built, not on each connection.
+
+### 20.5 Loading the configuration
+
+```csharp
+services.AddSingleton<IConfiguration>(configuration);   // section "Rpc" of the app's configuration (default)
+services.AddRpcConfiguration("WebSocketLite");          // another key of the same configuration
+services.AddRpcConfiguration(configuration.GetSection("Services:Rpc"));   // a section you already have
+services.AddRpcConfigurationJson("""{ "Endpoints": { "Main": { "Listen": { "Port": 8080 } } } }""");   // root = section content
+services.AddRpcConfiguration(jsonElement);              // System.Text.Json JsonElement
+services.AddRpcConfiguration(jsonNode);                 // System.Text.Json.Nodes JsonNode
+```
+
+The last `AddRpcConfiguration*` call wins. Invalid JSON throws `FormatException`; a missing endpoint throws and lists the endpoints that exist. `provider.GetRpcConfiguration()` returns the source (pass it to `RpcContracts.Register`).
+
+Without DI: `RpcOptions options = RpcConfiguration.Load(configuration, "Main")` (also `Load(json, "Main")`, `JsonElement`, `JsonNode`, `RpcConfigurationSource`), and `RpcContracts.Register(RpcConfigurationSource.FromJson(json))`.
+
+### 20.6 In code
+
+**Everything configuration does can be done in code**, with no configuration at all: each JSON key is the property of the same name on `RpcOptions`, `RpcOptions.Connection` (`RpcConnectionOptions`) or `RpcOptions.Mesh` (`RpcMeshOptions`, section 16.3). The only keys that live outside an endpoint map to calls: `Contracts` is `RpcContracts.Register(new RpcContractAssembly("Trading.Shared", 100), ...)` and `Forward` is `externalServer.ForwardTarget = internalServer`. Pass the options to `new RpcServer(options, serviceProvider, null, handlers)` + `new RpcServerHost(server)`, `new RpcClient(options, null, loggerFactory, handlers)`, `RpcMeshAgent.StartAsync(options, ...)`, or the DI overloads that take an `RpcOptions` (`AddRpcServerHost(options, ...)`, `AddRpcServer(options, ...)`).
+
+```csharp
+RpcContracts.Register(new RpcContractAssembly("Trading.Shared"));      // "Contracts"
+var full = new RpcOptions
+{
+    Name = "Gateway", Listen = new RpcAddress(443), UseTls = true, CertificatePath = "gateway.pfx", CertificatePassword = secret,
+    Dial = [new RpcAddress("10.0.0.5", 9000)], Loopback = true, UnixSocket = true, BlobPort = 443, BlobOrigins = ["https://app.example.com"],
+    PreSharedKey = psk, NodeId = 0, Listener = RpcListener.Kestrel,
+    Connection = new RpcConnectionOptions
+    {
+        UseCompression = true, UseEncryption = true, CompressionProvider = "zstd", EncryptionProvider = "auto",
+        CompressionLevel = RpcCompressionLevel.Low, MaxMessageSize = 64 * 1024 * 1024, InterleavingThreshold = 64 * 1024,
+        ConnectTimeout = TimeSpan.FromSeconds(5), ReconnectInterval = TimeSpan.FromSeconds(5),
+        PingInterval = TimeSpan.FromSeconds(5), RequestTimeout = TimeSpan.FromSeconds(30),
+    },
+    Mesh = new RpcMeshOptions
+    {
+        CallSign = "gateway", Roles = ["gateway"],
+        Networks = new() { ["trading"] = gatewayCertificate },
+        Keys = new() { ["trading"] = tradingPublicKey },
+        Seeds = [new RpcAddress("hub.local", 9000)], ClientNetworks = ["trading"],
+        Metadata = new() { ["region"] = "eu" }, Description = "web gateway",
+        Advertise = [new RpcAddress("gateway.example.com", 443)], MaxHops = 16, DirectLinks = true,
+    },
+};
+```
+
+```csharp
+var options = new RpcOptions
+{
+    Name = "Main",
+    Listen = new RpcAddress(8080),                        // all interfaces; new RpcAddress("localhost", 8080) for one host
+    Dial = [new RpcAddress("10.0.0.5", 9000)],
+    UseTls = false,
+    BlobPort = 8080,
+    Connection = new RpcConnectionOptions
+    {
+        UseCompression = true,
+        UseEncryption = true,
+        MaxMessageSize = 256 * 1024 * 1024,
+        RequestTimeout = TimeSpan.FromSeconds(60),
+    },
+};
+```
+
+---
+
+## 21. Events reference
+
+**`RpcClient`:** `Connected` (first link up), `Reconnected` (link restored, channels rebound), `Disconnected(DisconnectReason)` (`Graceful`, `Error`, `RemoteClosed`, `Timeout`) are `Func<Task>`-style and awaited; `PeerConnected(RpcPeer)`, `PeerDisconnected(RpcPeer, DisconnectReason)`, `ChannelReserved(RpcChannel)`, `ChannelReleased(RpcChannel)`, `StateChanged(ConnectionState)` (`Connecting` when a link starts, `Connected` once it is usable: handshake accepted, channels restored; section 4.1).
+
+**`RpcServer`:** `ClientConnected(RpcConnection)`, `ClientDisconnected(RpcConnection, DisconnectReason)`, `ClientStateChanged(RpcConnection)`, `PeerConnected(RpcPeer)`, `PeerDisconnected(RpcPeer, DisconnectReason)`. `PeerConnected` is raised before the peer can send anything, so services can subscribe to its channel events without missing any.
+
+**`RpcMesh`:** `AgentJoined(RpcAgent)`, `AgentUpdated(RpcAgent)`, `AgentLeft(string callSign)` (section 16.4).
+
+**Services (`XxxBase`):** override `OnPeerConnected`, `OnPeerDisconnected`, `OnChannelAdded`, `OnChannelRemoved`.
+
+**Channels (`XxxProxy`):** `MReceived` per method, `TargetLost`, `TargetRestored`, `RequestReceived` (any request without a typed handler).
+
+**Streams (`RpcStreamReader<T>`):** `Interrupted` (the link dropped, the stream waits for it), `Resumed` (it continues), raised on the thread pool; `State`, `WaitResumedAsync()`; named sessions: `SessionId`, `Sequence`, `Committed`, `Commit()` (section 2.2).
+
+---
+
+## 22. Errors and exceptions
+
+| Exception | When |
+|---|---|
+| `RpcResponseException` | The remote handler threw, or refused the call (`ex.Response.ErrorMessage`, `ErrorCode`). A stream (section 2.2) ends with it when its producer throws, and with `ErrorCode = LinkLost` when the link ends (for a stream a client reads from a server, when the link does not come back within `StreamResume`). Also "Method X requires encryption." for a `RequireEncryption` call that arrived unencrypted, `ErrorCode = NotReady` (`ex.IsRetryable`) for a request that reached the peer before the link's handshake was accepted, and `ErrorCode = SessionBusy` (`ex.IsRetryable`) for a named stream session whose producer still runs on another link. A handler that throws `RpcResponseException` with an error code of its own keeps that code and message |
+| `TimeoutException` ("RPC request timed out.") | No answer within `RequestTimeout` |
+| `InvalidOperationException` | The link is down (the call must be retried; the client reconnects by itself), or more than 256 two-way calls are in flight |
+| `RpcTargetLostException` | A routed channel's worker went away (section 15), or a mesh route broke (section 16) |
+| `RpcMeshException` | `RpcMesh.GetProxyAsync` / `ConnectAsync`: the call sign is not visible or has no route (section 16) |
+| `RpcConnectionRejectedException` | The server refused the connection in the handshake (validator, duplicate link, key confirmation failure / PreSharedKey mismatch, contract mismatch) |
+| `RpcBlobException` (`StatusCode`) | A Blob ticket transfer was refused (404 unknown, used or expired ticket; 413 too large; 500 handler failed) |
+| `RpcQueueFullException` (`Queue`) | A publish to a full queue whose `Overflow` is `RejectPublish` (section 6). Opening a queue that is not declared (without `AutoCreate`) fails with `RpcResponseException`, `ErrorCode = QueueNotFound` |
+| `FormatException` / `InvalidOperationException` at startup | Invalid configuration JSON, unknown endpoint, bad PreSharedKey, unknown provider, invalid contract list, incomplete mesh identity or a refused own certificate (section 16.2) |
+
+---
+
+## 23. Dependencies and building
+
+| Package | Purpose |
+|---|---|
+| MemoryPack | WebSocketLite.MemoryPack only: binary serialization |
+| MessagePack | WebSocketLite.MessagePack only: binary serialization |
+| Chaos.NaCl.Standard | Curve25519 key exchange, Ed25519 mesh certificates |
+| NaCl.Core | WebSocketLite.XChaCha20 only: XChaCha20-Poly1305 where the OS has no ChaCha20 (browsers) |
+| ZstdSharp.Port | WebSocketLite.Zstd only: Zstandard compression (managed) |
+| Microsoft.Extensions.Configuration (+ Binder, Json), DependencyInjection.Abstractions, Logging.Abstractions | Configuration, DI, logging |
+| Microsoft.AspNetCore.App (framework reference) | WebSocketLite.Kestrel only |
+| Microsoft.AspNetCore.Components.Web | WebSocketLite.Blazor only |
+| Microsoft.CodeAnalysis.CSharp | The source generator (build time only) |
+
+```bash
+dotnet build WebSocketLite.sln
+dotnet run --project WebSocketLite.Tools -- network-key                       # mesh keys and certificates (section 16.2)
+dotnet test WebSocketLite.Tests -c Release --filter "Category!=Performance"
+dotnet test WebSocketLite.Tests -c Release --filter Category=Performance   # writes WebSocketLite.Tests/PerformanceResults/<time>-perf-run.md
+dotnet run --project WebSocketLite.Benchmark -c Release -- --suite all         # two-process benchmark against SignalR, about 60 minutes (section 26.1)
+```
+
+Building needs the .NET 11 SDK and the .NET 10 runtime: the packages target net10.0 and net11.0, and the tests run on both. Apps on the .NET 10 SDK (10.0.4xx or later) use the net10.0 build. Release notes: `ReleaseNotes.txt`.
+
+## 24. Large messages, interleaving and batching
+
+- Messages larger than `InterleavingThreshold` (default 64 KB, minimum 16 KB) are sent as chunks interleaved with other channels' traffic, so a large message doesn't hold up small calls. The order within a channel is kept. Chunks are the threshold size while other messages wait, and up to 8 times that when the link is idle.
+- Small messages queued behind each other are batched into one WebSocket message (one write), without adding latency.
+- Interleaving orders what WebSocketLite sends, not what the network already holds: a busy stream keeps up to about 512 KB in the socket's buffers, and every call queues behind it there (and behind its TCP retransmits on a lossy network). So streams go on a WebSocket of their own by default (`StreamLink`, section 2.2) and calls never wait behind them.
+- For really large payloads use Blobs (section 11).
+
+---
+
+## 25. Wire format and limits
+
+- WebSocket path `/ws/`, binary messages. Wire protocol 21; peers with another version are refused in the handshake.
+- Frame: `[Flags:1][ChannelId:2 LE][Envelope]`. Envelope: `[Head:1]([CallbackId:2 LE] two-way only)[TypeId:2 LE]([TokenLength: varint][Token])[Body]`; head bits 0-1 kind (0 one-way, 1 request, 2 response), 0x04 auth token present, bits 4-7 serializer id (0 for WebSocketLite's own messages, ids below 50, in its built-in format). Flags: 0x01 compressed, 0x02 encrypted, 0x08 encryption required.
+- Batch: `[0x10]([Length: varint][Frame])...`.
+- Chunk: `[0x20 | First 0x80 | Last 0x40][Slot:1]([Total:4])[data]`, at most 8 large messages in flight per direction.
+- Blob stream: first chunk `[0x20|0x80|0x10(|0x40)][Slot][Total:4][FrameLength:4][Frame][piece]`, then `[0x20(|0x40)][Slot][piece]`. Pieces are encrypted one by one when the frame is, and never compressed.
+- Blob reference (HTTP side channel): `[0x70][0][Length:4][FrameLength:4][Frame][Id:16]`.
+- Channels: 16-bit ids (the dialer opens odd ids, the acceptor even); channel 0 is the system channel.
+- Stream frame (section 2.2): an ordinary frame of the call's channel whose payload is `[0xC8][Kind:1][StreamId:2 LE][Body]`; kinds 1 item (the serialized item; the serializer id in the high 4 bits of the kind byte, as for 6), 2 complete, 3 error (`[Code:1][UTF-8 message]`), 4 cancel, 5 credit (`[Count:4 LE]`), 6 items (`([Length: 7-bit varint][Item])...`: a producer packs the items its source has ready, as far as its credit goes, into one frame of up to 32 KB (below the interleaving threshold), sent as soon as the source has to wait; the consumer is woken once per frame). Stream ids are per channel, chosen by the caller; frames from the side that did not open the stream carry bit 0x8000. An id is reused only after both sides sent and received a final frame.
+- 256 two-way calls in flight per link. `MaxMessageSize` per message (16 MB default). Blob HTTP threshold 1 MB.
+- HTTP endpoints under `/ws/blob/`: `<ticket>` (tickets), `u/<token>/<id>`, `d/<token>/<id>`, `p/<token>` (side channel).
+- Mesh (section 16): one-way `MeshHello`, `MeshAnnounce`, `MeshWithdraw` and two-way `MeshPing` on the system channel (core contracts 18-22); routed channels name the agent as route `@<callsign>`.
+- Groups (section 5.2): one-way `GroupMessage` and two-way `GroupQuery` on the system channel, one-way `ChannelGroups` from host to client (core contracts 23-26); `ReserveChannel` carries the channel's group names.
+- Queues (section 6): on a channel of the queue service, two-way `QueueOpen`, `QueueInfo` and `QueuePublish` (`[1][Batch:8][Count:4][Length:4]` then records `[Length:4][Flags:1]([TTL ms: varint])([Delay ms: varint])[message]`), one-way `QueueSubscribe` (prefetch), `QueueDeliver` (`[1][Count:4][Length:4]` then records `[Tag:8][Seq:8][Enqueued:8][Attempt:1][Flags:1][Length: varint][message]`) and `QueueAck` (`[1][Count:4][Length:4]` then `[Op:1][Tag:8]([Delay ms: varint])`; ops ack, nack, reject, release) (core contracts 27-34). The flags byte carries the serializer id in its high 4 bits; messages are serialized once by the publisher and passed on as bytes.
+
+---
+
 ## 26. Performance
 
-The two-process numbers below come from five Windows machines that ran the same self-contained `WebSocketLite.Benchmark --suite all` package (`--full`: 1 s warm-up and 3 s measured per cell) in the night of 2026-12-15 (01:04-02:44), with version 20.1.0, MemoryPack, .NET 10, Release and Server GC. Each machine ran its own client and server; nothing crossed machines.
+The two-process numbers below come from five Windows machines that ran the same self-contained `WebSocketLite.Benchmark --suite all` package (`--full`: 1 s warm-up and 3 s measured per cell) on 2026-12-16 between 11:32 and 13:52, with version 21.1.4, MemoryPack, .NET 10.0.16, Release and Server GC: every suite, including durable queues against RabbitMQ (28.1) and WCF (29.1). Each machine ran its own client and server; nothing crossed machines. Cells that looked off, the WCF suite (redesigned after the run) and E's queue suite were run again the same evening with `--cells` and merged into the run folders; each folder's `reruns.md` lists what changed. The same machines ran the whole suite a second time that evening (18:31-21:17) with version 21.1.6, which adds several sockets per link (section 4.3). Apart from the cells that use that, it repeated this run: per machine and suite the median cell landed within 2% of the first run, with two exceptions in the sixth open item, and E's streams ran 22% faster. So the tables keep the first run, and the cells that put one link on several sockets, which exist only in the second run, are kept apart from the like-for-like comparisons: WSL scaled against WCF in 29.2, queues on one link in 28.2 and the links suite in 30.4 (folders `*-20261216-18*` and `*-20261216-19*`, the comparison of the two runs in `cross-21.1.6.md`). The machines were not idle: B and E did other work during the run (last column), and A, C and D ran nothing else of note.
 
-| Machine | CPU | Logical CPUs | Dies (CCDs) | Memory | Memory speed | Power plan | Windows build |
-|---|---|--:|--:|--:|--:|---|---|
-| A (reference) | Ryzen 9 9950X | 32 | 2 | 64 GB | 5200 MT/s | High performance | 26300 |
-| B | Ryzen 9 9950X | 32 | 2 | 192 GB | 3600 MT/s | High performance | 26100 |
-| C | Ryzen 9 7940HX | 32 | 2 | 32 GB | 5200 MT/s | High performance | 26300 |
-| D | Ryzen 9 7940HS | 16 | 1 | 96 GB | 5600 MT/s | Balanced | 26300 |
-| E | Ryzen 9 7940HS (laptop) | 16 | 1 | 32 GB | 6400 MT/s (LPDDR5X) | Turbo | 26300 |
+| Machine | CPU | Logical CPUs | Dies (CCDs) | Memory | Memory speed | Power plan | Windows build | Other work during the run |
+|---|---|--:|--:|--:|--:|---|---|---|
+| A (reference) | Ryzen 9 9950X | 32 | 2 | 64 GB | 5200 MT/s | High performance | 26300 | none |
+| B | Ryzen 9 9950X | 32 | 2 | 192 GB | 3600 MT/s | High performance | 26100 | a light to medium load on several threads |
+| C | Ryzen 9 7940HX | 32 | 2 | 32 GB | 5200 MT/s | High performance | 26300 | none |
+| D | Ryzen 9 7940HS | 16 | 1 | 96 GB | 5600 MT/s | Balanced | 26300 | none; Docker, so the queue suite ran in Linux containers against RabbitMQ |
+| E | Ryzen 9 7940HS (laptop) | 16 | 1 | 32 GB | 6400 MT/s (LPDDR5X) | Turbo | 26300 | a work remote desktop session and, from time to time, team calls |
 
-Two differences matter most in the results. A, B and C have two CPU dies, each with its own L3 cache, while D and E have one; code that hands work between threads pays more on two dies (section 26.9). B has the slowest memory and an older Windows build, and SignalR runs faster on B than on any other machine.
+Three differences matter most in the results. A, B and C have two CPU dies, each with its own L3 cache, while D and E have one; code that hands work between threads pays more on two dies (section 27.5). B has the slowest memory and an older Windows build, and SignalR runs faster on B than on any other machine. B and E shared their CPUs with other work, so their cells, single calls and p99 most of all, carry that load: read a cell where only B or E stands out as the machine's state before reading it as the framework's.
 
-Tables with absolute numbers are from machine A; the cross-machine tables show how the comparison holds on the others. Treat the numbers as relative: compare WebSocketLite with SignalR in the same cell rather than across tables, since repeated runs drift by 10-30% (E, a laptop, drifts most). SignalR runs with its defaults (one invocation at a time per connection; JSON sends `byte[]` as base64). Higher is better unless the column says otherwise.
+Tables and charts show the median of the five machines unless they name one (the queue tables against RabbitMQ: the average of D and E, the two that ran it), and ratios are the median of each machine's ratio; the cross-machine tables show each machine. Treat the numbers as relative: compare WebSocketLite with SignalR in the same cell rather than across tables, since repeated runs drift by 10-30% (E, a laptop, drifts most). SignalR runs with its defaults (one invocation at a time per connection; JSON sends `byte[]` as base64). Higher is better unless the column says otherwise.
 
-**Like with like.** Every comparison with SignalR pairs the same work: WebSocketLite plain against SignalR plain, and WebSocketLite with TLS against SignalR with TLS (on a TLS link WebSocketLite skips its own encryption, so both encrypt once, in TLS). WebSocketLite's own encryption (`UseEncryption` without TLS) has no SignalR counterpart: rows and columns marked **WSL only** show what that feature costs against WebSocketLite plain, and no ratio or count against SignalR includes them. Compression is each framework's own (zstd for WebSocketLite, permessage-deflate for SignalR), so compressed cells compare two different codecs on the same payload, not identical work. The raw results are in [WebSocketLite.Benchmark/BenchmarkResults](https://github.com/WebSocketLite/WebSocketLite/tree/main/WebSocketLite.Benchmark/BenchmarkResults), one folder per machine for this run (`*-20261215-*`, next to the folders of earlier runs) plus `cross-5-machines.md`, every cell of this run side by side. Each folder also holds `push-1die` and `push-2dies`, the push suite pinned to 16 logical CPUs on one die and spread over two (section 26.9). The stream blocks are JSON-like text, so zstd has work to do. The in-process numbers (test suite) are from the 16-thread laptop (machine E) in [WebSocketLite.Tests/PerformanceResults](https://github.com/WebSocketLite/WebSocketLite/tree/main/WebSocketLite.Tests/PerformanceResults) (`20261205-025738-*`). [README.html](https://websocketlite.github.io/WebSocketLite/) has an interactive table of every cell on every machine, and a tooltip on every outlier with the machine, its setup, how it differs from the others and a reading of the cause.
+**Like with like.** Every comparison with SignalR pairs the same work: WebSocketLite plain against SignalR plain, and WebSocketLite with TLS against SignalR with TLS (on a TLS link WebSocketLite skips its own encryption, so both encrypt once, in TLS). WebSocketLite's own encryption (`UseEncryption` without TLS) has no SignalR counterpart: rows and columns marked **WSL only** show what that feature costs against WebSocketLite plain, and no ratio or count against SignalR includes them. Compression is each framework's own (zstd for WebSocketLite, permessage-deflate for SignalR), so compressed cells compare two different codecs on the same payload, not identical work. The raw results are in [WebSocketLite.Benchmark/BenchmarkResults](https://github.com/WebSocketLite/WebSocketLite/tree/main/WebSocketLite.Benchmark/BenchmarkResults), one folder per machine for this run (`*-20261216-1*`, next to the folders of earlier runs) plus `cross-5-machines.md`, every cell of this run side by side with its cell number (the `cell_no` column of every CSV; `--cells` runs chosen cells again, section 26.1). Each folder of a 32-thread machine also holds `push-1die` and `push-2dies`, the push suite pinned to 16 logical CPUs on one die and spread over two (section 27.5). The stream blocks are JSON-like text, so zstd has work to do. The in-process numbers (test suite) are from the 16-thread laptop (machine E) in [WebSocketLite.Tests/PerformanceResults](https://github.com/WebSocketLite/WebSocketLite/tree/main/WebSocketLite.Tests/PerformanceResults) (`20261205-025738-*`). [README.html](https://websocketlite.github.io/WebSocketLite/) has an interactive table of every cell on every machine, and a tooltip on every outlier with the machine, its setup, how it differs from the others and a reading of the cause.
 
-**Where WebSocketLite leads.** Every stream cell on every machine: 240 of 240 head-to-head cells (plain, TLS, compressed, TLS and compressed), 1.19-11.3x SignalR MessagePack (24.5). Small calls next to a running stream, where streams get a WebSocket of their own: 4.3-102x SignalR's calls per second with a p99 8-204 times lower, while the stream itself moves 2-7x the bytes (24.5). Calls without compression: 231 of 240 cells (24.3). Push to clients: 163 of 180 plain cells and 164 of 180 TLS cells (24.9).
+**Where WebSocketLite leads.** Every stream cell on every machine: 240 of 240 head-to-head cells (plain, TLS, compressed, TLS and compressed), 1.31-11.1x SignalR MessagePack (27.4). Small calls next to a running stream, where streams get a WebSocket of their own: 4.2-105x SignalR's calls per second with a p99 3-284 times lower, while the stream itself moves 2-6x the bytes (27.4). Calls without compression: 229 of 240 cells (27.2). Push to clients: 164 of 180 plain cells and 161 of 180 TLS cells (27.5). Against WCF on .NET Framework 4.8 over net.tcp, 64 B and 1 KB with 16 or 128 in flight on every machine: calls at 1.2-6.6x and callbacks at 1.7-7.6x, with TLS 1.7-8.9x and 2.0-8.6x; one stream of 1 KB or 16 KB items with TLS at 1.4-3.3x its bytes (29.1). Durable queues against RabbitMQ in Docker on D and E: 1.4-2.0x its confirmed publishes and 7-18x its consumption for 64 B and 1 KB messages, with fsync on both sides (28.1). Between servers, with a link on several sockets (WSL scaled, 29.2), the 16 KB calls and callbacks WCF leads on one socket turn into a lead on every machine: calls at 1.2-2.5x WCF and callbacks at 2.2-5.0x.
 
-**Open items.** Three results in this run are behind where they should be:
+**Open items.** Six results are behind where they should be:
 
-1. **Push streams to many clients on two dies.** Streams to 10 or 100 clients on A, B and C run at 0.56-0.83x SignalR in a few cells (64 B and 1 KB items), where D and E, with one die, lead most of them by up to 1.9x. Push in general costs several times the server CPU per message on two dies; pinned to one die those machines are the fastest of the five. Section 24.9.
-2. **Plain client-to-server streams on machine A** ran at 0.67-0.79x of the previous version from 1 KB to 32 KB items (1 KB: 1.55 to 1.06 million items/s; 32 KB: 74,000 to 56,000) while B rose 1.08-1.20x and C and D held at 0.90-1.05x; A is still 1.8-3.1x SignalR there. An earlier run on A had the 4 KB cell as low, so part of it is drift, but these are the streams that now travel on the stream link and reach their handler through the main link's receive queue; a profile on A will tell. Machine E is lower too, by as much as its SignalR cells.
-3. **One call at a time on A**: SignalR MessagePack is 3-14% quicker for 64-byte and 1 KB calls (A's WebSocketLite p50 is where it was, 41 µs; SignalR's fell from 46 to 38 µs). All eight such cells are A's; every other machine leads them.
+1. **Push streams to many clients on two dies.** Streams to 10 or 100 clients on A, B and C run at 0.52-0.87x SignalR in a few cells (64 B and 1 KB items), where D and E, with one die, lead most of them by up to 2x. Push in general costs several times the server CPU per message on two dies; pinned to one die those machines are the fastest of the five. Section 27.5.
+2. **`Flush` queues with publishers and consumers at once.** With fsync per group commit, publishing and consuming 64-byte messages together runs at 2,000-24,000 messages/s on A, B and C, while publishing alone runs at 20,000-66,000 and the same cells with `Write` at 1.1-1.5 million; in Linux containers on D and E the same `Flush` cell runs at 247,000-309,000. 64 KB `Flush` messages with publishers and consumers at once are uneven on E: 347-720 per second in Docker against RabbitMQ's 2,639-4,534 there and 8,331-9,038 on D, and in two passes on Windows once 203-278 and once 2,116-6,243 (cells 5017-5018). A consumer's acknowledgements and the publisher's flushes should share a group commit; my guess, to be checked with a profile, is that on NTFS they queue behind each other. With the publisher and the consumer on one link (28.2) the same `Flush` cells run 2.7-2.9x faster (median of five machines, up to 8.8x), which points the same way. Section 28.1.
+3. **Many large calls in flight against WCF.** 16 KB calls with 16 or 128 in flight run at 0.61-1.10x WCF net.tcp (0.66-1.07x with TLS), and 16 KB callbacks with 128 in flight at 0.44-1.67x: WCF spreads them over one connection each, WebSocketLite carries them on one connection, whose send and receive loops then bound it at about 2.5 GB/s of payload on A. One at a time and with small messages WebSocketLite leads. On a link with 4 call sockets (section 4.3), 16 KB calls run at 1.24-2.52x WCF (TLS 1.27-2.38x) and 16 KB callbacks at 2.21-3.79x (TLS 2.87-4.95x) on all five machines, so between servers the gap closes by configuration; on the default single call socket it stays. Sections 29.1 and 29.2.
+4. **Several streams on one link.** Streams to one client share its stream link: 16 streams of 1 KB items deliver about a quarter of what one stream does (A: 698 MB/s against 2,682), and 16 KB streams no more than one, while WCF, with one connection per stream, moves 3-8 times the bytes with 16 or 128 streams. With 4 stream links (section 4.3) the same streams move 1.9-9.3x what they move on one stream link, 0.57-1.17x WCF's bytes with TLS and 0.41-0.65x plain: closer, and still short of WCF without TLS. Sections 29.1 and 29.2.
+5. **Small calls on B and E.** Eleven of the 240 uncompressed matrix cells trail SignalR MessagePack: five are calls with 16 in flight on B (four of 1 KB, one of 64 B; 0.83-0.91x), where SignalR runs faster than anywhere else, and six are 64 B and 1 KB calls with 1 or 16 in flight on E (0.88-0.98x), which shared its CPUs with a remote desktop session and calls. A, C and D lead all of them.
+6. **Whole suites of WebSocketLite cells on two dies in the second run.** In the 21.1.6 run, C's matrix ran its WebSocketLite cells a median of 19% lower than the first run (SignalR in the same suite within 1%), and the WCF suite's WebSocketLite calls and callbacks with 1 or 16 in flight ran 13-26% lower on A, B and C (WCF within 2%; D and E unchanged; the matrix on A and B unchanged). Those cells ran once more that night (21.1.6 again, `--cells`): B's and C's WCF-suite cells came back to the first run's level (0.95-1.02x), so they were run-to-run variance, while A's WCF-suite cells at 1 and 16 in flight (0.85-0.90x) and C's matrix (0.83-0.90x, with 17-18% more CPU per call, while SignalR ran 15-22% faster in the same rerun) repeated. The same 21.1.6 code shows no change in A's matrix or on B, D and E, so a cost in the code would have to depend on the machine; `benchmark-ab.ps1` runs the affected cells on A and C with the 21.1.4 and 21.1.6 libraries in turns to settle it.
 
 
 ### 26.1 How it is measured
@@ -2497,153 +2528,185 @@ Tables with absolute numbers are from machine A; the cross-machine tables show h
 | Tool | What it runs | Output |
 |---|---|---|
 | Test suite, `Category=Performance` | In one process (client and server share the CPUs, both sides counted): part 1 echo against SignalR, part 2 forwarding cost, part 2b forwarding over each transport, part 3 transports (same/other process x WebSocket/Unix socket/loopback), part 4 100 MB serialized against Blob, part 5 streams against SignalR, then the loopback, codec, serializer and compression studies. 3 s per cell (`WSL_PERF_SECONDS`), about 45 minutes | `WebSocketLite.Tests/PerformanceResults/<time>-perf-run.md` plus one CSV per part; `WSL_PERF_RUN=<stamp>` adds parts to an existing report |
-| `WebSocketLite.Benchmark` | Two processes on loopback TCP, a console client and a console server it starts, so each side's CPU and allocations are measured on their own. Suites: `matrix` (TLS x encryption x compression x interleaving x auth x size x calls in flight, plus small calls during a 1 MB transfer), `compare` (hosts and security), `stream`, `scale` (1-128 connections), `push` (server to client: one-way per connection, group, stream, two-way; 1-100 clients, 64 B-16 KB), `queue` (durable queues against RabbitMQ, section 26.10) | `BenchmarkResults/benchmark-<time>-<suite>.md` and `.csv` |
-| `WebSocketLite.Benchmark --suite all` | Every suite, each against its own server process (on 32 or more logical CPUs also the push suite on half of them, one die and then two, about 25 minutes more): about 75 minutes in the runs below, about 2.5 hours with `--long` (2 s + 6 s per cell); `--parts` picks suites, `--cores N` limits both processes to N logical CPUs, `--auth off` or `on` keeps one auth setting | A folder `<machine>-<N>t-<time>` with `machine.json`, `summary.md`, `console.log` and each suite's md + csv |
+| `WebSocketLite.Benchmark` | Two processes on loopback TCP, a console client and a console server it starts, so each side's CPU and allocations are measured on their own. Suites: `matrix` (TLS x encryption x compression x interleaving x auth x size x calls in flight, plus small calls during a 1 MB transfer), `compare` (hosts and security), `stream`, `scale` (1-128 connections), `push` (server to client: one-way per connection, group, stream, two-way; 1-100 clients, 64 B-16 KB), `queue` (durable queues against RabbitMQ, section 28.1), `wcf` (against WCF on .NET Framework 4.8, Windows, sections 29.1 and 29.2), `links` (calls and streams over 1 to 16 sockets per link, section 30.4) | `BenchmarkResults/benchmark-<time>-<suite>.md` and `.csv` |
+| `WebSocketLite.Benchmark --suite all` | Every suite, each against its own server process (on 32 or more logical CPUs also the push suite on half of them, one die and then two, about 9 minutes more; queue first, so a stopped Docker shows at once): 105-113 minutes in the first run below and 132-137 in the second, which adds the links suite and WSL scaled, about 2.5 hours with `--long` (2 s + 6 s per cell); `--parts` picks suites, `--cores N` limits both processes to N logical CPUs, `--auth off` or `on` keeps one auth setting; every cell has a fixed number (matrix from 1, compare 1001, stream 2001, scale 3001, push 4001, queue 5001, wcf 6001, push-1die 7001, push-2dies 8001, links 9001), shown in the console and in the `cell_no` column, and `--cells 12,381,4030-4035` runs only those cells | A folder `<machine>-<N>t-<time>` with `machine.json`, `summary.md`, `console.log` and each suite's md + csv |
 | `WebSocketLite.Benchmark report <folder> <folder>...` | Puts complete runs from several machines (or core counts) side by side | `cross-<time>.md` |
+| `WebSocketLite.Benchmark merge <run> <cells run>` | Puts the cells of a `--cells` run into the complete run of the same machine, replacing the rows with the same numbers | The run's CSVs, and `reruns.md` with the old and new rows |
 
 To compare machines, `publish.ps1` builds a self-contained zip (no SDK needed on the target) with `run-full.cmd` / `run-full.sh` (it installs a trusted localhost certificate for the TLS cells first when needed) and `compare-runs.cmd`. Details: [WebSocketLite.Benchmark/README.md](https://github.com/WebSocketLite/WebSocketLite/blob/main/WebSocketLite.Benchmark/README.md).
 
-### 26.2 Calls against SignalR (two processes)
+---
 
-`--suite matrix`, one connection, a `byte[]` echo, TLS off, auth off, WebSocketLite in the same Kestrel server as SignalR. Machine A:
+## 27. Compared with SignalR
+
+ASP.NET Core SignalR is the default choice for real-time .NET, and the closest thing to WebSocketLite. Both keep a long-lived connection and let either side call the other. They make different trade-offs: SignalR aims at reach (any browser, any network, several client languages, managed scale-out); WebSocketLite aims at .NET-to-.NET systems that need typed contracts, many concurrent conversations per link and low overhead. Measured results are in section 26.
+
+| Aspect | WebSocketLite | SignalR |
+|---|---|---|
+| Contract | A C# interface; generated typed proxy and service base on both sides, checked at compile time | Hub classes; clients call hub methods by string name; typed `Hub<T>` for server-to-client calls |
+| Serialization | Pluggable, binary: MemoryPack, MessagePack or your own (derive from `RpcSerializer`) | JSON or MessagePack |
+| Direction | Either peer hosts services and calls the other; servers can dial clients | Clients call hubs; servers invoke client handlers, with return values since .NET 7 |
+| Concurrency per connection | Many channels; two-way calls run concurrently, up to 256 in flight | One hub invocation at a time per client by default (`MaximumParallelInvocationsPerClient`) |
+| Head-of-line blocking | Large messages are chunked and interleaved, so small calls keep flowing | Messages go whole, in order; a large one delays everything behind it |
+| Streaming | `IAsyncEnumerable` and `ChannelReader` results and parameters in both directions, with credit-based flow control, cancellation from either side, and streams interleaved with other calls; Blobs for bulk bytes | `IAsyncEnumerable` and `ChannelReader` streams in both directions; the hub protocol has no per-stream flow-control message |
+| Transports | WebSocket; Unix socket on the same machine and in-memory in the same process, both automatic | WebSockets, with Server-Sent Events and long polling as fallbacks |
+| Hosting | Own listener (Kestrel or HttpListener) or inside an ASP.NET Core app | ASP.NET Core |
+| Reconnect | Automatic; channels, event subscriptions and group memberships restored, calls held while reconnecting | Automatic reconnect is opt-in; groups and per-connection state are rebuilt by app code |
+| Encryption | TLS, or its own Curve25519 + AES-GCM / XChaCha20 link encryption with an optional pre-shared key; `RequireEncryption` methods stay encrypted across relays | TLS |
+| Compression | Zstd, Brotli or LZ4 per message, with per-method levels | WebSocket permessage-deflate, if enabled on the socket |
+| Large payloads | Blob streaming with one copy per side, an HTTP side channel and one-time tickets | 32 KB message limit by default; streams or a separate HTTP upload |
+| Authentication | Per-channel tokens with cached decisions, a handshake validator, a pre-shared key | ASP.NET Core authentication and `[Authorize]` |
+| Server-to-server routing | Forwarding proxies; a mesh with networks, roles and call signs | None built in |
+| Fan-out and scale-out | Groups (rooms, users, filters, except / union / intersect), serialized once per send and kept across reconnects; reach agents through the mesh; no backplane | Groups and users, Redis backplane, Azure SignalR Service |
+| Durable queues | `RpcQueue<T>`: messages stored on the server (fsync, OS cache or memory), publisher confirms, competing consumers with acks, retries, dead letters, TTL and delays | None built in; a separate broker |
+| Clients | .NET, including Blazor WebAssembly | .NET, JavaScript / TypeScript, Java and more |
+| Support | One author | Microsoft, part of ASP.NET Core, large ecosystem |
+
+**When SignalR fits better:** plain JavaScript or mobile clients, browsers behind proxies that block WebSockets, groups that span many servers without a mesh, or a managed service to scale out. **When WebSocketLite fits better:** .NET services and Blazor apps that call each other heavily, need many independent conversations on one link, move large binary payloads, run several processes on one machine, or route between servers.
+
+### 27.1 Calls against SignalR (two processes)
+
+`--suite matrix`, one connection, a `byte[]` echo, TLS off, auth off, WebSocketLite in the same Kestrel server as SignalR. Median of the five machines:
 
 | Payload | WSL calls/s, 128 in flight | SignalR MessagePack | SignalR JSON | vs MessagePack | WSL CPU µs/call | MessagePack CPU µs/call | JSON CPU µs/call |
 |---|--:|--:|--:|--:|--:|--:|--:|
-| 64 B | 1,322,439 | 586,191 | 532,135 | 2.26x | 5.1 | 22.9 | 25.1 |
-| 1 KB | 1,192,610 | 344,142 | 221,850 | 3.47x | 6.8 | 31.4 | 42.5 |
-| 16 KB | 98,738 | 29,893 | 7,469 | 3.30x | 80.5 | 238.4 | 153.1 |
-| 256 KB | 2,444 | 1,358 | 355 | 1.80x | 1,007 | 3,140 | 3,115 |
+| 64 B | 1,022,920 | 534,040 | 475,415 | 1.92x | 7.4 | 26.9 | 29.9 |
+| 1 KB | 820,912 | 334,802 | 199,879 | 2.33x | 11.0 | 34.0 | 50.2 |
+| 16 KB | 73,709 | 22,576 | 18,154 | 3.01x | 101 | 329 | 172 |
+| 256 KB | 2,634 | 986 | 415 | 1.99x | 1,271 | 4,164 | 2,324 |
 
-CPU is client plus server per call. A 64-byte call allocates about 340 bytes on the client and 170 on the server, against about 1,710 and 1,060 for SignalR MessagePack.
+CPU is client plus server per call. A 64-byte call one at a time allocates about 530 bytes on the client and 400 on the server, against 1,490 and 1,050 for SignalR MessagePack, the same on every machine (at 128 in flight WebSocketLite's fall to about 340 and 210; SignalR's counters vary too much there to quote).
 
-**The Windows send buffer.** Windows gives a TCP socket a 64 KB send buffer. With about 2 MB of 16 KB calls in flight, a link with that buffer stops and starts: every 10-30 ms all its calls finish in one burst, so p99 reaches 20-40 ms while p50 stays near 2 ms. WebSocketLite sets 4 MB on the sockets it dials and on its Kestrel listener (`SocketSendBufferSize`, Windows only). Plain 16 KB calls at 128 in flight run at 58,384-103,217 calls/s across the machines, with p99 from 1.9 ms (A) to 12.2 ms (C; B 9.0 ms, E 5.6 ms, D 3.7 ms). SignalR JSON shows the stall: its p99 for the same cell is 21-64 ms on every machine.
+**The Windows send buffer.** Windows gives a TCP socket a 64 KB send buffer. With about 2 MB of 16 KB calls in flight, a link with that buffer stops and starts: every 10-30 ms all its calls finish in one burst, so p99 reaches 20-40 ms while p50 stays near 2 ms. WebSocketLite sets 4 MB on the sockets it dials and on its Kestrel listener (`SocketSendBufferSize`, Windows only). Plain 16 KB calls at 128 in flight run at 61,845-97,289 calls/s across the machines, with p99 from 2.4 ms (A) to 8.1 ms (C; B 7.7 ms, E 6.2 ms, D 3.6 ms). SignalR JSON shows the stall: its p99 for the same cell is 21-49 ms on every machine.
 
 WebSocketLite against SignalR MessagePack on each machine, calls/s at 128 in flight:
 
 | Machine | 64 B | 1 KB | 16 KB | 256 KB | 64 B, TLS | 1 KB, TLS | 16 KB, TLS | 256 KB, TLS |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|
-| A: 9950X, 32 threads | 2.26x | 3.47x | 3.30x | 1.80x | 1.86x | 2.53x | 1.75x | 2.81x |
-| B: 9950X, 32 threads | 2.87x | 2.63x | 2.43x | 2.36x | 2.60x | 1.90x | 1.75x | 2.15x |
-| C: 7940HX, 32 threads | 1.92x | 2.39x | 2.66x | 1.84x | 1.62x | 2.18x | 2.05x | 2.48x |
-| D: 7940HS, 16 threads | 1.91x | 2.67x | 3.04x | 3.02x | 1.32x | 2.29x | 1.98x | 2.41x |
-| E: 7940HS, 16 threads | 1.86x | 2.55x | 3.12x | 2.09x | 1.46x | 2.33x | 2.25x | 3.13x |
+| A: 9950X, 32 threads | 1.88x | 2.33x | 3.47x | 1.93x | 1.56x | 2.48x | 2.03x | 3.02x |
+| B: 9950X, 32 threads | 3.06x | 2.82x | 2.57x | 1.77x | 2.01x | 1.90x | 1.74x | 1.96x |
+| C: 7940HX, 32 threads | 1.92x | 2.31x | 3.26x | 2.76x | 1.35x | 2.26x | 2.48x | 2.85x |
+| D: 7940HS, 16 threads | 1.98x | 2.65x | 3.01x | 3.08x | 1.38x | 2.29x | 1.93x | 2.44x |
+| E: 7940HS, 16 threads | 1.78x | 2.28x | 2.98x | 1.99x | 1.34x | 2.06x | 1.85x | 2.66x |
 
-Latency of one call at a time (p50, machine A): 64 B 41 µs against 38 µs for SignalR MessagePack and 38 µs for JSON; 1 KB 41 / 40 / 40 µs; 16 KB 56 / 69 / 62 µs; 256 KB 268 / 701 / 489 µs. The 64-byte p50 on the other machines: B 28 against 43 µs, C 44 against 54, D 61 against 70 (Balanced power plan: each call pays a core wake-up), E 64 against 78. On A SignalR is quicker with one call at a time (the third open item).
+Latency of one call at a time (p50, median of the five machines): 64 B 46 µs against 66 µs for SignalR MessagePack and 54 µs for JSON; 1 KB 46 / 68 / 58 µs; 16 KB 67 / 117 / 90 µs; 256 KB 378 / 1,028 / 742 µs. The 64-byte p50 on each machine: A 36 against 46 µs, B 34 against 52 µs, C 46 against 66, D 61 against 69 (Balanced power plan: each call pays a core wake-up), E 78 against 71 (E shared its CPUs with a remote desktop session; the fourth open item).
 
-**SignalR with parallel invocations.** SignalR runs one hub invocation of a client at a time by default (`MaximumParallelInvocationsPerClient` 1), so calls in flight on one connection wait for each other on the server. The matrix and the compare and scale suites also run SignalR MessagePack on a hub with it raised to 128 ("SignalR MsgPack par"), and the head-to-head table puts WebSocketLite against both. Results come with the next multi-machine run.
+**SignalR with parallel invocations.** SignalR runs one hub invocation of a client at a time by default (`MaximumParallelInvocationsPerClient` 1), so calls in flight on one connection wait for each other on the server. The matrix and the compare and scale suites also run SignalR MessagePack on a hub with it raised to 128 ("SignalR MsgPack par"). It changes nothing measurable here: against the default hub, 0.86-1.30x per cell and 1.00x on the geometric mean of all 480 cells with 16 or 128 in flight, so every ratio above holds against both. The echo hub method returns synchronously, so its invocations finish before the next one is read either way; a hub method that awaits I/O would gain more from the setting.
 
-**Small calls during a large transfer:** 16 64-byte calls in flight on one channel while a 1 MB echo runs on another. Median small-call latency on machine A: WebSocketLite 171 µs, SignalR MessagePack 2,448 µs, SignalR JSON 11,690 µs (14x and 68x); across the five machines WebSocketLite 171-341 µs against 1,965-5,148 µs for MessagePack. The 1 MB echo itself runs at 261 MB/s with interleaving (870 MB/s with interleaving off, when the small calls wait behind whole 1 MB frames: p50 820 µs) against 545 MB/s for SignalR MessagePack; bulk data belongs in [Blob methods](#15-large-payloads-blobs). A stream next to calls is a different case: section 26.5.
+**Small calls during a large transfer:** 16 64-byte calls in flight on one channel while a 1 MB echo runs on another. Median small-call latency, median of the five machines: WebSocketLite 206 µs, SignalR MessagePack 3,588 µs, SignalR JSON 8,630 µs (17x and 39x); across the five machines WebSocketLite 174-272 µs against 2,144-4,188 µs for MessagePack. The 1 MB echo itself runs at 320 MB/s with interleaving (860 MB/s with interleaving off, when the small calls wait behind whole 1 MB frames: p50 1,362 µs) against 442 MB/s for SignalR MessagePack; bulk data belongs in [Blob methods](#11-large-payloads-blobs). A stream next to calls is a different case: section 27.4.
 
 **In one process** (test suite part 1, machine E, 3 s cells, 32 in flight), WebSocketLite against SignalR MessagePack: 64 B 484,002 vs 374,969 (1.29x), 1 KB 301,428 vs 250,414 (1.20x), 16 KB 51,036 vs 19,412 (2.63x), 256 KB 1,748 vs 721 (2.42x). CPU per call at 1 KB: 17.3 µs, against 41.1 for MessagePack and 53.0 for JSON. With TLS: 64 B 396,578 vs 321,471 (1.23x), 16 KB 26,663 vs 15,741 (1.69x).
 
-### 26.3 Security, compression and auth
+### 27.2 Security, compression and auth
 
-The same matrix, every combination of TLS, WebSocketLite encryption (`UseEncryption`, AES-GCM here) and zstd (`UseCompression`, level Low), calls/s at 128 in flight, auth off, machine A. The payload is text, so zstd has something to compress. SignalR has no encryption of its own; its compression is WebSocket permessage-deflate. Rows with WSL encryption on are WSL only (compare them with the same row with encryption off); the like-for-like rows are WSL encryption off against SignalR with the same TLS setting.
+The same matrix, every combination of TLS, WebSocketLite encryption (`UseEncryption`, AES-GCM here) and zstd (`UseCompression`, level Low), calls/s at 128 in flight, auth off, median of the five machines. The payload is text, so zstd has something to compress. SignalR has no encryption of its own; its compression is WebSocket permessage-deflate. Rows with WSL encryption on are WSL only (compare them with the same row with encryption off); the like-for-like rows are WSL encryption off against SignalR with the same TLS setting.
 
 | TLS | WSL encryption | Compression | 64 B | 1 KB | 16 KB | 256 KB |
 |---|---|---|--:|--:|--:|--:|
-| off | off | off | 1,322,439 | 1,192,610 | 98,738 | 2,444 |
-| off | off | zstd | 1,312,878 | 295,218 | 31,095 | 1,952 |
-| off | on | off | 810,851 | 851,886 | 73,539 | 2,629 |
-| off | on | zstd | 776,560 | 266,487 | 30,856 | 1,932 |
-| on | off | off | 1,111,792 | 740,298 | 41,969 | 3,500 |
-| on | off | zstd | 1,107,780 | 280,843 | 28,610 | 1,807 |
-| on | on | off | 750,254 | 557,938 | 38,930 | 3,082 |
-| on | on | zstd | 709,500 | 262,491 | 29,407 | 1,845 |
-| WSL on HttpListener | off | off | 1,162,699 | 807,062 | 60,122 | 951 |
-| SignalR MessagePack | | off | 586,191 | 344,142 | 29,893 | 1,358 |
-| SignalR MessagePack | | deflate | 603,795 | 256,547 | 12,145 | 244 |
-| SignalR MessagePack, TLS | | off | 597,305 | 292,032 | 23,988 | 1,248 |
-| SignalR MessagePack, TLS | | deflate | 609,344 | 238,640 | 11,666 | 241 |
-| SignalR JSON | | off | 532,135 | 221,850 | 7,469 | 355 |
-| SignalR JSON, TLS | | deflate | 552,178 | 164,003 | 53,266 | 336 |
+| off | off | off | 1,022,920 | 820,912 | 73,709 | 2,634 |
+| off | off | zstd | 998,685 | 282,563 | 35,398 | 2,276 |
+| off | on | off | 671,587 | 605,516 | 62,662 | 2,790 |
+| off | on | zstd | 675,673 | 260,049 | 30,896 | 1,948 |
+| on | off | off | 834,000 | 575,052 | 41,082 | 2,485 |
+| on | off | zstd | 831,201 | 259,455 | 28,707 | 1,868 |
+| on | on | off | 626,788 | 467,937 | 38,213 | 2,382 |
+| on | on | zstd | 593,241 | 246,146 | 28,645 | 1,771 |
+| WSL on HttpListener | off | off | 875,881 | 615,272 | 52,578 | 407 |
+| SignalR MessagePack | | off | 534,040 | 334,802 | 22,576 | 986 |
+| SignalR MessagePack | | deflate | 632,895 | 217,541 | 8,886 | 187 |
+| SignalR MessagePack, TLS | | off | 604,983 | 253,899 | 17,274 | 871 |
+| SignalR MessagePack, TLS | | deflate | 608,473 | 191,120 | 8,332 | 181 |
+| SignalR JSON | | off | 475,415 | 199,879 | 18,154 | 415 |
+| SignalR JSON, TLS | | deflate | 517,310 | 130,143 | 44,047 | 282 |
 
 What to take from it:
 
-- **Without compression and without its own encryption, WebSocketLite is ahead of SignalR MessagePack in 231 of 240 cells** across the five machines (TLS off and on, auth off and on, every size and 1, 16 or 128 in flight). Eight of the nine exceptions are one call at a time on machine A, 64 B and 1 KB (0.86-0.97x, the third open item); the ninth is B at 1 KB with 16 in flight (0.93x).
-- **TLS or WSL encryption, not both.** The benchmark host registers sockets without `transportEncrypted`, so its "TLS on, encryption on" rows encrypt twice. A real host listening with TLS (`UseTls`, `CertificatePath`, or `RegisterClientAsync(..., transportEncrypted: true)`) skips WSL encryption on those links and lands on the "TLS on, encryption off" row. Without TLS, WSL encryption costs 32-47% of throughput on 64-byte calls at 128 in flight depending on the machine (an AES-GCM seal and open per message) and less as messages grow; at 16 in flight, 64-byte and 1 KB calls run at 0.75-1.14x SignalR MessagePack, which encrypts nothing, and 16 KB and 256 KB calls at 1.67-2.62x. The most is on machine B, where encryption costs 47% against 39% on A with the same CPU; the data is in cache, so the platform (build, possibly memory integrity) is the likelier cause than the memory speed.
-- **Compression costs CPU that loopback doesn't pay back.** zstd at level Low turns a 1 KB echo from 1,193,000 into 295,000 calls/s here, because loopback moves bytes for free. On a real network the smaller messages win once the link, not the CPU, is the limit: the test suite's compression study (`*-perf-compression.csv`) ranks the algorithms and levels by link speed. Leave `UseCompression` off on fast LANs and on loopback; turn it on per service (`RequireCompression`) for large compressible data over slow links. Messages under 1 KB are never compressed (`MinCompressLength`), so the 64-byte rows match with and without zstd. Most of the cells where SignalR MessagePack is ahead are compressed ones (its permessage-deflate against zstd).
-- **Latency of one call** moves less: 41.4 µs plain, 43.6 µs with WSL encryption (WSL only), 48.1 µs with TLS, 48.8 µs with both, against 38.4 µs (43.1 µs with TLS) for SignalR MessagePack at 64 B.
+- **Without compression and without its own encryption, WebSocketLite is ahead of SignalR MessagePack in 229 of 240 cells** across the five machines (TLS off and on, auth off and on, every size and 1, 16 or 128 in flight). The eleven exceptions are on the two machines that shared their CPUs with other work: five calls with 16 in flight on B (0.83-0.91x) and six 64 B and 1 KB calls with 1 or 16 in flight on E (0.88-0.98x); the fourth open item.
+- **TLS or WSL encryption, not both.** The benchmark host registers sockets without `transportEncrypted`, so its "TLS on, encryption on" rows encrypt twice. A real host listening with TLS (`UseTls`, `CertificatePath`, or `RegisterClientAsync(..., transportEncrypted: true)`) skips WSL encryption on those links and lands on the "TLS on, encryption off" row. Without TLS, WSL encryption costs 26-45% of throughput on 64-byte calls at 128 in flight on A, C, D and E (an AES-GCM seal and open per message) and less as messages grow; at 16 in flight, 64-byte and 1 KB calls run at 0.86-1.14x SignalR MessagePack, which encrypts nothing, and 16 KB and 256 KB calls at 1.89-3.07x. B pays the most: 58% on 64-byte calls and 0.69-0.73x SignalR at 16 in flight, against 26% on A with the same CPU; the data is in cache, so the platform (build, possibly memory integrity) and the other work B was doing are likelier causes than its memory speed.
+- **Compression costs CPU that loopback doesn't pay back.** zstd at level Low turns a 1 KB echo from 821,000 into 283,000 calls/s here (median of the five machines), because loopback moves bytes for free. On a real network the smaller messages win once the link, not the CPU, is the limit: the test suite's compression study (`*-perf-compression.csv`) ranks the algorithms and levels by link speed. Leave `UseCompression` off on fast LANs and on loopback; turn it on per service (`RequireCompression`) for large compressible data over slow links. Messages under 1 KB are never compressed (`MinCompressLength`), so the 64-byte rows match with and without zstd. Most of the cells where SignalR MessagePack is ahead are compressed ones (its permessage-deflate against zstd).
+- **Latency of one call** moves less: 36.1 µs plain, 37.2 µs with WSL encryption (WSL only), 47.2 µs with TLS, 48.5 µs with both, against 46.4 µs (52.2 µs with TLS) for SignalR MessagePack at 64 B.
 
-**Auth.** Every matrix cell ran twice back to back, auth off and then on. With auth on, WebSocketLite opens its channel with a token and the handler checks it the way section 14 ("Authorization per method") shows: compared once, then `RpcChannel.TryGetTrust` on every later call. SignalR connects with a bearer token (an authentication handler reads it) and calls a hub method with `[Authorize]`, which evaluates the policy on every invocation. Change from auth off to auth on, geometric mean over all cells of each framework on each machine:
+**Auth.** Every matrix cell ran twice back to back, auth off and then on. With auth on, WebSocketLite opens its channel with a token and the handler checks it the way section 10 ("Authorization per method") shows: compared once, then `RpcChannel.TryGetTrust` on every later call. SignalR connects with a bearer token (an authentication handler reads it) and calls a hub method with `[Authorize]`, which evaluates the policy on every invocation. Change from auth off to auth on, geometric mean over all cells of each framework on each machine:
 
 | | Calls/s | p50 latency | CPU per call |
 |---|--:|--:|--:|
-| WebSocketLite, Kestrel | -2.3% to -0.1% | -0.2% to +3.1% | +0.2% to +2.3% |
-| WebSocketLite, HttpListener | -2.1% to +0.4% | -2.1% to +2.8% | +0.3% to +3.1% |
-| SignalR MessagePack | -7.4% to -3.0% | +3.0% to +7.3% | +2.4% to +6.9% |
-| SignalR JSON | -6.4% to -1.9% | +1.3% to +6.5% | +0.7% to +8.3% |
+| WebSocketLite, Kestrel | -1.7% to +0.3% | +0.8% to +3.2% | -0.5% to +3.0% |
+| WebSocketLite, HttpListener | -2.8% to +0.1% | -0.7% to +5.4% | +0.7% to +2.0% |
+| SignalR MessagePack | -6.9% to -3.8% | +3.9% to +6.9% | +3.4% to +6.4% |
+| SignalR MessagePack, parallel invocations | -7.2% to -4.5% | +4.7% to +7.3% | +5.1% to +7.1% |
+| SignalR JSON | -7.0% to -3.3% | +2.9% to +7.7% | +2.5% to +6.5% |
 
 A trusted channel makes WebSocketLite's check nearly free; SignalR pays for the policy on each call.
 
 The `compare` suite (hosts and security, in the same folders) repeats a subset of these cells; `cross-5-machines.md` lists it with the others.
 
-### 26.4 Scaling with connections
+### 27.3 Scaling with connections
 
 `--suite scale`: N connections at once, 16 calls in flight each, both processes on the same machine. One connection is bound by its own three loops, so throughput grows with connections until the CPUs are shared out. Machine A:
 
 | Scenario | 1 conn | 8 conns | 32 conns | 128 conns | Peak | Server CPU µs/call at peak |
 |---|--:|--:|--:|--:|--:|--:|
-| WSL Kestrel, 64 B | 363,164 | 1,018,337 | 2,283,978 | 3,309,801 | **3,309,801** (128) | 4.11 |
-| WSL Kestrel + WSL encryption, 64 B | 303,592 | 916,028 | 1,930,246 | 2,988,936 | 2,988,936 (128) | 4.64 |
-| WSL Kestrel + TLS, 64 B | 318,524 | 921,725 | 2,059,702 | 3,143,918 | 3,143,918 (128) | 4.47 |
-| WSL HttpListener, 64 B | 317,872 | 875,226 | 1,987,568 | 2,270,673 | 2,496,934 (64) | 5.05 |
-| SignalR MessagePack, 64 B | 270,854 | 781,698 | 446,880 | 413,096 | 891,959 (16) | 14.69 |
-| SignalR MessagePack + TLS, 64 B | 248,842 | 725,306 | 412,074 | 394,912 | 811,371 (16) | 16.28 |
-| WSL Kestrel, 1 KB | 302,596 | 789,654 | 1,304,383 | 2,092,413 | 2,092,413 (128) | 6.80 |
-| WSL Kestrel + TLS, 1 KB | 235,957 | 639,100 | 1,073,957 | 1,367,274 | 1,367,274 (128) | 9.01 |
-| SignalR MessagePack, 1 KB | 195,252 | 513,464 | 401,558 | 411,720 | 594,571 (16) | 21.94 |
+| WSL Kestrel, 64 B | 302,416 | 1,313,973 | 2,282,538 | 3,274,881 | **3,274,881** (128) | 4.09 |
+| WSL Kestrel + WSL encryption, 64 B | 250,885 | 1,101,252 | 1,869,113 | 2,986,084 | 2,986,084 (128) | 4.68 |
+| WSL Kestrel + TLS, 64 B | 266,516 | 1,159,788 | 2,044,923 | 3,034,774 | 3,034,774 (128) | 4.50 |
+| WSL HttpListener, 64 B | 270,151 | 930,720 | 1,921,016 | 2,201,039 | 2,543,984 (64) | 5.44 |
+| SignalR MessagePack, 64 B | 252,302 | 758,567 | 470,190 | 416,481 | 928,070 (16) | 14.26 |
+| SignalR MessagePack + TLS, 64 B | 208,304 | 708,522 | 423,085 | 388,827 | 757,458 (16) | 17.68 |
+| SignalR MessagePack, parallel invocations, 64 B | 247,858 | 757,576 | 433,515 | 416,428 | 870,882 (16) | 14.95 |
+| WSL Kestrel, 1 KB | 264,323 | 1,021,375 | 1,306,016 | 2,116,865 | 2,116,865 (128) | 6.35 |
+| WSL Kestrel + TLS, 1 KB | 195,376 | 769,397 | 1,061,465 | 1,374,176 | 1,374,176 (128) | 9.74 |
+| SignalR MessagePack, 1 KB | 194,126 | 505,218 | 405,014 | 403,638 | 589,510 (16) | 22.69 |
 
 Peak 64-byte calls/s on each machine:
 
 | Machine | WSL Kestrel | SignalR MessagePack | Ratio |
 |---|--:|--:|--:|
-| A: 9950X, 32 threads | 3,309,801 | 891,959 | 3.7x |
-| B: 9950X, 32 threads | 4,596,800 | 1,719,627 | 2.7x |
-| C: 7940HX, 32 threads | 3,368,611 | 829,890 | 4.1x |
-| D: 7940HS, 16 threads | 2,653,133 | 632,673 | 4.2x |
-| E: 7940HS, 16 threads | 2,165,702 | 513,053 | 4.2x |
+| A: 9950X, 32 threads | 3,274,881 | 928,070 | 3.5x |
+| B: 9950X, 32 threads | 4,384,894 | 1,634,195 | 2.7x |
+| C: 7940HX, 32 threads | 3,395,805 | 833,908 | 4.1x |
+| D: 7940HS, 16 threads | 2,752,072 | 635,694 | 4.3x |
+| E: 7940HS, 16 threads | 1,825,350 (32) | 639,534 | 2.9x |
 
-SignalR peaks at 4-16 connections and falls back after on A, C, D and E (A: 413,000 calls/s at 128); on B (1.72 million calls/s; B is the one machine on Windows build 26100) it holds its peak to 128 connections; WebSocketLite keeps growing to 128 connections at about a quarter of SignalR's server CPU per call. Each two-way call takes its pending-call object from a lock-free slot per CPU core, so 2,048 calls in flight share no lock. At 128 connections the 64-byte p99 on machine A is 1.5 ms for WebSocketLite and 29.6 ms for SignalR MessagePack.
+SignalR peaks at 4-16 connections and falls back after on A, C, D and E (A: 416,000 calls/s at 128); on B (1.63 million calls/s; B is the one machine on Windows build 26100) it holds its peak to 128 connections; with parallel invocations it peaks at the same counts. WebSocketLite keeps growing to 128 connections at about a quarter of SignalR's server CPU per call on every machine but E, where it peaks at 32 connections: E shared its 16 threads with a remote desktop session. Each two-way call takes its pending-call object from a lock-free slot per CPU core, so 2,048 calls in flight share no lock. At 128 connections the 64-byte p99 on machine A is 1.5 ms for WebSocketLite and 16.7 ms for SignalR MessagePack.
 
-### 26.5 Streams against SignalR
+### 27.4 Streams
 
 One stream at a time on one connection, whole streams back to back (per stream 100,000 ints, or blocks of JSON-like text: about 2 MB of them in two processes, 20,000 1 KB or 2,000 16 KB in one), default credit window (256 items, and about 512 KB for items over 2 KB). Server to client is an `IAsyncEnumerable` result (SignalR: a streaming hub method read with `StreamAsync`); client to server an `IAsyncEnumerable` parameter (SignalR: a client-to-server stream).
 
-Two processes (`--suite stream`), items/s, machine A. The ratio column pairs WSL plain with SignalR MessagePack and WSL TLS with MessagePack TLS; the two WSL only columns have no SignalR counterpart and compare with WSL plain:
+Two processes (`--suite stream`), items/s, median of the five machines. The ratio column (the median of each machine's ratio) pairs WSL plain with SignalR MessagePack and WSL TLS with MessagePack TLS; the two WSL only columns have no SignalR counterpart and compare with WSL plain:
 
 | Direction | Item | WSL plain | WSL encryption (WSL only) | WSL zstd + encryption (WSL only) | WSL TLS | SignalR MessagePack | MessagePack TLS | SignalR JSON | WSL vs MessagePack (plain / TLS) |
 |---|---|--:|--:|--:|--:|--:|--:|--:|--:|
-| server -> client | int | 5,537,033 | 5,159,655 | 5,643,599 | 5,452,256 | 2,603,033 | 2,720,946 | 1,734,548 | 2.13x / 2.00x |
-| server -> client | 1 KB | 2,619,656 | 2,039,896 | 1,979,571 | 2,176,756 | 632,200 | 566,652 | 308,143 | 4.14x / 3.84x |
-| server -> client | 4 KB | 746,478 | 547,745 | 478,199 | 574,691 | 126,529 | 211,995 | 146,898 | 5.90x / 2.71x |
-| server -> client | 8 KB | 361,691 | 251,587 | 184,366 | 300,255 | 74,448 | 154,964 | 70,407 | 4.86x / 1.94x |
-| server -> client | 16 KB | 170,930 | 120,270 | 41,143 | 146,575 | 58,514 | 87,333 | 33,520 | 2.92x / 1.68x |
-| server -> client | 32 KB | 87,494 | 70,315 | 24,035 | 79,736 | 27,577 | 44,559 | 7,948 | 3.17x / 1.79x |
-| client -> server | int | 5,790,027 | 5,745,886 | 5,505,067 | 5,401,891 | 3,391,129 | 3,334,612 | 2,074,471 | 1.71x / 1.62x |
-| client -> server | 1 KB | 1,059,326 | 1,377,462 | 1,950,163 | 1,248,702 | 575,276 | 461,934 | 296,029 | 1.84x / 2.70x |
-| client -> server | 4 KB | 350,538 | 384,302 | 468,331 | 329,856 | 147,766 | 119,188 | 145,870 | 2.37x / 2.77x |
-| client -> server | 8 KB | 182,834 | 216,990 | 180,028 | 153,952 | 75,331 | 60,248 | 127,028 | 2.43x / 2.56x |
-| client -> server | 16 KB | 115,632 | 104,410 | 39,575 | 59,814 | 37,889 | 30,141 | 32,000 | 3.05x / 1.98x |
-| client -> server | 32 KB | 55,983 | 77,615 | 23,185 | 35,481 | 19,038 | 15,014 | 9,445 | 2.94x / 2.36x |
+| server -> client | int | 3,685,451 | 3,849,587 | 3,716,053 | 3,508,205 | 2,006,193 | 1,894,478 | 1,292,738 | 1.83x / 1.77x |
+| server -> client | 1 KB | 1,741,824 | 1,546,236 | 1,338,286 | 1,401,546 | 568,679 | 813,438 | 346,857 | 3.28x / 1.74x |
+| server -> client | 4 KB | 473,229 | 415,979 | 324,442 | 369,165 | 138,259 | 186,096 | 117,954 | 3.88x / 1.77x |
+| server -> client | 8 KB | 222,912 | 188,523 | 119,796 | 184,855 | 75,857 | 94,098 | 63,796 | 3.55x / 1.79x |
+| server -> client | 16 KB | 109,512 | 90,229 | 27,163 | 88,747 | 45,585 | 48,863 | 34,275 | 2.47x / 1.63x |
+| server -> client | 32 KB | 53,586 | 42,640 | 16,197 | 46,697 | 19,231 | 25,106 | 11,683 | 3.26x / 1.68x |
+| client -> server | int | 4,097,951 | 3,833,126 | 3,653,885 | 3,491,674 | 2,243,668 | 2,187,850 | 1,538,155 | 1.68x / 1.49x |
+| client -> server | 1 KB | 1,219,697 | 1,367,622 | 1,328,791 | 861,802 | 374,616 | 315,729 | 199,113 | 3.02x / 2.73x |
+| client -> server | 4 KB | 321,447 | 374,682 | 308,572 | 216,155 | 95,553 | 81,070 | 94,247 | 3.36x / 2.67x |
+| client -> server | 8 KB | 167,626 | 164,655 | 117,140 | 99,362 | 47,953 | 41,166 | 85,298 | 3.50x / 2.41x |
+| client -> server | 16 KB | 82,551 | 70,502 | 24,942 | 38,631 | 24,228 | 20,728 | 20,939 | 3.31x / 1.86x |
+| client -> server | 32 KB | 57,111 | 52,427 | 14,734 | 24,063 | 12,203 | 10,330 | 9,076 | 4.18x / 2.32x |
 
 
-Across the five machines WebSocketLite leads SignalR MessagePack in all 60 plain cells and all 60 TLS cells (1.51-6.92x plain, 1.27-3.84x with TLS), and in all 120 compressed cells, zstd against permessage-deflate (1.19-11.3x); per int item it uses 0.48-1.08 µs of CPU (both sides together) against 2.07-4.16 µs for SignalR MessagePack. Large items are paced by bytes: with items over 2 KB a stream keeps about 512 KB unacknowledged instead of 256 items, so a plain client-to-server stream of 32 KB items runs at 34,600-71,300 items/s on every machine (2.6-3.9x SignalR MessagePack) without filling the 4 MB socket send buffer. Plain client-to-server streams on machine A ran below the previous version (0.67-0.79x from 1 KB to 32 KB) while the other machines held: the second open item.
+Across the five machines WebSocketLite leads SignalR MessagePack in all 60 plain cells and all 60 TLS cells (1.64-6.10x plain, 1.44-2.87x with TLS), and in all 120 compressed cells, zstd against permessage-deflate (1.31-11.1x); per int item it uses 0.52-0.93 µs of CPU (both sides together) against 2.67-3.97 µs for SignalR MessagePack. Large items are paced by bytes: with items over 2 KB a stream keeps about 512 KB unacknowledged instead of 256 items, so a plain client-to-server stream of 32 KB items runs at 43,000-73,500 items/s on every machine (2.3-5.2x SignalR MessagePack) without filling the 4 MB socket send buffer.
 
-WSL only: with zstd on, a stream of text blocks is bound by the codec, which runs in the link's send loop: 8 KB items at 86,000-191,000 per second, the same with or without WSL encryption on every machine, so encryption adds nothing measurable on top of compression.
+WSL only: with zstd on, a stream of text blocks is bound by the codec, which runs in the link's send loop: 8 KB items at 98,000-151,000 per second, the same with or without WSL encryption on every machine but E (77,000 with encryption against 98,000 without, client to server, while E's other work ran), so encryption adds nothing measurable on top of compression.
 
-**Calls next to a stream.** Interleaving orders frames before they reach the socket, but a running stream keeps about 512 KB in the socket buffers, and a call queued behind those bytes waits for them; on a lossy network it also waits for the stream's retransmits. So a client link carries streams on a WebSocket of its own by default (`RpcOptions.StreamLink`, on the listen port unless `StreamPort` names another; see 4.2). `--suite stream` measures it: 4 callers make 64-byte echo calls back to back on their own channels while a stream of 16 KB blocks runs flat out on another channel of the same connection; SignalR runs both on its hub connection. Machine A, TLS off:
+**Calls next to a stream.** Interleaving orders frames before they reach the socket, but a running stream keeps about 512 KB in the socket buffers, and a call queued behind those bytes waits for them; on a lossy network it also waits for the stream's retransmits. So a client link carries streams on a WebSocket of its own by default (`RpcOptions.StreamLink`, on the listen port unless `StreamPort` names another; see 4.2). `--suite stream` measures it: 4 callers make 64-byte echo calls back to back on their own channels while a stream of 16 KB blocks runs flat out on another channel of the same connection; SignalR runs both on its hub connection. Median of the five machines, TLS off:
 
 | Stream direction | Setup | Calls/s | p50 µs | p99 µs | Stream MB/s |
 |---|---|--:|--:|--:|--:|
-| server -> client | WebSocketLite | 69,057 | 46 | 169 | 2,375 |
-| server -> client | WebSocketLite, stream link off | 20,786 | 68 | 1,738 | 976 |
-| server -> client | SignalR MessagePack | 4,344 | 156 | 15,557 | 338 |
-| client -> server | WebSocketLite | 84,086 | 43 | 128 | 1,447 |
-| client -> server | WebSocketLite, stream link off | 24,439 | 67 | 381 | 844 |
-| client -> server | SignalR MessagePack | 2,716 | 1,388 | 17,021 | 495 |
+| server -> client | WebSocketLite | 57,862 | 59 | 187 | 1,679 |
+| server -> client | WebSocketLite, stream link off | 22,270 | 108 | 312 | 1,000 |
+| server -> client | SignalR MessagePack | 4,160 | 231 | 14,770 | 409 |
+| client -> server | WebSocketLite | 77,845 | 48 | 86 | 1,291 |
+| client -> server | WebSocketLite, stream link off | 23,813 | 102 | 417 | 644 |
+| client -> server | SignalR MessagePack | 2,232 | 1,534 | 14,821 | 338 |
 
-On every machine and in every TLS and compression setting the calls run at 4.3-102x SignalR's rate (7.5-41x plain, the most with the stream going up) with a p99 8-204 times lower, while WebSocketLite's stream moves 2.0-7.0x SignalR's bytes. Against WebSocketLite with the stream on the calls' socket, the separate link gives the calls 2.2-3.6x the rate and a p99 1.6-33 times lower, and the stream runs faster too (1.06-2.4x). Calls per second with the stream link on, plain, down / up: A 69,057 / 84,086, B 110,926 / 116,694, C 58,590 / 74,450, D 55,174 / 72,767, E 46,037 / 59,729. The test suite's part 7 (`DedicatedStreamLinkPerformanceTests`) runs the same setup through a network emulator: with 1% loss on a WAN path a call's p50 drops from 450 ms to 31 ms, with 2% loss and 50 ms delay from 1.4 s to 62 ms. The raw cells are `stream-calls.csv` in each machine folder.
+On every machine and in every TLS and compression setting the calls run at 4.2-105x SignalR's rate (10-45x plain, the most with the stream going up) with a p99 3-284 times lower, while WebSocketLite's stream moves 2.0-5.8x SignalR's bytes. Against WebSocketLite with the stream on the calls' socket, the separate link gives the calls 2.4-4.3x the rate and a p99 1.4-6.3 times lower, and the stream runs faster too (1.1-2.7x). Calls per second with the stream link on, plain, down / up: A 76,556 / 97,899, B 120,856 / 127,232, C 57,862 / 77,845, D 53,806 / 74,156, E 50,029 / 65,809. The test suite's part 7 (`DedicatedStreamLinkPerformanceTests`) runs the same setup through a network emulator: with 1% loss on a WAN path a call's p50 drops from 450 ms to 31 ms, with 2% loss and 50 ms delay from 1.4 s to 62 ms. The raw cells are `stream-calls.csv` in each machine folder.
 
 One process (test suite part 5, machine E), items/s and CPU per item:
 
@@ -2658,30 +2721,7 @@ One process (test suite part 5, machine E), items/s and CPU per item:
 
 With zstd and WSL encryption, 1 KB items stream at 1.85-1.87 million per second in one process, faster than plain, because the compressible blocks shrink to a fraction before they cross. In memory the consumer pulls from the producer by reference, so nothing is copied.
 
-### 26.6 Transports and forwarding
-
-Test suite parts 1, 2, 2b and 3 (machine E), echo calls/s against a plain WebSocket in the same topology:
-
-| Path | 64 B, 32 in flight | 1 KB, 32 | 16 KB, 32 | 256 KB, 32 |
-|---|--:|--:|--:|--:|
-| Unix socket, same process | 2.38x | 2.23x | 2.70x | 1.73x |
-| Unix socket, other process | 1.47x | 1.88x | 2.68x | 1.23x |
-| In-memory loopback, same process | 7.6x | 11.4x | 62x | 2,117x |
-| Forwarded through a relay (plain -> plain), against a direct call | 0.53-0.60x | 0.63-0.66x | 0.84-0.88x | 1.05-1.06x |
-| Forwarded, both hops on Unix sockets, against both hops on WebSockets | 2.20-2.33x | 2.45-2.48x | 2.64-2.66x | 2.08-2.13x |
-| Forwarded, both hops in memory, against both hops on WebSockets | 7.7-7.8x | 7.5-8.7x | 5.0-5.2x | 4.1-5.9x |
-
-In one process at 64 B, 32 in flight: WebSocket 484,002 calls/s, Unix socket 1,058,609, in-memory loopback 3,332,570, SignalR MessagePack 374,969. A relay costs 35-45% for small calls (one more hop, each with its own encryption and compression plan, and both hops share this process's CPUs here) and nothing for large ones, where the relay overlaps the two hops.
-
-### 26.7 Large payloads
-
-Test suite part 4 (machine E), one 100 MB incompressible call, median of 6. This cell swings up to 2x from run to run (the GC and the socket buffers dominate), so read it as orders of magnitude: plain WebSocket 231 ms serialized and 383 ms as a Blob in this run (the best of 6: 209 / 162 ms); XChaCha20 link 604 ms serialized against 266 ms as a Blob (each piece encrypted on its own, in parallel with the socket); Unix socket 103 ms serialized against 22 ms as a Blob; other process: WebSocket with AES-GCM 387 / 267 ms, XChaCha20 627 / 253 ms, Unix socket 56 / 28 ms. Browser numbers are in [13.4](#154-measured-100-mb-localhost).
-
-### 26.8 Serializers
-
-Messages are serialized through per-link codec tables indexed by type id (`RpcSerializer`, `RpcCodecTable`), so finding a message's codec costs an array index, not a dictionary lookup. MessagePack, the other serializer package, matches MemoryPack end to end on small messages (0.95-1.08x for ints, byte arrays, strings and single DTOs) and falls to 0.74-0.84x on lists of 137-547 DTOs, where MemoryPack's raw speed (up to 1.8x) shows; MessagePack's messages are about 20% smaller (the serializer study in the test suite's report, `SerializerPerformanceTests`).
-
-### 26.9 Server to client: one-way calls, groups, streams and two-way calls
+### 27.5 Server to client: one-way calls, groups, streams and two-way calls
 
 The same tick goes from the server to every connected client four ways (test suite part 6, `PushPerformanceTests`, one process, Ryzen 7940HS laptop, Release, 3 s per cell):
 
@@ -2704,106 +2744,334 @@ Each client has its own WebSocket. Throughput is measured in rounds of 256 ticks
 
 Allocation per delivered message for a tick, both sides together: one-way per channel 205 B, group 150 B, stream 92 B, two-way 526 B. Most of it is the deserialized tick itself on the client (the object and its symbol string). A stream keeps at most four Items frames queued on its link (`RpcStreamWriter.MaxQueuedFrames`) and reuses the buffers the send loop hands back, so a 16 KB stream to 100 clients allocates about 130 bytes per item on the server.
 
-**Two processes, against SignalR, three payload sizes.** `WebSocketLite.Benchmark --suite push` (part of `--suite all`) runs the same four methods with the clients in one process and the server in another: a `byte[]` of JSON-like text of 64 B, 1 KB or 16 KB to 1, 10 and 100 clients, for WebSocketLite plain, with zstd + its own encryption and with TLS, and SignalR MessagePack plain and with TLS (`Clients.Client(id).SendAsync` per connection, `Clients.All.SendAsync`, a `ChannelReader` hub stream, client results with `InvokeAsync`). Throughput rounds carry about 512 KB per client; latency is one message to every client, from the request that starts it until the last client has it. Machine A, 0.6 s + 2 s per cell, TLS off, messages delivered per second, WebSocketLite / SignalR MessagePack:
+**Two processes, against SignalR, three payload sizes.** `WebSocketLite.Benchmark --suite push` (part of `--suite all`) runs the same four methods with the clients in one process and the server in another: a `byte[]` of JSON-like text of 64 B, 1 KB or 16 KB to 1, 10 and 100 clients, for WebSocketLite plain, with zstd + its own encryption and with TLS, and SignalR MessagePack plain and with TLS (`Clients.Client(id).SendAsync` per connection, `Clients.All.SendAsync`, a `ChannelReader` hub stream, client results with `InvokeAsync`). Throughput rounds carry about 512 KB per client; latency is one message to every client, from the request that starts it until the last client has it. 1 s + 3 s per cell, TLS off, messages delivered per second, WebSocketLite / SignalR MessagePack, the median of the five machines; the ratio is the median of each machine's ratio, so it can differ from the quotient of the two medians (a cell where it is under 1 lists every machine):
 
 | Clients | Size | One-way per channel | Group | Stream | Two-way |
 |--:|--:|--:|--:|--:|--:|
-| 1 | 64 B | 2.79M / 1.84M (1.52x) | 2.30M / 1.74M (1.32x) | 3.74M / 1.81M (2.06x) | 537k / 223k (2.41x) |
-| 1 | 1 KB | 1.57M / 1.34M (1.17x) | 1.46M / 1.30M (1.13x) | 1.87M / 1.32M (1.41x) | 384k / 174k (2.21x) |
-| 1 | 16 KB | 139k / 101k (1.37x) | 133k / 98k (1.36x) | 137k / 102k (1.35x) | 20k / 15k (1.38x) |
-| 10 | 64 B | 2.59M / 1.32M (1.96x) | 1.69M / 1.39M (1.21x) | 2.27M / 3.31M (0.69x) | 1.16M / 379k (3.06x) |
-| 10 | 1 KB | 4.15M / 1.09M (3.80x) | 1.40M / 1.18M (1.19x) | 3.75M / 3.16M (1.19x) | 1.18M / 309k (3.82x) |
-| 10 | 16 KB | 308k / 226k (1.37x) | 303k / 210k (1.45x) | 298k / 251k (1.19x) | 52k / 59k (0.88x) |
-| 100 | 64 B | 1.36M / 1.12M (1.22x) | 1.25M / 1.23M (1.01x) | 4.13M / 4.96M (0.83x) | 4.52M / 2.80M (1.61x) |
-| 100 | 1 KB | 1.84M / 763k (2.42x) | 1.81M / 884k (2.05x) | 2.27M / 3.99M (0.57x) | 2.85M / 2.26M (1.26x) |
-| 100 | 16 KB | 313k / 207k (1.51x) | 323k / 228k (1.42x) | 245k / 239k (1.03x) | 280k / 240k (1.16x) |
+| 1 | 64 B | 1.81M / 1.08M (1.54x) | 1.62M / 1.05M (1.58x) | 2.67M / 1.12M (2.45x) | 377k / 173k (2.10x) |
+| 1 | 1 KB | 998k / 931k (1.07x) | 993k / 827k (1.25x) | 1.31M / 913k (1.46x) | 321k / 180k (1.66x) |
+| 1 | 16 KB | 79k / 74k (1.06x) | 77k / 71k (1.11x) | 89k / 74k (1.24x) | 23k / 13k (1.69x) |
+| 10 | 64 B | 1.88M / 1.05M (1.78x) | 1.32M / 1.11M (1.19x) | 2.72M / 3.81M (1.03x) | 1.73M / 924k (2.33x) |
+| 10 | 1 KB | 3.80M / 926k (3.61x) | 1.22M / 998k (1.22x) | 3.94M / 2.85M (1.38x) | 1.28M / 784k (2.39x) |
+| 10 | 16 KB | 350k / 213k (1.68x) | 329k / 218k (1.62x) | 303k / 258k (1.22x) | 172k / 150k (1.15x) |
+| 100 | 64 B | 3.90M / 1.14M (2.65x) | 3.22M / 1.48M (1.33x) | 4.89M / 6.29M (1.10x) | 4.57M / 2.41M (1.71x) |
+| 100 | 1 KB | 2.66M / 1.15M (1.88x) | 2.61M / 1.18M (1.54x) | 2.26M / 3.98M (0.69x) [A 0.54x, B 0.69x, C 0.52x, D 1.03x, E 0.69x] | 2.79M / 2.06M (1.36x) |
+| 100 | 16 KB | 314k / 213k (1.41x) | 318k / 233k (1.32x) | 215k / 208k (0.99x) [A 0.99x, B 1.05x, C 1.00x, D 0.92x, E 0.87x] | 274k / 222k (1.21x) |
 
 
-With TLS on both sides (WebSocketLite with TLS against SignalR MessagePack with TLS), msg/s ratio, machine A:
+With TLS on both sides (WebSocketLite with TLS against SignalR MessagePack with TLS), msg/s ratio, the median of each machine's ratio:
 
 | Clients | Size | One-way per channel | Group | Stream | Two-way |
 |--:|--:|--:|--:|--:|--:|
-| 1 | 64 B | 1.39x | 1.83x | 1.83x | 1.59x |
-| 1 | 1 KB | 1.82x | 1.31x | 1.78x | 1.55x |
-| 1 | 16 KB | 1.75x | 1.78x | 1.68x | 1.23x |
-| 10 | 64 B | 5.92x | 2.13x | 0.59x | 3.52x |
-| 10 | 1 KB | 3.63x | 3.41x | 1.21x | 2.59x |
-| 10 | 16 KB | 1.70x | 1.67x | 1.18x | 0.90x |
-| 100 | 64 B | 2.20x | 1.23x | 0.57x | 1.63x |
-| 100 | 1 KB | 3.73x | 2.67x | 1.04x | 1.42x |
-| 100 | 16 KB | 1.49x | 1.37x | 1.01x | 1.41x |
+| 1 | 64 B | 1.49x | 2.45x | 2.06x | 1.26x |
+| 1 | 1 KB | 1.48x | 1.72x | 1.64x | 1.42x |
+| 1 | 16 KB | 1.64x | 1.67x | 1.70x | 1.05x |
+| 10 | 64 B | 4.95x | 2.13x | 0.71x | 2.25x |
+| 10 | 1 KB | 3.96x | 2.93x | 1.20x | 2.03x |
+| 10 | 16 KB | 1.80x | 1.79x | 1.19x | 1.29x |
+| 100 | 64 B | 3.06x | 1.54x | 0.63x | 1.63x |
+| 100 | 1 KB | 3.10x | 2.33x | 0.99x | 1.36x |
+| 100 | 16 KB | 1.47x | 1.47x | 0.94x | 1.42x |
 
 
-**Streams to one client** keep up with one-way calls on the same link: 16 KB items reach 69,000-190,000 items/s (1.17-1.76x SignalR, 1.63-1.72x with TLS) against 59,000-168,000 for one-way calls, and 1 KB items 1.41-1.63x SignalR on every machine. With 10 clients 16 KB streams run at 1.19-1.57x, with 100 clients at 0.92-1.03x.
+**Streams to one client** keep up with one-way calls on the same link: 16 KB items reach 74,000-133,000 items/s (1.2-1.7x SignalR, 1.6-1.7x with TLS) against 58,000-125,000 for one-way calls, and 1 KB items 1.4-1.7x SignalR on every machine. With 10 clients 16 KB streams run at 1.2-1.6x, with 100 clients at 0.87-1.05x.
 
 **One die against two.** Push is where the machines differ most. The same cell, 64-byte one-way calls per channel to 10 clients, TLS off, in the full run (all logical CPUs) and in the two passes `--suite all` adds on machines with 32 or more logical CPUs, the push suite pinned to half of them: first on one die (the first 16 CPUs, `push-1die`), then 8 on each die (`push-2dies`). D and E have one die and 16 logical CPUs; their full runs are the comparison:
 
 | Machine | Run | WebSocketLite msg/s | SignalR msg/s | WSL server CPU µs/msg | SignalR server CPU µs/msg |
 |---|---|--:|--:|--:|--:|
-| A: 9950X | all 32 CPUs, two dies | 2.59M | 1.32M | 4.42 | 13.18 |
-| A: 9950X | 16 CPUs, one die | 10.05M | 2.83M | 0.71 | 3.79 |
-| A: 9950X | 16 CPUs, two dies | 5.31M | 1.96M | 1.56 | 5.53 |
-| B: 9950X | all 32 CPUs, two dies | 1.74M | 1.02M | 8.76 | 14.94 |
-| B: 9950X | 16 CPUs, one die | 11.26M | 2.37M | 0.69 | 3.86 |
-| B: 9950X | 16 CPUs, two dies | 4.60M | 1.43M | 2.10 | 6.25 |
-| C: 7940HX | all 32 CPUs, two dies | 1.85M | 1.19M | 5.38 | 15.13 |
-| C: 7940HX | 16 CPUs, one die | 8.61M | 2.27M | 0.78 | 5.04 |
-| C: 7940HX | 16 CPUs, two dies | 4.03M | 1.67M | 1.93 | 6.63 |
-| D: 7940HS | all 16 CPUs, one die | 7.32M | 2.09M | 1.02 | 4.95 |
-| E: 7940HS | all 16 CPUs, one die | 6.51M | 1.81M | 1.01 | 5.60 |
+| A: 9950X | all 32 CPUs, two dies | 1.88M | 1.05M | 6.74 | 15.86 |
+| A: 9950X | 16 CPUs, one die | 9.53M | 2.91M | 0.74 | 3.56 |
+| A: 9950X | 16 CPUs, two dies | 5.66M | 2.21M | 1.47 | 4.45 |
+| B: 9950X | all 32 CPUs, two dies | 1.64M | 1.00M | 8.33 | 14.45 |
+| B: 9950X | 16 CPUs, one die | 10.60M | 2.47M | 0.77 | 3.44 |
+| B: 9950X | 16 CPUs, two dies | 4.65M | 1.36M | 2.01 | 7.14 |
+| C: 7940HX | all 32 CPUs, two dies | 1.29M | 1.00M | 8.40 | 17.68 |
+| C: 7940HX | 16 CPUs, one die | 8.21M | 2.38M | 0.91 | 4.43 |
+| C: 7940HX | 16 CPUs, two dies | 4.29M | 1.73M | 1.99 | 6.34 |
+| D: 7940HS | all 16 CPUs, one die | 7.41M | 2.00M | 0.98 | 5.41 |
+| E: 7940HS | all 16 CPUs, one die | 5.95M | 1.62M | 1.01 | 6.26 |
 
-On one die the 16-core desktops are the fastest machines of the five: A and B deliver 10.1-11.3 million messages per second at about 0.7 µs of server CPU each, 1.4-1.7x D and E. The same 16 CPUs spread over two dies deliver about half as much at 2-3x the CPU, and all 32 CPUs a quarter to a seventh as much at 6-13x the CPU. SignalR shows the same pattern, less steeply (2.83M on one die, 1.96M spread, 1.32M on all CPUs on A). The cost is cache lines moving between the dies and threads waking each other across them: the server's sender, each link's send loop and the client's receive loops hand messages along through shared queues, and with all 32 CPUs the thread pool runs the 10 links' loops on both dies. Two-way calls, which wait for each answer, lose less (A: 2.43M on one die, 1.16M on all CPUs). On a two-die server, an affinity mask that keeps the process on one die (Task Manager, `start /affinity`, or `DOTNET_PROCESSOR_COUNT` with an affinity mask) delivers the most for push-heavy work; it is the first open item.
+On one die the 16-core desktops are the fastest machines of the five: A and B deliver 9.5-10.6 million messages per second at about 0.75 µs of server CPU each, 1.3-1.8x D and E. The same 16 CPUs spread over two dies deliver about half as much at 2-2.6x the CPU, and all 32 CPUs a fifth to a sixth as much at 9-11x the CPU. SignalR shows the same pattern, less steeply (2.91M on one die, 2.21M spread, 1.05M on all CPUs on A). The cost is cache lines moving between the dies and threads waking each other across them: the server's sender, each link's send loop and the client's receive loops hand messages along through shared queues, and with all 32 CPUs the thread pool runs the 10 links' loops on both dies. Two-way calls, which wait for each answer, lose less (A: 2.54M on one die, 979k on all CPUs). On a two-die server, an affinity mask that keeps the process on one die (Task Manager, `start /affinity`, or `DOTNET_PROCESSOR_COUNT` with an affinity mask) delivers the most for push-heavy work; it is the first open item.
 
-Across the full runs SignalR MessagePack is ahead in 17 of 180 plain cells (WebSocketLite plain against SignalR plain) and 16 of 180 TLS cells, mostly streams to 10 and 100 clients on A, B and C (24 of the 33; the rest three group cells, four two-way cells and two one-way cells). With compression (zstd against permessage-deflate) it is ahead in 23 of 180 and, with TLS, 17 of 180 cells, mostly one 1 KB message to one client at a time, where zstd costs more CPU than deflate. On D and E WebSocketLite leads with 64-byte and 1 KB messages to 10 and 100 clients by 1.7-3.6x for one-way calls, 1.3-2.1x for groups, 0.8-1.9x for streams, 1.4-1.7x for two-way calls.
+Across the full runs SignalR MessagePack is ahead in 16 of 180 plain cells (WebSocketLite plain against SignalR plain) and 19 of 180 TLS cells, mostly streams to 10 and 100 clients on A, B and C (21 of the 35; the rest six group cells, four streams on D and E, two two-way cells and two one-way cells). With compression (zstd against permessage-deflate) it is ahead in 24 of 180 and, with TLS, 20 of 180 cells, mostly one 1 KB message to one client at a time, where zstd costs more CPU than deflate. On D and E WebSocketLite leads with 64-byte and 1 KB messages to 10 and 100 clients by 1.7-3.7x for one-way calls, 1.2-2.1x for groups, 0.7-2.0x for streams, 1.3-2.0x for two-way calls.
 
 Server CPU per delivered 64-byte message at 100 clients (TLS off), machine A against machine D:
 
 | Method | WebSocketLite, A | SignalR, A | WebSocketLite, D | SignalR, D |
 |---|--:|--:|--:|--:|
-| One-way per channel | 12.09 µs | 20.05 µs | 1.16 µs | 4.05 µs |
-| Group | 14.44 µs | 18.23 µs | 1.06 µs | 2.08 µs |
-| Stream | 5.76 µs | 4.15 µs | 0.73 µs | 0.73 µs |
-| Two-way | 3.23 µs | 6.06 µs | 2.08 µs | 3.25 µs |
+| One-way per channel | 12.93 µs | 22.20 µs | 1.08 µs | 4.38 µs |
+| Group | 16.52 µs | 18.83 µs | 1.25 µs | 2.13 µs |
+| Stream | 5.43 µs | 6.31 µs | 0.78 µs | 0.69 µs |
+| Two-way | 3.36 µs | 6.08 µs | 2.09 µs | 3.74 µs |
 
-With zstd + encryption a stream of 1 KB items to 100 clients carries 5.8M msg/s against 2.7M for one-way calls on the same link (machine A): compression and encryption run once per frame of packed items. Fan-out latency is close for both frameworks: about 40-42 µs to one client (SignalR 45-46 µs), 324-330 µs to 100 for 64 B and 1 KB (SignalR 320-330 µs), 0.48 ms for 16 KB to 100 clients (SignalR 0.57 ms).
+With zstd + encryption a stream of 1 KB items to 100 clients carries 5.8M msg/s against 2.8M for one-way calls on the same link (machine A): compression and encryption run once per frame of packed items. Fan-out latency is close for both frameworks (medians of the five machines; one way, per channel, to a group or as a stream): about 65-73 µs to one client (SignalR 76-80 µs), 280-340 µs to 100 for 64 B and 1 KB (SignalR 263-338 µs), 0.53 ms for 16 KB to 100 clients (SignalR 0.62 ms).
 
 What this means:
 - **Streams carry the most with small items:** 1.2-1.6x one-way calls with ticks, 2.6-3x with compression and encryption. The sender packs the items that are ready into one frame, so one frame header, compression pass and encryption tag cover several items. Across processes a stream to one client now keeps up with one-way calls at every size; to 10 and 100 clients on two-die machines it can trail them (the first open item).
 - **Groups and one-way calls are close in throughput:** per-link work dominates (envelope, compression, encryption, the socket, and the client's receive). A group still serializes once instead of once per member, allocates nothing per member on the server (150 against 205 B per delivered tick), and costs less CPU at 100 clients. The saving grows with the cost of serializing the message. A group is also the only one of the four that needs no loop over channels, follows clients across reconnects, and spans a mesh.
-- **Two-way calls cost 2-8x** in throughput in one process and add an answer per message. Use them only when the server needs the answer. Against SignalR's client results WebSocketLite leads on every machine at 100 clients (1.26-1.83x for 64 B and 1 KB), and by 2.5-3.8x with 10 clients on the two-die machines.
-- **Against SignalR** the largest lead is in one-way calls per connection (1.22-3.80x with 10 or 100 clients on machine A; 1.7-3.6x for 64 B and 1 KB on D and E): SignalR's `Clients.Client(id).SendAsync` costs more per call than its `Clients.All`, while WebSocketLite's per-channel call is as cheap as its group send.
+- **Two-way calls cost 2-8x** in throughput in one process and add an answer per message. Use them only when the server needs the answer. Against SignalR's client results WebSocketLite leads on every machine at 100 clients (1.3-1.9x for 64 B and 1 KB), and by 2.3-4.7x with 10 clients on the two-die machines.
+- **Against SignalR** the largest lead is in one-way calls per connection (1.27-4.34x with 10 or 100 clients on machine A; 1.7-3.7x for 64 B and 1 KB on D and E): SignalR's `Clients.Client(id).SendAsync` costs more per call than its `Clients.All`, while WebSocketLite's per-channel call is as cheap as its group send.
 - **Latency is the same** for one-way calls, groups and streams at a given load (tens of µs to one client or ten, about 250 µs to fan out to 100 clients from one process). Streams have the tightest p99.
 
 So: push market data with groups (one serialization, membership kept across reconnects, mesh-wide). Use a stream per subscriber for per-client feeds that must not lose items or that need backpressure (execution reports with a sequence number, history, exports). Use two-way calls only when the server needs an answer.
 
-### 26.10 Queues against RabbitMQ
+---
 
-`--suite queue` (part of `--suite all`) measures durable queues (section 8) in the benchmark server process against a RabbitMQ broker on the same machine: WebSocketLite with `Flush`, `Write` and `None` next to RabbitMQ persistent (a durable classic queue with persistent messages, confirmed once written to disk, like `Flush`) and transient (the same kind of queue with non-persistent messages, kept in memory; RabbitMQ 4 refuses non-durable shared queues). Per message size (64 B, 1 KB, 64 KB): confirmed publishes with 256 in flight and nobody consuming, draining a stored backlog with 1 and 4 consumers, publishing and consuming at once with 1 and 4 consumers, and one message in flight for the publish-to-delivery latency. Every producer and consumer has its own connection; consumers acknowledge each message with prefetch 128; RabbitMQ is driven by RabbitMQ.Client 7 with tracked publisher confirms. With Docker the whole suite runs in Linux containers: `rabbitmq:4` in one, the WebSocketLite benchmark server in a second, the benchmark client in a third, on one Docker network, so the client reaches both brokers the same way and both run on the same kernel and disk; nothing is installed on the machine and the containers are removed afterwards. Without Docker it runs on the machine against `WSL_RABBITMQ` or a broker on localhost:5672, or with the WebSocketLite rows only, and the report says why. The RabbitMQ broker's own CPU is not measured. Local results and a feature comparison are in section 9; the multi-machine results come with the next run.
+## 28. Queues compared with RabbitMQ
+
+WebSocketLite queues do the job of a RabbitMQ work queue for .NET services that already talk over WebSocketLite: named durable queues, publisher confirms, prefetch, acknowledgements and dead letters. There is no separate broker to run. The queue lives in a server you already have, on the links you already have.
+
+| | WebSocketLite queues | RabbitMQ |
+|---|---|---|
+| Where the queue runs | Inside a WebSocketLite server (any mesh agent can host queues) | A separate broker process (Erlang), clustered for availability |
+| Protocol and security | The WebSocketLite link: TLS or WSL encryption, the link's compression, auth tokens checked once per channel | AMQP 0-9-1 (also MQTT, STOMP with plugins), TLS, users and virtual hosts |
+| Who can connect | .NET peers, Blazor WebAssembly in the browser (straight over the WebSocket), any node through a gateway or mesh route (`GetQueueAsync<T>(name, "@agent")`) | Clients in many languages; browsers through the Web STOMP or Web MQTT plugin |
+| Publisher confirms | Every publish; batched automatically (`MaxInFlight` batches in flight) | Opt in per channel |
+| Durability | Per queue: `Flush` (fsync, grouped), `Write` (OS cache), `None` (memory) | Durable queues with persistent or transient messages |
+| Delivery | Round robin over consumers, prefetch per consumer, ack / nack with retry delay / reject / release, `Redelivered` flag | Round robin, prefetch (basic.qos), ack / nack / reject, redelivered flag |
+| Limits and expiry | `MaxLength`, `MaxBytes`, overflow reject or drop-head, message TTL (per queue or per publish) | Max length and bytes, overflow policies, per-queue and per-message TTL |
+| Delayed messages | Built in (`PublishAsync(message, delay: ...)`) | A plugin (delayed message exchange) |
+| Retries and dead letters | `MaxAttempts`, `RetryDelay`, dead-letter queue with the reason | Dead-letter exchanges; retry delays through TTL and a second queue; delivery limit on quorum queues |
+| A consumer goes away | Its unacknowledged messages return to the front of the queue at once (the link ended) | Requeued when the channel or connection closes |
+| Routing | By queue name; fan-out to connected peers with groups (not stored) | Exchanges (direct, topic, fanout, headers) and bindings |
+| Replication | None: a queue lives on one server | Quorum queues replicate over Raft |
+| Priorities | No | Priority queues |
+| Management | `server.Queues` API: `GetInfo` (ready, unacked, delayed, consumers, published, acked, dead-lettered), `Purge`, configuration | Management UI and HTTP API, Prometheus metrics |
+
+**When to use which.** Use WebSocketLite queues when the producers and consumers are WebSocketLite peers and you want durable hand-off without another service to deploy, secure and monitor: work queues between agents, jobs from a Blazor app, outboxes. Use RabbitMQ when a queue must survive the loss of its machine (quorum queues), when you need exchange routing, or when non-.NET systems use the same broker.
+
+### 28.1 Measured
+
+`--suite queue` (part of `--suite all`) measures durable queues (section 6) in the benchmark server process against a RabbitMQ broker on the same machine: WebSocketLite with `Flush`, `Write` and `None` next to RabbitMQ persistent (a durable classic queue with persistent messages, confirmed once written to disk, like `Flush`) and transient (the same kind of queue with non-persistent messages, kept in memory; RabbitMQ 4 refuses non-durable shared queues). Per message size (64 B, 1 KB, 64 KB): confirmed publishes with 256 in flight and nobody consuming, draining a stored backlog with 1 and 4 consumers, publishing and consuming at once with 1 and 4 consumers, and one message in flight for the publish-to-delivery latency. Every producer and consumer has its own connection; consumers acknowledge each message with prefetch 128; RabbitMQ is driven by RabbitMQ.Client 7 with tracked publisher confirms. With Docker the whole suite runs in Linux containers: `rabbitmq:4` in one, the WebSocketLite benchmark server in a second, the benchmark client in a third, on one Docker network, so the client reaches both brokers the same way and both run on the same kernel and disk; nothing is installed on the machine and the containers are removed afterwards. Without Docker it runs on the machine against `WSL_RABBITMQ` or a broker on localhost:5672, or with the WebSocketLite rows only, and the report says why. The RabbitMQ broker's own CPU is not measured. A feature comparison is in section 28.
+
+D and E ran the suite in Docker, so they have RabbitMQ rows, and their WebSocketLite queues ran in Linux containers too (E's Docker engine failed during the full run, so its queue part was run again with `--cells` once the engine answered). A, B and C have no Docker and ran the WebSocketLite rows on Windows: the benchmark server on the machine, its journal on the machine's NTFS disk. Machines D and E in Docker, the average of the two, messages per second:
+
+| Cell | WSL `Flush` | RabbitMQ persistent | WSL `Write` | WSL `None` | RabbitMQ transient |
+|---|--:|--:|--:|--:|--:|
+| Publish 64 B, 256 in flight | 106,239 | 62,329 | 585,574 | 605,790 | 41,502 |
+| Publish 1 KB, 256 in flight | 68,692 | 47,934 | 295,199 | 342,238 | 46,266 |
+| Publish 64 KB, 256 in flight | 5,727 | 6,753 | 10,987 | 13,127 | 8,196 |
+| Drain 64 B, 1 consumer | 348,312 | 38,966 | 401,838 | 406,632 | 37,547 |
+| Drain 64 B, 4 consumers | 1,280,396 | 83,628 | 1,331,179 | 1,424,207 | 74,486 |
+| Drain 1 KB, 4 consumers | 516,076 | 56,987 | 614,361 | 954,418 | 55,898 |
+| Drain 64 KB, 4 consumers | 22,516 | 23,296 | 22,289 | 27,505 | 24,199 |
+| Publish and consume 64 B, 1 consumer | 277,673 | 37,609 | 392,896 | 386,501 | 30,611 |
+| Publish and consume 1 KB, 4 consumers | 166,792 | 30,497 | 188,346 | 273,703 | 45,093 |
+| One 64 B message in flight (p50) | 1,827 (275) | 1,172 (461) | 3,712 (258) | 4,233 (237) | 3,544 (283) |
+
+With fsync on both sides WebSocketLite confirms 1.4-1.5x RabbitMQ's publishes of 64 B and 1 KB messages on D (1.5-2.0x on E), drains 7-14x as many (8-18x on E) and, publishing and consuming at once, moves 5.4-8.7x as many on both. At 64 KB the disk and the copies decide: on D the two are within 15% for publishing and draining and WebSocketLite leads 1.5-1.9x with both at once; on E WebSocketLite's `Flush` falls to 347-720 messages/s with both at once against RabbitMQ's 2,639-4,534 (the second open item). A message in flight end to end takes 249 µs with an fsync against 404 µs on D, and 300 µs against 519 µs on E.
+
+On Windows, 64-byte messages, WebSocketLite only, messages per second:
+
+| Machine | `Flush` publish | `Flush` publish and consume, 1 consumer | `Flush` one in flight, p50 | `Write` publish | `Write` drain, 4 consumers | `None` publish |
+|---|--:|--:|--:|--:|--:|--:|
+| A | 65,977 | 23,529 | 671 µs | 1,714,693 | 6,544,096 | 1,880,135 |
+| B | 38,539 | 4,477 | 1,919 µs | 1,898,133 | 5,204,186 | 2,152,226 |
+| C | 19,725 | 2,028 | 1,973 µs | 1,340,831 | 4,292,693 | 1,501,601 |
+
+`Write` and `None` run at 1.3-2.2 million publishes and 4.3-6.5 million deliveries per second on Windows, several times what the same queues reach inside Docker's VM. `Flush` on Windows is bound by FlushFileBuffers, which costs 0.7-2 ms per call on these disks against about 0.25 ms in the Linux VM, and with publishers and consumers at once it falls much further than the fsync alone explains (the second open item).
+
+Draining is where the gap is largest: a WebSocketLite consumer gets batches of up to 256 messages pushed down its link, and a Flush queue confirms a publish whose messages were all acknowledged before its flush without waiting for the disk, as RabbitMQ does. One message in flight costs one fsync either way.
+
+### 28.2 Queues on one link with several sockets
+
+The rows above give every producer and consumer a connection of its own, as RabbitMQ's clients have. Between two servers the producers and consumers of a service more likely share one link, and that link can run on several sockets (section 4.3). The queue suite's last rows (21.1.6 run, all five machines) do that: every producer and consumer of a cell on one client whose link has 2 or 4 call sockets and 4 stream links, each on its own queue channel. Queues do not use the stream links; their channels spread over the call sockets. These rows compare WebSocketLite with WebSocketLite, so they stay out of the RabbitMQ comparison. The regular row and the 4-4 row in messages per second, the median of the five machines, then each machine's one-link rows against its regular ones, the median with the range:
+
+| Cell | Durability | A connection each | One link 4-4 | One link 2-4, gain | One link 4-4, gain |
+|---|---|--:|--:|--:|--:|
+| Publish 64 B, 256 in flight | `Flush` | 26,970 | 58,669 | 1.20x (1.07-3.68) | 1.06x (0.66-3.59) |
+| Publish 1 KB, 256 in flight | `Flush` | 22,166 | 47,948 | 1.06x (0.99-18.41) | 0.96x (0.69-18.73) |
+| Drain 64 B, 4 consumers | `Flush` | 1,901,383 | 4,286,170 | 1.66x (0.85-3.02) | 1.35x (0.83-3.47) |
+| Publish and consume 64 B, 1 consumer | `Flush` | 12,472 | 52,416 | 2.88x (1.02-8.81) | 2.82x (1.01-6.98) |
+| Publish and consume 1 KB, 1 consumer | `Flush` | 18,464 | 32,874 | 2.66x (0.97-6.20) | 1.88x (0.95-6.10) |
+| Publish and consume 1 KB, 4 consumers | `Flush` | 21,001 | 36,661 | 1.48x (1.03-8.04) | 1.50x (1.05-8.06) |
+| Publish 1 KB, 256 in flight | `None` | 404,994 | 656,964 | 1.12x (1.02-1.92) | 1.13x (1.00-1.90) |
+| Drain 1 KB, 1 consumer | `None` | 699,661 | 705,600 | 0.99x (0.93-1.02) | 0.99x (0.96-1.05) |
+| Drain 1 KB, 4 consumers | `None` | 2,142,680 | 1,060,824 | 0.74x (0.49-1.01) | 0.62x (0.49-0.88) |
+| Drain 64 KB, 4 consumers | `None` | 26,164 | 18,454 | 0.41x (0.37-1.50) | 0.71x (0.50-1.51) |
+| Publish and consume 1 KB, 1 consumer | `None` | 639,137 | 617,009 | 0.82x (0.60-1.14) | 0.98x (0.96-1.15) |
+| Publish and consume 1 KB, 4 consumers | `None` | 491,275 | 443,659 | 1.03x (0.99-1.27) | 1.11x (0.74-1.32) |
+| One 64 B message in flight | `None` | 15,977 | 16,080 | 1.01x (0.95-1.04) | 0.94x (0.85-1.01) |
+
+For `None`, publishing, draining with one consumer and a message in flight run as on a connection each (0.94-1.01x), 1 KB publishes 12-13% faster, and publishing and consuming 1 KB with one consumer 18% slower on 2-4 and as fast on 4-4. Two things change more. Four consumers draining a backlog get less (0.41-0.74x the regular rows), most with 2 call sockets: on separate connections each consumer has a socket and three loops of its own, on one link they share 2 or 4. And `Flush` with publishers and consumers at once runs 1.5-2.9x faster: the consumer's acknowledgements and the publisher's batches reach the server on one link, and more of them share each group commit (the second open item). `Flush` cells swing from run to run, on E's Docker disk most of all (E's regular 1 KB `Flush` publish ran at 3,995 messages/s in this run against 59,107 in the first), which is where the widest ranges come from.
 
 ---
 
-## 27. Dependencies and building
+## 29. Compared with WCF
 
-| Package | Purpose |
-|---|---|
-| MemoryPack | WebSocketLite.MemoryPack only: binary serialization |
-| MessagePack | WebSocketLite.MessagePack only: binary serialization |
-| Chaos.NaCl.Standard | Curve25519 key exchange, Ed25519 mesh certificates |
-| NaCl.Core | WebSocketLite.XChaCha20 only: XChaCha20-Poly1305 where the OS has no ChaCha20 (browsers) |
-| ZstdSharp.Port | WebSocketLite.Zstd only: Zstandard compression (managed) |
-| Microsoft.Extensions.Configuration (+ Binder, Json), DependencyInjection.Abstractions, Logging.Abstractions | Configuration, DI, logging |
-| Microsoft.AspNetCore.App (framework reference) | WebSocketLite.Kestrel only |
-| Microsoft.AspNetCore.Components.Web | WebSocketLite.Blazor only |
-| Microsoft.CodeAnalysis.CSharp | The source generator (build time only) |
+WCF is where many .NET services still run: .NET Framework 4.8 services with `[ServiceContract]` interfaces over net.tcp, named pipes or HTTP. WebSocketLite covers the same ground for .NET 10 and 11, with the contract still a C# interface, so a WCF service maps onto it method by method. The two differ in how they use a connection: WCF runs one call at a time per channel and scales by opening more channels; WebSocketLite runs every call, callback and stream of a client on one link.
 
-```bash
-dotnet build WebSocketLite.sln
-dotnet run --project WebSocketLite.Tools -- network-key                       # mesh keys and certificates (section 20.2)
-dotnet test WebSocketLite.Tests -c Release --filter "Category!=Performance"
-dotnet test WebSocketLite.Tests -c Release --filter Category=Performance   # writes WebSocketLite.Tests/PerformanceResults/<time>-perf-run.md
-dotnet run --project WebSocketLite.Benchmark -c Release -- --suite all         # two-process benchmark against SignalR, about 60 minutes (section 26.1)
-```
+| Aspect | WebSocketLite | WCF |
+|---|---|---|
+| Runtime | .NET 10 and 11, Windows, Linux, macOS, Blazor WebAssembly | Servers on .NET Framework 4.8 (Windows); clients also on .NET through the `System.ServiceModel` packages; CoreWCF, a community port, hosts services on .NET |
+| Contract | A C# interface; proxy and service base generated at compile time | `[ServiceContract]` interfaces; proxies from `ChannelFactory<T>` or generated with svcutil from WSDL |
+| Serialization | Pluggable, binary: MemoryPack, MessagePack or your own | `DataContractSerializer` (binary XML on net.tcp, text XML on HTTP) or `XmlSerializer` |
+| Calls back to the client | Either peer hosts services and calls the other, with return values, on the same link | Duplex callback contracts on net.tcp, named pipes and WSDualHttp |
+| Concurrency per connection | Many channels and up to 256 two-way calls in flight per channel, large messages interleaved | One channel per connection; parallel calls need more channels (or `ConcurrencyMode.Multiple` on a shared one) |
+| Streaming | `IAsyncEnumerable` / `ChannelReader` of typed items in both directions, flow control, resume after a dropped link; Blobs for bulk bytes | One `Stream` per message with `TransferMode.Streamed`; no typed item streams |
+| Transports | WebSocket; Unix socket on the same machine and in-memory in the same process, both automatic | net.tcp, named pipes, HTTP (SOAP), MSMQ, UDP |
+| Hosting | Own listener (Kestrel or HttpListener) or inside an ASP.NET Core app | IIS / WAS, a Windows service, or `ServiceHost` in any process |
+| Reconnect | Automatic; channels, subscriptions, groups and streams restored | None: a faulted channel is recreated by app code; WS-ReliableMessaging for retries within a session |
+| Security | TLS, or its own Curve25519 + AES-GCM / XChaCha20 encryption with an optional pre-shared key; per-channel auth tokens | Transport (TLS, Windows) or message security (WS-Security), Windows, certificate and user name credentials |
+| Compression | Zstd, Brotli or LZ4 per message, levels per method | GZip or Deflate on the binary encoder (custom binding) |
+| Server-to-server routing | Forwarding proxies; a mesh with networks, roles and call signs | `RoutingService`; WS-Discovery |
+| Fan-out | Groups, serialized once per send | None built in: a loop over callback channels |
+| Durable queues | `RpcQueue<T>` on any server | The MSMQ binding (Windows) |
+| Interoperability | .NET peers only | SOAP and WSDL for clients in other languages |
 
-Building needs the .NET 11 SDK and the .NET 10 runtime: the packages target net10.0 and net11.0, and the tests run on both. Apps on the .NET 10 SDK (10.0.4xx or later) use the net10.0 build. Release notes: `ReleaseNotes.txt`.
+**When WCF fits better:** clients in other languages that speak SOAP, MSMQ, WS-* security standards, or a service that must stay on .NET Framework. **When WebSocketLite fits better:** moving off .NET Framework, Linux and containers, Blazor clients, callbacks and streams on one connection, and reconnects that restore the session.
 
-**License:** proprietary, evaluation only (`LICENSE.txt`, shipped in every package, which asks for license acceptance; every source file carries a copyright header pointing to it). You may evaluate the unmodified packages free of charge for 30 days in development and test. Any other use, commercial or not, including production use and use in free, open-source, personal, educational or non-profit projects, needs prior written authorization (a signed license) from Kirill Prokopenko (websocketlite@outlook.com).
+### 29.1 Measured
+
+`--suite wcf` (part of `--suite all` on Windows) compares WebSocketLite with WCF on .NET Framework 4.8, the stack many .NET services still run on, in three patterns, each without and with TLS: calls (client to server, a `byte[]` each way), callbacks (the server calls the client, a `byte[]` each way; WCF through a duplex callback contract) and streaming (server to client; WCF's streamed transfer, a `Stream`). Client and server run in separate processes on the same machine; WCF runs in a .NET Framework 4.8 companion program (`WebSocketLite.Benchmark.Wcf`, built with the benchmark). WebSocketLite runs on the benchmark server (Kestrel) with every call, callback or stream in flight on one connection; WCF runs net.tcp and gets one channel (connection) per call, callback or stream in flight, its best case. With TLS both use the benchmark's localhost certificate and no client credential. These cells were run again after the full run with `--cells` (same machines, same evening, benchmark 21.1.5 with the 21.1.4 library) and merged into the run folders. The median of the five machines, calls or callbacks per second, streaming in MB/s:
+
+| Pattern | Size | In flight | WSL | WCF net.tcp | WSL TLS | WCF net.tcp TLS |
+|---|---|--:|--:|--:|--:|--:|
+| Calls | 64 B | 1 | 20,476 | 11,109 | 17,973 | 8,149 |
+| Calls | 64 B | 16 | 300,716 | 109,748 | 247,468 | 79,466 |
+| Calls | 64 B | 128 | 1,019,376 | 184,218 | 858,039 | 155,341 |
+| Calls | 1 KB | 1 | 21,100 | 11,636 | 16,981 | 8,238 |
+| Calls | 1 KB | 16 | 227,323 | 107,273 | 176,335 | 77,331 |
+| Calls | 1 KB | 128 | 776,189 | 185,909 | 573,340 | 146,672 |
+| Calls | 16 KB | 1 | 15,062 | 8,048 | 12,158 | 4,717 |
+| Calls | 16 KB | 16 | 69,764 | 71,466 | 42,497 | 44,780 |
+| Calls | 16 KB | 128 | 67,188 | 102,226 | 43,215 | 55,292 |
+| Callbacks | 64 B | 1 | 21,533 | 10,602 | 18,613 | 7,135 |
+| Callbacks | 64 B | 16 | 291,549 | 100,158 | 253,715 | 71,562 |
+| Callbacks | 64 B | 128 | 1,094,764 | 179,970 | 961,835 | 146,281 |
+| Callbacks | 1 KB | 1 | 20,986 | 10,461 | 18,478 | 6,902 |
+| Callbacks | 1 KB | 16 | 230,518 | 96,848 | 205,869 | 69,459 |
+| Callbacks | 1 KB | 128 | 938,659 | 180,405 | 757,538 | 143,465 |
+| Callbacks | 16 KB | 1 | 17,648 | 7,246 | 15,246 | 4,340 |
+| Callbacks | 16 KB | 16 | 103,243 | 63,992 | 79,101 | 41,403 |
+| Callbacks | 16 KB | 128 | 73,394 | 99,383 | 57,731 | 57,644 |
+| Streaming, MB/s | 1 KB | 1 | 2,221 | 1,745 | 1,859 | 577 |
+| Streaming, MB/s | 1 KB | 16 | 757 | 9,211 | 968 | 3,976 |
+| Streaming, MB/s | 1 KB | 128 | 817 | 8,945 | 1,118 | 4,109 |
+| Streaming, MB/s | 16 KB | 1 | 2,237 | 1,720 | 1,805 | 579 |
+| Streaming, MB/s | 16 KB | 16 | 1,680 | 9,261 | 1,265 | 3,965 |
+| Streaming, MB/s | 16 KB | 128 | 1,671 | 8,886 | 1,343 | 4,110 |
+
+On each machine, 64 B and 1 KB with 16 or 128 in flight: calls at 1.2-6.6x WCF and 1.7-8.9x with TLS, callbacks at 1.7-7.6x and 2.0-8.6x with TLS; at 128 in flight the median 64-byte call takes 65-142 µs against 303-934 µs. One at a time WebSocketLite leads on every machine but B, where plain calls and callbacks run at 0.88-1.00x WCF (B had other work running); with TLS it leads everywhere, 1.3-2.7x. 16 KB one at a time: 1.4-1.9x plain, 1.7-3.6x with TLS. With 16 or 128 large calls in flight WCF catches up or leads: 16 KB calls at 0.61-1.10x (TLS 0.66-1.07x) and callbacks at 128 in flight at 0.44-1.67x, because WCF spreads them over 16 or 128 connections while WebSocketLite carries them on one (the third open item).
+
+Streaming: one stream of 1 KB or 16 KB items moves 0.9-1.4x WCF's bytes plain and 1.4-3.3x with TLS. With 16 or 128 streams at once WCF moves 3-8 times the bytes: each WCF stream is a raw byte stream on its own connection, while WebSocketLite's streams share one stream link and deliver items with framing, credit and pacing; on that one connection 16 streams of 1 KB items deliver about a quarter of what one stream does (A: 698 MB/s against 2,682), the fourth open item. With 64-byte items the comparison does not hold: a WCF `Stream` has no item boundaries, so its rows count bytes (`wcf.md` lists them).
+
+WebSocketLite against WCF on each machine, with TLS (the size, then the number in flight):
+
+| Machine | Calls 64 B, 16 | Calls 1 KB, 128 | Calls 16 KB, 128 | Callbacks 1 KB, 128 | 1 stream, 16 KB | 16 streams, 16 KB |
+|---|--:|--:|--:|--:|--:|--:|
+| A: 9950X, 32 threads | 3.53x | 3.89x | 0.73x | 5.38x | 3.32x | 0.33x |
+| B: 9950X, 32 threads | 2.07x | 3.47x | 0.93x | 4.70x | 1.74x | 0.24x |
+| C: 7940HX, 32 threads | 3.17x | 3.91x | 0.78x | 5.28x | 3.12x | 0.30x |
+| D: 7940HS, 16 threads | 2.34x | 5.55x | 0.74x | 8.06x | 2.29x | 0.35x |
+| E: 7940HS, 16 threads | 2.20x | 5.96x | 0.88x | 7.26x | 2.91x | 0.36x |
+
+### 29.2 Several sockets per link: WSL scaled
+
+The rows of 29.1 keep WebSocketLite on one socket against WCF on as many connections as it has calls in flight. Between servers a WebSocketLite link can run on several sockets (section 4.3), so the suite's last block, WSL scaled, runs WebSocketLite on one connection whose link has 4 call sockets and 4 stream links (`--scaled-links` changes the counts), with a channel per call, callback or stream in flight, against the same WCF rows. It is a configuration for server-to-server traffic, not the default, so it is shown here on its own and not counted in 29.1. 21.1.6 run, all five machines: the median against WCF and against WebSocketLite on one socket (same run), with the range over the machines:
+
+| Pattern | Size | In flight | vs WCF | vs WCF, TLS | vs one socket | vs one socket, TLS |
+|---|---|--:|--:|--:|--:|--:|
+| Calls | 64 B | 16 | 1.71x (1.06-2.14) | 2.21x (2.06-2.40) | 0.78x (0.75-0.95) | 0.90x (0.84-1.36) |
+| Calls | 64 B | 128 | 5.83x (5.47-12.25) | 6.70x (6.10-13.79) | 1.20x (0.92-1.64) | 1.27x (1.01-1.57) |
+| Calls | 1 KB | 16 | 1.64x (0.93-1.74) | 1.91x (1.84-1.98) | 0.99x (0.92-1.04) | 1.09x (0.92-1.49) |
+| Calls | 1 KB | 128 | 4.56x (3.74-7.75) | 4.31x (4.19-8.38) | 1.24x (0.73-1.35) | 1.33x (1.03-1.51) |
+| Calls | 16 KB | 16 | 1.66x (1.56-1.70) | 1.68x (1.56-2.08) | 1.98x (1.40-2.12) | 2.23x (1.75-2.66) |
+| Calls | 16 KB | 128 | 1.69x (1.24-2.52) | 2.07x (1.27-2.38) | 2.01x (1.78-2.79) | 2.60x (2.25-2.90) |
+| Callbacks | 64 B | 16 | 2.03x (1.99-2.12) | 2.41x (2.14-2.56) | 0.89x (0.82-1.50) | 0.87x (0.78-1.29) |
+| Callbacks | 64 B | 128 | 6.03x (5.46-10.94) | 6.49x (5.54-13.79) | 1.24x (0.83-1.57) | 1.18x (0.90-1.53) |
+| Callbacks | 1 KB | 16 | 1.88x (1.76-2.11) | 2.28x (2.16-2.55) | 0.90x (0.77-1.39) | 1.00x (0.85-1.39) |
+| Callbacks | 1 KB | 128 | 5.34x (4.83-9.40) | 5.66x (4.92-11.14) | 1.26x (0.83-1.60) | 1.27x (0.79-1.42) |
+| Callbacks | 16 KB | 16 | 2.60x (2.34-3.08) | 3.05x (2.87-3.45) | 1.79x (1.22-2.09) | 1.64x (1.28-2.44) |
+| Callbacks | 16 KB | 128 | 3.54x (2.21-3.79) | 3.74x (2.96-4.95) | 2.63x (2.47-4.52) | 2.65x (1.91-3.30) |
+| Streams | 64 B | 16 | n/a | n/a | 2.40x (1.91-3.37) | 2.95x (2.02-3.33) |
+| Streams | 64 B | 128 | n/a | n/a | 3.35x (2.05-3.66) | 3.50x (2.28-3.82) |
+| Streams | 1 KB | 16 | 0.51x (0.50-0.61) | 0.95x (0.60-1.17) | 6.22x (3.08-9.27) | 4.69x (3.49-6.44) |
+| Streams | 1 KB | 128 | 0.53x (0.41-0.57) | 0.85x (0.57-1.10) | 5.83x (3.59-7.19) | 3.85x (2.14-5.28) |
+| Streams | 16 KB | 16 | 0.54x (0.49-0.65) | 1.06x (0.67-1.14) | 3.15x (2.42-4.07) | 3.27x (2.52-3.37) |
+| Streams | 16 KB | 128 | 0.51x (0.45-0.61) | 0.96x (0.63-1.10) | 3.30x (1.87-3.79) | 3.03x (2.55-3.38) |
+
+The cells WCF led on one socket now lead on every machine: 16 KB calls at 1.24-2.52x WCF and 16 KB callbacks at 2.21-4.95x, with or without TLS, 1.6-2.7x what one socket carries. Small messages with 128 in flight gain 1.2-1.3x over one socket and lead WCF 4.3-6.7x (median). With 16 small messages in flight one socket is not the limit, and spreading them costs a little (0.78-1.09x). Streams of 1 KB and 16 KB items move 3.0-6.2x what they move on one stream link: about WCF's bytes with TLS (0.85-1.06x, median) and half of them plain (0.51-0.54x), where a WCF stream is a raw byte stream on a connection of its own and WebSocketLite frames, credits and paces typed items. 64-byte streams do not compare with WCF, whose rows count bytes (29.1).
+
+---
+
+## 30. Other benchmarks
+
+WebSocketLite on its own: transports and forwarding, large payloads, serializers, and several sockets per link.
+
+### 30.1 Transports and forwarding
+
+Test suite parts 1, 2, 2b and 3 (machine E), echo calls/s against a plain WebSocket in the same topology:
+
+| Path | 64 B, 32 in flight | 1 KB, 32 | 16 KB, 32 | 256 KB, 32 |
+|---|--:|--:|--:|--:|
+| Unix socket, same process | 2.38x | 2.23x | 2.70x | 1.73x |
+| Unix socket, other process | 1.47x | 1.88x | 2.68x | 1.23x |
+| In-memory loopback, same process | 7.6x | 11.4x | 62x | 2,117x |
+| Forwarded through a relay (plain -> plain), against a direct call | 0.53-0.60x | 0.63-0.66x | 0.84-0.88x | 1.05-1.06x |
+| Forwarded, both hops on Unix sockets, against both hops on WebSockets | 2.20-2.33x | 2.45-2.48x | 2.64-2.66x | 2.08-2.13x |
+| Forwarded, both hops in memory, against both hops on WebSockets | 7.7-7.8x | 7.5-8.7x | 5.0-5.2x | 4.1-5.9x |
+
+In one process at 64 B, 32 in flight: WebSocket 484,002 calls/s, Unix socket 1,058,609, in-memory loopback 3,332,570, SignalR MessagePack 374,969. A relay costs 35-45% for small calls (one more hop, each with its own encryption and compression plan, and both hops share this process's CPUs here) and nothing for large ones, where the relay overlaps the two hops.
+
+### 30.2 Large payloads
+
+Test suite part 4 (machine E), one 100 MB incompressible call, median of 6. This cell swings up to 2x from run to run (the GC and the socket buffers dominate), so read it as orders of magnitude: plain WebSocket 231 ms serialized and 383 ms as a Blob in this run (the best of 6: 209 / 162 ms); XChaCha20 link 604 ms serialized against 266 ms as a Blob (each piece encrypted on its own, in parallel with the socket); Unix socket 103 ms serialized against 22 ms as a Blob; other process: WebSocket with AES-GCM 387 / 267 ms, XChaCha20 627 / 253 ms, Unix socket 56 / 28 ms. Browser numbers are in [13.4](#114-measured-100-mb-localhost).
+
+### 30.3 Serializers
+
+Messages are serialized through per-link codec tables indexed by type id (`RpcSerializer`, `RpcCodecTable`), so finding a message's codec costs an array index, not a dictionary lookup. MessagePack, the other serializer package, matches MemoryPack end to end on small messages (0.95-1.08x for ints, byte arrays, strings and single DTOs) and falls to 0.74-0.84x on lists of 137-547 DTOs, where MemoryPack's raw speed (up to 1.8x) shows; MessagePack's messages are about 20% smaller (the serializer study in the test suite's report, `SerializerPerformanceTests`).
+
+### 30.4 Several sockets per link
+
+`--suite links` (part of `--suite all` from 21.1.6) runs calls and streams over one link with 1, 2, 4, 8 and 16 sockets: `CallLinks` for calls, `StreamLinks` for streams (section 4.3), each plain, with WebSocketLite encryption and with TLS, 64 calls or streams in flight, each on its own channel, client and server in two processes. 21.1.6 run, five machines: calls or items per second on one socket, then the gain over one socket, both the median of the five machines with the range:
+
+| Pattern | Size | 1 socket | 2 | 4 | 8 | 16 |
+|---|---|--:|--:|--:|--:|--:|
+| Calls, plain | 64 B | 580,847 | 1.37x (1.25-1.48) | 1.20x (1.02-1.57) | 1.11x (0.71-1.38) | 0.92x (0.48-1.17) |
+| Calls, plain | 1 KB | 535,363 | 1.14x (1.10-1.19) | 1.20x (0.83-1.40) | 1.03x (0.71-1.19) | 0.82x (0.44-0.93) |
+| Calls, plain | 16 KB | 68,288 | 1.66x (1.63-1.81) | 2.07x (1.64-2.84) | 2.12x (1.45-3.26) | 2.19x (1.74-2.79) |
+| Calls, plain | 64 KB | 5,138 | 3.64x (3.37-4.00) | 7.77x (4.04-9.33) | 7.57x (3.76-10.22) | 6.83x (3.86-7.81) |
+| Calls, plain | 256 KB | 1,643 | 2.00x (1.75-2.68) | 2.42x (2.24-3.39) | 2.79x (2.12-3.13) | 2.75x (1.81-3.35) |
+| Calls, WSL encryption | 64 B | 430,882 | 1.41x (1.39-1.56) | 1.92x (1.30-1.97) | 1.44x (1.03-2.04) | 1.10x (0.68-1.63) |
+| Calls, WSL encryption | 1 KB | 429,034 | 1.12x (1.07-1.35) | 1.43x (0.92-1.58) | 1.09x (0.89-1.52) | 0.89x (0.63-1.09) |
+| Calls, WSL encryption | 16 KB | 56,911 | 1.73x (1.64-1.99) | 2.43x (1.77-2.85) | 2.49x (1.57-3.00) | 2.43x (1.98-2.70) |
+| Calls, WSL encryption | 64 KB | 6,290 | 3.57x (1.97-4.81) | 5.69x (4.00-7.63) | 5.26x (3.53-8.90) | 4.64x (3.68-6.67) |
+| Calls, WSL encryption | 256 KB | 1,847 | 1.93x (1.74-2.10) | 2.54x (2.01-3.06) | 2.45x (1.93-2.78) | 2.39x (1.73-2.76) |
+| Calls, TLS | 64 B | 582,897 | 1.21x (1.15-1.23) | 1.25x (0.92-1.36) | 0.93x (0.66-1.38) | 0.73x (0.44-0.97) |
+| Calls, TLS | 1 KB | 399,810 | 1.17x (1.16-1.29) | 1.38x (1.06-1.46) | 1.12x (0.86-1.32) | 0.92x (0.61-0.94) |
+| Calls, TLS | 16 KB | 33,692 | 1.75x (1.66-1.82) | 2.71x (2.07-2.92) | 2.92x (1.86-3.53) | 2.86x (2.41-3.20) |
+| Calls, TLS | 64 KB | 6,597 | 1.72x (1.66-2.15) | 3.39x (2.94-4.43) | 3.76x (3.37-4.72) | 3.81x (3.15-4.01) |
+| Calls, TLS | 256 KB | 2,312 | 1.43x (1.36-1.88) | 1.97x (1.86-2.69) | 2.01x (1.86-2.61) | 1.91x (1.69-2.31) |
+| Streams, plain | 64 B | 9,116,046 | 1.78x (1.66-1.81) | 3.63x (2.44-3.90) | 5.08x (3.53-5.88) | 4.40x (3.54-7.35) |
+| Streams, plain | 1 KB | 967,475 | 1.92x (1.81-3.14) | 4.19x (3.54-6.37) | 5.47x (3.69-7.10) | 4.12x (3.55-6.44) |
+| Streams, plain | 16 KB | 89,580 | 1.84x (1.66-1.94) | 3.26x (2.01-3.68) | 3.25x (1.82-5.26) | 3.33x (1.81-3.93) |
+| Streams, plain | 64 KB | 22,783 | 1.95x (1.71-2.08) | 3.06x (2.31-3.31) | 2.55x (2.10-3.85) | 2.30x (1.95-2.94) |
+| Streams, plain | 256 KB | 6,045 | 1.69x (1.41-2.99) | 2.37x (1.78-4.04) | 1.81x (1.80-4.38) | 1.79x (1.50-4.24) |
+| Streams, WSL encryption | 64 B | 8,323,883 | 1.77x (1.71-1.93) | 3.66x (2.58-3.89) | 4.90x (3.34-5.91) | 4.02x (3.38-7.14) |
+| Streams, WSL encryption | 1 KB | 745,330 | 1.98x (1.50-2.62) | 5.69x (2.42-7.03) | 7.72x (3.03-8.63) | 5.94x (2.94-8.66) |
+| Streams, WSL encryption | 16 KB | 79,226 | 1.79x (1.33-2.04) | 3.39x (3.31-5.19) | 3.74x (3.06-7.06) | 3.65x (2.95-5.73) |
+| Streams, WSL encryption | 64 KB | 19,492 | 1.97x (1.95-2.10) | 3.21x (2.85-3.38) | 2.85x (2.35-4.61) | 2.75x (2.12-3.32) |
+| Streams, WSL encryption | 256 KB | 4,679 | 1.67x (1.56-1.99) | 2.51x (2.20-2.70) | 2.32x (2.06-2.72) | 2.01x (1.74-2.50) |
+| Streams, TLS | 64 B | 7,348,819 | 1.83x (1.72-2.10) | 3.51x (2.58-3.99) | 3.66x (3.03-5.46) | 3.89x (3.54-7.17) |
+| Streams, TLS | 1 KB | 945,003 | 1.85x (1.47-2.23) | 3.88x (2.97-4.19) | 4.58x (4.04-5.60) | 4.22x (3.86-5.32) |
+| Streams, TLS | 16 KB | 76,742 | 1.76x (1.71-1.95) | 2.93x (2.64-3.44) | 3.25x (2.98-3.99) | 2.99x (2.87-3.69) |
+| Streams, TLS | 64 KB | 20,453 | 1.76x (1.51-1.90) | 2.68x (2.43-3.39) | 2.75x (2.12-3.66) | 2.43x (2.13-3.12) |
+| Streams, TLS | 256 KB | 2,945 | 1.85x (1.71-2.57) | 2.77x (2.62-4.19) | 3.27x (2.65-4.06) | 3.09x (2.56-3.59) |
+
+Large calls gain the most: 64 KB calls run 5.3-7.8x faster on 4 or 8 sockets (3.4-3.8x with TLS, median), where one socket's loops queue them behind each other. Small calls gain 1.1-1.9x on 2 or 4 sockets, and on 16 sockets most machines run them slower than on one, A and C most of all (0.44-0.70x), whose two dies make the extra loops pay for crossing between them. Streams gain 2.5-7.7x from 4 or 8 stream links at every size up to 64 KB. B, with the slowest memory, carries the most on one socket at 64 KB and gains the least there, and its streams of 64-byte items keep gaining up to 16 stream links (7.1-7.4x).
+
+---
+
+## Licensing
+
+**WebSocketLite is free for personal and educational use without prior approval.**
+
+Free licenses for independent open-source projects are available upon request. Please obtain a signed license before using WebSocketLite in your project.
+
+The free 60-day commercial evaluation starts when you first use WebSocketLite for evaluation. You may build and test prototypes in development and test environments only. Commercial production use and continued commercial evaluation after 60 days require a commercial license.
+
+Redistribution requires express permission in a signed license.
+
+To request an open-source project license or discuss commercial terms, email [websocketlite@outlook.com](mailto:websocketlite@outlook.com). See `LICENSE.txt` in each package for the full terms.
