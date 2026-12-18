@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 440" role="img" aria-label="WebSocketLite against MagicOnion on one connection each, without TLS, median of five machines" font-family="system-ui, 'Segoe UI', sans-serif">
+<style>.h{font-size:15px;font-weight:600}.l{font-size:13px}.r{font-size:13px;font-weight:600;text-anchor:end}.v{font-size:12px;fill:#4b5a61}.h,.l,.r{fill:#16242a}</style>
+<rect width="940" height="440" rx="8" fill="#ffffff"/>
+<rect x="20" y="22" width="12" height="12" rx="3" fill="#0b5d63"/><text x="38" y="33" class="l">WebSocketLite</text><rect x="146" y="22" width="12" height="12" rx="3" fill="#a9442a"/><text x="164" y="33" class="l">MagicOnion, the faster of its ways</text><text x="920" y="33" class="v" text-anchor="end">One connection each, no TLS, median of five machines; the factor is WebSocketLite over MagicOnion</text>
+<text x="20" y="78" class="h">Calls per second, 128 in flight</text>
+<text x="20" y="110" class="l">64 B</text><text x="300" y="110" class="r">3.1x</text>
+<rect x="20" y="116" width="205.0" height="12" rx="3" fill="#0b5d63"/><text x="231.0" y="126" class="v">965,846</text>
+<rect x="20" y="130" width="66.1" height="12" rx="3" fill="#a9442a"/><text x="92.1" y="140" class="v">311,483</text>
+<text x="20" y="166" class="l">1 KB</text><text x="300" y="166" class="r">2.9x</text>
+<rect x="20" y="172" width="205.0" height="12" rx="3" fill="#0b5d63"/><text x="231.0" y="182" class="v">808,897</text>
+<rect x="20" y="186" width="74.3" height="12" rx="3" fill="#a9442a"/><text x="100.3" y="196" class="v">293,034</text>
+<text x="20" y="222" class="l">16 KB</text><text x="300" y="222" class="r">1.2x</text>
+<rect x="20" y="228" width="205.0" height="12" rx="3" fill="#0b5d63"/><text x="231.0" y="238" class="v">79,170</text>
+<rect x="20" y="242" width="141.8" height="12" rx="3" fill="#a9442a"/><text x="167.8" y="252" class="v">54,760</text>
+<text x="325" y="78" class="h">Callbacks per second, 128 in flight</text>
+<text x="325" y="110" class="l">64 B</text><text x="605" y="110" class="r">12.6x</text>
+<rect x="325" y="116" width="205.0" height="12" rx="3" fill="#0b5d63"/><text x="536.0" y="126" class="v">1,054,496</text>
+<rect x="325" y="130" width="15.5" height="12" rx="3" fill="#a9442a"/><text x="346.5" y="140" class="v">79,614</text>
+<text x="325" y="166" class="l">1 KB</text><text x="605" y="166" class="r">10.7x</text>
+<rect x="325" y="172" width="205.0" height="12" rx="3" fill="#0b5d63"/><text x="536.0" y="182" class="v">950,303</text>
+<rect x="325" y="186" width="16.7" height="12" rx="3" fill="#a9442a"/><text x="347.7" y="196" class="v">77,503</text>
+<text x="325" y="222" class="l">16 KB</text><text x="605" y="222" class="r">1.4x</text>
+<rect x="325" y="228" width="205.0" height="12" rx="3" fill="#0b5d63"/><text x="536.0" y="238" class="v">102,038</text>
+<rect x="325" y="242" width="131.0" height="12" rx="3" fill="#a9442a"/><text x="462.0" y="252" class="v">65,229</text>
+<text x="630" y="78" class="h">Streaming, MB/s</text>
+<text x="630" y="110" class="l">1 stream, 64 B</text><text x="910" y="110" class="r">1.1x</text>
+<rect x="630" y="116" width="205.0" height="12" rx="3" fill="#0b5d63"/><text x="841.0" y="126" class="v">251</text>
+<rect x="630" y="130" width="158.0" height="12" rx="3" fill="#a9442a"/><text x="794.0" y="140" class="v">193</text>
+<text x="630" y="166" class="l">1 stream, 1 KB</text><text x="910" y="166" class="r">1.6x</text>
+<rect x="630" y="172" width="205.0" height="12" rx="3" fill="#0b5d63"/><text x="841.0" y="182" class="v">2,156</text>
+<rect x="630" y="186" width="125.3" height="12" rx="3" fill="#a9442a"/><text x="761.3" y="196" class="v">1,318</text>
+<text x="630" y="222" class="l">1 stream, 16 KB</text><text x="910" y="222" class="r">1.4x</text>
+<rect x="630" y="228" width="205.0" height="12" rx="3" fill="#0b5d63"/><text x="841.0" y="238" class="v">2,174</text>
+<rect x="630" y="242" width="146.9" height="12" rx="3" fill="#a9442a"/><text x="782.9" y="252" class="v">1,558</text>
+<text x="630" y="278" class="l">16 streams, 64 B</text><text x="910" y="278" class="r">0.7x</text>
+<rect x="630" y="284" width="116.3" height="12" rx="3" fill="#0b5d63"/><text x="752.3" y="294" class="v">522</text>
+<rect x="630" y="298" width="205.0" height="12" rx="3" fill="#a9442a"/><text x="841.0" y="308" class="v">921</text>
+<text x="630" y="334" class="l">16 streams, 1 KB</text><text x="910" y="334" class="r">0.3–1.3x by machine</text>
+<rect x="630" y="340" width="188.7" height="12" rx="3" fill="#0b5d63"/><text x="824.7" y="350" class="v">1,406</text>
+<rect x="630" y="354" width="205.0" height="12" rx="3" fill="#a9442a"/><text x="841.0" y="364" class="v">1,527</text>
+<text x="630" y="390" class="l">16 streams, 16 KB</text><text x="910" y="390" class="r">1.2x</text>
+<rect x="630" y="396" width="205.0" height="12" rx="3" fill="#0b5d63"/><text x="841.0" y="406" class="v">2,013</text>
+<rect x="630" y="410" width="169.6" height="12" rx="3" fill="#a9442a"/><text x="805.6" y="420" class="v">1,666</text>
+</svg>
