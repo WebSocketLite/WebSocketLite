@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebSocketLite Config Designer</title>
+<meta name="description" content="Draw the nodes of a WebSocketLite system and the links between them, set each link and node, and get the shared appsettings.json.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e4eaeb);--mute:light-dark(#596168,#97a4a7);
+--rule:light-dark(#dde2e4,#22323a);--panel:light-dark(#f4f7f7,#111c20);--code:light-dark(#f2f5f5,#0a1114);
+--teal:light-dark(#0b5d63,#62c0c5);--tint:light-dark(#e6f0f0,#13282b);
+--client:light-dark(#2f6f9f,#7db4dd);--server:light-dark(#0b5d63,#62c0c5);--mesh:light-dark(#7a4bb0,#b896e0);
+--warn:light-dark(#9a5b00,#e0ad5a);--bad:light-dark(#a3262a,#ef8a8d)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--teal);text-underline-offset:2px}
+h1,h2,h3{font-family:Georgia,"Iowan Old Style",Cambria,"Times New Roman",serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,6vw,56px);letter-spacing:-.01em}
+h2{font-size:clamp(25px,2.6vw,32px);margin:0 0 14px}
+h3{font-size:19px;margin:18px 0 8px}
+p{margin:0 0 12px}
+code{font:0.88em/1.5 ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;overflow-wrap:anywhere}
+p code,li code,td code,label code{background:var(--code);padding:1px 5px;border-radius:4px}
+main{max-width:1500px;margin:0 auto;padding:0 max(3vw,16px) 60px}
+header.top{padding:clamp(36px,4vw,56px) 0 22px;border-bottom:1px solid var(--rule)}
+.hero-kicker{display:flex;flex-wrap:wrap;gap:7px 14px;color:var(--mute);font-size:12.5px;letter-spacing:.02em;margin-bottom:13px}
+.hero-kicker span+span::before{content:"·";margin-right:14px;color:var(--mute)}
+.lede{font-size:clamp(16px,1.6vw,18px);color:var(--mute);max-width:860px;margin:14px 0 0}
+section{padding:clamp(26px,3vw,40px) 0 14px;border-bottom:1px solid var(--rule)}
+section:last-of-type{border-bottom:0}
+nav.sec{position:fixed;top:0;bottom:0;left:0;width:280px;overflow-y:auto;scrollbar-width:thin;background:var(--panel);border-inline-end:1px solid var(--rule);z-index:20;padding:17px 12px 30px}
+nav.sec .brand{display:block;border:0;border-radius:0;font:400 22px Georgia,"Iowan Old Style",Cambria,serif;color:var(--ink);text-decoration:none;padding:0 8px;margin-bottom:2px}
+nav.sec .ver{color:var(--mute);font-size:13px;margin:0 8px 10px}
+nav.sec .sdk{display:block;font-weight:600;color:var(--teal);border:1px solid var(--rule);background:var(--bg);border-radius:7px;padding:8px 10px;margin:0 0 10px;text-decoration:none;font-size:14px}
+nav.sec ul{list-style:none;margin:0;padding:0}
+nav.sec li{margin:0}
+nav.sec .grp{margin:14px 0 4px;padding:9px 8px 0;border-top:1px solid var(--rule);font-size:11.5px;font-weight:700;letter-spacing:.075em;text-transform:uppercase;color:var(--teal)}
+nav.sec a{display:block;color:var(--ink);text-decoration:none;font-size:14px;padding:5px 8px 5px 14px;border-inline-start:2px solid var(--rule);border-radius:0 6px 6px 0}
+nav.sec a:hover,nav.sec a:focus-visible,nav.sec a.on{color:var(--ink);background:color-mix(in srgb,var(--teal) 12%,transparent)}
+nav.sec a.on{font-weight:600;border-inline-start-color:var(--teal)}
+nav.sec a .k{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:8px;vertical-align:0}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:0 0 12px;overflow:auto;font-size:13px;line-height:1.5;max-height:720px}
+pre code{font-size:inherit;white-space:pre;overflow-wrap:normal}
+pre .ck{color:light-dark(#0000ff,#569cd6)}pre .cx{color:light-dark(#8f08c4,#d8a0df)}pre .ct{color:light-dark(#2b91af,#4ec9b0)}pre .cm{color:light-dark(#74531f,#dcdcaa)}pre .cs{color:light-dark(#a31515,#d69d85)}pre .cc{color:light-dark(#008000,#57a64a)}pre .cd{color:light-dark(#808080,#608b4e)}pre .cn{color:light-dark(#098658,#b5cea8)}pre .cp{color:light-dark(#808080,#9b9b9b)}pre .cj{color:light-dark(#0451a5,#9cdcfe)}pre .ca{color:light-dark(#e50000,#9cdcfe)}pre .cg{color:light-dark(#800000,#569cd6)}
+.codebox{position:relative;margin:8px 0 18px}
+.codebox pre{margin:0;padding-top:34px}
+.codebox .lang{position:absolute;top:8px;right:76px;font-size:12px;color:var(--mute)}
+.codebox .copy{position:absolute;top:6px;right:8px;font:500 12.5px system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:4px 10px;min-height:28px;cursor:pointer}
+.menu{display:none}
+@media(min-width:1100px){body{padding-inline-start:280px}}
+@media(max-width:1099px){nav.sec{transform:translateX(-100%);transition:transform .2s;width:min(86vw,320px)}nav.sec.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}.menu{display:inline-block;position:fixed;top:10px;left:10px;z-index:19;font:500 14px system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:7px;padding:7px 12px;cursor:pointer}}
+@media(prefers-reduced-motion:reduce){nav.sec{transition:none}}
+
+/* designer */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.btn{font:500 13.5px system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:7px;padding:6px 12px;min-height:32px;cursor:pointer}
+.btn:hover{box-shadow:0 0 0 2px var(--tint)}
+.btn.primary{color:var(--bg);background:var(--teal);border-color:var(--teal)}
+.btn.danger{color:var(--bad)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+@media(max-width:1300px){.work{grid-template-columns:1fr}}
+.canvas{border:1px solid var(--rule);border-radius:10px;background:
+ radial-gradient(circle,color-mix(in srgb,var(--mute) 28%,transparent) 1px,transparent 1.3px) 0 0/22px 22px,var(--panel);overflow:auto;position:relative}
+.canvas svg{display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.node rect.box{fill:var(--bg);stroke-width:1.6}
+.node.client rect.box{stroke:var(--client)}.node.server rect.box{stroke:var(--server)}
+.node rect.band{opacity:.9}.node.client rect.band{fill:var(--client)}.node.server rect.band{fill:var(--server)}
+.node text{fill:var(--ink);font:600 14px system-ui,"Segoe UI",sans-serif}
+.node text.t2{fill:var(--mute);font:12px system-ui,"Segoe UI",sans-serif}
+.node text.t2.two{font-size:11px}
+.node{cursor:grab}
+.node.sel rect.box{stroke-width:3}
+.node circle.port{fill:var(--bg);stroke:var(--teal);stroke-width:1.6;cursor:crosshair;opacity:0;transition:opacity .1s}
+.node circle.port.main,.node:hover circle.port,svg.linking circle.port{opacity:1}
+.h{fill:var(--bg);stroke:var(--teal);stroke-width:2;cursor:move}.h.mid{fill:var(--teal);opacity:.45;cursor:copy}.h.mid:hover{opacity:1}.h.end{fill:var(--teal);cursor:crosshair}
+.node circle.port:hover{fill:var(--teal)}
+.edge path.line{fill:none;stroke:var(--mute);stroke-width:1.8}
+.edge path.hit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
+.edge.sel path.line{stroke:var(--teal);stroke-width:3}
+.edge rect{fill:var(--bg);stroke:var(--rule)}
+.edge text{fill:var(--ink);font:12px ui-monospace,"Cascadia Mono",Consolas,monospace}
+.edge{cursor:pointer}
+#arrow path,#arrowSel path{fill:context-stroke}
+.node circle.net{stroke:var(--bg);stroke-width:1.5}.node circle.net.transit{fill:var(--bg)!important;stroke-width:2}
+.node text.t3{fill:var(--mute);font:11.5px system-ui,"Segoe UI",sans-serif}
+.dd{position:relative;display:inline-block}
+.dd > summary{list-style:none}.dd > summary::-webkit-details-marker{display:none}
+.dd .pop{position:absolute;top:calc(100% + 4px);left:0;z-index:15;min-width:200px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px}
+.dd .pop button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:14px system-ui,"Segoe UI",sans-serif;color:var(--ink);background:none;border:0;border-radius:6px;padding:7px 10px;cursor:pointer}
+.dd .pop button:hover,.dd .pop button:focus-visible{background:color-mix(in srgb,var(--teal) 12%,transparent)}
+.dd .pop i{display:inline-block;width:9px;height:9px;border-radius:3px}
+.legend .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.dim{opacity:.18;transition:opacity .15s}
+.nets{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:13.5px}
+.nets > span{color:var(--mute);margin-right:2px}
+.chip{display:inline-flex;align-items:center;gap:7px;font:500 13px system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:4px 11px 4px 8px;cursor:pointer}
+.chip .dot{width:11px;height:11px;border-radius:50%;margin:0}
+.chip.on{border-color:var(--teal);box-shadow:0 0 0 2px var(--tint);font-weight:700}
+.chip .n{color:var(--mute);font-weight:400}
+.nets input[type=text]{width:160px;padding:4px 8px;font-size:13px}
+.region rect{stroke-width:1.6;cursor:move}.region.sel rect{stroke-width:2.6;stroke-dasharray:7 4}
+.region text{font:600 13px system-ui,"Segoe UI",sans-serif;pointer-events:none;letter-spacing:.02em}
+.bound path.bl{fill:none;stroke-linecap:round;stroke-linejoin:round}.bound path.hit{fill:none;stroke:transparent;stroke-width:14;cursor:move}
+.bound.sel path.bl{filter:drop-shadow(0 0 2px var(--teal))}
+.bound text{font:600 13px system-ui,"Segoe UI",sans-serif;pointer-events:none}
+.ghost{stroke:var(--teal);stroke-width:2;stroke-dasharray:5 4;fill:none}
+.legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--mute);font-size:13px;margin:8px 2px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.panel{border:1px solid var(--rule);border-radius:10px;padding:14px 16px;background:var(--bg)}
+.panel h3:first-child{margin-top:0}
+.panel .hint{color:var(--mute);font-size:13.5px}
+.f{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 10px;align-items:center;margin:0 0 7px;font-size:14px}
+.f > span{color:var(--mute);font-size:13px}
+.f.wide{grid-template-columns:1fr}
+input[type=text],input[type=number],select,textarea{width:100%;font:13.5px system-ui,"Segoe UI",sans-serif;padding:6px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+textarea{min-height:54px;resize:vertical;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:12.5px}
+.checks{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px}
+.checks label{display:inline-flex;gap:6px;align-items:center}
+fieldset{border:1px solid var(--rule);border-radius:8px;padding:10px 12px 6px;margin:12px 0}
+legend{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--teal);padding:0 4px}
+.sched{border:1px dashed var(--rule);border-radius:8px;padding:8px 10px 2px;margin:0 0 8px}
+.out{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+@media(max-width:1300px){.out{grid-template-columns:1fr}}
+ul.notes{list-style:none;margin:0;padding:0;font-size:14px}
+ul.notes li{padding:7px 10px;border-inline-start:3px solid var(--rule);margin:0 0 6px;background:var(--panel);border-radius:0 6px 6px 0}
+ul.notes li.warn{border-inline-start-color:var(--warn)}
+ul.notes li.ok{border-inline-start-color:var(--teal)}
+ul.start{margin:0;padding-left:18px;font-size:14px}
+ul.start li{margin:0 0 8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:middle}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<button class="menu" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
+<nav class="sec" id="nav" aria-label="Designer">
+<a class="brand" href="#top">WebSocketLite Config</a>
+<p class="ver">Version 21.2.1 · .NET 10 / 11</p>
+<a class="sdk" href="README.html">README: concepts and guide</a>
+<a class="sdk" href="SDK.html">SDK reference</a>
+<p class="grp">Getting started</p>
+<ul class="toc">
+<li><a href="#how">How it works</a></li>
+<li><a href="#canvas-sec" data-example="mesh">Example: Mesh</a></li>
+<li><a href="#canvas-sec" data-example="tradingdesk">Example: Trading Desk</a></li>
+<li><a href="#canvas-sec" data-example="empty">New, empty design</a></li>
+</ul>
+<p class="grp">Design</p>
+<ul class="toc">
+<li><a href="#canvas-sec">Nodes and connections</a></li>
+<li><a href="#system">Networks, contracts, keys</a></li>
+</ul>
+<p class="grp">Output</p>
+<ul class="toc">
+<li><a href="#output">Shared config</a></li>
+<li><a href="#code">Code for each node</a></li>
+<li><a href="#checks">Checks</a></li>
+</ul>
+</nav>
+
+<main>
+<header class="top" id="top">
+<div class="hero-kicker"><span>WebSocketLite 21.2.1</span><span>Runs in your browser; nothing is sent anywhere</span></div>
+<h1>Config Designer</h1>
+<p class="lede">Draw the nodes of your system and the connections between them, set each connection (sockets, security, compression, timeouts) and each node (ports, certificates, schedulers, mesh), and copy the shared <code>appsettings.json</code> that configures all of them. Each new connection starts with the values of <a href="README.html#recommendations">Recommendations</a>.</p>
+</header>
+
+<section id="how">
+<h2>How it works</h2>
+<div class="grid2">
+<div>
+<p><strong>Nodes and connections.</strong> Add nodes with <em>Add node</em> above the canvas, drag them into place, and drag from a node's round handle to another node to connect them. The arrow points from the side that dials to the side that accepts. Clients (Blazor, WPF) only dial; servers can do both. Click a node or a connection to edit it on the right; <kbd>Delete</kbd> removes it.</p>
+<p><strong>Who owns what.</strong> The dialer asks for sockets (<code>CallLinks</code>, <code>StreamLinks</code>) and must match the acceptor's TLS and pre-shared key. Everything else about a connection (encryption, compression, sizes, timeouts) belongs to the acceptor and reaches the dialer in the handshake. So the designer gives each node one listening endpoint per distinct set of connection settings (<code>Worker.Internal</code>, <code>Worker.Public</code>, on consecutive ports) and one dialing endpoint per connection it opens (<code>Worker.ToData</code>).</p>
+</div>
+<div>
+<p><strong>Mesh.</strong> Define the networks under <a href="#system">Networks</a>, then turn on the mesh for any server or desktop client and pick its networks and roles; dots in the node's colours show its networks (hollow: transit only). A mesh node is one endpoint (named after the node) that listens and dials every node it connects to, so its connections share that endpoint's settings; the checks say when they differ. Certificates and network keys are placeholders with the <code>wsl-tools</code> command that makes each one.</p>
+<p><strong>One file for all.</strong> Every node reads the same file and starts the endpoints listed under <a href="#code">Code for each node</a>; or pick one node to see only its part. Pre-shared keys are placeholders, or random values made in this page. The design is kept in this browser and can be exported and imported as a file.</p>
+</div>
+</div>
+</section>
+
+<section id="canvas-sec">
+<h2>Nodes and connections</h2>
+<div class="bar">
+<details class="dd" id="addMenu"><summary class="btn primary" role="button">Add node &#9662;</summary><div class="pop" id="addPop"></div></details>
+<button class="btn" type="button" id="bRegion" title="A labelled rectangle behind the nodes, for boundaries">Add region</button>
+<button class="btn" type="button" id="bBound" title="A free line with a label, for boundaries and notes">Add line</button>
+<button class="btn" type="button" id="bUndo" title="Undo (Ctrl+Z)">Undo</button>
+<button class="btn" type="button" id="bRedo" title="Redo (Ctrl+Y)">Redo</button>
+<button class="btn" type="button" id="bDup" title="Copy the selected node, region or line (Ctrl+D; Ctrl+C and Ctrl+V also work)">Duplicate</button>
+<button class="btn" type="button" id="bExport">Export design</button>
+<button class="btn" type="button" id="bImport">Import design</button>
+<input type="file" id="fImport" accept=".json,application/json" class="sr" aria-label="Design file">
+<span class="hint" id="status" style="color:var(--mute);font-size:13px"></span>
+</div>
+<div class="nets" id="nets" aria-label="Mesh networks"></div>
+<div class="work">
+<div>
+<div class="canvas" id="canvas"><svg id="svg" width="980" height="560" role="application" aria-label="Nodes and connections"></svg></div>
+<div class="legend" id="legend"></div>
+</div>
+<div class="panel" id="props" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="system">
+<h2>Networks, contracts, keys</h2>
+<div class="grid2">
+<div class="panel" id="networks"></div>
+<div class="panel" id="globals"></div>
+</div>
+</section>
+
+<section id="output">
+<h2>Shared config</h2>
+<div class="bar">
+<label for="view" style="font-size:14px;color:var(--mute)">Show</label>
+<select id="view" style="width:auto"></select>
+<button class="btn primary" type="button" id="bCopy">Copy</button>
+<button class="btn" type="button" id="bDownload">Download appsettings.json</button>
+</div>
+<div class="out">
+<pre><code id="json"></code></pre>
+<div>
+<div class="panel" id="checks"><h3>Checks</h3><ul class="notes" id="notes"></ul></div>
+</div>
+</div>
+</section>
+
+<section id="code">
+<h2>Code for each node</h2>
+<p class="lede" style="margin:0 0 14px">Program.cs of each node: its endpoints from the shared config, its services, and a proxy to every service it can reach: over its own connections, through a mesh node's client networks (<code>"@callsign"</code> routes), and by call sign on the mesh. Service classes derive from the generated <code>XxxBase</code>; proxies are the generated <code>XxxProxy</code>.</p>
+<div id="codeList"></div>
+</section>
+</main>
+
+<script>
+// Syntax colors as on the README and SDK pages (C#, JSON).
+var WslHl=(function(){
+  var KW=new Set('abstract as base bool byte char checked class const decimal default delegate double enum event explicit extern false fixed float implicit in int interface internal is lock long namespace new null object operator out override params private protected public readonly ref sbyte sealed short sizeof stackalloc static string struct this true typeof uint ulong unchecked unsafe ushort using virtual void volatile var dynamic nameof record init required scoped file global managed unmanaged notnull get set add remove value where partial async with and or not when let from select orderby group into join on equals by ascending descending args'.split(' '));
+  var CTL=new Set('break case catch continue do else finally for foreach goto if return switch throw try while yield await'.split(' '));
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function span(c,s){return '<span class="'+c+'">'+esc(s)+'</span>';}
+  function cs(src){
+    var re=/(\/\/\/[^\n]*)|(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(\$?@"(?:[^"]|"")*"|\$?"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)+')|(\b0x[0-9a-fA-F_]+\b|\b\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?[fFdDmMuUlL]*\b)|(#[a-z]+\b[^\n]*)|([A-Za-z_]\w*)|([\s\S])/g;
+    var out='',m,prev='',prevWord='',ns=false;
+    while((m=re.exec(src))){
+      if(m[1]){out+=span('cd','///')+m[1].slice(3).replace(/(<[^>]*>)|([^<]+)/g,function(x,t,tx){return t?span('cd',t):span('cc',tx);});}
+      else if(m[2]){out+=span('cc',m[2]);}
+      else if(m[3]){out+=span('cs',m[3]);}
+      else if(m[4]){out+=span('cn',m[4]);}
+      else if(m[5]){out+=span('cp',m[5]);}
+      else if(m[6]){
+        var w=m[6],rest=src.slice(re.lastIndex,re.lastIndex+200),cls=null;
+        if((prevWord==='using'||prevWord==='namespace')&&/^[\w.]*\s*[;{\n]/.test(rest)){ns=true;}
+        if(ns){out+=esc(w);if(!/^\./.test(rest)){ns=false;}prevWord=w;prev='';continue;}
+        if(CTL.has(w)){cls='cx';}
+        else if(KW.has(w)&&!(prev==='.'&&!/^(base|this)$/.test(w))){cls='ck';}
+        else if(/^\s*(<[\w\s,.<>?\[\]]*>)?\s*\(/.test(rest)&&!/^(class|interface|struct|record|enum|new)$/.test(prevWord)){cls=/^[A-Z]/.test(w)&&(prev==='['||prevWord==='new')?'ct':'cm';}
+        else if(/^[A-Z]/.test(w)&&(prev!=='.'||/^(class|interface|struct|record|enum)$/.test(prevWord))&&(
+          /^(class|interface|struct|record|enum|new|typeof|is|as|params|readonly|static|const|where)$/.test(prevWord)||prev==='<'||prev===','&&/<[^>]*$/.test(src.slice(Math.max(0,m.index-80),m.index))||prev==='['||prev===':'||prev==='('&&/^\s*\)\s*[\w(]/.test(rest)||
+          /^\s*(<|\[\]|\?\s|\?\[|\?>|\?,|\?\))/.test(rest)||/^\s*>/.test(rest)&&/<[^>]*$/.test(src.slice(Math.max(0,m.index-80),m.index))||/^\s+@?[a-z_]\w*\s*([=;,)(:{]|=>|$)/.test(rest)||/^\.[A-Z]/.test(rest)||/^I[A-Z]/.test(w))){cls='ct';}
+        out+=cls?span(cls,w):esc(w);
+        prevWord=w;prev='';continue;
+      }
+      else{out+=esc(m[7]);if(!/\s/.test(m[7])){prev=m[7];prevWord='';}continue;}
+      prev='';prevWord='';
+    }
+    return out;
+  }
+  function json(src){
+    return src.replace(/(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")(\s*:)?|(\b-?\d+(?:\.\d+)?\b)|\b(true|false|null)\b|([&<>])/g,function(x,c,s,colon,n,k,e){
+      if(c){return span('cc',c);}if(s){return colon?span('cj',s)+colon:span('cs',s);}if(n){return span('cn',n);}if(k){return span('ck',k);}return esc(e);});
+  }
+  function xml(src){
+    return src.replace(/(<!--[\s\S]*?-->)|(<\/?)([\w.:-]+)([^>]*?)(\/?>)|([&<>])/g,function(x,c,open,name,attrs,close,e){
+      if(c){return span('cc',c);}if(e){return esc(e);}
+      return span('ck',open)+span('cg',name)+attrs.replace(/([\w.:-]+)(=)("[^"]*")|([^]+?)/g,function(y,an,eq,av,o){return an?span('ca',an)+esc(eq)+span('ck',av):esc(o);})+span('ck',close);});
+  }
+  function shell(src){
+    return src.replace(/(#[^\n]*|\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")|([&<>])/g,function(x,c,s,e){if(c){return span('cc',c);}if(s){return span('cs',s);}return esc(e);});
+  }
+  return {cs:cs,json:json};
+})();
+</script>
+<script>
+(function(){
+'use strict';
+var KEY='wsl-designer-1';
+var TYPES={
+  blazor:{label:'Blazor client',base:'Blazor',client:true,browser:true},
+  wpf:{label:'WPF client',base:'Wpf',client:true},
+  client:{label:'Other client',base:'Client',client:true},
+  gateway:{label:'Gateway',base:'Gateway',port:443},
+  hub:{label:'Hub',base:'Hub',port:9000},
+  worker:{label:'Worker',base:'Worker',port:9100},
+  data:{label:'Data',base:'Data',port:9200},
+  queue:{label:'Queue',base:'Queues',port:9500,queue:true,color:'#6741d9'},
+  server:{label:'Other',base:'Server',port:9400}
+};
+var DEF={connectTimeout:'00:00:05',reconnectInterval:'00:00:05',pingInterval:'00:00:05',requestTimeout:'00:00:30',streamResume:'00:02:00',maxMessageMb:16,interleavingKb:64,streamWindow:256};
+var ACC=['security','provider','compression','http','connectTimeout','reconnectInterval','pingInterval','requestTimeout','streamResume','maxMessageMb','interleavingKb','streamWindow'];
+var SEC={tls:'TLS (wss)',psk:'WebSocketLite encryption + pre-shared key',wsl:'WebSocketLite encryption',none:'None'};
+var SEC_SHORT={tls:'TLS',psk:'PSK',wsl:'enc',none:'plain'};
+var W=156,H=74;
+var PALETTE=['#d9480f','#2b8a3e','#1c7ed6','#ae3ec9','#e8590c','#0c8599','#c2255c','#5c940d','#f08c00','#4263eb'];
+function netColor(name){ var N=netOf(name); return N&&N.color ? N.color : '#868e96'; }
+function nextColor(){ for(var i=0;i<PALETTE.length;i++){ if(!S.networks.some(function(x){ return x.color===PALETTE[i]; })){ return PALETTE[i]; } } return PALETTE[S.networks.length%PALETTE.length]; }
+
+var S=null, sel=null, drag=null, link=null, hiNet=null;
+var svg=document.getElementById('svg');
+
+function uid(){ return Math.random().toString(36).slice(2,9); }
+function byId(id){ for(var i=0;i<S.nodes.length;i++){ if(S.nodes[i].id===id){ return S.nodes[i]; } } return null; }
+function edgeById(id){ for(var i=0;i<S.edges.length;i++){ if(S.edges[i].id===id){ return S.edges[i]; } } return null; }
+function ident(s){ return String(s||'').replace(/[^A-Za-z0-9_-]/g,'') || 'Node'; }
+function list(s){ return String(s||'').split(/[,\n]/).map(function(x){ return x.trim(); }).filter(Boolean); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function isClient(n){ return !!TYPES[n.type].client; }
+function inNet(n,net){ if(isMesh(n)){ return n.mesh.networks.indexOf(net)>=0 || n.mesh.transit.indexOf(net)>=0; } return isClient(n) && n.reach.indexOf(net)>=0; }
+// The mesh node a client links to (its first connection to one), or null.
+function meshParent(n){ var r=null; S.edges.forEach(function(e){ var t=byId(e.to); if(!r && !e.note && e.from===n.id && t && isMesh(t)){ r=t; } }); return r; }
+// A client declared a child agent of its mesh node: call sign "parent/name", or null.
+function childSign(n){ if(!isClient(n)||isMesh(n)||!n.child.on){ return null; } var p=meshParent(n); return p ? p.mesh.callSign+'/'+childName(n) : null; }
+function childName(n){ return n.child.name||ident(n.name).toLowerCase(); }
+// Client networks of a mesh node: its own list and the networks its plain clients ask to reach.
+function effClientNets(m){ var s=m.mesh.clientNetworks.slice(); S.edges.forEach(function(e){ var c=byId(e.from); if(e.to===m.id && !e.note && c && !isMesh(c) && isClient(c)){ c.reach.forEach(function(x){ if(s.indexOf(x)<0){ s.push(x); } }); } }); return s; }
+// Everything reachable by call sign: mesh nodes and child agents, with the networks they are seen in.
+function agentList(){
+  var a=[];
+  S.nodes.forEach(function(x){ if(isMesh(x)){ a.push({node:x,cs:x.mesh.callSign,nets:x.mesh.networks,child:false}); } });
+  S.nodes.forEach(function(x){ var cs=childSign(x); if(cs){ a.push({node:x,cs:cs,nets:meshParent(x).mesh.networks,child:true}); } });
+  return a;
+}
+function queueList(n){ return isClient(n) ? [] : list(n.queues).map(function(q){ return q.replace(/[^A-Za-z0-9._-]/g,''); }).filter(Boolean); }
+function pascal(s){ return String(s).split(/[^A-Za-z0-9]+/).filter(Boolean).map(function(p){ return p.charAt(0).toUpperCase()+p.slice(1); }).join('')||'Message'; }
+function isMesh(n){ return !TYPES[n.type].browser && n.mesh.on; }
+function kind(n){ return isClient(n) ? 'client' : 'server'; }
+
+function newNode(type,x,y){
+  var t=TYPES[type], name=t.base, i=2;
+  while(S && S.nodes.some(function(n){ return n.name===name; })){ name=t.base+(i++); }
+  var node={id:uid(),type:type,name:name,host:name.toLowerCase(),port:t.port||0,x:x,y:y,cert:'',certPassword:'',listener:'Auto',blobOrigins:'',
+    color:'',proxy:{on:false,host:'',port:443,tls:true},services:'',queues:'',reach:[],child:{on:false,name:'',roles:''},loopback:true,unixSocket:true,storage:'',schedulers:[],
+    mesh:{on:!!t.mesh,callSign:name.toLowerCase(),roles:'',networks:[],transit:[],clientNetworks:[],metadata:'',description:'',maxHops:16,directLinks:true}};
+  if(t.queue){ node.queues='orders'; node.storage='queues'; }
+  return node;
+}
+function recommended(a,b){
+  var client=isClient(a);
+  return {callLinks:client?1:4,streamLinks:client?1:(a.type==='worker'&&b.type==='data'?8:4),security:client?'tls':'psk',provider:'auto',compression:'off',http:client,
+    connectTimeout:client?'00:00:10':DEF.connectTimeout,reconnectInterval:client?DEF.reconnectInterval:'00:00:02',pingInterval:DEF.pingInterval,
+    requestTimeout:DEF.requestTimeout,streamResume:DEF.streamResume,maxMessageMb:DEF.maxMessageMb,interleavingKb:DEF.interleavingKb,streamWindow:DEF.streamWindow};
+}
+function newEdge(a,b){ var e=recommended(a,b); e.id=uid(); e.from=a.id; e.to=b.id; e.fa=''; e.ta=''; e.pts=[]; e.sq=false; e.via='auto'; e.arrow='end'; e.lstyle='solid'; e.lw=1.8; e.lcolor=''; e.lmode='auto'; e.ltext=''; e.lpos=0.5; e.note=false; return e; }
+
+function example(which){
+  S={nodes:[],edges:[],regions:[],bounds:[],networks:[],contracts:'My.Contracts',serializer:'',randomKeys:false,keys:{}};
+  function add(type,x,y,name){ var n=newNode(type,x,y); if(name){ n.name=name; n.host=name.toLowerCase(); n.mesh.callSign=name.toLowerCase(); } S.nodes.push(n); return n; }
+  function con(a,b){ var e=newEdge(a,b); S.edges.push(e); return e; }
+  if(which==='tradingdesk'){
+    // The trading desk sample, laid out like its architecture diagram (README, Case studies): browsers, the edge, the back end; one mesh with the networks backend and market.
+    S=normalize(JSON.parse('{"bounds":[{"align":"end","color":"#c92a2a","id":"qcnas25","label":"Client-server boundary: TLS, password login, signed 8 h tokens","pos":"over","pts":[{"x":286,"y":0},{"x":286,"y":759}],"style":"dashed","text":"","width":2},{"align":"end","color":"#e8590c","id":"4scxcn9","label":"Trust boundary: mesh networks market (browser-routable) and backend","pos":"over","pts":[{"x":572,"y":0},{"x":572,"y":759}],"style":"dotted","text":"","width":2},{"align":"middle","color":"#e8590c","id":"dk02d0h","label":"route @marketdata: the gateway and the hub relay it","pos":"over","pts":[{"x":133,"y":99},{"x":133,"y":49},{"x":1090,"y":49},{"x":1090,"y":242}],"style":"dotted","text":"","width":2.5},{"align":"end","color":"#1c7ed6","id":"yegrhv4","label":"direct, discovered via mesh","lpos":0.48,"pos":"over","pts":[{"x":1012,"y":495},{"x":803,"y":495},{"x":693,"y":319}],"style":"dashdot","text":"","width":1},{"align":"middle","color":"#0c8599","id":"huovy0q","label":"direct link","pos":"over","pts":[{"x":1090,"y":462},{"x":1090,"y":316}],"style":"dashdot","text":"","width":2},{"align":"middle","color":"#0c8599","id":"jxe3on1","label":"direct, discovered via mesh","lpos":0.43,"pos":"over","pts":[{"x":1012,"y":517},{"x":946,"y":517},{"x":902,"y":583},{"x":781,"y":583}],"style":"dashdot","text":"","width":1}],"contracts":"WebSocketLite.Examples.TradingDesk.Shared","edges":[{"arrow":"end","callLinks":1,"compression":"off","connectTimeout":"00:00:10","fa":"","from":"26maruu","http":false,"id":"6gi1ye4","interleavingKb":64,"lcolor":"","lmode":"auto","lpos":0.5,"lstyle":"solid","ltext":"","lw":1.8,"maxMessageMb":16,"note":false,"pingInterval":"00:00:05","provider":"auto","pts":[],"reconnectInterval":"00:00:05","requestTimeout":"00:00:30","security":"tls","sq":false,"streamLinks":1,"streamResume":"00:02:00","streamWindow":256,"ta":"","to":"dzat566","via":"auto"},{"arrow":"end","callLinks":1,"compression":"off","connectTimeout":"00:00:10","fa":"","from":"0dq6459","http":false,"id":"kbdy1da","interleavingKb":64,"lcolor":"","lmode":"auto","lpos":0.5,"lstyle":"solid","ltext":"","lw":1.8,"maxMessageMb":16,"note":false,"pingInterval":"00:00:05","provider":"auto","pts":[],"reconnectInterval":"00:00:05","requestTimeout":"00:00:30","security":"tls","sq":false,"streamLinks":1,"streamResume":"00:02:00","streamWindow":256,"ta":"","to":"dzat566","via":"auto"},{"arrow":"end","callLinks":1,"compression":"off","connectTimeout":"00:00:10","fa":"","from":"ng16vw5","http":false,"id":"vnv1v3f","interleavingKb":64,"lcolor":"","lmode":"auto","lpos":0.5,"lstyle":"solid","ltext":"","lw":1.8,"maxMessageMb":16,"note":false,"pingInterval":"00:00:05","provider":"auto","pts":[],"reconnectInterval":"00:00:05","requestTimeout":"00:00:30","security":"tls","sq":false,"streamLinks":1,"streamResume":"00:02:00","streamWindow":256,"ta":"","to":"dzat566","via":"auto"},{"arrow":"end","callLinks":1,"compression":"off","connectTimeout":"00:00:05","fa":"","from":"dzat566","http":false,"id":"kok6y1i","interleavingKb":64,"lcolor":"","lmode":"security","lpos":0.5,"lstyle":"solid","ltext":"","lw":1.8,"maxMessageMb":16,"note":false,"pingInterval":"00:00:05","provider":"auto","pts":[],"reconnectInterval":"00:00:02","requestTimeout":"00:00:30","security":"none","sq":false,"streamLinks":1,"streamResume":"00:02:00","streamWindow":256,"ta":"","to":"g2vaf3y","via":"auto"},{"arrow":"end","callLinks":1,"compression":"off","connectTimeout":"00:00:05","fa":"","from":"dzat566","http":false,"id":"8bovbf2","interleavingKb":64,"lcolor":"","lmode":"security","lpos":0.5,"lstyle":"solid","ltext":"","lw":1.8,"maxMessageMb":16,"note":false,"pingInterval":"00:00:05","provider":"auto","pts":[],"reconnectInterval":"00:00:02","requestTimeout":"00:00:30","security":"none","sq":false,"streamLinks":1,"streamResume":"00:02:00","streamWindow":256,"ta":"","to":"9umcydg","via":"auto"},{"arrow":"end","callLinks":1,"compression":"off","connectTimeout":"00:00:05","fa":"","from":"dzat566","http":false,"id":"nm16h8p","interleavingKb":64,"lcolor":"","lmode":"security","lpos":0.5,"lstyle":"solid","ltext":"","lw":1.8,"maxMessageMb":16,"note":false,"pingInterval":"00:00:05","provider":"auto","pts":[],"reconnectInterval":"00:00:02","requestTimeout":"00:00:30","security":"none","sq":false,"streamLinks":1,"streamResume":"00:02:00","streamWindow":256,"ta":"","to":"bgik74u","via":"auto"},{"arrow":"none","callLinks":1,"compression":"off","connectTimeout":"00:00:05","fa":"","from":"9umcydg","http":false,"id":"66kq3w2","interleavingKb":64,"lcolor":"","lmode":"security","lpos":0.5,"lstyle":"solid","ltext":"","lw":1.8,"maxMessageMb":16,"note":false,"pingInterval":"00:00:05","provider":"auto","pts":[],"reconnectInterval":"00:00:02","requestTimeout":"00:00:30","security":"none","sq":false,"streamLinks":1,"streamResume":"00:02:00","streamWindow":256,"ta":"","to":"g2vaf3y","via":"auto"},{"arrow":"end","callLinks":1,"compression":"off","connectTimeout":"00:00:05","fa":"t1","from":"homk82n","http":false,"id":"bx8y2zx","interleavingKb":64,"lcolor":"","lmode":"security","lpos":0.32,"lstyle":"solid","ltext":"","lw":1.8,"maxMessageMb":16,"note":false,"pingInterval":"00:00:05","provider":"auto","pts":[{"x":1051,"y":122}],"reconnectInterval":"00:00:02","requestTimeout":"00:00:30","security":"none","sq":false,"streamLinks":1,"streamResume":"00:02:00","streamWindow":256,"ta":"r3","to":"g2vaf3y","via":"auto"},{"arrow":"none","callLinks":1,"compression":"off","connectTimeout":"00:00:05","fa":"r2","from":"bgik74u","http":false,"id":"ckq450p","interleavingKb":64,"lcolor":"","lmode":"security","lpos":0.5,"lstyle":"solid","ltext":"","lw":1.8,"maxMessageMb":16,"note":false,"pingInterval":"00:00:05","provider":"auto","pts":[{"x":826,"y":565}],"reconnectInterval":"00:00:02","requestTimeout":"00:00:30","security":"none","sq":true,"streamLinks":1,"streamResume":"00:02:00","streamWindow":256,"ta":"b2","to":"g2vaf3y","via":"auto"},{"arrow":"none","callLinks":1,"compression":"off","connectTimeout":"00:00:05","fa":"l1","from":"2oq334f","http":false,"id":"kyodv6x","interleavingKb":64,"lcolor":"","lmode":"security","lpos":0.1,"lstyle":"solid","ltext":"","lw":1.8,"maxMessageMb":16,"note":false,"pingInterval":"00:00:05","provider":"auto","pts":[{"x":869,"y":481}],"reconnectInterval":"00:00:02","requestTimeout":"00:00:30","security":"none","sq":false,"streamLinks":1,"streamResume":"00:02:00","streamWindow":256,"ta":"b3","to":"g2vaf3y","via":"auto"}],"keys":{},"networks":[{"color":"#2b8a3e","name":"backend","open":true},{"color":"#e8590c","name":"market","open":true}],"nodes":[{"blobOrigins":"","cert":"","certPassword":"","child":{"name":"alice","on":true,"roles":"trader"},"color":"","host":"localhost","id":"26maruu","listener":"Auto","loopback":true,"mesh":{"callSign":"trader app: alice","clientNetworks":[],"description":"","directLinks":true,"maxHops":16,"metadata":"","networks":[],"on":false,"roles":"","transit":[]},"name":"Trader app: alice","port":0,"proxy":{"host":"","on":false,"port":443,"tls":true},"queues":"","reach":["market"],"schedulers":[],"services":"ITrader","storage":"","type":"blazor","unixSocket":true,"x":55,"y":99},{"blobOrigins":"","cert":"","certPassword":"","child":{"name":"bob","on":true,"roles":"trader"},"color":"","host":"localhost","id":"0dq6459","listener":"Auto","loopback":true,"mesh":{"callSign":"trader app: bob","clientNetworks":[],"description":"","directLinks":true,"maxHops":16,"metadata":"","networks":[],"on":false,"roles":"","transit":[]},"name":"Trader app: bob","port":0,"proxy":{"host":"","on":false,"port":443,"tls":true},"queues":"","reach":["market"],"schedulers":[],"services":"ITrader","storage":"","type":"blazor","unixSocket":true,"x":55,"y":253},{"blobOrigins":"","cert":"","certPassword":"","child":{"name":"carol","on":true,"roles":"trader"},"color":"","host":"localhost","id":"ng16vw5","listener":"Auto","loopback":true,"mesh":{"callSign":"trader app: carol","clientNetworks":[],"description":"","directLinks":true,"maxHops":16,"metadata":"","networks":[],"on":false,"roles":"","transit":[]},"name":"Trader app: carol","port":0,"proxy":{"host":"","on":false,"port":443,"tls":true},"queues":"","reach":["market"],"schedulers":[],"services":"ITrader","storage":"","type":"blazor","unixSocket":true,"x":55,"y":407},{"blobOrigins":"","cert":"","certPassword":"","child":{"name":"","on":false,"roles":""},"color":"","host":"localhost","id":"dzat566","listener":"AspNet","loopback":true,"mesh":{"callSign":"gateway","clientNetworks":["market"],"description":"Serves the app, sign-in, orders onto the queue, the floor","directLinks":false,"maxHops":16,"metadata":"","networks":["backend","market"],"on":true,"roles":"gateway","transit":[]},"name":"Gateway","port":7443,"proxy":{"host":"trading.example.com","on":true,"port":443,"tls":false},"queues":"","reach":[],"schedulers":[],"services":"IDesk, IFloor","storage":"","type":"gateway","unixSocket":true,"x":352,"y":264},{"blobOrigins":"","cert":"","certPassword":"","child":{"name":"","on":false,"roles":""},"color":"","host":"localhost","id":"g2vaf3y","listener":"Auto","loopback":true,"mesh":{"callSign":"hub","clientNetworks":[],"description":"Hosts nothing: relays routed channels and gossip (seed of every agent)","directLinks":true,"maxHops":16,"metadata":"","networks":["backend","market"],"on":true,"roles":"hub","transit":[]},"name":"Hub","port":9300,"proxy":{"host":"","on":false,"port":443,"tls":true},"queues":"","reach":[],"schedulers":[],"services":"","storage":"","type":"hub","unixSocket":true,"x":748,"y":66},{"blobOrigins":"","cert":"","certPassword":"","child":{"name":"","on":false,"roles":""},"color":"","host":"localhost","id":"9umcydg","listener":"Auto","loopback":true,"mesh":{"callSign":"orders","clientNetworks":[],"description":"Durable queues orders (3 attempts, 1 s apart, TTL 10 min) and orders.dead, the execution journal","directLinks":true,"maxHops":16,"metadata":"","networks":["backend"],"on":true,"roles":"orders","transit":[]},"name":"Orders","port":9301,"proxy":{"host":"","on":false,"port":443,"tls":true},"queues":"orders, orders.dead","reach":[],"schedulers":[],"services":"IExecutions","storage":"storage","type":"queue","unixSocket":true,"x":649,"y":242},{"blobOrigins":"","cert":"","certPassword":"","child":{"name":"","on":false,"roles":""},"color":"","host":"localhost","id":"homk82n","listener":"Auto","loopback":true,"mesh":{"callSign":"marketdata","clientNetworks":[],"description":"Simulated market: 12 instruments, a tick every 250 ms","directLinks":true,"maxHops":16,"metadata":"","networks":["backend","market"],"on":true,"roles":"marketdata","transit":[]},"name":"MarketData","port":9302,"proxy":{"host":"","on":false,"port":443,"tls":true},"queues":"","reach":[],"schedulers":[],"services":"IMarketData","storage":"","type":"server","unixSocket":true,"x":1012,"y":242},{"blobOrigins":"","cert":"","certPassword":"","child":{"name":"","on":false,"roles":""},"color":"","host":"localhost","id":"bgik74u","listener":"Auto","loopback":true,"mesh":{"callSign":"database","clientNetworks":[],"description":"Accounts and fills (SQLite)","directLinks":true,"maxHops":16,"metadata":"","networks":["backend"],"on":true,"roles":"db","transit":[]},"name":"Database","port":9303,"proxy":{"host":"","on":false,"port":443,"tls":true},"queues":"","reach":[],"schedulers":[],"services":"IAccounts, ITradeStore","storage":"","type":"data","unixSocket":true,"x":627,"y":528},{"blobOrigins":"","cert":"","certPassword":"","child":{"name":"","on":false,"roles":""},"color":"#0b5d63","host":"localhost","id":"2oq334f","listener":"Auto","loopback":true,"mesh":{"callSign":"desk1","clientNetworks":[],"description":"","directLinks":true,"maxHops":16,"metadata":"","networks":["backend"],"on":true,"roles":"execution","transit":[]},"name":"Desk1","port":0,"proxy":{"host":"","on":false,"port":443,"tls":true},"queues":"","reach":[],"schedulers":[],"services":"","storage":"","type":"client","unixSocket":true,"x":1012,"y":462},{"blobOrigins":"","cert":"","certPassword":"","child":{"name":"","on":false,"roles":""},"color":"#0b5d63","host":"localhost","id":"thi7kya","listener":"Auto","loopback":true,"mesh":{"callSign":"desk2","clientNetworks":[],"description":"","directLinks":true,"maxHops":16,"metadata":"","networks":["backend"],"on":true,"roles":"execution","transit":[]},"name":"Desk2, same as Desk1","port":0,"proxy":{"host":"","on":false,"port":443,"tls":true},"queues":"","reach":[],"schedulers":[],"services":"","storage":"","type":"client","unixSocket":true,"x":1034,"y":550},{"blobOrigins":"","cert":"","certPassword":"","child":{"name":"","on":false,"roles":""},"color":"#0b5d63","host":"localhost","id":"93et5ui","listener":"Auto","loopback":true,"mesh":{"callSign":"deskN","clientNetworks":[],"description":"","directLinks":true,"maxHops":16,"metadata":"","networks":["backend"],"on":true,"roles":"execution","transit":[]},"name":"DeskN, same as Desk1","port":0,"proxy":{"host":"","on":false,"port":443,"tls":true},"queues":"","reach":[],"schedulers":[],"services":"","storage":"","type":"client","unixSocket":true,"x":1056,"y":638}],"randomKeys":false,"regions":[{"align":"middle","color":"#1c7ed6","fill":"","h":748,"id":"fi5xt5p","label":"Browsers (untrusted clients)","lock":true,"side":"top","text":"","w":253,"x":11,"y":0},{"align":"middle","color":"#e8590c","fill":"","h":748,"id":"hv6z7vk","label":"Edge: the only node a browser reaches","lock":true,"side":"top","text":"","w":242,"x":308,"y":0},{"align":"middle","color":"#2b8a3e","fill":"","h":748,"id":"fvzjnpl","label":"Back end (trusted network): plain WebSockets","lock":true,"side":"top","text":"","w":605,"x":605,"y":0}],"serializer":""}'));
+  }
+  else if(which==='mesh'){
+    // Two sites on one mesh network (main site behind a proxy that ends TLS, a private site whose hub dials it over TLS); the dash-dot "via Mesh" connections are drawing only: the mesh routes those calls over the hubs.
+    S=normalize(JSON.parse('{"bounds":[{"align":"start","color":"#c92a2a","id":"p395u3m","label":"Internet | proxy ends TLS","pos":"over","pts":[{"x":286,"y":11},{"x":286,"y":495}],"style":"dashed","text":"","width":2},{"align":"start","color":"#495057","id":"281v6ol","label":"Clients reach MarketData by call sign, GetProxyAsync<MarketDataProxy>(\\"@marketdata\\"), and the workers by role, Find(\\"trading\\", \\"worker\\")","pos":"under","pts":[{"x":11,"y":517},{"x":1353,"y":517}],"style":"dotted","text":"","width":1.5}],"contracts":"My.Contracts","edges":[{"arrow":"end","callLinks":1,"compression":"off","connectTimeout":"00:00:10","fa":"","from":"qwolcdn","http":false,"id":"k6nnmh3","interleavingKb":64,"lcolor":"","lmode":"auto","lpos":0.5,"lstyle":"solid","ltext":"","lw":1.8,"maxMessageMb":16,"note":false,"pingInterval":"00:00:05","provider":"auto","pts":[],"reconnectInterval":"00:00:05","requestTimeout":"00:00:30","security":"tls","sq":false,"streamLinks":1,"streamResume":"00:02:00","streamWindow":256,"ta":"","to":"2xdsgrw","via":"auto"},{"arrow":"end","callLinks":1,"compression":"off","connectTimeout":"00:00:10","fa":"","from":"u4bx0lu","http":false,"id":"wulsl9e","interleavingKb":64,"lcolor":"","lmode":"auto","lpos":0.5,"lstyle":"solid","ltext":"","lw":1.8,"maxMessageMb":16,"note":false,"pingInterval":"00:00:05","provider":"auto","pts":[],"reconnectInterval":"00:00:05","requestTimeout":"00:00:30","security":"tls","sq":false,"streamLinks":1,"streamResume":"00:02:00","streamWindow":256,"ta":"","to":"2xdsgrw","via":"auto"},{"arrow":"none","callLinks":4,"compression":"off","connectTimeout":"00:00:10","fa":"","from":"e1zq4qz","http":false,"id":"5fg7y2i","interleavingKb":64,"lcolor":"","lmode":"security","lpos":0.5,"lstyle":"solid","ltext":"","lw":1.8,"maxMessageMb":16,"note":false,"pingInterval":"00:00:05","provider":"auto","pts":[],"reconnectInterval":"00:00:05","requestTimeout":"00:00:30","security":"none","sq":false,"streamLinks":4,"streamResume":"00:02:00","streamWindow":256,"ta":"","to":"2xdsgrw","via":"auto"},{"arrow":"none","callLinks":4,"compression":"off","connectTimeout":"00:00:10","fa":"","from":"2xdsgrw","http":false,"id":"12h4qmb","interleavingKb":64,"lcolor":"","lmode":"security","lpos":0.5,"lstyle":"solid","ltext":"","lw":1.8,"maxMessageMb":16,"note":false,"pingInterval":"00:00:05","provider":"auto","pts":[],"reconnectInterval":"00:00:05","requestTimeout":"00:00:30","security":"none","sq":false,"streamLinks":4,"streamResume":"00:02:00","streamWindow":256,"ta":"","to":"fp1t17q","via":"auto"},{"arrow":"end","callLinks":4,"compression":"off","connectTimeout":"00:00:10","fa":"","from":"mkqyxf6","http":false,"id":"miaqpfs","interleavingKb":64,"lcolor":"#c92a2a","lmode":"custom","lpos":0.5,"lstyle":"solid","ltext":"LocalHub dials the Hub\'s public address\\\\nTLS between the sites (through the proxy)","lw":3,"maxMessageMb":16,"note":false,"pingInterval":"00:00:05","provider":"auto","pts":[],"reconnectInterval":"00:00:05","requestTimeout":"00:00:30","security":"tls","sq":false,"streamLinks":4,"streamResume":"00:02:00","streamWindow":256,"ta":"","to":"2xdsgrw","via":"external"},{"arrow":"none","callLinks":4,"compression":"off","connectTimeout":"00:00:10","fa":"","from":"rnipy1a","http":false,"id":"3rukywn","interleavingKb":64,"lcolor":"","lmode":"security","lpos":0.5,"lstyle":"solid","ltext":"","lw":1.8,"maxMessageMb":16,"note":false,"pingInterval":"00:00:05","provider":"auto","pts":[],"reconnectInterval":"00:00:05","requestTimeout":"00:00:30","security":"none","sq":false,"streamLinks":4,"streamResume":"00:02:00","streamWindow":256,"ta":"","to":"mkqyxf6","via":"auto"},{"arrow":"none","callLinks":4,"compression":"off","connectTimeout":"00:00:10","fa":"","from":"2c0xnjf","http":false,"id":"fuqgfx0","interleavingKb":64,"lcolor":"","lmode":"security","lpos":0.5,"lstyle":"solid","ltext":"","lw":1.8,"maxMessageMb":16,"note":false,"pingInterval":"00:00:05","provider":"auto","pts":[],"reconnectInterval":"00:00:05","requestTimeout":"00:00:30","security":"none","sq":false,"streamLinks":4,"streamResume":"00:02:00","streamWindow":256,"ta":"","to":"mkqyxf6","via":"auto"},{"arrow":"none","callLinks":4,"compression":"off","connectTimeout":"00:00:10","fa":"","from":"gupubfh","http":false,"id":"8uk8yau","interleavingKb":64,"lcolor":"","lmode":"security","lpos":0.5,"lstyle":"solid","ltext":"","lw":1.8,"maxMessageMb":16,"note":false,"pingInterval":"00:00:05","provider":"auto","pts":[],"reconnectInterval":"00:00:05","requestTimeout":"00:00:30","security":"none","sq":false,"streamLinks":4,"streamResume":"00:02:00","streamWindow":256,"ta":"","to":"mkqyxf6","via":"auto"},{"arrow":"none","callLinks":4,"compression":"off","connectTimeout":"00:00:05","fa":"t2","from":"2c0xnjf","http":false,"id":"5522j1r","interleavingKb":64,"lcolor":"","lmode":"custom","lpos":0.5,"lstyle":"dashdot","ltext":"via Mesh","lw":1,"maxMessageMb":16,"note":true,"pingInterval":"00:00:05","provider":"auto","pts":[{"x":1244,"y":154}],"reconnectInterval":"00:00:02","requestTimeout":"00:00:30","security":"psk","sq":false,"streamLinks":4,"streamResume":"00:02:00","streamWindow":256,"ta":"r2","to":"e1zq4qz","via":"auto"},{"arrow":"none","callLinks":4,"compression":"off","connectTimeout":"00:00:05","fa":"l2","from":"gupubfh","http":false,"id":"ru5zdl8","interleavingKb":64,"lcolor":"","lmode":"custom","lpos":0.22,"lstyle":"dashdot","ltext":"via Mesh","lw":1,"maxMessageMb":16,"note":true,"pingInterval":"00:00:05","provider":"auto","pts":[{"x":891,"y":433},{"x":891,"y":177}],"reconnectInterval":"00:00:02","requestTimeout":"00:00:30","security":"psk","sq":false,"streamLinks":4,"streamResume":"00:02:00","streamWindow":256,"ta":"r3","to":"e1zq4qz","via":"auto"},{"arrow":"none","callLinks":4,"compression":"off","connectTimeout":"00:00:05","fa":"l1","from":"rnipy1a","http":false,"id":"qcawxc2","interleavingKb":64,"lcolor":"","lmode":"custom","lpos":0.61,"lstyle":"dashdot","ltext":"via Mesh","lw":1,"maxMessageMb":16,"note":true,"pingInterval":"00:00:05","provider":"auto","pts":[{"x":1067,"y":85},{"x":1067,"y":140}],"reconnectInterval":"00:00:02","requestTimeout":"00:00:30","security":"psk","sq":false,"streamLinks":4,"streamResume":"00:02:00","streamWindow":256,"ta":"r1","to":"e1zq4qz","via":"auto"},{"arrow":"none","callLinks":1,"compression":"off","connectTimeout":"00:00:10","fa":"r1","from":"qwolcdn","http":true,"id":"igw9krr","interleavingKb":64,"lcolor":"","lmode":"custom","lpos":0.5,"lstyle":"dashdot","ltext":"via Mesh","lw":1,"maxMessageMb":16,"note":true,"pingInterval":"00:00:05","provider":"auto","pts":[],"reconnectInterval":"00:00:05","requestTimeout":"00:00:30","security":"tls","sq":false,"streamLinks":1,"streamResume":"00:02:00","streamWindow":256,"ta":"l1","to":"e1zq4qz","via":"auto"},{"arrow":"none","callLinks":1,"compression":"off","connectTimeout":"00:00:10","fa":"r3","from":"u4bx0lu","http":true,"id":"3zi43jq","interleavingKb":64,"lcolor":"","lmode":"custom","lpos":0.83,"lstyle":"dashdot","ltext":"via Mesh","lw":1,"maxMessageMb":16,"note":true,"pingInterval":"00:00:05","provider":"auto","pts":[{"x":418,"y":397},{"x":418,"y":158}],"reconnectInterval":"00:00:05","requestTimeout":"00:00:30","security":"tls","sq":false,"streamLinks":1,"streamResume":"00:02:00","streamWindow":256,"ta":"l2","to":"e1zq4qz","via":"auto"}],"keys":{},"networks":[{"color":"#e8590c","name":"trading","open":true}],"nodes":[{"blobOrigins":"","cert":"","certPassword":"","child":{"name":"","on":false,"roles":""},"color":"","host":"desk","id":"qwolcdn","listener":"Auto","loopback":true,"mesh":{"callSign":"desk","clientNetworks":[],"description":"","directLinks":true,"maxHops":16,"metadata":"","networks":[],"on":false,"roles":"","transit":[]},"name":"Desk","port":0,"proxy":{"host":"","on":false,"port":443,"tls":true},"queues":"","reach":["trading"],"schedulers":[],"services":"ITrader","storage":"","type":"blazor","unixSocket":true,"x":55,"y":121},{"blobOrigins":"","cert":"","certPassword":"","child":{"name":"","on":false,"roles":""},"color":"","host":"terminal","id":"u4bx0lu","listener":"Auto","loopback":true,"mesh":{"callSign":"terminal","clientNetworks":[],"description":"","directLinks":true,"maxHops":16,"metadata":"","networks":[],"on":false,"roles":"","transit":[]},"name":"Terminal","port":0,"proxy":{"host":"","on":false,"port":443,"tls":true},"queues":"","reach":["trading"],"schedulers":[],"services":"","storage":"","type":"wpf","unixSocket":true,"x":55,"y":341},{"blobOrigins":"","cert":"","certPassword":"","child":{"name":"","on":false,"roles":""},"color":"","host":"hub","id":"2xdsgrw","listener":"Auto","loopback":true,"mesh":{"callSign":"hub","clientNetworks":[],"description":"Main site: entry point for the clients","directLinks":true,"maxHops":16,"metadata":"","networks":["trading"],"on":true,"roles":"hub","transit":[]},"name":"Hub","port":9000,"proxy":{"host":"trading.example.com","on":true,"port":443,"tls":true},"queues":"","reach":[],"schedulers":[],"services":"","storage":"","type":"hub","unixSocket":true,"x":352,"y":231},{"blobOrigins":"","cert":"","certPassword":"","child":{"name":"","on":false,"roles":""},"color":"","host":"marketdata","id":"e1zq4qz","listener":"Auto","loopback":true,"mesh":{"callSign":"marketdata","clientNetworks":[],"description":"","directLinks":true,"maxHops":16,"metadata":"","networks":["trading"],"on":true,"roles":"prices","transit":[]},"name":"MarketData","port":9100,"proxy":{"host":"","on":false,"port":443,"tls":true},"queues":"","reach":[],"schedulers":[],"services":"IMarketData","storage":"","type":"server","unixSocket":true,"x":616,"y":121},{"blobOrigins":"","cert":"","certPassword":"","child":{"name":"","on":false,"roles":""},"color":"","host":"database","id":"fp1t17q","listener":"Auto","loopback":true,"mesh":{"callSign":"database","clientNetworks":[],"description":"","directLinks":true,"maxHops":16,"metadata":"","networks":[],"on":false,"roles":"","transit":[]},"name":"Database","port":9200,"proxy":{"host":"","on":false,"port":443,"tls":true},"queues":"","reach":[],"schedulers":[],"services":"IDatabase","storage":"","type":"data","unixSocket":true,"x":616,"y":341},{"blobOrigins":"","cert":"","certPassword":"","child":{"name":"","on":false,"roles":""},"color":"","host":"192.168.10.50","id":"mkqyxf6","listener":"Auto","loopback":true,"mesh":{"callSign":"localhub","clientNetworks":[],"description":"Workers site: relays to the workers","directLinks":false,"maxHops":16,"metadata":"","networks":["trading"],"on":true,"roles":"hub","transit":[]},"name":"LocalHub","port":9000,"proxy":{"host":"","on":false,"port":443,"tls":true},"queues":"","reach":[],"schedulers":[],"services":"","storage":"","type":"hub","unixSocket":true,"x":902,"y":231},{"blobOrigins":"","cert":"","certPassword":"","child":{"name":"","on":false,"roles":""},"color":"","host":"192.168.10.51","id":"rnipy1a","listener":"Auto","loopback":true,"mesh":{"callSign":"worker1","clientNetworks":[],"description":"","directLinks":false,"maxHops":16,"metadata":"","networks":["trading"],"on":true,"roles":"worker","transit":[]},"name":"Worker1","port":9100,"proxy":{"host":"","on":false,"port":443,"tls":true},"queues":"","reach":[],"schedulers":[],"services":"IWorkerService","storage":"","type":"worker","unixSocket":true,"x":1166,"y":66},{"blobOrigins":"","cert":"","certPassword":"","child":{"name":"","on":false,"roles":""},"color":"","host":"192.168.10.52","id":"2c0xnjf","listener":"Auto","loopback":true,"mesh":{"callSign":"worker2","clientNetworks":[],"description":"","directLinks":false,"maxHops":16,"metadata":"","networks":["trading"],"on":true,"roles":"worker","transit":[]},"name":"Worker2","port":9100,"proxy":{"host":"","on":false,"port":443,"tls":true},"queues":"","reach":[],"schedulers":[],"services":"IWorkerService","storage":"","type":"worker","unixSocket":true,"x":1166,"y":231},{"blobOrigins":"","cert":"","certPassword":"","child":{"name":"","on":false,"roles":""},"color":"","host":"192.168.10.53","id":"gupubfh","listener":"Auto","loopback":true,"mesh":{"callSign":"worker3","clientNetworks":[],"description":"","directLinks":false,"maxHops":16,"metadata":"","networks":["trading"],"on":true,"roles":"worker","transit":[]},"name":"Worker3","port":9100,"proxy":{"host":"","on":false,"port":443,"tls":true},"queues":"","reach":[],"schedulers":[],"services":"IWorkerService","storage":"","type":"worker","unixSocket":true,"x":1166,"y":396}],"randomKeys":false,"regions":[{"align":"middle","color":"#1c7ed6","fill":"","h":220,"id":"ensy65p","label":"Browser","lock":true,"side":"left","text":"","w":242,"x":11,"y":22},{"align":"middle","color":"#1c7ed6","fill":"","h":220,"id":"hzp8mf2","label":"Desktop","lock":true,"side":"left","text":"","w":242,"x":11,"y":264},{"align":"middle","color":"#2b8a3e","fill":"","h":462,"id":"ro5ged7","label":"Main Site (inbound port 443 on Hub)","lock":true,"side":"top","text":"","w":528,"x":308,"y":22},{"align":"middle","color":"#6741d9","fill":"","h":462,"id":"xrzflkp","label":"Private Site (no inbound)","lock":true,"side":"top","text":"","w":484,"x":869,"y":22}],"serializer":""}'));
+  }
+  // The examples' regions take clicks only on their border, so dragging inside them selects or moves what lies on them.
+  S.regions.forEach(function(r){ r.lock=true; });
+  sel=null;
+}
+
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function load(){
+  try{ var s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s && Array.isArray(s.nodes) && Array.isArray(s.edges)){ return s; } }catch(e){}
+  return null;
+}
+
+/* ---------------- config ---------------- */
+function randomKey(){ var b=new Uint8Array(32); crypto.getRandomValues(b); var s=''; for(var i=0;i<b.length;i++){ s+=String.fromCharCode(b[i]); } return btoa(s); }
+function psk(name){
+  if(S.randomKeys){ if(!S.keys[name]){ S.keys[name]=randomKey(); } return S.keys[name]; }
+  return '<pre-shared key "'+name+'": 32 random bytes, Base64, the same on both ends>';
+}
+function netOf(name){ for(var i=0;i<S.networks.length;i++){ if(S.networks[i].name===name){ return S.networks[i]; } } return null; }
+function cap(k){ return k.charAt(0).toUpperCase()+k.slice(1); }
+// The acceptor's settings for a connection; TLS that the proxy ends arrives as a plain WebSocket, so it shares the plain endpoint.
+function accKey(e){ var t=byId(e.to), plain=t && proxyEndsTls(t,e); return ACC.map(function(k){ return String(k==='security'&&plain?'none':e[k]); }).join('|'); }
+
+// Behind a reverse proxy: which connections dial its public address (clients outside the mesh by default), and their address.
+function viaProxy(e){ var f=byId(e.from), t=byId(e.to); if(!t || isClient(t) || !t.proxy.on){ return false; } if(e.via==='external'){ return true; } if(e.via==='internal'){ return false; } return isClient(f) && !isMesh(f); }
+function dialAddr(e,port){ var t=byId(e.to); if(viaProxy(e)){ return {Host:t.proxy.host||'<public host of '+t.name+'>',Port:+t.proxy.port||443}; } return {Host:t.host||ident(t.name).toLowerCase(),Port:port}; }
+// The proxy ends TLS: the node behind it listens without TLS for the connections that come through it.
+function proxyEndsTls(n,e){ return n.proxy.on && n.proxy.tls && e.security==='tls' && viaProxy(e); }
+function acceptorSettings(ep,e,n,port,clientsOnly,edges,pskName){
+  if(proxyEndsTls(n,e)){ }
+  else if(e.security==='tls' && n.listener==='AspNet'){ ep.UseEncryption=true; }
+  else if(e.security==='tls'){ ep.UseTls=true; if(n.cert){ ep.CertificatePath=n.cert; ep.CertificatePassword=n.certPassword||'<certificate password>'; } ep.UseEncryption=true; }
+  else if(e.security==='psk'||e.security==='wsl'){ ep.UseEncryption=true; if(e.provider!=='auto'){ ep.EncryptionProvider=e.provider; } if(e.security==='psk'){ ep.PreSharedKey=psk(pskName); } }
+  if(e.compression!=='off'){ ep.UseCompression=true; if(e.compression!=='Low'){ ep.CompressionLevel=e.compression; } }
+  if(e.http && !(n.proxy.on && +n.proxy.port!==port && edges.some(viaProxy))){ ep.BlobPort=port; var o=list(n.blobOrigins); if(o.length){ ep.BlobOrigins=o; } }
+  var ask=1; edges.forEach(function(x){ ask=Math.max(ask,x.callLinks,x.streamLinks); });
+  if(clientsOnly){ ep.MaxLinks=Math.max(2,Math.min(64,ask)); } else if(ask>16){ ep.MaxLinks=Math.min(64,ask); }
+  ['connectTimeout','reconnectInterval','pingInterval','requestTimeout','streamResume'].forEach(function(k){ if(e[k]!==DEF[k]){ ep[cap(k)]=e[k]; } });
+  if(+e.maxMessageMb!==DEF.maxMessageMb){ ep.MaxMessageSize=Math.round(+e.maxMessageMb*1048576); }
+  if(+e.interleavingKb!==DEF.interleavingKb){ ep.InterleavingThreshold=Math.round(+e.interleavingKb*1024); }
+  if(+e.streamWindow!==DEF.streamWindow){ ep.StreamWindow=+e.streamWindow; }
+}
+function nodeSettings(ep,n,listening){
+  if(TYPES[n.type].browser){ return; }
+  if(listening && n.listener!=='Auto' && n.listener!=='AspNet'){ ep.Listener=n.listener; }
+  if(!n.loopback){ ep.Loopback=false; }
+  if(!n.unixSocket){ ep.UnixSocket=false; }
+  if(n.storage){ ep.Storage={Path:n.storage}; }
+  if(n.schedulers.length){
+    var s={};
+    n.schedulers.forEach(function(x){
+      var o={};
+      if(+x.threads>0){ o.Threads=+x.threads; }
+      if(x.cpus){ o.Cpus=x.cpus; } else if(x.die!==''&&x.die!=null){ o.Die=+x.die; }
+      if(x.onePerCore){ o.OnePerCore=true; }
+      s[x.name||'scheduler']=o;
+    });
+    ep.Schedulers=s;
+  }
+}
+function certPlaceholder(net,cs,roles){
+  return '<certificate: wsl-tools issue --key <'+net.toUpperCase()+'_PRIVATE> --network '+net+' --callsign '+cs+(roles.length?' --roles '+roles.join(','):'')+' --days 365>';
+}
+function meshSection(n){
+  var m=n.mesh, cs=m.callSign||ident(n.name).toLowerCase(), roles=list(m.roles), s={CallSign:cs};
+  if(roles.length){ s.Roles=roles; }
+  if(m.networks.length){ s.Networks={}; m.networks.forEach(function(net){ var N=netOf(net); s.Networks[net]=(!N||N.open)?'open':certPlaceholder(net,cs,roles); }); }
+  if(m.transit.length){ s.Transit=m.transit.slice(); }
+  var cn=effClientNets(n); if(cn.length){ s.ClientNetworks=cn; }
+  var md={}; list(m.metadata.replace(/\n/g,',')).forEach(function(p){ var i=p.indexOf('='); if(i>0){ md[p.slice(0,i).trim()]=p.slice(i+1).trim(); } });
+  if(Object.keys(md).length){ s.Metadata=md; }
+  if(m.description){ s.Description=m.description; }
+  if(+m.maxHops!==16){ s.MaxHops=+m.maxHops; }
+  if(!m.directLinks){ s.DirectLinks=false; }
+  return s;
+}
+
+function queueDecl(n){ var d={}; queueList(n).forEach(function(q){ d[q]={}; }); return d; }
+// Connections marked "Drawing only" are shown but not configured: build and the node code see only the real ones.
+function realEdges(fn){ var all=S.edges; S.edges=all.filter(function(e){ return !e.note; }); try{ return fn(); } finally { S.edges=all; } }
+function build(){ return realEdges(buildAll); }
+function buildAll(){
+  var notes=[], eps={}, plan={}, listenOf={}, used={}, qHost={};
+  function warn(t){ notes.push({lvl:'warn',t:t}); }
+  S.nodes.forEach(function(n){ plan[n.id]={hosts:[],dials:[],agent:null};
+    var nm=ident(n.name); if(used[nm]){ warn('Two nodes are named "'+nm+'": their endpoints collide. Rename one.'); } used[nm]=1; });
+  var callSigns={};
+  // pass 1: what each server listens on
+  S.nodes.forEach(function(n){
+    if(isClient(n)){ return; }
+    var inc=S.edges.filter(function(e){ return e.to===n.id; });
+    if(isMesh(n)){
+      inc.forEach(function(e){ listenOf[e.id]={port:+n.port,psk:'mesh'}; });
+      return;
+    }
+    var groups=[];
+    inc.forEach(function(e){ var k=accKey(e), g=null; for(var i=0;i<groups.length;i++){ if(groups[i].key===k){ g=groups[i]; } } if(!g){ g={key:k,edges:[]}; groups.push(g); } g.edges.push(e); });
+    var names={};
+    groups.forEach(function(g,i){
+      var clientsOnly=g.edges.every(function(e){ return isClient(byId(e.from)); });
+      var gn=clientsOnly?'Public':'Internal'; names[gn]=(names[gn]||0)+1; if(names[gn]>1){ gn+=names[gn]; }
+      var epName=ident(n.name)+'.'+gn, port=(+n.port||0)+i, ep=n.listener==='AspNet'?{}:{Listen:{Port:port}};
+      acceptorSettings(ep,g.edges[0],n,port,clientsOnly,g.edges,epName);
+      nodeSettings(ep,n,true);
+      if(i===0 && queueList(n).length){ ep.Queues={Declare:queueDecl(n)}; qHost[n.id]=epName; }
+      eps[epName]=ep; plan[n.id].hosts.push(epName);
+      g.edges.forEach(function(e){ listenOf[e.id]={port:port,psk:epName}; });
+      if(g.edges[0].http && (g.edges[0].security==='psk'||g.edges[0].security==='wsl')){
+        warn(epName+': the HTTP side channel serves only TLS or unencrypted links; with WebSocketLite encryption Blob payloads stay on the link.');
+      }
+    });
+    if(!inc.length){ notes.push({lvl:'info',t:n.name+' accepts no connections, so it has no listening endpoint.'}); }
+    if(TYPES[n.type].queue && !queueList(n).length){ warn(n.name+' is a queue node without queues: name them under Queues.'); }
+  });
+  // pass 2: dialing endpoints and mesh endpoints
+  S.nodes.forEach(function(n){
+    var out=S.edges.filter(function(e){ return e.from===n.id; });
+    var inc=S.edges.filter(function(e){ return e.to===n.id; });
+    if(isMesh(n)){
+      var name=ident(n.name), ep={}, all=inc.concat(out), first=inc[0]||out[0];
+      if(!isClient(n) && n.listener!=='AspNet'){ ep.Listen={Port:+n.port}; }
+      if(inc.length){ acceptorSettings(ep,inc[0],n,+n.port,false,inc,'mesh'); }
+      if(inc.some(function(e){ return accKey(e)!==accKey(inc[0]); })){
+        warn(n.name+' is a mesh node: its incoming connections share one endpoint, which takes the security, compression and timeouts of the first one. Make them equal to remove this note.');
+      }
+      if(isClient(n) && out.length>1){ warn(n.name+' is a client: it keeps one link, and its Dial addresses are alternatives tried in turn, not separate links.'); }
+      if(out.length){
+        // UseTls of the endpoint is what it listens with (or, with nothing incoming, what all its dials use); a dial that differs says so on its own address.
+        var epTls=inc.length ? !!ep.UseTls : out.every(function(e){ return e.security==='tls'; });
+        ep.Dial=out.map(function(e){ var t=byId(e.to), a=dialAddr(e,listenOf[e.id]?listenOf[e.id].port:+t.port), tls=e.security==='tls'; if(tls!==epTls){ a.UseTls=tls; } return a; });
+        var cl=1, sl=1; out.forEach(function(e){ cl=Math.max(cl,e.callLinks); sl=Math.max(sl,e.streamLinks); });
+        if(out.some(function(e){ return e.callLinks!==cl||e.streamLinks!==sl; })){ warn(n.name+': its outgoing connections ask for different socket counts; the endpoint asks for '+cl+'-'+sl+' on every one.'); }
+        if(cl!==1){ ep.CallLinks=cl; } if(sl!==1){ ep.StreamLinks=sl; }
+        if(epTls){ ep.UseTls=true; }
+        if(out.some(function(e){ return e.security==='psk'; }) && !ep.PreSharedKey){ ep.PreSharedKey=psk('mesh'); }
+      }
+      nodeSettings(ep,n,!isClient(n));
+      ep.Mesh=meshSection(n);
+      eps[name]=ep; plan[n.id].agent=name;
+      var cs=ep.Mesh.CallSign; if(callSigns[cs]){ warn('Call sign "'+cs+'" is used twice: call signs must be unique.'); } callSigns[cs]=1;
+      if(!n.mesh.networks.length && !n.mesh.transit.length){ warn(n.name+' is in no mesh network, so other agents do not see it.'); }
+      effClientNets(n).forEach(function(c){ if(n.mesh.networks.indexOf(c)<0 && n.mesh.transit.indexOf(c)<0){ warn(n.name+': its clients reach "'+c+'" through it, so it must be in that network (or relay it as transit).'); } });
+      if(queueList(n).length){ ep.Queues={Declare:queueDecl(n)}; }
+      return;
+    }
+    out.forEach(function(e){
+      var t=byId(e.to), L=listenOf[e.id]; if(!L){ return; }
+      var name=ident(n.name)+'.To'+ident(t.name), ep={Dial:[dialAddr(e,L.port)]};
+      if(childSign(n) && meshParent(n)===t){ ep.Name=childName(n); }
+      if(queueList(t).length && qHost[t.id] && qHost[t.id]!==L.psk){ warn(name+': the queues of '+t.name+' live on '+qHost[t.id]+', not on the endpoint this connection reaches.'); }
+      if(e.security==='tls'){ ep.UseTls=true; }
+      if(e.callLinks!==1){ ep.CallLinks=e.callLinks; }
+      if(e.streamLinks!==1){ ep.StreamLinks=e.streamLinks; }
+      if(e.security==='psk'){ ep.PreSharedKey=psk(L.psk); }
+      nodeSettings(ep,n,false);
+      eps[name]=ep; plan[n.id].dials.push(name);
+      if(TYPES[n.type].browser && (e.callLinks>1||e.streamLinks>1)){ warn(name+': WebAssembly runs on one thread, so more sockets add connections and no speed. Keep 1-1 for Blazor.'); }
+      if(TYPES[n.type].browser && e.security!=='tls'){ warn(name+': a page served over https can only open wss connections, so Blazor needs TLS.'); }
+      if(isClient(n) && e.security==='psk'){ warn(name+': a pre-shared key in a client ships with the app; prefer TLS for clients.'); }
+    });
+    if(isClient(n) && !out.length){ warn(n.name+' connects to nothing.'); }
+    if(isClient(n) && !isMesh(n) && (n.reach.length || n.child.on) && !meshParent(n)){ warn(n.name+' reaches mesh networks or is a child agent, so it must connect to a mesh node.'); }
+  });
+  S.edges.forEach(function(e){ var t=byId(e.to); if(t && isClient(t)){ warn('A connection goes to the client '+t.name+': clients do not accept connections. Remove it or reverse it.'); } });
+  S.nodes.forEach(function(n){ n.schedulers.forEach(function(x){ if(x.cpus && x.onePerCore){ notes.push({lvl:'info',t:n.name+', scheduler "'+x.name+'": OnePerCore keeps one hardware thread of each core among the listed CPUs.'}); } }); });
+
+  S.nodes.forEach(function(n){
+    if(isClient(n) || !n.proxy.on){ return; }
+    var inc=S.edges.filter(function(e){ return e.to===n.id; }), ext=inc.filter(viaProxy), intl=inc.filter(function(e){ return !viaProxy(e); });
+    if(!n.proxy.host){ warn(n.name+' is behind a proxy without a public host: set it on the node.'); }
+    if(!ext.length){ notes.push({lvl:'info',t:n.name+' is behind a proxy, but no connection dials it through the proxy.'}); }
+    if(n.proxy.tls && ext.some(function(e){ return e.security==='tls'; })){
+      notes.push({lvl:'info',t:n.name+': the proxy ends TLS, so the hop from the proxy to the node is a plain WebSocket (no UseTls on its listening endpoint); methods marked RequireEncryption are still encrypted. Keep that hop on a network you trust, or let the proxy pass TLS through.'});    }
+    if(ext.some(function(e){ return e.security==='psk'||e.security==='wsl'; }) && n.proxy.tls){ warn(n.name+': the proxy ends TLS, but its outside connections use WebSocketLite encryption, which the proxy cannot end: turn off "Proxy ends TLS" or use TLS on them.'); }
+    if(ext.some(function(e){ return e.http; }) && +n.proxy.port!==+n.port){ warn(n.name+': the HTTP side channel tells clients its own port ('+n.port+'), which differs from the proxy\'s ('+n.proxy.port+'), so it is left off (no BlobPort). Publish the same port number on the proxy to keep it.'); }
+    notes.push({lvl:'info',t:n.name+' has a public address: if a proxy or load balancer publishes it, forward WebSocket upgrades (and /ws/blob/ when the side channel is on) to '+(n.host||ident(n.name).toLowerCase())+':'+n.port+', keep idle connections open well past the ping interval (5 s), and do not buffer; stream links and extra sockets dial the same public address, so no other port needs publishing.'});
+  });
+  Object.keys(eps).forEach(function(k){ var ep=eps[k]; if(ep.Listen && ep.UseTls && !ep.CertificatePath){ notes.push({lvl:'info',t:k+' listens with TLS without a certificate file: Kestrel uses its default certificate. Set one on the node.'}); } });
+  var rpc={}, contracts=list(S.contracts);
+  if(contracts.length && S.nodes.some(function(n){ return !isClient(n); })){ rpc.Contracts=contracts; }
+  var defaults={};
+  if(S.serializer){ defaults.Serializer=S.serializer; }
+  var keyNets={};
+  S.nodes.forEach(function(n){ if(isMesh(n)){ n.mesh.networks.concat(n.mesh.transit).forEach(function(x){ keyNets[x]=1; }); } });
+  var kn=Object.keys(keyNets);
+  if(kn.length){ var keys={}; kn.forEach(function(x){ var N=netOf(x); keys[x]=(!N||N.open)?'open':'<public key of "'+x+'": wsl-tools network-key>'; }); defaults.Mesh={Keys:keys}; }
+  if(Object.keys(defaults).length){ rpc.Defaults=defaults; }
+  rpc.Endpoints=eps;
+  if(!notes.some(function(x){ return x.lvl==='warn'; })){ notes.unshift({lvl:'ok',t:'No conflicts found.'}); }
+  return {config:{Rpc:rpc},notes:notes,plan:plan,qHost:qHost};
+}
+
+function inline(v){
+  if(Array.isArray(v)){ return '['+v.map(inline).join(', ')+']'; }
+  if(v && typeof v==='object'){ var k=Object.keys(v); if(!k.length){ return '{}'; } return '{ '+k.map(function(x){ return JSON.stringify(x)+': '+inline(v[x]); }).join(', ')+' }'; }
+  return JSON.stringify(v);
+}
+function fmt(v,ind){
+  ind=ind||''; var one=inline(v);
+  if(!v || typeof v!=='object' || one.length+ind.length<=96){ return one; }
+  var i2=ind+'  ';
+  if(Array.isArray(v)){ return '[\n'+v.map(function(x){ return i2+fmt(x,i2); }).join(',\n')+'\n'+ind+']'; }
+  return '{\n'+Object.keys(v).map(function(k){ return i2+JSON.stringify(k)+': '+fmt(v[k],i2); }).join(',\n')+'\n'+ind+'}';
+}
+
+/* ---------------- regions ---------------- */
+// A region is a labelled rectangle behind everything, for boundaries (zones, machines, networks).
+function regionById(id){ for(var i=0;i<S.regions.length;i++){ if(S.regions[i].id===id){ return S.regions[i]; } } return null; }
+function rgba(hex,a){ var m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex||''); if(!m){ return hex; } return 'rgba('+parseInt(m[1],16)+','+parseInt(m[2],16)+','+parseInt(m[3],16)+','+a+')'; }
+function newRegion(x,y){ return {id:uid(),x:x,y:y,w:352,h:220,label:'Region',color:PALETTE[(S.regions.length+2)%PALETTE.length],text:'',fill:'',side:'top',align:'start'}; }
+function addRegion(){
+  var x=22, y=22; while(S.regions.some(function(r){ return r.x===x && r.y===y; })){ x+=33; y+=33; }
+  var r=newRegion(x,y); S.regions.push(r); sel={kind:'region',id:r.id}; changed(true);
+  status('Region added: drag it into place and its corner to size it.');
+  document.getElementById('canvas-sec').scrollIntoView({behavior:'smooth'});
+}
+function drawRegions(){
+  var h='', top='';
+  // larger regions first, so a region inside another stays visible on top of it
+  S.regions.slice().sort(function(a,b){ return b.w*b.h-a.w*a.h; }).forEach(function(r){
+    var on=sel&&sel.kind==='region'&&sel.id===r.id, tc=r.text||r.color, fc=r.fill||rgba(r.color,0.25);
+    var pad=8, fs=13, tx, ty, rot='', anchor=r.align==='middle'?'middle':(r.align==='end'?'end':'start');
+    if(r.side==='top'||r.side==='bottom'){
+      tx=r.align==='middle'?r.x+r.w/2:(r.align==='end'?r.x+r.w-pad:r.x+pad);
+      ty=r.side==='top'?r.y+pad+fs-2:r.y+r.h-pad;
+    }
+    else {
+      // vertical: left reads bottom to top, right reads top to bottom; start is where reading starts
+      var along=r.align==='middle'?r.h/2:(r.align==='end'?r.h-pad:pad);
+      if(r.side==='left'){ tx=r.x+pad+fs-2; ty=r.y+r.h-along; rot=' transform="rotate(-90 '+tx+' '+ty+')"'; }
+      else { tx=r.x+r.w-pad-fs+2; ty=r.y+along; rot=' transform="rotate(90 '+tx+' '+ty+')"'; }
+    }
+    // A region with selection disabled takes clicks only on its border (a wide invisible stroke); the rest goes to what lies under it.
+    var geo='x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.h+'" rx="10"', off=r.lock?';pointer-events:none':'';
+    h+='<g class="region'+(on?' sel':'')+(r.lock?' locked':'')+'" data-region="'+r.id+'"><rect '+geo+' style="fill:'+fc+';stroke:'+r.color+off+'"/>'+
+       (r.lock?'<rect class="rb" '+geo+' style="fill:none;stroke:transparent;stroke-width:10;pointer-events:stroke;cursor:pointer"/>':'')+
+       '<text x="'+tx+'" y="'+ty+'" text-anchor="'+anchor+'"'+rot+' style="fill:'+tc+off+'">'+esc(r.label)+'</text></g>';
+    if(on){ ['nw','ne','sw','se'].forEach(function(c){ var cx=r.x+(c.charAt(1)==='e'?r.w:0), cy=r.y+(c.charAt(0)==='s'?r.h:0); top+='<rect class="h rh" data-rh="'+c+'" x="'+(cx-6)+'" y="'+(cy-6)+'" width="12" height="12" rx="2" style="cursor:'+c+'-resize"><title>Drag to resize</title></rect>'; }); }
+  });
+  return {back:h,top:top};
+}
+function renderRegion(P,r){
+  if(!r){ sel=null; renderProps(); return; }
+  P.appendChild(el('h3',{},esc(r.label||'Region')));
+  P.appendChild(el('p',{'class':'hint'},'A region is drawn behind the nodes to mark a boundary. Drag it to move it, a corner to size it.'));
+  var fs=el('fieldset'); fs.appendChild(el('legend',{},'Region'));
+  field(fs,'Label',r,'label','text',null,null,false);
+  field(fs,'Disable selection',r,'lock','check',null,'Clicks inside go to what lies under it, so it never moves by accident; click its border to select it. Corners still resize it.',true);
+  function colour(label,key,hint){
+    var row=el('div',{'class':'f'}); row.appendChild(el('span',{},label)); var box=el('div',{'class':'bar'}); box.style.margin='0';
+    var ci=el('input',{type:'color','aria-label':label}); ci.value=r[key]||(key==='fill'?r.color:r.color); ci.style.cssText='width:44px;height:30px;padding:0;border:1px solid var(--rule);border-radius:6px;background:none';
+    ci.addEventListener('input',function(){ r[key]=ci.value; draw(); }); ci.addEventListener('change',function(){ r[key]=ci.value; changed(true); });
+    box.appendChild(ci);
+    if(key!=='color'){ box.appendChild(el('span',{'class':'hint'},r[key]?'own':'from the colour'+(key==='fill'?', 3/4 transparent':''))); if(r[key]){ button(box,'Default','',function(){ r[key]=''; changed(true); }); } }
+    row.appendChild(box); fs.appendChild(row);
+  }
+  colour('Colour','color'); colour('Text colour','text'); colour('Background','fill');
+  field(fs,'Label side',r,'side','select',{choices:[['top','top'],['bottom','bottom'],['left','left (vertical)'],['right','right (vertical)']]});
+  field(fs,'Alignment',r,'align','select',{choices:[['start','start'],['middle','middle'],['end','end']]});
+  field(fs,'Width',r,'w','number',{min:44,max:4000});
+  field(fs,'Height',r,'h','number',{min:44,max:4000});
+  P.appendChild(fs);
+  var b=el('div',{'class':'bar'}); button(b,'Delete region','danger',function(){ removeSel(); }); P.appendChild(b);
+}
+/* ---------------- boundaries ---------------- */
+// A line is a free line of two or more points behind the nodes, with a label over or under it.
+function boundById(id){ for(var i=0;i<S.bounds.length;i++){ if(S.bounds[i].id===id){ return S.bounds[i]; } } return null; }
+function newBound(x,y){ return {id:uid(),pts:[{x:x,y:y},{x:x+330,y:y}],label:'Line',color:'#c92a2a',text:'',style:'dashed',width:2,pos:'over',align:'middle'}; }
+function addBound(){
+  var y=33; while(S.bounds.some(function(b){ return b.pts[0].y===y; })){ y+=33; }
+  var b=newBound(33,y); S.bounds.push(b); sel={kind:'bound',id:b.id}; changed(true);
+  status('Line added: drag it, drag its points, drag a dot on it (or double-click it) to add a point.');
+  document.getElementById('canvas-sec').scrollIntoView({behavior:'smooth'});
+}
+var DASH={solid:'',dashed:'10 6',dotted:'1.5 6',dashdot:'12 5 2 5'};
+// Arrow heads of a connection: end (towards the acceptor), start, both or none.
+function arrowAttrs(a,id){ var u='url(#'+id+')'; return (a==='end'||a==='both'?' marker-end="'+u+'"':'')+(a==='start'||a==='both'?' marker-start="'+u+'"':''); }
+function drawBounds(){
+  var h='', top='';
+  S.bounds.forEach(function(b){
+    var on=sel&&sel.kind==='bound'&&sel.id===b.id, d=dOf(b.pts), w=+b.width||2;
+    // the label reads left to right: along the reversed line when the line runs leftwards
+    var rev=b.pts[b.pts.length-1].x<b.pts[0].x, tp=rev?b.pts.slice().reverse():b.pts, al=b.align;
+    var off=(b.lpos!=null&&b.lpos!==''?Math.round(b.lpos*100):(al==='start'?2:(al==='end'?98:50)))+'%', anchor=al==='start'?'start':(al==='end'?'end':'middle');
+    var dy=b.pos==='under'?(w/2+14):-(w/2+6);
+    h+='<g class="bound'+(on?' sel':'')+'" data-bound="'+b.id+'"><path class="hit" d="'+d+'"/>'+
+       '<path class="bl" d="'+d+'" style="stroke:'+b.color+';stroke-width:'+w+(DASH[b.style]?';stroke-dasharray:'+DASH[b.style]:'')+'"/>'+
+       '<path id="bp_'+b.id+'" d="'+dOf(tp)+'" fill="none" stroke="none"/>'+
+       (b.label?lines(b.label).map(function(s,i,all){ var k=b.pos==='under'?i:i-all.length+1; return '<text dy="'+(dy+k*15)+'" style="fill:'+(b.text||b.color)+'"><textPath href="#bp_'+b.id+'" startOffset="'+off+'" text-anchor="'+anchor+'">'+esc(s)+'</textPath></text>'; }).join(''):'')+'</g>';
+    if(on){
+      for(var i=1;i<b.pts.length;i++){ top+='<circle class="h mid" data-bm="'+(i-1)+'" cx="'+((b.pts[i-1].x+b.pts[i].x)/2)+'" cy="'+((b.pts[i-1].y+b.pts[i].y)/2)+'" r="5"><title>Drag to add a point</title></circle>'; }
+      b.pts.forEach(function(p,i){ top+='<rect class="h elbow" data-bp="'+i+'" x="'+(p.x-6)+'" y="'+(p.y-6)+'" width="12" height="12" rx="2"><title>Drag to move; double-click to remove</title></rect>'; });
+    }
+  });
+  return {back:h,top:top};
+}
+function renderBound(P,b){
+  if(!b){ sel=null; renderProps(); return; }
+  P.appendChild(el('h3',{},esc(b.label||'Line')));
+  P.appendChild(el('p',{'class':'hint'},'A free line behind the nodes. Drag it to move it, drag a point to reshape it, drag a dot on it (or double-click it) to add a point, double-click a point to remove it.'));
+  var fs=el('fieldset'); fs.appendChild(el('legend',{},'Line'));
+  field(fs,'Label',b,'label','text',null,'\\n starts a new line.',false);
+  function colour(label,key){
+    var row=el('div',{'class':'f'}); row.appendChild(el('span',{},label)); var box=el('div',{'class':'bar'}); box.style.margin='0';
+    var ci=el('input',{type:'color','aria-label':label}); ci.value=b[key]||b.color; ci.style.cssText='width:44px;height:30px;padding:0;border:1px solid var(--rule);border-radius:6px;background:none';
+    ci.addEventListener('input',function(){ b[key]=ci.value; draw(); }); ci.addEventListener('change',function(){ b[key]=ci.value; changed(true); });
+    box.appendChild(ci);
+    if(key==='text'){ box.appendChild(el('span',{'class':'hint'},b.text?'own':'the line colour')); if(b.text){ button(box,'Default','',function(){ b.text=''; changed(true); }); } }
+    row.appendChild(box); fs.appendChild(row);
+  }
+  colour('Colour','color'); colour('Text colour','text');
+  field(fs,'Style',b,'style','select',{choices:[['solid','solid'],['dashed','dashed'],['dotted','dotted'],['dashdot','dash and dot']]});
+  field(fs,'Width',b,'width','number',{min:1,max:12});
+  field(fs,'Label',b,'pos','select',{choices:[['over','over the line'],['under','under the line']]});
+  field(fs,'Alignment',b,'align','select',{choices:[['start','start'],['middle','middle'],['end','end']],onset:function(v){ b.align=v; b.lpos=null; }},'Which end of the label sits at its position',true);
+  posSlider(fs,b,'lpos',function(){ return b.align==='start'?0.02:(b.align==='end'?0.98:0.5); });
+  P.appendChild(fs);
+  var bb=el('div',{'class':'bar'}); button(bb,'Delete line','danger',function(){ removeSel(); }); P.appendChild(bb);
+}
+/* ---------------- canvas ---------------- */
+function center(n){ return {x:n.x+W/2,y:n.y+H/2}; }
+function boxPoint(n,tx,ty){
+  var c=center(n), dx=tx-c.x, dy=ty-c.y;
+  if(!dx && !dy){ return c; }
+  var sx=dx?(W/2+4)/Math.abs(dx):Infinity, sy=dy?(H/2+4)/Math.abs(dy):Infinity, s=Math.min(sx,sy);
+  return {x:c.x+dx*s,y:c.y+dy*s};
+}
+// Anchor points: each side at 1/4, 1/2 and 3/4 (t: top, r: right, b: bottom, l: left; 1-3 along the side).
+var ANCHORS=['t1','t2','t3','r1','r2','r3','b1','b2','b3','l1','l2','l3'];
+function anchorPt(n,id){
+  var s=id.charAt(0), f=(+id.charAt(1))/4;
+  if(s==='t'){ return {x:n.x+W*f,y:n.y,h:false}; }
+  if(s==='b'){ return {x:n.x+W*f,y:n.y+H,h:false}; }
+  if(s==='l'){ return {x:n.x,y:n.y+H*f,h:true}; }
+  return {x:n.x+W,y:n.y+H*f,h:true};
+}
+function nearestAnchor(n,p,max){
+  var best='', bd=max*max;
+  ANCHORS.forEach(function(id){ var q=anchorPt(n,id), d=(q.x-p.x)*(q.x-p.x)+(q.y-p.y)*(q.y-p.y); if(d<bd){ bd=d; best=id; } });
+  return best;
+}
+// The points an edge passes through: start, elbows, end (before square corners).
+function edgeChain(e){
+  var a=byId(e.from), b=byId(e.to), pts=e.pts||[];
+  var ta=pts.length?pts[0]:center(b), tb=pts.length?pts[pts.length-1]:center(a);
+  var s=e.fa?anchorPt(a,e.fa):boxPoint(a,ta.x,ta.y), t=e.ta?anchorPt(b,e.ta):boxPoint(b,tb.x,tb.y);
+  if(!e.fa){ s.h=Math.abs(ta.x-center(a).x)>=Math.abs(ta.y-center(a).y); }
+  if(!e.ta){ t.h=Math.abs(tb.x-center(b).x)>=Math.abs(tb.y-center(b).y); }
+  return [s].concat(pts.map(function(p){ return {x:p.x,y:p.y}; })).concat([t]);
+}
+// The drawn polyline: with square corners, each step goes along one axis, then the other.
+function edgePath(e,chain){
+  if(!e.sq){ return chain; }
+  var out=[chain[0]], hor=chain[0].h;
+  for(var i=1;i<chain.length;i++){
+    var p=out[out.length-1], q=chain[i];
+    if(p.x!==q.x && p.y!==q.y){
+      if(i===chain.length-1 && q.h!==undefined && q.h===hor){ var m=hor?{x:(p.x+q.x)/2,y:p.y}:{x:p.x,y:(p.y+q.y)/2}; out.push(m); out.push(hor?{x:m.x,y:q.y}:{x:q.x,y:m.y}); }
+      else { out.push(hor?{x:q.x,y:p.y}:{x:p.x,y:q.y}); hor=!hor; }
+    }
+    out.push(q);
+  }
+  return out;
+}
+// A 0-100 % slider for a label's place along a line; def() gives the default the reset button restores.
+function posSlider(fs,o,key,def){
+  var row=el('div',{'class':'f'}); row.appendChild(el('span',{},'Label position')); var box=el('div',{'class':'bar'}); box.style.margin='0';
+  var v=function(){ return Math.round((o[key]!=null&&o[key]!==''?o[key]:def())*100); };
+  var inp=el('input',{type:'range',min:'0',max:'100',step:'1','aria-label':'Label position along the line'}); inp.value=v(); inp.style.width='150px';
+  var out=el('span',{'class':'hint'},inp.value+'%');
+  inp.addEventListener('input',function(){ o[key]=inp.value/100; out.textContent=inp.value+'%'; draw(); }); inp.addEventListener('change',function(){ o[key]=inp.value/100; changed(false); });
+  box.appendChild(inp); box.appendChild(out); button(box,'Default','',function(){ o[key]=def(); changed(true); }); row.appendChild(box); fs.appendChild(row);
+}
+// The point at a fraction of the path's length (0.5, the default, is the middle).
+function midOf(path,frac){
+  var len=0, i; for(i=1;i<path.length;i++){ len+=Math.hypot(path[i].x-path[i-1].x,path[i].y-path[i-1].y); }
+  var half=len*(frac==null?0.5:frac);
+  for(i=1;i<path.length;i++){ var d=Math.hypot(path[i].x-path[i-1].x,path[i].y-path[i-1].y); if(half<=d && d>0){ var f=half/d; return {x:path[i-1].x+(path[i].x-path[i-1].x)*f,y:path[i-1].y+(path[i].y-path[i-1].y)*f}; } half-=d; }
+  return path[0];
+}
+function dOf(path){ return path.map(function(p,i){ return (i?'L':'M')+Math.round(p.x*10)/10+' '+Math.round(p.y*10)/10; }).join(''); }
+function draw(){
+  var maxX=700, maxY=420;
+  S.nodes.forEach(function(n){ maxX=Math.max(maxX,n.x+W+60); maxY=Math.max(maxY,n.y+H+60); });
+  S.edges.forEach(function(e){ (e.pts||[]).forEach(function(p){ maxX=Math.max(maxX,p.x+60); maxY=Math.max(maxY,p.y+60); }); });
+  S.regions.forEach(function(r){ maxX=Math.max(maxX,r.x+r.w+60); maxY=Math.max(maxY,r.y+r.h+60); });
+  svg.setAttribute('width',maxX); svg.setAttribute('height',maxY);
+  S.bounds.forEach(function(b){ b.pts.forEach(function(p){ maxX=Math.max(maxX,p.x+60); maxY=Math.max(maxY,p.y+60); }); });
+  var RG=drawRegions(), BD=drawBounds();
+  svg.setAttribute('class',link||endDrag?'linking':'');
+  var h='<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker>'+
+        '<marker id="arrowSel" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>'+RG.back+BD.back, top=RG.top+BD.top;
+  S.edges.forEach(function(e){
+    var a=byId(e.from), b=byId(e.to); if(!a||!b){ return; }
+    var chain=edgeChain(e);
+    var twin=!e.fa && !e.ta && !e.pts.length && S.edges.some(function(x){ return x.from===e.to && x.to===e.from && !x.fa && !x.ta && !x.pts.length; });
+    if(twin){ var dx=chain[1].x-chain[0].x, dy=chain[1].y-chain[0].y, l=Math.sqrt(dx*dx+dy*dy)||1; chain.forEach(function(p){ p.x+=-dy/l*9; p.y+=dx/l*9; }); }
+    var path=edgePath(e,chain), d=dOf(path), m=midOf(path,e.lpos);
+    var on=sel&&sel.kind==='edge'&&sel.id===e.id;
+    // The label: sockets and security (auto), your own text, or none.
+    var socks=e.callLinks+'-'+e.streamLinks, secu=SEC_SHORT[e.security]+(e.compression!=='off'?' · zstd':'');
+    var label=e.lmode==='none'?'':e.lmode==='custom'?e.ltext:e.lmode==='sockets'?socks:e.lmode==='security'?secu:socks+' · '+secu;
+    var ll=lines(label), lw=0, lh=ll.length*15+5; ll.forEach(function(s){ lw=Math.max(lw,s.length*7.3+12); });
+    var dimE=hiNet && !(inNet(a,hiNet)&&inNet(b,hiNet));
+    h+='<g class="edge'+(on?' sel':'')+(dimE?' dim':'')+'" data-edge="'+e.id+'"><path class="hit" d="'+d+'"/>'+
+       '<path class="line" d="'+d+'"'+arrowAttrs(e.arrow,on?'arrowSel':'arrow')+' style="'+(e.lcolor&&!on?'stroke:'+e.lcolor+';':'')+'stroke-width:'+((+e.lw||1.8)+(on?1:0))+(DASH[e.lstyle]?';stroke-dasharray:'+DASH[e.lstyle]:'')+'"/>'+
+       (label?'<rect x="'+(m.x-lw/2)+'" y="'+(m.y-lh/2)+'" width="'+lw+'" height="'+lh+'" rx="5"/><text x="'+m.x+'" y="'+(m.y-lh/2+14)+'" text-anchor="middle">'+ll.map(function(s,i){ return '<tspan x="'+m.x+'"'+(i?' dy="15"':'')+'>'+esc(s)+'</tspan>'; }).join('')+'</text>':'')+'</g>';
+    if(on){
+      // handles: ends (drag to another anchor), elbows (drag; double-click removes), midpoints (drag to add an elbow)
+      for(var i=1;i<chain.length;i++){ var p=chain[i-1], q=chain[i]; top+='<circle class="h mid" data-mid="'+(i-1)+'" cx="'+((p.x+q.x)/2)+'" cy="'+((p.y+q.y)/2)+'" r="5"><title>Drag to add an elbow</title></circle>'; }
+      e.pts.forEach(function(p,i){ top+='<rect class="h elbow" data-elbow="'+i+'" x="'+(p.x-6)+'" y="'+(p.y-6)+'" width="12" height="12" rx="2"><title>Drag to move; double-click to remove</title></rect>'; });
+      top+='<circle class="h end" data-end="from" cx="'+chain[0].x+'" cy="'+chain[0].y+'" r="6"><title>Drag to another point of '+esc(a.name)+'</title></circle>';
+      top+='<circle class="h end" data-end="to" cx="'+chain[chain.length-1].x+'" cy="'+chain[chain.length-1].y+'" r="6"><title>Drag to another point of '+esc(b.name)+'</title></circle>';
+    }
+  });
+  S.nodes.forEach(function(n){
+    var on=sel&&sel.kind==='node'&&sel.id===n.id, t=TYPES[n.type];
+    // Under the name: where the node is reached, host:port (a client: its host); behind a proxy the public address (ext) and the node's own (int). The type, queues and schedulers go to the tooltip.
+    var nq=queueList(n).length, col=n.color||t.color||'', host=n.host||ident(n.name).toLowerCase(), lines;
+    if(isClient(n)){ lines=[host]; }
+    else if(n.proxy&&n.proxy.on){ lines=[(n.proxy.host||'public host')+':'+(+n.proxy.port||443)+' (ext)',host+':'+n.port+' (int)']; }
+    else { lines=[host+':'+n.port]; }
+    lines=lines.map(function(s){ return s.length>32 ? s.slice(0,31)+'…' : s; });
+    // A line a little too wide for the card is squeezed to fit (about 5.8 px a character at 11-12 px).
+    var fitL=function(s,px){ return s.length*px>W-24 ? ' textLength="'+(W-24)+'" lengthAdjust="spacingAndGlyphs"' : ''; };
+    var tip=t.label+(nq?' · queues: '+queueList(n).join(', '):'')+(n.schedulers.length?' · schedulers: '+n.schedulers.map(function(s){ return s.name; }).join(', '):'');
+    var sub=lines.length>1 ? '<text class="t2 two" x="16" y="35"'+fitL(lines[0],5.6)+'>'+esc(lines[0])+'</text><text class="t2 two" x="16" y="48"'+fitL(lines[1],5.6)+'>'+esc(lines[1])+'</text>' : '<text class="t2" x="16" y="43"'+fitL(lines[0],6.2)+'>'+esc(lines[0])+'</text>';
+    var anc=''; ANCHORS.forEach(function(id){ var q=anchorPt(n,id); anc+='<circle class="port'+(id==='r2'?' main':'')+'" data-port="'+n.id+'" data-anc="'+id+'" cx="'+(q.x-n.x)+'" cy="'+(q.y-n.y)+'" r="'+(id==='r2'?7:5)+'"><title>Drag to another node to connect</title></circle>'; });
+    h+='<g class="node '+kind(n)+(on?' sel':'')+(hiNet&&!inNet(n,hiNet)?' dim':'')+'" data-node="'+n.id+'" transform="translate('+n.x+','+n.y+')">'+
+       '<rect class="box" width="'+W+'" height="'+H+'" rx="9"'+(col?' style="stroke:'+col+'"':'')+'/><rect class="band" width="6" height="'+H+'" rx="3"'+(col?' style="fill:'+col+'"':'')+'/>'+(t.queue?queueIcon(col):'')+
+       '<title>'+esc(n.name+' · '+tip)+'</title><text x="16" y="'+(lines.length>1?19:24)+'">'+esc(n.name)+'</text>'+sub+meshRow(n)+anc+'</g>';
+  });
+  legend(); netBar();
+  if(link){ h+='<path class="ghost" d="M'+link.x1+' '+link.y1+'L'+link.x2+' '+link.y2+'"/>'; }
+  svg.innerHTML=h+top;
+}
+// A queue node's mark: messages waiting in a tube, top right.
+function queueIcon(c){
+  var h='<g class="qicon" transform="translate('+(W-46)+',9)" style="stroke:'+c+';fill:none"><rect width="36" height="14" rx="7" stroke-width="1.5"/>';
+  for(var i=0;i<3;i++){ h+='<rect x="'+(7+i*8)+'" y="4" width="5" height="6" rx="1" style="fill:'+c+';stroke:none"/>'; }
+  return h+'</g>';
+}
+function meshRow(n){
+  var cs, nets;
+  if(isMesh(n)){ cs='@'+(n.mesh.callSign||'')+(n.mesh.roles.trim() ? '('+n.mesh.roles.split(',').map(function(x){ return x.trim(); }).filter(Boolean).join(', ')+')' : ''); nets=n.mesh.networks.map(function(x){ return [x,false]; }).concat(n.mesh.transit.filter(function(x){ return n.mesh.networks.indexOf(x)<0; }).map(function(x){ return [x,true]; })); }
+  else if(isClient(n) && (n.reach.length || n.child.on)){ cs=childSign(n) ? '@'+childSign(n)+(n.child.roles.trim() ? '('+n.child.roles.trim()+')' : '') : 'via mesh'; nets=n.reach.map(function(x){ return [x,false]; }); }
+  else { return ''; }
+  // Room left of the network dots (about 6 px a character): a little too long is squeezed, much too long is cut; the whole text is the tooltip.
+  var full=cs, k=nets?Math.min(nets.length,7):0, room=k ? W-42-(k-1)*15 : (isMesh(n) ? 60 : W-28), max=Math.floor(room/5.2);
+  if(cs.length>max){ cs=cs.slice(0,max-1)+'…'; }
+  var fit=cs.length*6.2>room ? ' textLength="'+room+'" lengthAdjust="spacingAndGlyphs"' : '';
+  var h='<text class="t3" x="16" y="63"'+fit+'><title>'+esc(full)+'</title>'+esc(cs)+'</text>', x=W-14;
+  if(!nets.length && !isMesh(n)){ return h; }
+  if(!nets.length){ return h+'<text class="t3" x="'+(W-12)+'" y="63" text-anchor="end">no network</text>'; }
+  nets=nets.slice(0,7); x=W-14-(nets.length-1)*15;
+  nets.forEach(function(p){ h+='<circle class="net'+(p[1]?' transit':'')+'" cx="'+x+'" cy="59" r="6" style="fill:'+netColor(p[0])+';stroke:'+(p[1]?netColor(p[0]):'')+'"><title>'+esc(p[0])+(p[1]?' (transit)':'')+'</title></circle>'; x+=15; });
+  return h;
+}
+function netBar(){
+  var B=document.getElementById('nets'); B.innerHTML='<span>Mesh networks</span>';
+  if(hiNet && !netOf(hiNet)){ hiNet=null; }
+  S.networks.forEach(function(x){
+    var count=S.nodes.filter(function(n){ return inNet(n,x.name); }).length;
+    var c=el('button',{type:'button','class':'chip'+(hiNet===x.name?' on':''),'aria-pressed':hiNet===x.name?'true':'false',title:'Highlight the nodes of '+x.name},'<span class="dot" style="background:'+(x.color||'#868e96')+'"></span>'+esc(x.name)+(x.open?' <span class="n">open</span>':'')+' <span class="n">'+count+'</span>');
+    c.addEventListener('click',function(){ hiNet=hiNet===x.name?null:x.name; draw(); });
+    B.appendChild(c);
+  });
+  if(!S.networks.length){ B.appendChild(el('span',{},'none yet')); }
+  var ni=el('input',{type:'text',placeholder:'new network','aria-label':'New network name'});
+  ni.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ addNet(ni.value); } });
+  B.appendChild(ni);
+  button(B,'Add','',function(){ addNet(ni.value); });
+  if(hiNet){ var p=el('span',{},'Showing the nodes of '+esc(hiNet)+' (transit included); click it again to show all.'); p.style.marginLeft='6px'; B.appendChild(p); }
+}
+function addNet(v){ v=String(v||'').trim(); if(!v||netOf(v)){ status(v?'That network exists already.':'Type a network name.'); return; } S.networks.push({name:v,open:false,color:nextColor()}); changed(true); status('Network '+v+' added: turn on the mesh for a node and tick it.'); }
+function legend(){
+  var h='<span><i style="background:var(--client)"></i>Client</span><span><i style="background:var(--server)"></i>Server</span>';
+    h+='<span>Dots: mesh networks (hollow: transit). Label: call sockets - stream links · security</span>';
+  document.getElementById('legend').innerHTML=h;
+}
+function pt(ev){ var r=svg.getBoundingClientRect(); return {x:ev.clientX-r.left,y:ev.clientY-r.top}; }
+function nodeAt(p,pad){ pad=pad||0; for(var i=S.nodes.length-1;i>=0;i--){ var n=S.nodes[i]; if(p.x>=n.x-pad&&p.x<=n.x+W+pad&&p.y>=n.y-pad&&p.y<=n.y+H+pad){ return n; } } return null; }
+var endDrag=null, bend=null, rdrag=null, bdrag=null;
+// Snaps an elbow onto the line of its neighbours when it is within 8 px of it, so right angles are easy.
+// The grid of the canvas background is 22 px with its dots at 11 + 22k: elbows and nodes snap to every 11 px (the dots and half way between); Alt moves freely.
+var GRID=11;
+function gsnap(v,free){ return free ? Math.round(v) : Math.round(v/GRID)*GRID; }
+function snapBend(e,i,p,free){
+  var chain=edgeChain(e), prev=chain[i], next=chain[i+2], x=gsnap(p.x,free), y=gsnap(p.y,free);
+  [prev,next].forEach(function(q){ if(q){ if(Math.abs(q.x-p.x)<6){ x=q.x; } if(Math.abs(q.y-p.y)<6){ y=q.y; } } });
+  return {x:Math.round(x),y:Math.round(y)};
+}
+svg.addEventListener('pointerdown',function(ev){
+  var t=ev.target, p=pt(ev), a=t.getAttribute ? t : null, now=Date.now();
+  var dbl=now-lastDown.t<450 && Math.abs(p.x-lastDown.x)<7 && Math.abs(p.y-lastDown.y)<7; lastDown={t:dbl?0:now,x:p.x,y:p.y};
+  if(dbl && doubleClick(ev)){ ev.preventDefault(); return; }
+  var e=sel&&sel.kind==='edge'?edgeById(sel.id):null;
+  if(e && a && a.hasAttribute('data-end')){ endDrag={edge:e.id,end:a.getAttribute('data-end'),x:p.x,y:p.y}; svg.setPointerCapture(ev.pointerId); draw(); ev.preventDefault(); return; }
+  if(e && a && a.hasAttribute('data-elbow')){ bend={edge:e.id,i:+a.getAttribute('data-elbow')}; svg.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
+  if(e && a && a.hasAttribute('data-mid')){ var k=+a.getAttribute('data-mid'); e.pts.splice(k,0,{x:gsnap(p.x,ev.altKey),y:gsnap(p.y,ev.altKey)}); bend={edge:e.id,i:k,moved:true}; svg.setPointerCapture(ev.pointerId); draw(); ev.preventDefault(); return; }
+  var bsel=sel&&sel.kind==='bound'?boundById(sel.id):null;
+  if(bsel && a && a.hasAttribute('data-bp')){ bdrag={id:bsel.id,i:+a.getAttribute('data-bp')}; svg.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
+  if(bsel && a && a.hasAttribute('data-bm')){ var bk=+a.getAttribute('data-bm')+1; bsel.pts.splice(bk,0,{x:gsnap(p.x,ev.altKey),y:gsnap(p.y,ev.altKey)}); bdrag={id:bsel.id,i:bk,moved:true}; svg.setPointerCapture(ev.pointerId); draw(); ev.preventDefault(); return; }
+  var rsel=sel&&sel.kind==='region'?regionById(sel.id):null;
+  if(rsel && a && a.hasAttribute('data-rh')){ rdrag={id:rsel.id,c:a.getAttribute('data-rh'),x0:rsel.x,y0:rsel.y,x1:rsel.x+rsel.w,y1:rsel.y+rsel.h}; svg.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
+  var port=a && a.getAttribute('data-port');
+  if(port){ var n0=byId(port), anc=a.getAttribute('data-anc'), c=anchorPt(n0,anc); link={from:port,fa:anc,x1:c.x,y1:c.y,x2:p.x,y2:p.y}; svg.setPointerCapture(ev.pointerId); draw(); ev.preventDefault(); return; }
+  var g=t.closest && t.closest('[data-node]');
+  if(g){ var n=byId(g.getAttribute('data-node')); drag={id:n.id,dx:p.x-n.x,dy:p.y-n.y,moved:false}; svg.setPointerCapture(ev.pointerId); select({kind:'node',id:n.id}); ev.preventDefault(); return; }
+  var eg=t.closest && t.closest('[data-edge]');
+  if(eg){ select({kind:'edge',id:eg.getAttribute('data-edge')}); return; }
+  var bg=t.closest && t.closest('[data-bound]');
+  if(bg){ var B=boundById(bg.getAttribute('data-bound')); bdrag={id:B.id,i:-1,x0:p.x,y0:p.y,orig:B.pts.map(function(q){ return {x:q.x,y:q.y}; })}; svg.setPointerCapture(ev.pointerId); select({kind:'bound',id:B.id}); ev.preventDefault(); return; }
+  var rg=t.closest && t.closest('[data-region]');
+  if(rg && regionById(rg.getAttribute('data-region')).lock){ select({kind:'region',id:rg.getAttribute('data-region')}); ev.preventDefault(); return; }
+  if(rg){ var r=regionById(rg.getAttribute('data-region')); rdrag={id:r.id,c:'move',dx:p.x-r.x,dy:p.y-r.y}; svg.setPointerCapture(ev.pointerId); select({kind:'region',id:r.id}); ev.preventDefault(); return; }
+  select(null);
+});
+svg.addEventListener('pointermove',function(ev){
+  var p=pt(ev);
+  if(drag){ var n=byId(drag.id); n.x=Math.max(ev.altKey?4:GRID,gsnap(p.x-drag.dx,ev.altKey)); n.y=Math.max(ev.altKey?4:GRID,gsnap(p.y-drag.dy,ev.altKey)); drag.moved=true; draw(); }
+  else if(link){ link.x2=p.x; link.y2=p.y; draw(); }
+  else if(bdrag){
+    var Bd=boundById(bdrag.id), fb=ev.altKey;
+    if(bdrag.i<0){ var ddx=gsnap(p.x-bdrag.x0,fb), ddy=gsnap(p.y-bdrag.y0,fb); Bd.pts=bdrag.orig.map(function(q){ return {x:Math.max(0,q.x+ddx),y:Math.max(0,q.y+ddy)}; }); }
+    else {
+      var nx=gsnap(p.x,fb), ny=gsnap(p.y,fb);
+      [Bd.pts[bdrag.i-1],Bd.pts[bdrag.i+1]].forEach(function(q){ if(q){ if(Math.abs(q.x-p.x)<6){ nx=q.x; } if(Math.abs(q.y-p.y)<6){ ny=q.y; } } });
+      Bd.pts[bdrag.i]={x:Math.max(0,nx),y:Math.max(0,ny)};
+    }
+    bdrag.moved=true; draw();
+  }
+  else if(rdrag){
+    var R=regionById(rdrag.id), fr=ev.altKey;
+    if(rdrag.c==='move'){ R.x=Math.max(0,gsnap(p.x-rdrag.dx,fr)); R.y=Math.max(0,gsnap(p.y-rdrag.dy,fr)); }
+    else {
+      var x0=rdrag.x0, y0=rdrag.y0, x1=rdrag.x1, y1=rdrag.y1, gx=gsnap(p.x,fr), gy=gsnap(p.y,fr);
+      if(rdrag.c.charAt(1)==='w'){ x0=Math.min(gx,x1-44); } else { x1=Math.max(gx,x0+44); }
+      if(rdrag.c.charAt(0)==='n'){ y0=Math.min(gy,y1-44); } else { y1=Math.max(gy,y0+44); }
+      R.x=Math.max(0,x0); R.y=Math.max(0,y0); R.w=x1-R.x; R.h=y1-R.y;
+    }
+    rdrag.moved=true; draw();
+  }
+  else if(bend){ var e=edgeById(bend.edge); bend.moved=true; e.pts[bend.i]=snapBend(e,bend.i,{x:Math.max(4,p.x),y:Math.max(4,p.y)},ev.altKey); draw(); }
+  else if(endDrag){ var e2=edgeById(endDrag.edge), nd=byId(endDrag.end==='from'?e2.from:e2.to), id=nearestAnchor(nd,p,40); e2[endDrag.end==='from'?'fa':'ta']=id; draw(); }
+});
+// Double-click, detected from two pointer presses (the canvas is redrawn between them, so no dblclick event arrives).
+var lastDown={t:0,x:0,y:0};
+function boundDouble(ev,b){
+  if(!b){ return false; }
+  var p=pt(ev), k, t=ev.target;
+  for(k=0;k<b.pts.length;k++){ if(Math.abs(b.pts[k].x-p.x)<=9 && Math.abs(b.pts[k].y-p.y)<=9){ if(b.pts.length>2){ b.pts.splice(k,1); changed(false); status('Point removed.'); } else { status('A line keeps at least two points.'); } return true; } }
+  var bg=t.closest && t.closest('[data-bound]'); if(!bg || bg.getAttribute('data-bound')!==b.id){ return false; }
+  var best=0, bd=Infinity;
+  for(k=1;k<b.pts.length;k++){ var q=b.pts[k-1], r=b.pts[k], dx=r.x-q.x, dy=r.y-q.y, l=dx*dx+dy*dy||1, f=Math.max(0,Math.min(1,((p.x-q.x)*dx+(p.y-q.y)*dy)/l)), d=Math.hypot(q.x+dx*f-p.x,q.y+dy*f-p.y); if(d<bd){ bd=d; best=k; } }
+  b.pts.splice(best,0,{x:gsnap(p.x),y:gsnap(p.y)}); changed(false); return true;
+}
+function doubleClick(ev){
+  if(sel && sel.kind==='bound'){ return boundDouble(ev,boundById(sel.id)); }
+  var e=sel&&sel.kind==='edge'?edgeById(sel.id):null, t=ev.target; if(!e){ return false; }
+  // by position: the elbow under the pointer (its element may have been redrawn between the two clicks)
+  var pe=pt(ev); for(var k=0;k<e.pts.length;k++){ if(Math.abs(e.pts[k].x-pe.x)<=9 && Math.abs(e.pts[k].y-pe.y)<=9){ e.pts.splice(k,1); changed(false); renderProps(); status('Elbow removed.'); return true; } }
+  var eg=t.closest && t.closest('[data-edge]');
+  if(eg && eg.getAttribute('data-edge')===e.id){
+    // add an elbow on the nearest stretch of the edge
+    var p=pt(ev), chain=edgeChain(e), best=0, bd=Infinity;
+    for(var i=1;i<chain.length;i++){ var q=chain[i-1], r=chain[i], dx=r.x-q.x, dy=r.y-q.y, l=dx*dx+dy*dy||1, f=Math.max(0,Math.min(1,((p.x-q.x)*dx+(p.y-q.y)*dy)/l)), d=Math.hypot(q.x+dx*f-p.x,q.y+dy*f-p.y); if(d<bd){ bd=d; best=i-1; } }
+    e.pts.splice(best,0,{x:gsnap(p.x),y:gsnap(p.y)}); changed(false); renderProps(); return true;
+  }
+  return false;
+}
+function endPointer(ev){
+  if(drag){ drag=null; changed(false); }
+  if(bdrag){ var bm=bdrag.moved; bdrag=null; if(bm){ changed(false); } else { draw(); } }
+  if(rdrag){ var rm=rdrag.moved; rdrag=null; if(rm){ changed(true); } }
+  if(bend){ var moved=bend.moved; bend=null; if(moved){ changed(false); } else { draw(); } }
+  if(endDrag){ endDrag=null; changed(false); renderProps(); }
+  if(link){
+    var p=pt(ev), b=nodeAt(p,10), a=byId(link.from), fa=link.fa; link=null;
+    if(b && b.id!==a.id){ connect(a,b,fa,nearestAnchor(b,p,16)); } else { draw(); }
+  }
+}
+svg.addEventListener('pointerup',endPointer);
+svg.addEventListener('pointercancel',function(){ drag=null; link=null; bend=null; endDrag=null; rdrag=null; bdrag=null; draw(); });
+function connect(a,b,fa,ta){
+  if(isClient(b)){ status('Clients do not accept connections: connect from the client to the server.'); draw(); return; }
+  if(S.edges.some(function(e){ return e.from===a.id && e.to===b.id; })){ status(a.name+' already connects to '+b.name+'.'); draw(); return; }
+  var e=newEdge(a,b); e.fa=fa||''; e.ta=ta||''; S.edges.push(e); sel={kind:'edge',id:e.id}; changed(true);
+  status('Connected '+a.name+' to '+b.name+' with the recommended settings.');
+}
+document.addEventListener('keydown',function(ev){
+  if((ev.key==='Delete'||ev.key==='Backspace') && sel && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){ removeSel(); ev.preventDefault(); }
+});
+function removeSel(){
+  if(!sel){ return; }
+  if(sel.kind==='node'){ var id=sel.id; S.nodes=S.nodes.filter(function(n){ return n.id!==id; }); S.edges=S.edges.filter(function(e){ return e.from!==id && e.to!==id; }); }
+  else if(sel.kind==='bound'){ var bid=sel.id; S.bounds=S.bounds.filter(function(b){ return b.id!==bid; }); }
+  else if(sel.kind==='region'){ var rid=sel.id; S.regions=S.regions.filter(function(r){ return r.id!==rid; }); }
+  else { var eid=sel.id; S.edges=S.edges.filter(function(e){ return e.id!==eid; }); }
+  sel=null; changed(true);
+}
+var statusTimer=0;
+function status(t){ var s=document.getElementById('status'); s.textContent=t; clearTimeout(statusTimer); statusTimer=setTimeout(function(){ s.textContent=''; },4000); }
+
+/* ---------------- forms ---------------- */
+function el(tag,attrs,html){ var e=document.createElement(tag); if(attrs){ for(var k in attrs){ e.setAttribute(k,attrs[k]); } } if(html!=null){ e.innerHTML=html; } return e; }
+var fid=0;
+// A label's lines: \n (typed as backslash n, or a real line break) starts a new line.
+function lines(s){ return String(s).split(/\\n|\n/); }
+function field(parent,label,obj,key,type,opts,hint,rerender){
+  opts=opts||{}; var id='f'+(++fid), row=el('div',{'class':'f'}), lab=el('label',{'for':id}); lab.innerHTML=label;
+  var input;
+  if(type==='select'){ input=el('select',{id:id}); opts.choices.forEach(function(c){ var o=el('option',{value:c[0]},esc(c[1])); if(String(obj[key])===String(c[0])){ o.selected=true; } input.appendChild(o); }); }
+  else if(type==='textarea'){ input=el('textarea',{id:id}); input.value=obj[key]||''; }
+  else if(type==='check'){ input=el('input',{id:id,type:'checkbox'}); input.checked=!!obj[key]; }
+  else { input=el('input',{id:id,type:type==='number'?'number':'text'}); if(opts.min!=null){ input.min=opts.min; } if(opts.max!=null){ input.max=opts.max; } if(opts.step!=null){ input.step=opts.step; } if(opts.placeholder){ input.placeholder=opts.placeholder; } input.value=obj[key]==null?'':obj[key]; }
+  input.addEventListener(type==='select'||type==='check'?'change':'input',function(){
+    var v=type==='check'?input.checked:input.value;
+    if(type==='number'){ v=input.value===''?'':+input.value; if(opts.min!=null&&v!==''&&v<opts.min){ v=opts.min; } if(opts.max!=null&&v>opts.max){ v=opts.max; } }
+    if(opts.onset){ opts.onset(v); } else { obj[key]=v; }
+    changed(false); if(rerender){ renderProps(); }
+  });
+  row.appendChild(lab); row.appendChild(input);
+  if(hint){ var hn=el('span',{},hint); hn.style.gridColumn='2'; row.appendChild(hn); }
+  parent.appendChild(row); return input;
+}
+function checks(parent,label,arr,choices,onchange){
+  var row=el('div',{'class':'f'}); row.appendChild(el('span',{},label)); var box=el('div',{'class':'checks'});
+  if(!choices.length){ box.innerHTML='<span class="hint">Define networks under <a href="#system">Networks</a>.</span>'; }
+  choices.forEach(function(c){ var id='f'+(++fid), l=el('label',{'for':id}), i=el('input',{type:'checkbox',id:id}); i.checked=arr.indexOf(c)>=0;
+    i.addEventListener('change',function(){ var k=arr.indexOf(c); if(i.checked&&k<0){ arr.push(c); } if(!i.checked&&k>=0){ arr.splice(k,1); } changed(false); if(onchange){ onchange(); } });
+    l.appendChild(i); l.appendChild(document.createTextNode(c)); box.appendChild(l); });
+  row.appendChild(box); parent.appendChild(row);
+}
+function button(parent,text,cls,fn){ var b=el('button',{type:'button','class':'btn'+(cls?' '+cls:'')},esc(text)); b.addEventListener('click',fn); parent.appendChild(b); return b; }
+
+function renderProps(){
+  var P=document.getElementById('props'); P.innerHTML=''; fid=0;
+  if(!sel){
+    P.innerHTML='<h3>Nothing selected</h3><p class="hint">Click a node or a connection to edit it. Add nodes with Add node above the canvas, then drag from a node\'s round handle to another node to connect them.</p>';
+    var bar=el('div',{'class':'bar'}); Object.keys(TYPES).forEach(function(t){ button(bar,TYPES[t].label,'',function(){ addNode(t); }); }); P.appendChild(bar);
+    return;
+  }
+  if(sel.kind==='edge'){ renderEdge(P,edgeById(sel.id)); } else if(sel.kind==='region'){ renderRegion(P,regionById(sel.id)); } else if(sel.kind==='bound'){ renderBound(P,boundById(sel.id)); } else { renderNode(P,byId(sel.id)); }
+}
+function renderEdge(P,e){
+  if(!e){ sel=null; renderProps(); return; }
+  var a=byId(e.from), b=byId(e.to);
+  P.appendChild(el('h3',{},esc(a.name)+' → '+esc(b.name)));
+  P.appendChild(el('p',{'class':'hint'},e.note ? 'Drawing only: not in the configuration.' : esc(a.name)+' dials, '+esc(b.name)+' accepts.'));
+  var nf=el('fieldset'); field(nf,'Drawing only',e,'note','check',null,'Shown on the diagram, left out of the configuration: for a path the mesh routes, such as a worker reaching MarketData over the hubs',true); P.appendChild(nf);
+  var fs=el('fieldset'); fs.appendChild(el('legend',{},'Line'));
+  var side=[['','auto']].concat(ANCHORS.map(function(id){ return [id,({t:'top',r:'right',b:'bottom',l:'left'})[id.charAt(0)]+' '+['','1/4','middle','3/4'][+id.charAt(1)]]; }));
+  field(fs,'Leaves '+esc(a.name),e,'fa','select',{choices:side},null,false);
+  field(fs,'Arrives at '+esc(b.name),e,'ta','select',{choices:side},null,false);
+  field(fs,'Square corners',e,'sq','check',null,'Right angles between the points');
+  field(fs,'Arrows',e,'arrow','select',{choices:[['end','At '+esc(b.name)+' (the acceptor)'],['start','At '+esc(a.name)+' (the dialer)'],['both','Both ends'],['none','None']]},'Drawing only: '+esc(a.name)+' still dials '+esc(b.name),false);
+  field(fs,'Label',e,'lmode','select',{choices:[['auto','Sockets and security (1-1 · plain)'],['sockets','Sockets only (1-1)'],['security','Security only (plain; zstd when compressed)'],['none','None'],['custom','Custom text']]},null,true);
+  if(e.lmode==='custom'){ field(fs,'Text',e,'ltext','text',{placeholder:'orders, market data'},'\\n starts a new line.',false); }
+  if(e.lmode!=='none'){ posSlider(fs,e,'lpos',function(){ return 0.5; }); }
+  field(fs,'Style',e,'lstyle','select',{choices:[['solid','Solid'],['dashed','Dashed'],['dotted','Dotted'],['dashdot','Dash-dot']]},null,false);
+  field(fs,'Thickness',e,'lw','number',{min:0.5,max:10,step:0.5},null,false);
+  var lcRow=el('div',{'class':'f'}); lcRow.appendChild(el('span',{},'Colour')); var lcb=el('div',{'class':'bar'}); lcb.style.margin='0';
+  var lci=el('input',{type:'color','aria-label':'Line colour'}); lci.value=e.lcolor||'#6b7280'; lci.style.cssText='width:44px;height:30px;padding:0;border:1px solid var(--rule);border-radius:6px;background:none';
+  lci.addEventListener('input',function(){ e.lcolor=lci.value; draw(); }); lci.addEventListener('change',function(){ e.lcolor=lci.value; changed(false); });
+  lcb.appendChild(lci); button(lcb,'Default','',function(){ e.lcolor=''; changed(true); }); lcRow.appendChild(lcb); fs.appendChild(lcRow);
+  var lb=el('div',{'class':'bar'}); button(lb,'Remove elbows ('+e.pts.length+')','',function(){ e.pts=[]; changed(false); renderProps(); }); fs.appendChild(lb);
+  fs.appendChild(el('p',{'class':'hint'},'Drag an end to another point of its node, drag a dot on the line (or double-click the line) to add an elbow, drag an elbow to move it, double-click it to remove it. Elbows and nodes snap to the grid and half grid; hold Alt to move freely.'));
+  P.appendChild(fs);
+  if(e.note){ var nb=el('div',{'class':'bar'}); button(nb,'Delete','danger',removeSel); P.appendChild(nb); return; }
+  fs=el('fieldset'); fs.appendChild(el('legend',{},'Sockets (asked by '+esc(a.name)+')'));
+  field(fs,'Call sockets <code>CallLinks</code>',e,'callLinks','number',{min:1,max:64},'1 for clients, 4 between servers');
+  field(fs,'Stream links <code>StreamLinks</code>',e,'streamLinks','number',{min:0,max:64},'0: streams on the call sockets; 4, or 8 for many streams',true);
+  P.appendChild(fs);
+  fs=el('fieldset'); fs.appendChild(el('legend',{},'Security and payloads'));
+  if(b.proxy.on && !isClient(b)){ field(fs,'Dials',e,'via','select',{choices:[['auto','auto ('+(viaProxy(Object.assign({},e,{via:'auto'}))?'through the proxy':'the internal address')+')'],['external','through the proxy: '+(b.proxy.host||'public host')+':'+b.proxy.port],['internal','the internal address: '+(b.host||'host')+':'+b.port]]}); }
+  field(fs,'Security',e,'security','select',{choices:Object.keys(SEC).map(function(k){ return [k,SEC[k]]; })},
+    e.security==='tls'?'Certificate on '+esc(b.name)+' (node settings)':e.security==='psk'?'The same key on both ends':e.security==='wsl'?'Logs a warning without a pre-shared key':'Only on a network you trust',true);
+  if(e.security==='psk'||e.security==='wsl'){ field(fs,'Cipher',e,'provider','select',{choices:[['auto','auto (AES-GCM with AES hardware, else XChaCha20)'],['aesgcm','AES-GCM'],['chacha20','XChaCha20']]}); }
+  field(fs,'Compression',e,'compression','select',{choices:[['off','Off'],['Low','zstd / Brotli, Low'],['Medium','Medium'],['High','High']]},'Off on fast networks; per method with RequireCompression');
+  field(fs,'HTTP side channel',e,'http','check',null,'Blob payloads of 1 MB and more over HTTP next to the link (BlobPort)');
+  P.appendChild(fs);
+  fs=el('fieldset'); fs.appendChild(el('legend',{},'Timeouts and sizes (owned by '+esc(b.name)+')'));
+  field(fs,'Connect timeout',e,'connectTimeout','text',{placeholder:DEF.connectTimeout});
+  field(fs,'Reconnect interval',e,'reconnectInterval','text',{placeholder:DEF.reconnectInterval});
+  field(fs,'Ping interval',e,'pingInterval','text',{placeholder:DEF.pingInterval});
+  field(fs,'Request timeout',e,'requestTimeout','text',{placeholder:DEF.requestTimeout});
+  field(fs,'Stream resume',e,'streamResume','text',{placeholder:DEF.streamResume});
+  field(fs,'Max message (MB)',e,'maxMessageMb','number',{min:1},'Raise for large Blob uploads, e.g. 256');
+  field(fs,'Interleaving (KB)',e,'interleavingKb','number',{min:16});
+  field(fs,'Stream window',e,'streamWindow','number',{min:1,max:32768});
+  P.appendChild(fs);
+  var bar=el('div',{'class':'bar'});
+  button(bar,'Recommended values','',function(){ var r=recommended(a,b); for(var k in r){ e[k]=r[k]; } changed(true); });
+  if(!isClient(a)){ button(bar,'Reverse','',function(){ if(S.edges.some(function(x){ return x.from===e.to&&x.to===e.from; })){ status('The reverse connection exists already.'); return; } var f=e.from; e.from=e.to; e.to=f; changed(true); }); }
+  button(bar,'Delete','danger',removeSel);
+  P.appendChild(bar);
+}
+function renderNode(P,n){
+  if(!n){ sel=null; renderProps(); return; }
+  var t=TYPES[n.type];
+  P.appendChild(el('h3',{},esc(n.name)));
+  var fs=el('fieldset'); fs.appendChild(el('legend',{},'Node'));
+  field(fs,'Name',n,'name','text',{onset:function(v){ var old=n.mesh.callSign, oldName=n.name; n.name=v; if(!old||old===oldName.toLowerCase()){ n.mesh.callSign=ident(v).toLowerCase(); } if(n.host===oldName.toLowerCase()){ n.host=ident(v).toLowerCase(); } }},'Endpoint names start with it');
+  field(fs,'Type',n,'type','select',{choices:Object.keys(TYPES).map(function(k){ return [k,TYPES[k].label]; }),onset:function(v){ n.type=v; if(TYPES[v].queue&&!n.queues){ n.queues='orders'; if(!n.storage){ n.storage='queues'; } } if(TYPES[v].port&&!n.port){ n.port=TYPES[v].port; } if(TYPES[v].client){ S.edges=S.edges.filter(function(e){ return e.to!==n.id; }); } }},null,true);
+  var colRow=el('div',{'class':'f'}); colRow.appendChild(el('span',{},'Colour')); var cbx=el('div',{'class':'bar'}); cbx.style.margin='0';
+  var ci=el('input',{type:'color','aria-label':'Node colour'}); ci.value=n.color||t.color||(isClient(n)?'#2f6f9f':'#0b5d63'); ci.style.cssText='width:44px;height:30px;padding:0;border:1px solid var(--rule);border-radius:6px;background:none';
+  ci.addEventListener('input',function(){ n.color=ci.value; draw(); }); ci.addEventListener('change',function(){ n.color=ci.value; changed(false); });
+  cbx.appendChild(ci); button(cbx,'Default','',function(){ n.color=''; changed(true); }); colRow.appendChild(cbx); fs.appendChild(colRow);
+  field(fs,'Services',n,'services','text',{placeholder:'IPricer, IMarketData'},'Contract interfaces this node serves, comma separated');
+  if(!t.client){ field(fs,'Queues',n,'queues','text',{placeholder:'orders, audit'},'Durable queues this node keeps, comma separated'); }
+  if(!t.client){
+    field(fs,'Host',n,'host','text',null,'The address dialers use');
+    field(fs,'Port',n,'port','number',{min:1,max:65535},'First listening port; a second listening endpoint takes the next');
+    field(fs,'Public address',n.proxy,'on','check',null,'Outside clients dial another address: a proxy, load balancer, NAT or public DNS name',true);
+    if(n.proxy.on){
+      field(fs,'Public host',n.proxy,'host','text',{placeholder:'trading.example.com'},'What clients outside dial');
+      field(fs,'Public port',n.proxy,'port','number',{min:1,max:65535});
+      field(fs,'Proxy ends TLS',n.proxy,'tls','check',null,'Off: the node does TLS itself (no proxy, or one that passes TLS through)');
+    }
+  }
+  P.appendChild(fs);
+  if(!t.client){
+    fs=el('fieldset'); fs.appendChild(el('legend',{},'Listening'));
+    field(fs,'Certificate (.pfx)',n,'cert','text',{placeholder:'none: TLS uses Kestrel\'s default certificate'},'For connections with TLS');
+    field(fs,'Certificate password',n,'certPassword','text',{placeholder:'<certificate password>'});
+    field(fs,'Web server',n,'listener','select',{choices:[['Auto','Auto (Kestrel when referenced)'],['Kestrel','Kestrel'],['HttpListener','HttpListener'],['AspNet','ASP.NET app (it takes the WebSockets and does TLS)']]});
+    field(fs,'Blob origins',n,'blobOrigins','text',{placeholder:'any'},'Browser origins for the HTTP side channel, comma separated');
+    P.appendChild(fs);
+  }
+  if(!t.browser){
+    fs=el('fieldset'); fs.appendChild(el('legend',{},'Process'));
+    field(fs,'In-memory links',n,'loopback','check',null,'Loopback within one process');
+    field(fs,'Unix socket',n,'unixSocket','check',null,'Same-machine links');
+    field(fs,'Storage path',n,'storage','text',{placeholder:'default'},'Stream sessions, journals, socket files');
+    P.appendChild(fs);
+
+    fs=el('fieldset'); fs.appendChild(el('legend',{},'Schedulers'));
+    fs.appendChild(el('p',{'class':'hint'},'Threads of their own for services marked <code>[RpcService(Scheduler = "name")]</code>. For heavy handlers: a die and one hardware thread per core.'));
+    n.schedulers.forEach(function(x,i){
+      var box=el('div',{'class':'sched'});
+      field(box,'Name',x,'name','text');
+      field(box,'Threads',x,'threads','number',{min:0,max:256,placeholder:'one per CPU kept'});
+      field(box,'Die',x,'die','text',{placeholder:'none'},'Counted from 0');
+      field(box,'CPUs',x,'cpus','text',{placeholder:'none'},'e.g. 8-15; wins over Die');
+      field(box,'One per core',x,'onePerCore','check',null,'One hardware thread of each core');
+      var bb=el('div',{'class':'bar'}); button(bb,'Remove scheduler','danger',function(){ n.schedulers.splice(i,1); changed(true); }); box.appendChild(bb);
+      fs.appendChild(box);
+    });
+    var sb=el('div',{'class':'bar'}); button(sb,'Add scheduler','',function(){ n.schedulers.push({name:n.schedulers.length?'heavy'+(n.schedulers.length+1):'heavy',threads:8,die:'0',onePerCore:true,cpus:''}); changed(true); }); fs.appendChild(sb);
+    P.appendChild(fs);
+
+    fs=el('fieldset'); fs.appendChild(el('legend',{},'Mesh'));
+    field(fs,'Mesh node',n.mesh,'on','check',null,'Joins the networks below',true);
+    if(n.mesh.on){
+      var nets=S.networks.map(function(x){ return x.name; });
+      field(fs,'Call sign',n.mesh,'callSign','text',null,'Unique, without /');
+      field(fs,'Roles',n.mesh,'roles','text',{placeholder:'pricer, quoter'});
+      checks(fs,'Networks',n.mesh.networks,nets);
+      checks(fs,'Transit',n.mesh.transit,nets);
+      if(!t.client){ checks(fs,'Client networks',n.mesh.clientNetworks,nets); }
+      field(fs,'Metadata',n.mesh,'metadata','textarea',null,'key=value, one per line');
+      field(fs,'Description',n.mesh,'description','text');
+      field(fs,'Max hops',n.mesh,'maxHops','number',{min:1,max:255});
+      field(fs,'Direct links',n.mesh,'directLinks','check',null,'Dial advertised agents directly');
+    }
+    P.appendChild(fs);
+  }
+  if(t.client && !isMesh(n)){
+    fs=el('fieldset'); fs.appendChild(el('legend',{},'Mesh, through '+(meshParent(n)?esc(meshParent(n).name):'the mesh node it connects to')));
+    fs.appendChild(el('p',{'class':'hint'},'A client is not a mesh member: it reaches mesh nodes by "@callsign" routes through the mesh node it connects to, which lets it into these networks (its client networks). As a child agent the mesh sees it as "parent/name" and can call its services.'));
+    checks(fs,'Reaches',n.reach,S.networks.map(function(x){ return x.name; }),function(){ draw(); });
+    field(fs,'Child agent',n.child,'on','check',null,'Listed by its mesh node while connected',true);
+    if(n.child.on){ field(fs,'Child name',n.child,'name','text',{placeholder:ident(n.name).toLowerCase()},'Call sign: '+esc(childSign(n)||'parent/name')); field(fs,'Child roles',n.child,'roles','text',{placeholder:'trader'}); }
+    P.appendChild(fs);
+  }
+  var targets=S.nodes.filter(function(x){ return x.id!==n.id && !isClient(x) && !S.edges.some(function(e){ return e.from===n.id&&e.to===x.id; }); });
+  if(targets.length){
+    var row=el('div',{'class':'bar'}), s=el('select',{'aria-label':'Connect to'}); s.style.width='auto';
+    targets.forEach(function(x){ s.appendChild(el('option',{value:x.id},esc(x.name))); });
+    row.appendChild(el('span',{'class':'hint'},'Connect to')); row.appendChild(s);
+    button(row,'Add connection','',function(){ connect(n,byId(s.value)); });
+    P.appendChild(row);
+  }
+  var bar=el('div',{'class':'bar'}); button(bar,'Delete node','danger',removeSel); P.appendChild(bar);
+}
+function renderNetworks(){
+  var P=document.getElementById('networks'); P.innerHTML='<h3>Mesh networks</h3><p class="hint">A keyed network needs a key pair (<code>wsl-tools network-key</code>) and a certificate for each member (<code>wsl-tools issue</code>); the config holds placeholders with those commands. An open network needs neither.</p>';
+  var tb=el('table'); tb.innerHTML='<thead><tr><th>Colour</th><th>Name</th><th>Open</th><th></th></tr></thead>'; var body=el('tbody');
+  S.networks.forEach(function(x,i){
+    var tr=el('tr'), td=el('td'), col=el('input',{type:'color','aria-label':'Network colour'}); col.value=x.color||'#868e96'; col.style.cssText='width:36px;height:28px;padding:0;border:1px solid var(--rule);border-radius:6px;background:none';
+    col.addEventListener('input',function(){ x.color=col.value; changed(false); }); td.appendChild(col); tr.appendChild(td); td=el('td');
+    var inp=el('input',{type:'text','aria-label':'Network name'}); inp.value=x.name;
+    inp.addEventListener('change',function(){ var old=x.name, v=inp.value.trim(); if(!v||netOf(v)){ inp.value=old; return; } x.name=v;
+      S.nodes.forEach(function(n){ ['networks','transit','clientNetworks'].forEach(function(k){ var j=n.mesh[k].indexOf(old); if(j>=0){ n.mesh[k][j]=v; } }); }); changed(true); });
+    td.appendChild(inp); tr.appendChild(td);
+    td=el('td'); var c=el('input',{type:'checkbox','aria-label':'Open network'}); c.checked=x.open; c.addEventListener('change',function(){ x.open=c.checked; changed(false); }); td.appendChild(c); tr.appendChild(td);
+    td=el('td'); button(td,'Remove','danger',function(){ S.networks.splice(i,1); S.nodes.forEach(function(n){ ['networks','transit','clientNetworks'].forEach(function(k){ n.mesh[k]=n.mesh[k].filter(function(y){ return y!==x.name; }); }); }); changed(true); }); tr.appendChild(td);
+    body.appendChild(tr);
+  });
+  tb.appendChild(body); P.appendChild(tb);
+  var row=el('div',{'class':'bar'}), ni=el('input',{type:'text',placeholder:'network name','aria-label':'New network name'}); ni.style.width='200px';
+  row.appendChild(ni); button(row,'Add network','',function(){ var v=ni.value.trim(); if(!v||netOf(v)){ return; } S.networks.push({name:v,open:false,color:nextColor()}); changed(true); }); P.appendChild(row);
+}
+function renderGlobals(){
+  var P=document.getElementById('globals'); P.innerHTML='<h3>Contracts and keys</h3>'; fid=1000;
+  field(P,'Contracts',S,'contracts','textarea',null,'Contract assemblies the servers register, "Name, Size" one per line');
+  field(P,'Serializer',S,'serializer','select',{choices:[['','The only one referenced (MemoryPack first)'],['MemoryPack','MemoryPack'],['MessagePack','MessagePack']]});
+  field(P,'Random pre-shared keys',S,'randomKeys','check',null,'Made in this page with crypto.getRandomValues and kept only in this browser. Off: placeholders.');
+  var bar=el('div',{'class':'bar'}); button(bar,'New random keys','',function(){ S.keys={}; changed(false); }); P.appendChild(bar);
+}
+
+/* ---------------- output ---------------- */
+var last=null;
+function renderOutput(){
+  last=build();
+  var v=document.getElementById('view'), cur=v.value||'all';
+  v.innerHTML=''; v.appendChild(el('option',{value:'all'},'All nodes (shared file)'));
+  S.nodes.forEach(function(n){ v.appendChild(el('option',{value:n.id},esc(n.name)+' only')); });
+  v.value=(cur==='all'||byId(cur))?cur:'all';
+  var cfg=last.config;
+  if(v.value!=='all'){
+    var n=byId(v.value), p=last.plan[n.id], names=p.hosts.concat(p.dials); if(p.agent){ names.push(p.agent); }
+    var rpc={}; if(cfg.Rpc.Contracts && (p.hosts.length||(p.agent&&!isClient(n)))){ rpc.Contracts=cfg.Rpc.Contracts; }
+    if(cfg.Rpc.Defaults){ var d={}; if(cfg.Rpc.Defaults.Serializer&&!isClient(n)){ d.Serializer=cfg.Rpc.Defaults.Serializer; } if(cfg.Rpc.Defaults.Mesh&&p.agent){ d.Mesh=cfg.Rpc.Defaults.Mesh; } if(Object.keys(d).length){ rpc.Defaults=d; } }
+    rpc.Endpoints={}; names.forEach(function(k){ rpc.Endpoints[k]=cfg.Rpc.Endpoints[k]; });
+    cfg={Rpc:rpc};
+  }
+  document.getElementById('json').innerHTML=WslHl.json(fmt(cfg)+'\n');
+  renderCode(v.value);
+  var nl=document.getElementById('notes'); nl.innerHTML='';
+  last.notes.forEach(function(x){ nl.appendChild(el('li',{'class':x.lvl},esc(x.t))); });
+}
+
+/* ---------------- C# per node ---------------- */
+function svcList(n){ return list(n.services).map(function(s){ return s.replace(/[^A-Za-z0-9_]/g,''); }).filter(Boolean); }
+function svcBase(s){ return /^I[A-Z]/.test(s) ? s.slice(1) : s; }
+function implName(s){ var b=svcBase(s); return /Service$/.test(b) ? b+'Handler' : b+'Service'; }
+function lower(s){ return s.charAt(0).toLowerCase()+s.slice(1); }
+function shares(a,b){ var A=a.mesh.networks.concat(a.mesh.transit); return b.mesh.networks.some(function(x){ return A.indexOf(x)>=0; }); }
+function nodeCode(n){ return realEdges(function(){ return nodeCodeAll(n); }); }
+function nodeCodeAll(n){
+  var p=last.plan[n.id], t=TYPES[n.type], svcs=svcList(n), L=[], used={}, proxies=0;
+  function v(base){ var name=lower(base).replace(/[^A-Za-z0-9_]/g,''), k=name, i=2; while(used[k]){ k=name+(i++); } used[k]=1; return k; }
+  function handlers(arg){ return svcs.length ? '['+svcs.map(function(s){ return 'new '+implName(s)+'('+arg+')'; }).join(', ')+']' : '[]'; }
+  function proxy(target,via,svc,expr){ var b=svcBase(svc), tn=ident(target), vn=v(b.indexOf(tn)===0?b:tn+b); L.push(svcBase(svc)+'Proxy '+vn+' = await '+via+expr+';'); proxies++; }
+  var out=S.edges.filter(function(e){ return e.from===n.id; });
+  var agents=agentList().filter(function(a){ return svcList(a.node).length || queueList(a.node).length; });
+  function aspNet(server){
+    L.push('// ASP.NET takes the WebSockets (and does TLS): hand each one to the endpoint, e.g. in Program.cs of the web app:','// app.UseWebSockets();','// app.Use(async (context, next) =>','// {','//     if (!context.WebSockets.IsWebSocketRequest) { await next(); return; }','//     var socket = await context.WebSockets.AcceptWebSocketAsync();','//     await '+server+'.RegisterClientAsync(socket, context.RequestAborted, transportEncrypted: context.Request.IsHttps);','// });');
+  }
+  function queue(via,q,args){ var ty=pascal(q)+'Message', vn=v(lower(pascal(q))+'Queue'); L.push('RpcQueue<'+ty+'> '+vn+' = await '+via+'.GetQueueAsync<'+ty+'>('+args+');','await '+vn+'.PublishAsync(new '+ty+'(/* ... */));   // confirmed once stored'); proxies++; }
+  if(t.browser){
+    L.push('// '+n.name+': Program.cs of the Blazor WebAssembly app. Its part of the config goes in wwwroot/appsettings.json.');
+    L.push('using Microsoft.AspNetCore.Components.WebAssembly.Hosting;','using WebSocketLite;','using WebSocketLite.Blazor;','using WebSocketLite.Client;'); if(svcs.length){ L.push('using WebSocketLite.Shared;'); } L.push('');
+    L.push('var builder = WebAssemblyHostBuilder.CreateDefault(args);','builder.Services.AddWebSocketLiteBlazor();');
+    p.dials.forEach(function(d){ L.push('builder.Services.AddRpcClient("'+d+'"'+(svcs.length?', (sp, client) => '+handlers('client'):'')+');'); });
+    L.push('await builder.Build().RunAsync();','','// In a component or service (inject IServiceProvider services):');
+  }
+  else {
+    L.push('// '+n.name+': Program.cs');
+    L.push('using Microsoft.Extensions.Configuration;','using Microsoft.Extensions.DependencyInjection;','using WebSocketLite;','using WebSocketLite.Client;');
+    if(p.hosts.length){ L.push('using WebSocketLite.Server;'); }
+    if(p.agent){ L.push('using WebSocketLite.Mesh;'); }
+    L.push('using WebSocketLite.Shared;','');
+    n.schedulers.forEach(function(x){ L.push('// Services marked [RpcService(Scheduler = "'+(x.name||'scheduler')+'")] in the contract project run on the "'+(x.name||'scheduler')+'" scheduler.'); });
+    if(n.schedulers.length){ L.push(''); }
+    L.push('var configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();');
+    L.push('var services = new ServiceCollection().AddSingleton<IConfiguration>(configuration).AddLogging();');
+    if(p.agent){ L.push('services.AddRpcMeshAgent("'+p.agent+'", (sp, server) => '+handlers('server')+');'); }
+    p.hosts.forEach(function(h){ L.push('services.AddRpcServerHost("'+h+'", (sp, server) => '+handlers('server')+');'); });
+    p.dials.forEach(function(d){ L.push('services.AddRpcClient("'+d+'"'+(isClient(n)&&svcs.length?', (sp, client) => '+handlers('client'):'')+');'); });
+    L.push('IServiceProvider sp = services.BuildServiceProvider();');
+    if(p.hosts.length || (p.agent && !isClient(n))){ L.push('RpcContracts.Register(sp.GetRpcConfiguration());   // the contract assemblies of Rpc:Contracts'); }
+    L.push('using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));','');
+    if(n.listener==='AspNet'){ p.hosts.forEach(function(h){ aspNet('sp.GetRpcServer("'+h+'")'); }); }
+    p.hosts.forEach(function(h){ var vn=v(h.split('.')[1]+'Host'); L.push('RpcServerHost '+vn+' = sp.GetRpcServerHost("'+h+'");','await '+vn+'.StartAsync();   // returns once listening'); if(queueList(n).length && last.qHost && last.qHost[n.id]===h){ L.push('// Queues declared on this endpoint: '+queueList(n).join(', ')+'.'); } });
+    if(p.agent){
+      L.push('await using RpcMeshAgent agent = await sp.StartRpcMeshAgentAsync("'+p.agent+'");','await agent.Mesh.JoinAsync(cts.Token);');
+      S.nodes.forEach(function(c){ if(childSign(c) && meshParent(c)===n){ var rl=list(c.child.roles); L.push('agent.Mesh.AddChild("'+childName(c)+'"'+(rl.length?', roles: ['+rl.map(function(x){ return '"'+x+'"'; }).join(', ')+']':'')+');   // '+c.name+': listed as "'+childSign(c)+'" while it is connected'); } });
+      if(queueList(n).length){ L.push('// Queues declared in the config: '+queueList(n).join(', ')+'.'); }
+      if(n.listener==='AspNet'){ aspNet('agent.Server'); }
+    }
+    if(p.hosts.length||p.agent){ L.push(''); }
+  }
+  // proxies and queues over this node's own dialing endpoints
+  out.forEach(function(e){
+    var tg=byId(e.to); if(isMesh(n)){ return; }
+    var d=ident(n.name)+'.To'+ident(tg.name), cv=v(ident(tg.name));
+    L.push('// '+tg.name+': the "'+d+'" connection');
+    L.push('RpcClient '+cv+' = '+(t.browser?'services':'sp')+'.GetRpcClient("'+d+'");','await '+cv+'.ConnectAsync(ConnectionMode.Wait);');
+    svcList(tg).forEach(function(s){ proxy(tg.name,cv,s,'.GetProxyAsync<'+svcBase(s)+'Proxy>()'); });
+    queueList(tg).forEach(function(q){ queue(cv,q,'"'+q+'"'); });
+    if(!svcList(tg).length && !queueList(tg).length){ L.push('// '+tg.name+' lists no services or queues: add them to the node to get them here.'); }
+    if(isMesh(tg)){
+      var nets=isClient(n) && n.reach.length ? n.reach : effClientNets(tg);
+      agents.forEach(function(a){
+        if(a.node.id===tg.id || a.node.id===n.id || !a.nets.some(function(x){ return nets.indexOf(x)>=0; })){ return; }
+        L.push('// '+a.node.name+' through '+tg.name+': the route "@'+a.cs+'"'+(a.child?' (a child agent, while it is connected)':''));
+        svcList(a.node).forEach(function(s){ proxy(a.node.name,cv,s,'.GetProxyAsync<'+svcBase(s)+'Proxy>("@'+a.cs+'")'); });
+        queueList(a.node).forEach(function(q){ queue(cv,q,'"'+q+'", "@'+a.cs+'"'); });
+      });
+    }
+    L.push('');
+  });
+  // by call sign on the mesh
+  if(isMesh(n)){
+    agents.forEach(function(a){
+      if(a.node.id===n.id || !n.mesh.networks.concat(n.mesh.transit).some(function(x){ return a.nets.indexOf(x)>=0; })){ return; }
+      L.push('// '+a.node.name+' on the mesh, by call sign'+(a.child?' (a child agent of '+meshParent(a.node).name+', while it is connected)':' (a direct link when it can, else the route)'));
+      L.push('await agent.Mesh.WaitForAgentAsync("'+a.cs+'", cts.Token);');
+      svcList(a.node).forEach(function(s){ proxy(a.node.name,'agent.Mesh',s,'.GetProxyAsync<'+svcBase(s)+'Proxy>("'+a.cs+'")'); });
+      queueList(a.node).forEach(function(q){ queue('agent.Mesh',q,'"'+a.cs+'", "'+q+'"'); });
+      L.push('');
+    });
+    out.forEach(function(e){ var tg=byId(e.to); if(!isMesh(tg)){ L.push('// '+tg.name+' is not on the mesh: its link is one of agent.Server.Peers; open its proxies with peer.GetProxyAsync<...>().',''); } });
+  }
+  if(proxies){ L.push('// Call them like local async methods, e.g. await proxy.SomethingAsync(...).'); }
+  if(!t.client){ L.push('await Task.Delay(Timeout.Infinite);   // serve until the process stops'); }
+  svcs.forEach(function(s){
+    L.push('','public sealed class '+implName(s)+' : '+svcBase(s)+'Base','{','    public '+implName(s)+'(IRpcEndpoint endpoint) : base(endpoint) { }','','    // Override the methods of '+s+' here.','}');
+  });
+  while(L.length && L[L.length-1]===''){ L.pop(); }
+  if(L.some(function(x){ return x.indexOf('RpcQueue<')>=0; })){ var u=L.indexOf('using WebSocketLite.Shared;'); if(u<0){ u=L.indexOf('using WebSocketLite.Client;')+1; } L.splice(u,0,'using WebSocketLite.Queues;'); }
+  return L.join('\n')+'\n';
+}
+function codebox(parent,lang,text){
+  var box=el('div',{'class':'codebox'}), pre=el('pre',{'data-lang':lang}), code=el('code'), b=el('button',{type:'button','class':'copy'},'Copy');
+  code.innerHTML=lang==='C#'?WslHl.cs(text):WslHl.json(text);
+  b.addEventListener('click',function(){ navigator.clipboard.writeText(text).then(function(){ b.textContent='Copied'; setTimeout(function(){ b.textContent='Copy'; },1200); }); });
+  pre.appendChild(code); box.appendChild(el('span',{'class':'lang'},lang)); box.appendChild(pre); box.appendChild(b); parent.appendChild(box);
+}
+function renderCode(view){
+  var C=document.getElementById('codeList'); C.innerHTML='';
+  S.nodes.forEach(function(n){
+    if(view!=='all' && view!==n.id){ return; }
+    C.appendChild(el('h3',{},esc(n.name)+' <span style="color:var(--mute);font:14px system-ui,sans-serif">'+esc(TYPES[n.type].label)+(svcList(n).length?' · '+esc(svcList(n).join(', ')):'')+'</span>'));
+    codebox(C,'C#',nodeCode(n));
+  });
+  if(!S.nodes.length){ C.innerHTML='<p class="hint">Add nodes to see their code.</p>'; }
+}
+
+// Undo history: a snapshot of the design before each change; keystrokes less than 600 ms apart in one field count as one.
+var undoStack=[], redoStack=[], snap=null, snapAt=0;
+function record(){
+  var now=JSON.stringify(S); if(now===snap){ return; }
+  var t=Date.now();
+  var ae=document.activeElement, typing=ae && (ae.tagName==='TEXTAREA' || (ae.tagName==='INPUT' && /^(text|number|search)$/.test(ae.type)));
+  if(snap!==null && (!typing || t-snapAt>600)){ undoStack.push(snap); if(undoStack.length>200){ undoStack.shift(); } redoStack.length=0; }
+  else if(snap!==null && !undoStack.length){ undoStack.push(snap); redoStack.length=0; }
+  snap=now; snapAt=t;
+}
+function restore(from,to,what){
+  if(!from.length){ status('Nothing to '+what+'.'); return; }
+  to.push(JSON.stringify(S)); S=normalize(JSON.parse(from.pop())); snap=JSON.stringify(S); snapAt=0;
+  if(sel && !(sel.kind==='node'?byId(sel.id):sel.kind==='region'?regionById(sel.id):sel.kind==='bound'?boundById(sel.id):edgeById(sel.id))){ sel=null; }
+  save(); draw(); renderProps(); renderNetworks(); renderGlobals(); renderOutput();
+  status(what==='undo'?'Undone.':'Redone.');
+}
+// Copy and paste of the selected node, region or line (Ctrl+C / Ctrl+V; Duplicate = both). Pastes land 22 px further each time.
+var clip=null;
+function copySel(){
+  if(!sel){ status('Select a node, region or line first.'); return false; }
+  var o=sel.kind==='node'?byId(sel.id):sel.kind==='region'?regionById(sel.id):sel.kind==='bound'?boundById(sel.id):null;
+  if(!o){ status('Connections cannot be copied: drag a new one between two nodes.'); return false; }
+  clip={kind:sel.kind,json:JSON.stringify(o),n:0}; status('Copied.'); return true;
+}
+function uniqueName(base){
+  var stem=base.replace(/\d+$/,''), name=base, i=2;
+  while(S.nodes.some(function(n){ return n.name===name; })){ name=stem+(i++); }
+  return name;
+}
+function pasteClip(){
+  if(!clip){ status('Nothing copied yet.'); return; }
+  var o=JSON.parse(clip.json), d=22*(++clip.n);
+  o.id=uid();
+  if(clip.kind==='node'){
+    o.x+=d; o.y+=d; o.name=uniqueName(o.name); o.host=o.name.toLowerCase().replace(/[^a-z0-9.-]/g,''); o.mesh.callSign=o.host;
+    if(o.child && o.child.on){ o.child.name=o.child.name+'-'+(clip.n+1); }
+    S.nodes.push(o);
+  }
+  else if(clip.kind==='region'){ o.x+=d; o.y+=d; S.regions.push(o); }
+  else { o.pts.forEach(function(p){ p.x+=d; p.y+=d; }); S.bounds.push(o); }
+  sel={kind:clip.kind,id:o.id}; changed(true);
+}
+function duplicateSel(){ if(copySel()){ pasteClip(); } }
+function undo(){ restore(undoStack,redoStack,'undo'); }
+function redo(){ restore(redoStack,undoStack,'redo'); }
+document.addEventListener('keydown',function(ev){
+  if(!(ev.ctrlKey||ev.metaKey) || ev.altKey){ return; }
+  var k=ev.key.toLowerCase(), tag=document.activeElement && document.activeElement.tagName;
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(tag) && document.activeElement.type!=='checkbox'){ return; }   // the field's own undo
+  if(k==='z' && !ev.shiftKey){ undo(); ev.preventDefault(); }
+  else if(k==='y' || (k==='z' && ev.shiftKey)){ redo(); ev.preventDefault(); }
+  else if(k==='c' && !ev.shiftKey && sel && !String(window.getSelection())){ copySel(); ev.preventDefault(); }
+  else if(k==='v' && !ev.shiftKey && clip){ pasteClip(); ev.preventDefault(); }
+  else if(k==='d' && !ev.shiftKey){ duplicateSel(); ev.preventDefault(); }
+});
+function changed(rerender){ record(); save(); draw(); if(rerender){ renderProps(); renderNetworks(); } renderOutput(); }
+function select(s){ sel=s; draw(); renderProps(); }
+function addNode(type){
+  var x=30, y=30, tries=0;
+  while(tries++<200 && S.nodes.some(function(n){ return Math.abs(n.x-x)<W+20 && Math.abs(n.y-y)<H+30; })){ y+=H+40; if(y>440){ y=30; x+=W+80; } }
+  var n=newNode(type,x,y); S.nodes.push(n); sel={kind:'node',id:n.id}; changed(true);
+  document.getElementById('canvas-sec').scrollIntoView({behavior:'smooth'});
+}
+/* ---------------- wiring ---------------- */
+document.getElementById('bRegion').addEventListener('click',function(){ addRegion(); });
+document.getElementById('bBound').addEventListener('click',function(){ addBound(); });
+document.getElementById('bUndo').addEventListener('click',function(){ undo(); });
+document.getElementById('bRedo').addEventListener('click',function(){ redo(); });
+document.getElementById('bDup').addEventListener('click',function(){ duplicateSel(); });
+var addMenu=document.getElementById('addMenu'), pop=document.getElementById('addPop');
+Object.keys(TYPES).forEach(function(t){
+  var b=el('button',{type:'button'},'<i style="background:var(--'+(TYPES[t].client?'client':'server')+')"></i>'+esc(TYPES[t].label));
+  b.addEventListener('click',function(){ addMenu.open=false; addNode(t); });
+  pop.appendChild(b);
+});
+document.addEventListener('click',function(ev){ if(addMenu.open && !addMenu.contains(ev.target)){ addMenu.open=false; } });
+document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'){ addMenu.open=false; } });
+document.querySelectorAll('[data-example]').forEach(function(a){ a.addEventListener('click',function(ev){
+  ev.preventDefault(); if(S.nodes.length && !confirm('Replace the current design?')){ return; }
+  example(a.getAttribute('data-example')); changed(true); renderGlobals(); closeMenu(); document.getElementById('canvas-sec').scrollIntoView({behavior:'smooth'});
+}); });
+document.getElementById('view').addEventListener('change',renderOutput);
+document.getElementById('bCopy').addEventListener('click',function(){ var b=this; navigator.clipboard.writeText(document.getElementById('json').textContent).then(function(){ b.textContent='Copied'; setTimeout(function(){ b.textContent='Copy'; },1200); }); });
+function download(name,text){ var a=el('a',{href:URL.createObjectURL(new Blob([text],{type:'application/json'})),download:name}); document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500); }
+document.getElementById('bDownload').addEventListener('click',function(){ download('appsettings.json',document.getElementById('json').textContent); });
+document.getElementById('bExport').addEventListener('click',function(){ var c=JSON.parse(JSON.stringify(S)); c.keys={}; download('wsl-design.json',JSON.stringify(c,null,2)); });
+document.getElementById('bImport').addEventListener('click',function(){ document.getElementById('fImport').click(); });
+document.getElementById('fImport').addEventListener('change',function(){
+  var f=this.files[0]; if(!f){ return; } var r=new FileReader();
+  r.onload=function(){ try{ var s=JSON.parse(r.result); if(!Array.isArray(s.nodes)||!Array.isArray(s.edges)){ throw new Error('not a design'); } S=normalize(s); sel=null; changed(true); renderGlobals(); status('Design imported.'); }catch(e){ status('That file is not a design exported from this page.'); } };
+  r.readAsText(f); this.value='';
+});
+function normalize(s){
+  s.bounds=(Array.isArray(s.bounds)?s.bounds:[]).filter(function(b){ return Array.isArray(b.pts) && b.pts.length>=2; }); s.bounds.forEach(function(b){ var d=newBound(0,0); for(var k in d){ if(b[k]==null){ b[k]=d[k]; } } });
+  s.regions=Array.isArray(s.regions)?s.regions:[]; s.regions.forEach(function(r){ var d=newRegion(0,0); for(var k in d){ if(r[k]==null){ r[k]=d[k]; } } });
+  s.networks=s.networks||[]; s.contracts=s.contracts||''; s.serializer=s.serializer||''; s.keys=s.keys||{}; s.randomKeys=!!s.randomKeys;
+  s.networks.forEach(function(x,i){ if(!x.color){ x.color=PALETTE[i%PALETTE.length]; } });
+  s.nodes.forEach(function(n){ if(!TYPES[n.type]){ if(n.type==='agent'&&n.mesh){ n.mesh.on=true; } n.type='server'; } var d=newNode(n.type,0,0); for(var k in d){ if(n[k]==null){ n[k]=d[k]; } } for(var m in d.mesh){ if(n.mesh[m]==null){ n.mesh[m]=d.mesh[m]; } } for(var q in d.proxy){ if(n.proxy[q]==null){ n.proxy[q]=d.proxy[q]; } } });
+  s.edges=s.edges.filter(function(e){ return s.nodes.some(function(n){ return n.id===e.from; }) && s.nodes.some(function(n){ return n.id===e.to; }); });
+  s.edges.forEach(function(e){ for(var k in DEF){ if(e[k]==null){ e[k]=DEF[k]; } } if(e.provider==null){ e.provider='auto'; } if(e.fa==null){ e.fa=''; } if(!e.arrow){ e.arrow='end'; } if(!e.lstyle){ e.lstyle='solid'; } if(!(+e.lw>0)){ e.lw=1.8; } if(e.lcolor==null){ e.lcolor=''; } if(!e.lmode){ e.lmode='auto'; } if(e.ltext==null){ e.ltext=''; } if(!(e.lpos>=0 && e.lpos<=1)){ e.lpos=0.5; } if(e.ta==null){ e.ta=''; } if(!Array.isArray(e.pts)){ e.pts=[]; } if(!e.via){ e.via='auto'; } e.sq=!!e.sq; });
+  return s;
+}
+
+var nav=document.getElementById('nav'), menu=document.querySelector('.menu');
+function closeMenu(){ nav.classList.remove('open'); menu.setAttribute('aria-expanded','false'); }
+menu.addEventListener('click',function(){ var o=nav.classList.toggle('open'); menu.setAttribute('aria-expanded',o); });
+nav.addEventListener('click',function(e){ if(e.target.tagName==='A'){ closeMenu(); } });
+var links={}; nav.querySelectorAll('a[href^="#"]:not([data-example])').forEach(function(a){ var id=a.getAttribute('href').slice(1); if(!links[id]){ links[id]=a; } });
+var current=null;
+var io=new IntersectionObserver(function(entries){ entries.forEach(function(en){ if(en.isIntersecting){ var a=links[en.target.id]; if(a){ if(current){ current.classList.remove('on'); } a.classList.add('on'); current=a; } } }); },{rootMargin:'0px 0px -75% 0px'});
+document.querySelectorAll('section[id]').forEach(function(s){ io.observe(s); });
+
+S=load(); if(S){ S=normalize(S); } else { example('mesh'); }
+snap=JSON.stringify(S);
+draw(); renderProps(); renderNetworks(); renderGlobals(); renderOutput();
+})();
+</script>
+</body>
+</html>

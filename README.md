@@ -15,7 +15,7 @@ dotnet add package WebSocketLite
 dotnet add package WebSocketLite.CodeGen
 ```
 
-**Author:** Kirill Prokopenko (websocketlite@outlook.com) | **GitHub:** [WebSocketLite/WebSocketLite](https://github.com/WebSocketLite/WebSocketLite) | **Version:** 21.1.6 | **Target:** .NET 10 and .NET 11 | **License:** [Free for personal and educational use · 60-day commercial evaluation](#licensing)
+**Author:** Kirill Prokopenko (websocketlite@outlook.com) | **GitHub:** [WebSocketLite/WebSocketLite](https://github.com/WebSocketLite/WebSocketLite) | **Version:** 21.2.1 | **Target:** .NET 10 and .NET 11 | **License:** [Free for personal and educational use · 60-day commercial evaluation](#licensing)
 
 This file is meant to be complete: it covers every feature, how to turn it on in code and in configuration, and how to use it. You should not need to read the source to set WebSocketLite up. For every public type and member, and what each is for, see the SDK reference: [SDK.md](https://github.com/WebSocketLite/WebSocketLite/blob/main/SDK.md) (also as a page with a searchable menu, [SDK.html](https://websocketlite.github.io/WebSocketLite/SDK.html)).
 
@@ -48,12 +48,12 @@ Selected results from the published two-process loopback benchmarks: client and 
 
 |  | WebSocketLite | Competitor | Scenario |
 |---|--:|--:|---|
-| **Concurrent RPC throughput** | **3.27M calls/s** (1.76M-4.38M) | SignalR MessagePack: 834K calls/s (its peak) | 64-byte echo, 128 connections with 16 calls in flight each, Kestrel |
-| **RPC latency during streaming** | **187 µs p99** (64-320) | SignalR MessagePack: 14,770 µs p99 | 64-byte echo calls alongside a 16 KB server-to-client stream, with the default stream link (a WebSocket of its own) |
-| **Streaming throughput** | **1,679 MB/s** (1,336-3,228) | SignalR MessagePack: 409 MB/s | The same mixed workload: the stream's own throughput |
-| **Durable queue delivery** | **516K messages/s** (D 620K, E 412K) | RabbitMQ persistent queue: 57K messages/s | 1 KB messages from a durable queue (`Flush`: on disk before it is confirmed) to 4 consumers, in Linux containers; the average of D and E, the two machines that ran RabbitMQ (in Docker) |
+| **Concurrent RPC throughput** | **3.39M calls/s** (2.55M-4.57M) | SignalR MessagePack: 938K calls/s (its peak) | 64-byte echo, 128 connections with 16 calls in flight each, Kestrel |
+| **RPC latency during streaming** | **92 µs p99** (65-104) | SignalR MessagePack: 15,256 µs p99 | 64-byte echo calls alongside a 16 KB server-to-client stream, with the default stream link (a WebSocket of its own) |
+| **Streaming throughput** | **1,707 MB/s** (1,500-3,314) | SignalR MessagePack: 467 MB/s | The same mixed workload: the stream's own throughput |
+| **Durable queue delivery** | **895K messages/s** (D 989K, E 802K) | RabbitMQ persistent queue: 66K messages/s | 1 KB messages from a durable queue (`Flush`: on disk before it is confirmed) to 4 consumers, in Linux containers; the average of D and E, the two machines that ran RabbitMQ (in Docker) |
 
-Author-published measurements on five Windows machines (Ryzen 9 9950X, 7940HX and 7940HS), .NET 10, WebSocketLite 21.1.4, MemoryPack, TLS off. These are distinct benchmark scenarios, not physical-network throughput or independent measurements. Test setup and every result: [section 26](#26-performance); against SignalR: [Compared with SignalR](#27-compared-with-signalr).
+Author-published measurements on five Windows machines (Ryzen 9 9950X, 7940HX and 7940HS), .NET 10, WebSocketLite 21.2.1, MemoryPack, TLS off. These are distinct benchmark scenarios, not physical-network throughput or independent measurements. Test setup and every result: [section 26](#26-performance); against SignalR: [Compared with SignalR](#27-compared-with-signalr).
 
 ---
 
@@ -318,6 +318,7 @@ For comparison, here is how the same functionality is usually assembled from com
 28. [Queues compared with RabbitMQ](#28-queues-compared-with-rabbitmq)
 29. [Compared with WCF](#29-compared-with-wcf)
 30. [Other benchmarks](#30-other-benchmarks)
+31. [Recommendations](#31-recommendations)
 
 ---
 
@@ -333,9 +334,9 @@ Put the `[RpcService]` interfaces and the DTOs they use in a class library that 
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="WebSocketLite" Version="21.1.4" />
-    <PackageReference Include="WebSocketLite.CodeGen" Version="21.1.4" PrivateAssets="all" />
-    <PackageReference Include="WebSocketLite.MemoryPack" Version="21.1.4" />
+    <PackageReference Include="WebSocketLite" Version="21.2.1" />
+    <PackageReference Include="WebSocketLite.CodeGen" Version="21.2.1" PrivateAssets="all" />
+    <PackageReference Include="WebSocketLite.MemoryPack" Version="21.2.1" />
   </ItemGroup>
 </Project>
 ```
@@ -878,13 +879,15 @@ WorkerProxy  w = await client.GetProxyAsync<WorkerProxy>("Worker-1");          /
 a.Dispose();                                                                   // releases the channel on both sides
 ```
 
-A channel is cheap: a 16-bit id on the link. Calls on one channel are ordered as sent for one-way calls and events; two-way calls run concurrently on the receiving side (each handler runs as soon as its request arrives; answers come back in any order and are matched by id). Use separate channels for independent streams of work. A link supports up to 256 two-way calls in flight at once.
+A channel is cheap: a 16-bit id on the link. Calls on one channel are ordered as sent for one-way calls and events; two-way calls run concurrently on the receiving side (each handler runs as soon as its request arrives; answers come back in any order and are matched by id). Use separate channels for independent streams of work. A link holds up to 960 two-way calls in flight at once (its table of pending calls starts at 32 slots and grows in blocks of 32 as needed); a call beyond that waits for one to finish, at most the request timeout, instead of failing.
 
 `client.State` (`ConnectionState`), `client.IsLoopback`, `client.IsUnixSocket`, `client.HasHttpChannel` (Blob side channel in use) describe the current link.
 
 ### 4.3 Several sockets per link: `CallLinks`, `StreamLinks`
 
-A link is one connection between two peers: one handshake, one key exchange, one set of channels. Underneath, it can use more than one WebSocket. Each socket has its own send, receive and dispatch loops, and those loops bound what one socket carries: on a fast desktop about 2.5 GB/s of payload each way, less with encryption, and less still when many large calls queue behind each other. Clients and apps never come near that; a pair of servers that trade many large calls or several busy streams can. For them the link joins more sockets, and the channels and streams spread over them.
+A link is one connection between two peers: one handshake, one key exchange, one set of channels. Underneath, it can use more than one WebSocket. Each socket has its own send, receive and dispatch loops, and those loops bound what one socket carries: on a fast desktop about 1.5 GB/s of payload each way in 16 KB calls, less with encryption, and less still when many large calls queue behind each other. Clients and apps never come near that; a pair of servers that trade many large calls or several busy streams can. For them the link joins more sockets, and the channels and streams spread over them.
+
+**Why several sockets.** On one socket WebSocketLite already leads SignalR, which also runs each client on one connection, and it leads WCF with small and medium messages and with one large message at a time (sections 27 and 29.1). WCF runs one call at a time per channel, so it scales by opening a connection for every call, callback or stream in flight. With 16 or 128 large (16 KB) calls in flight that is 16 or 128 connections against one WebSocketLite socket, and WCF catches up or leads (0.76-1.14x). With 16 or more streams it moves 3-17 times the bytes (2-8 with TLS). That measures one socket against many, not the two libraries. To compare like for like, and to give server-to-server traffic the same room, a WebSocketLite link can run on several sockets. With 4 call sockets and 8 stream links ("WSL scaled", section 29.2), 16 KB calls lead WCF on every machine (1.31-2.72x), and with TLS streams move 1.2-1.3x WCF's bytes (median). It is still one link with one handshake, where WCF needs one connection per call in flight.
 
 | Profile | `CallLinks` | `StreamLinks` | Sockets | Fits |
 |---|--:|--:|--:|---|
@@ -919,29 +922,29 @@ Console.WriteLine($"{client.CallLinks} call sockets, {client.StreamLinks} stream
 - **Use several channels.** One channel sends on one socket, so the spread comes from channels: give each worker, task or stream of work its own proxy (`GetProxyAsync`) rather than one shared proxy for all.
 - **One link, one fate.** If any socket of a link drops, the link drops: the client reconnects and restores its channels and streams as after any dropped link (section 4.1, streams in section 2.2). A socket that fails to join leaves the link with fewer.
 - **Where it does not apply.** Unix socket and in-memory links use one connection and have no socket limit to lift. A Blazor client can ask for more sockets, but WebAssembly in the browser runs on one thread, so more sockets add connections and no speed: keep 1-1 there. The HTTP side channel for Blobs (section 11.2) is unchanged.
-- **How many.** More sockets than the CPU has cores to run their loops cost more than they bring. On the five machines of section 30.4, 4 call sockets gave the most for large calls (2-8x one socket from 16 KB up) and 2 to 4 for small ones; 4 to 8 stream links gave the most for streams (2.5-7.7x); 16 of either ran no faster than 8, and small calls on 16 sockets ran slower than on one on most machines.
+- **How many.** More sockets than the CPU has cores to run their loops cost more than they bring. On the five machines of section 30.4, 4 call sockets gave large calls 2-6.7x one socket (from 16 KB up, medians), and small calls gained the most with 2 to 4; 4 to 8 stream links gave the most for streams (1.9-5.4x); 16 of either added at most 8% over 8, and small calls ran slower on 16 sockets than on 4.
 
 Measured with the benchmark's `--suite links` on five machines (client and server in two processes, 64 calls or streams in flight, each on its own channel): calls or items per second on one socket, then the gain over one socket, both the median of the five machines (every cell with its range in section 30.4):
 
 | Pattern | Size | 1 socket | 2 | 4 | 8 | 16 |
 |---|---|--:|--:|--:|--:|--:|
-| Calls, plain | 64 B | 580,847 | 1.37x | 1.20x | 1.11x | 0.92x |
-| Calls, plain | 16 KB | 68,288 | 1.66x | 2.07x | 2.12x | 2.19x |
-| Calls, plain | 64 KB | 5,138 | 3.64x | 7.77x | 7.57x | 6.83x |
-| Calls, TLS | 16 KB | 33,692 | 1.75x | 2.71x | 2.92x | 2.86x |
-| Streams, plain | 1 KB | 967,475 | 1.92x | 4.19x | 5.47x | 4.12x |
-| Streams, plain | 16 KB | 89,580 | 1.84x | 3.26x | 3.25x | 3.33x |
-| Streams, WSL encryption | 1 KB | 745,330 | 1.98x | 5.69x | 7.72x | 5.94x |
-| Streams, TLS | 16 KB | 76,742 | 1.76x | 2.93x | 3.25x | 2.99x |
+| Calls, plain | 64 B | 579,720 | 1.37x | 1.29x | 1.34x | 1.12x |
+| Calls, plain | 16 KB | 66,417 | 1.72x | 2.06x | 2.52x | 2.62x |
+| Calls, plain | 64 KB | 6,346 | 3.78x | 6.46x | 7.25x | 5.94x |
+| Calls, TLS | 16 KB | 32,861 | 1.76x | 2.65x | 3.08x | 3.31x |
+| Streams, plain | 1 KB | 1,521,497 | 1.92x | 3.15x | 4.05x | 3.06x |
+| Streams, plain | 16 KB | 92,769 | 1.87x | 3.21x | 3.28x | 3.51x |
+| Streams, WSL encryption | 1 KB | 1,293,707 | 2.06x | 3.59x | 4.55x | 3.53x |
+| Streams, TLS | 16 KB | 84,650 | 1.86x | 3.05x | 3.53x | 3.43x |
 
-Against WCF, which opens one connection per call or stream in flight, a 4-4 link turns the 16 KB calls and callbacks WCF led into a lead of 1.2-5.0x on all five machines, and with TLS its streams move about WCF's bytes (section 29.2).
+Against WCF, which opens one connection per call or stream in flight, 4 call sockets turn the 16 KB calls WCF leads on one socket into a lead of 1.3-2.7x, and bring 16 KB callbacks to 2.2-5.5x, on all five machines; with TLS and 8 stream links, 16 or 128 streams of 1 KB and 16 KB items move 1.2-1.3x WCF's bytes (median, section 29.2).
 
 **Recommended between servers: 4-4.** From the links suite and WSL scaled on the five machines:
 
 | Setting | Value | Why |
 |---|--:|---|
-| `CallLinks` | 4 | Large calls gain the most at 4 (16 KB 2.1-2.7x one socket, 64 KB 3.4-7.8x, median) and small calls 1.2-1.9x; 8 adds at most 10% and 16 makes small calls slower. A 4-4 link beat WCF's connection per call on every machine |
-| `StreamLinks` | 4 | Streams 2.4-5.7x one stream link. 8 pays only for many concurrent streams of small items (64 B and 1 KB: 3.7-7.7x) on hosts with 32 threads or more, and gives the same or less from 16 KB up |
+| `CallLinks` | 4 | 16 KB calls gain 2.1-2.7x over one socket, 64 KB calls 3.7-6.7x and small calls 1.3-2.0x (medians). 8 adds 12-29% for most 16 KB and 64 KB calls and next to nothing for small ones; 16 makes small calls slower. On 4 call sockets 16 KB calls beat WCF's connection per call on every machine |
+| `StreamLinks` | 4 | Streams 2.5-3.9x one stream link (medians). 8 pays for many concurrent streams of small items (64 B and 1 KB: 4.1-5.4x), adds up to 16% at 16 KB and gives the same or less from 64 KB up |
 | `MaxLinks` (host) | 16 (default) | Grants 4-4 and 4-8 and caps what a peer can ask for |
 | Clients, Blazor | 1-1 (default) | One socket is not their limit, and WebAssembly runs on one thread |
 
@@ -950,7 +953,53 @@ Against WCF, which opens one connection per call or stream in flight, a 4-4 link
 "Rpc": { "Endpoints": { "Orders": { "Dial": [{ "Host": "orders", "Port": 9000 }], "CallLinks": 4, "StreamLinks": 4 } } }
 ```
 
-Queue consumers that drain a backlog side by side on one shared 4-4 link get about 0.6x of what they get on a connection each (section 28.2): give a consumer that must drain fast a link of its own.
+Queue consumers that drain a backlog side by side on one shared 4-4 link get about 0.8x of what they get on a connection each for messages of 1 KB and more (section 28.2): give a consumer that must drain fast a link of its own.
+
+### 4.4 Schedulers: heavy services on threads of their own (advanced)
+
+Handlers normally start on the link's dispatch loop and continue on the .NET thread pool: a synchronous handler holds its link's dispatch loop until it returns, and an asynchronous one gives it back at its first `await`. That suits short handlers. A service that burns CPU (pricing, risk, compression of reports) should neither hold up the other calls of its link nor take every CPU from the transport's loops and the light services. A scheduler does both by configuration, with no change to the handler: a fixed set of threads of its own (the cap), optionally pinned to one CPU die (CPUs that share a level-3 cache) or to CPUs you list. It is optional and off by default. An asynchronous handler that limits itself with a `SemaphoreSlim` gets the same in code (see the measurements below).
+
+```csharp
+[RpcService(Scheduler = "pricing")]
+public interface IPricing
+{
+    double Price(string symbol, double spot, double vol);
+}
+```
+
+```json
+"Defaults": {
+  "Schedulers": {
+    "pricing": { "Threads": 4, "Die": 1, "OnePerCore": true },
+    "reports": { "Threads": 2, "Cpus": "8-11,24-27" }
+  }
+}
+```
+
+In code: `options.Schedulers = new() { ["pricing"] = new RpcSchedulerOptions { Threads = 4, Die = 1, OnePerCore = true } }`. A hand-written `IRpcRequestHandler` names its scheduler with the `Scheduler` property.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `Threads` | one per CPU of `Die` / `Cpus`, else 2 | Handlers of the scheduler that run at once; the rest wait their turn |
+| `Die` | none | Pins the threads to one die, counted from 0 in the order of its lowest CPU. On a machine with one die, any value means that die (logged once) |
+| `Cpus` | none | Pins the threads to these logical CPUs, e.g. `"8-11,24-27"`; wins over `Die` |
+| `OnePerCore` | `false` | Keeps one hardware thread of each physical core among the CPUs of `Die` or `Cpus` (every CPU when neither is set), from the core layout the OS reports, so no two scheduler threads share a core. The recommended setting for heavy handlers (section 30.5). Set `Threads` at most to the cores it leaves; more threads share cores (logged) |
+
+How it runs:
+
+- The dispatch loop decodes the request as always, then queues the handler to one of the scheduler's threads and goes on with the next frame. Answers go out through the send loop as always.
+- Each thread is the `SynchronizationContext` of what it runs: after an `await` a handler continues on the same thread (unless it uses `ConfigureAwait(false)`).
+- Two-way calls go to one queue the threads share and whichever thread is free takes the next one, so they run concurrently, up to `Threads` at once, and a call never waits behind a busy thread while another is free (a thread first runs the continuations of its own calls and its one-way requests).
+- One-way requests (and events) of a channel always go to the same thread and start in the order they were sent; while an asynchronous one runs, the next one waits, as on the dispatch loop.
+- A scheduler belongs to the process: the first endpoint that defines a name creates its threads, later endpoints with the same name share them. The threads sleep while idle; there is no timer.
+- A service that names a scheduler the endpoint does not define runs as usual, with a warning in the log.
+- Pinning works on Windows (one processor group) and Linux; elsewhere the threads run unpinned, with a warning. Dies are read from the OS (Windows `GetLogicalProcessorInformationEx`, Linux `/sys/devices/system/cpu`).
+
+What it costs: one queue hand-off per call to the scheduler's thread. One-way requests to a scheduler are not held back by it: when the handlers are slower than the sender for a long time, the scheduler's queue grows. Use a scheduler for heavy services; leave light ones on the default.
+
+In short, from the measurements in [30.5 Handler schedulers](#305-handler-schedulers): a scheduler of N threads performs like the thread pool limited to N calls at once with a `SemaphoreSlim`, and either keeps light calls fast while a heavy service is busy. Pinning to one hardware thread of each core runs medium and heavy work 10-25% faster; pinning to both hardware threads of fewer cores is the worst choice; a die alone gains nothing.
+
+For heavy handlers, pin with `"OnePerCore": true`, for example `{ "Threads": 8, "Die": 0, "OnePerCore": true }`: eight threads on eight different cores of die 0, whatever the machine numbers its CPUs. The cores are read from the OS (Windows `RelationProcessorCore`, Linux `topology/thread_siblings_list`), so it is right on Windows, where a core's two hardware threads are numbered in pairs, and on Linux, where they are often CPU n and n + cores. Keep `Threads` below the die's cores so the link loops have cores too.
 
 ---
 
@@ -1225,7 +1274,7 @@ A server can host named queues, like a message broker. Producers publish message
 |---|---|---|
 | `Durability` | `Flush` | `Flush`: a publish is confirmed once it is written and flushed to disk (fsync, grouped across publishers; on Linux fdatasync, into space the segment file already has, zero-filled ahead, so each flush writes only the data). `Write`: once it is written to the OS cache (survives a crash of the process, not of the machine). `None`: memory only, lost when the server stops |
 | `MaxLength` / `MaxBytes` | 0 (no limit) | Ready messages, or their bytes, the queue holds at most |
-| `Overflow` | `RejectPublish` | What a full queue does: refuse the publish (`RpcQueueFullException`), or `DropHead`: drop its oldest messages (to the dead-letter queue, reason `Overflow`) |
+| `Overflow` | `RejectPublish` | What a full queue does: refuse the publish (`RpcQueueFullException`), or `DropHead`: drop its oldest messages (to the dead-letter queue, reason `Overflow`), ready ones first, then the delayed ones that are due soonest |
 | `MessageTtl` | 0 (none) | A message not delivered within this time goes to the dead-letter queue (reason `Expired`), or is dropped without one. A publish can give its own |
 | `MaxAttempts` | 0 (no limit) | Deliveries a message gets at most (up to 255); after the last one fails it goes to the dead-letter queue (reason `Rejected`) |
 | `RetryDelay` | 0 | How long a nacked message waits before it is delivered again (a nack can give its own) |
@@ -1248,7 +1297,7 @@ await orders.FlushAsync();                                                     /
 RpcQueue<OrderPlaced> local = server.Queues.Get<OrderPlaced>("orders");        // the server's own handle, no link
 ```
 
-`T` is any type the link's serializer handles (a MemoryPack or MessagePack type, `string`, `byte[]`). `PublishAsync` completes when the queue stored the message at its durability: that is the publisher confirm. With `Flush`, a publish whose messages were all delivered and acknowledged before the flush is confirmed then, without waiting for the disk (as RabbitMQ does): a consumed message needs no fsync to be safe. Publishes are batched: up to `MaxInFlight` (8) batches wait for their confirm at a time, and what is published meanwhile goes in the next batch, so many small publishes cost few messages on the wire. A batch that was sent when the link dropped is sent again when the client reconnects, and the server stores it once. `GetQueueAsync<T>(name, route)` also opens a queue through a forwarding node or a mesh route (sections 15 and 16), like any channel.
+`T` is any type the link's serializer handles (a MemoryPack or MessagePack type, `string`, `byte[]`). `PublishAsync` completes when the queue stored the message at its durability: that is the publisher confirm. With `Flush`, a publish whose messages were all delivered and acknowledged before the flush is confirmed then, without waiting for the disk (as RabbitMQ does): a consumed message needs no fsync to be safe. Publishes are batched: up to `MaxInFlight` (8) batches wait for their confirm at a time, and what is published meanwhile goes in the next batch, so many small publishes cost few messages on the wire. A batch that was sent when the link dropped is sent again when the client reconnects, and the server stores it once; the resent batch is confirmed once everything the queue had written by then is on disk, so never before the first send could have been. If a flush to disk fails (a full or failing disk), the queue stops confirming: that publish and every later one, resent batches included, fail with the error, and no later flush counts as durable until the queue is opened again, for example by a restart. `GetQueueAsync<T>(name, route)` also opens a queue through a forwarding node or a mesh route (sections 15 and 16), like any channel.
 
 **Across nodes.** A queue is opened on a channel like any service, so it can also be reached through a route: `GetQueueAsync<T>("orders", "@orders-agent")` opens the queue of the mesh agent `orders-agent` through the hub or gateway in between (an agent writes `mesh.GetQueueAsync<T>("orders-agent", "orders")`, which also takes a direct link when there is one), and a browser behind a gateway agent does the same with the gateway's `ClientNetworks`. The relays pass the frames on as they are; publish confirms, deliveries and acknowledgements cross every hop, and the queue stays on the agent that hosts it.
 
@@ -1777,7 +1826,7 @@ Per endpoint, a `Mesh` section; the keys usually go once under `Defaults`:
 | `Transit` | none | Networks this node relays **without being a member** (see 20.6). Each needs a key |
 | `Metadata` | none | Key/value pairs other members see |
 | `Description` | none | Free-form text other members see (prose, JSON, a URL...) |
-| `Advertise` | servers: the listen address (machine name when listening on all interfaces); clients: none | Addresses other agents may dial directly, `[ { "Host": "...", "Port": N } ]`, with this endpoint's `UseTls`. `[]` = never dialed directly |
+| `Advertise` | servers: the listen address (machine name when listening on all interfaces); clients: none | Addresses other agents may dial directly, `[ { "Host": "...", "Port": N } ]`, with this endpoint's `UseTls` (or each address's own `UseTls`). `[]` = never dialed directly |
 | `Seeds` | none | Addresses of agents to link to and keep (`RpcMeshAgent`, or any mesh server): each is dialed, kept and redialed when it drops. The same list can go to every agent (under `Defaults`): an agent skips its own address, and two agents seeding each other keep one link |
 | `ClientNetworks` | none | Networks whose members peers outside the mesh (Blazor and other plain clients of this agent) may list (`GetRoutesAsync`) and reach by `"@callsign"` through it (16.8). Each must be in `Networks` or `Transit` |
 | `MaxHops` | `16` | Longer routes are dropped |
@@ -2299,8 +2348,8 @@ store.Cleanup(TimeSpan.FromHours(12));                  // one store, with its o
 |---|---|---|---|
 | `Name` | endpoint key (machine name in code) | both | Name the other side sees (logs, routes) |
 | `Listen` | none | server, or a client that accepts | `{ "Host": "...", "Port": N }`; leave `Host` out (or `*`, `0.0.0.0`) for all interfaces |
-| `Dial` | none | client, or a server that dials | Array of addresses. A client tries them in turn; a server dials all of them |
-| `UseTls` | `false` | both | wss/https for Listen and Dial. A dialer must know it, so it isn't sent by the server |
+| `Dial` | none | client, or a server that dials | Array of addresses. A client tries them in turn; a server dials all of them. An address may carry its own `"UseTls": true` or `false`, which wins over the endpoint's: a mesh hub listening without TLS on its own network can dial another site over TLS, `"Dial": [ { "Host": "trading.example.com", "Port": 443, "UseTls": true } ]` |
+| `UseTls` | `false` | both | wss/https for Listen and Dial (a `Dial` address with its own `UseTls` excepted). A dialer must know it, so it isn't sent by the server |
 | `SocketSendBufferSize` | `4194304` (4 MB) | both, Windows only | TCP send buffer of the sockets WebSocketLite dials and of its Kestrel listener. Windows defaults to 64 KB, which stalls a link with more than about 1 MB in flight (16 KB calls at 128 in flight: p99 21 ms instead of 2-4 ms). `0` keeps the system default. Ignored elsewhere: Linux and macOS size the buffer themselves. Under your own ASP.NET host set it on Kestrel: `builder.WebHost.UseSockets(o => o.CreateBoundListenSocket = ep => { var s = SocketTransportOptions.CreateDefaultBoundListenSocket(ep); s.SendBufferSize = 4 << 20; return s; })` |
 | `Listener` | `Auto` | `RpcServerHost` | `Auto`, `Kestrel` or `HttpListener` (section 3.1) |
 | `CertificatePath`, `CertificatePassword` | none | Kestrel host | `.pfx` for TLS; setting the path turns TLS on |
@@ -2320,6 +2369,7 @@ store.Cleanup(TimeSpan.FromHours(12));                  // one store, with its o
 | `StreamPort` | `0` (the listen port) | server | Port that also accepts stream links, same host and TLS; `RpcServerHost` listens on it too (under your own ASP.NET host, map it yourself). Sent in the handshake: clients need nothing |
 | `CallLinks` | `1` | client | WebSockets per link for calls (section 4.3): above 1 the client joins the others right after the handshake and each new channel sends on the least busy one, so many busy channels pack, encrypt and write in parallel. The host grants at most `MaxLinks` |
 | `MaxLinks` | `16` | server | The most WebSockets one client link may use for calls (`CallLinks`) and for streams (`StreamLinks`) |
+| `Schedulers` | none | server or client that hosts services | Advanced: named sets of dedicated threads, optionally pinned to a CPU die or CPU list, that run the handlers of services marked `[RpcService(Scheduler = "name")]` (section 2.4): `{ "pricing": { "Threads": 4, "Die": 1 } }` |
 
 ### 20.4 Link keys (`RpcConnectionOptions`)
 
@@ -2431,8 +2481,8 @@ var options = new RpcOptions
 | Exception | When |
 |---|---|
 | `RpcResponseException` | The remote handler threw, or refused the call (`ex.Response.ErrorMessage`, `ErrorCode`). A stream (section 2.2) ends with it when its producer throws, and with `ErrorCode = LinkLost` when the link ends (for a stream a client reads from a server, when the link does not come back within `StreamResume`). Also "Method X requires encryption." for a `RequireEncryption` call that arrived unencrypted, `ErrorCode = NotReady` (`ex.IsRetryable`) for a request that reached the peer before the link's handshake was accepted, and `ErrorCode = SessionBusy` (`ex.IsRetryable`) for a named stream session whose producer still runs on another link. A handler that throws `RpcResponseException` with an error code of its own keeps that code and message |
-| `TimeoutException` ("RPC request timed out.") | No answer within `RequestTimeout` |
-| `InvalidOperationException` | The link is down (the call must be retried; the client reconnects by itself), or more than 256 two-way calls are in flight |
+| `TimeoutException` ("RPC request timed out.") | No answer within `RequestTimeout`, or 960 calls stayed in flight on the link for the whole `RequestTimeout` so the call never went out |
+| `InvalidOperationException` | The link is down (the call must be retried; the client reconnects by itself) |
 | `RpcTargetLostException` | A routed channel's worker went away (section 15), or a mesh route broke (section 16) |
 | `RpcMeshException` | `RpcMesh.GetProxyAsync` / `ConnectAsync`: the call sign is not visible or has no route (section 16) |
 | `RpcConnectionRejectedException` | The server refused the connection in the handshake (validator, duplicate link, key confirmation failure / PreSharedKey mismatch, contract mismatch) |
@@ -2485,7 +2535,7 @@ Building needs the .NET 11 SDK and the .NET 10 runtime: the packages target net1
 - Blob reference (HTTP side channel): `[0x70][0][Length:4][FrameLength:4][Frame][Id:16]`.
 - Channels: 16-bit ids (the dialer opens odd ids, the acceptor even); channel 0 is the system channel.
 - Stream frame (section 2.2): an ordinary frame of the call's channel whose payload is `[0xC8][Kind:1][StreamId:2 LE][Body]`; kinds 1 item (the serialized item; the serializer id in the high 4 bits of the kind byte, as for 6), 2 complete, 3 error (`[Code:1][UTF-8 message]`), 4 cancel, 5 credit (`[Count:4 LE]`), 6 items (`([Length: 7-bit varint][Item])...`: a producer packs the items its source has ready, as far as its credit goes, into one frame of up to 32 KB (below the interleaving threshold), sent as soon as the source has to wait; the consumer is woken once per frame). Stream ids are per channel, chosen by the caller; frames from the side that did not open the stream carry bit 0x8000. An id is reused only after both sides sent and received a final frame.
-- 256 two-way calls in flight per link. `MaxMessageSize` per message (16 MB default). Blob HTTP threshold 1 MB.
+- 960 two-way calls in flight per link; more wait for a place (at most the request timeout, then a `TimeoutException`). `MaxMessageSize` per message (16 MB default). Blob HTTP threshold 1 MB.
 - HTTP endpoints under `/ws/blob/`: `<ticket>` (tickets), `u/<token>/<id>`, `d/<token>/<id>`, `p/<token>` (side channel).
 - Mesh (section 16): one-way `MeshHello`, `MeshAnnounce`, `MeshWithdraw` and two-way `MeshPing` on the system channel (core contracts 18-22); routed channels name the agent as route `@<callsign>`.
 - Groups (section 5.2): one-way `GroupMessage` and two-way `GroupQuery` on the system channel, one-way `ChannelGroups` from host to client (core contracts 23-26); `ReserveChannel` carries the channel's group names.
@@ -2495,32 +2545,34 @@ Building needs the .NET 11 SDK and the .NET 10 runtime: the packages target net1
 
 ## 26. Performance
 
-The two-process numbers below come from five Windows machines that ran the same self-contained `WebSocketLite.Benchmark --suite all` package (`--full`: 1 s warm-up and 3 s measured per cell) on 2026-12-16 between 11:32 and 13:52, with version 21.1.4, MemoryPack, .NET 10.0.16, Release and Server GC: every suite, including durable queues against RabbitMQ (28.1) and WCF (29.1). Each machine ran its own client and server; nothing crossed machines. Cells that looked off, the WCF suite (redesigned after the run) and E's queue suite were run again the same evening with `--cells` and merged into the run folders; each folder's `reruns.md` lists what changed. The same machines ran the whole suite a second time that evening (18:31-21:17) with version 21.1.6, which adds several sockets per link (section 4.3). Apart from the cells that use that, it repeated this run: per machine and suite the median cell landed within 2% of the first run, with two exceptions in the sixth open item, and E's streams ran 22% faster. So the tables keep the first run, and the cells that put one link on several sockets, which exist only in the second run, are kept apart from the like-for-like comparisons: WSL scaled against WCF in 29.2, queues on one link in 28.2 and the links suite in 30.4 (folders `*-20261216-18*` and `*-20261216-19*`, the comparison of the two runs in `cross-21.1.6.md`). The machines were not idle: B and E did other work during the run (last column), and A, C and D ran nothing else of note.
+The two-process numbers below come from five Windows machines that ran the same self-contained `WebSocketLite.Benchmark --suite all` package (1 s warm-up and 3 s measured per cell) on the evening of 2026-12-17, with version 21.2.1, MemoryPack, .NET 10.0.16, Release and Server GC: every suite in one run, including durable queues against RabbitMQ (28.1), WCF (29.1, 29.2), several sockets per link (30.4) and handler schedulers (30.5). Each machine ran its own client and server; nothing crossed machines. Cells that looked off were run again the same evening with `--cells` and merged into the run folders; each folder's `reruns.md` lists what changed. E's screen was off for much of its run (last column), and Windows slows a laptop in that state.
 
-| Machine | CPU | Logical CPUs | Dies (CCDs) | Memory | Memory speed | Power plan | Windows build | Other work during the run |
+| Machine | CPU | Logical CPUs | Dies (CCDs) | Memory | Memory speed | Power plan | Windows build | Notes |
 |---|---|--:|--:|--:|--:|---|---|---|
-| A (reference) | Ryzen 9 9950X | 32 | 2 | 64 GB | 5200 MT/s | High performance | 26300 | none |
-| B | Ryzen 9 9950X | 32 | 2 | 192 GB | 3600 MT/s | High performance | 26100 | a light to medium load on several threads |
-| C | Ryzen 9 7940HX | 32 | 2 | 32 GB | 5200 MT/s | High performance | 26300 | none |
-| D | Ryzen 9 7940HS | 16 | 1 | 96 GB | 5600 MT/s | Balanced | 26300 | none; Docker, so the queue suite ran in Linux containers against RabbitMQ |
-| E | Ryzen 9 7940HS (laptop) | 16 | 1 | 32 GB | 6400 MT/s (LPDDR5X) | Turbo | 26300 | a work remote desktop session and, from time to time, team calls |
+| A (reference) | Ryzen 9 9950X | 32 | 2 | 64 GB | 5200 MT/s | High performance | 26300 | |
+| B | Ryzen 9 9950X | 32 | 2 | 192 GB | 3600 MT/s | High performance | 26100 | |
+| C | Ryzen 9 7940HX | 32 | 2 | 32 GB | 5200 MT/s | High performance | 26300 | |
+| D | Ryzen 9 7940HS | 16 | 1 | 96 GB | 5600 MT/s | Balanced | 26300 | Docker: the queue suite ran in Linux containers against RabbitMQ |
+| E | Ryzen 9 7940HS (laptop) | 16 | 1 | 32 GB | 6400 MT/s (LPDDR5X) | Turbo | 26300 | Docker, as D. The screen was off (Windows modern standby) for about two hours of the run: the matrix from about cell 241, compare, stream, parts of scale and push, WCF, links and the schedulers |
 
-Three differences matter most in the results. A, B and C have two CPU dies, each with its own L3 cache, while D and E have one; code that hands work between threads pays more on two dies (section 27.5). B has the slowest memory and an older Windows build, and SignalR runs faster on B than on any other machine. B and E shared their CPUs with other work, so their cells, single calls and p99 most of all, carry that load: read a cell where only B or E stands out as the machine's state before reading it as the framework's.
+Three differences matter most in the results. A, B and C have two CPU dies, each with its own L3 cache, while D and E have one; code that hands work between threads pays more on two dies (section 27.5). B has the slowest memory and an older Windows build, and SignalR runs faster on B than on any other machine. While E's screen was off its WebSocketLite cells on Kestrel ran about 13% lower, so read a cell where only E stands out as the machine's state before reading it as the framework's.
+
+**GC.** Both processes run Server GC with a fixed heap count (machine.json says "Server, fixed heaps"). The .NET default, a heap count that follows the load (DATAS), makes the runtime's allocation counter step back whenever it removes a heap, so allocation per call cannot be measured with it; `DOTNET_GCDynamicAdaptationMode=1` turns it back on for a comparison.
 
 Tables and charts show the median of the five machines unless they name one (the queue tables against RabbitMQ: the average of D and E, the two that ran it), and ratios are the median of each machine's ratio; the cross-machine tables show each machine. Treat the numbers as relative: compare WebSocketLite with SignalR in the same cell rather than across tables, since repeated runs drift by 10-30% (E, a laptop, drifts most). SignalR runs with its defaults (one invocation at a time per connection; JSON sends `byte[]` as base64). Higher is better unless the column says otherwise.
 
-**Like with like.** Every comparison with SignalR pairs the same work: WebSocketLite plain against SignalR plain, and WebSocketLite with TLS against SignalR with TLS (on a TLS link WebSocketLite skips its own encryption, so both encrypt once, in TLS). WebSocketLite's own encryption (`UseEncryption` without TLS) has no SignalR counterpart: rows and columns marked **WSL only** show what that feature costs against WebSocketLite plain, and no ratio or count against SignalR includes them. Compression is each framework's own (zstd for WebSocketLite, permessage-deflate for SignalR), so compressed cells compare two different codecs on the same payload, not identical work. The raw results are in [WebSocketLite.Benchmark/BenchmarkResults](https://github.com/WebSocketLite/WebSocketLite/tree/main/WebSocketLite.Benchmark/BenchmarkResults), one folder per machine for this run (`*-20261216-1*`, next to the folders of earlier runs) plus `cross-5-machines.md`, every cell of this run side by side with its cell number (the `cell_no` column of every CSV; `--cells` runs chosen cells again, section 26.1). Each folder of a 32-thread machine also holds `push-1die` and `push-2dies`, the push suite pinned to 16 logical CPUs on one die and spread over two (section 27.5). The stream blocks are JSON-like text, so zstd has work to do. The in-process numbers (test suite) are from the 16-thread laptop (machine E) in [WebSocketLite.Tests/PerformanceResults](https://github.com/WebSocketLite/WebSocketLite/tree/main/WebSocketLite.Tests/PerformanceResults) (`20261205-025738-*`). [README.html](https://websocketlite.github.io/WebSocketLite/) has an interactive table of every cell on every machine, and a tooltip on every outlier with the machine, its setup, how it differs from the others and a reading of the cause.
+**Like with like.** Every comparison with SignalR pairs the same work: WebSocketLite plain against SignalR plain, and WebSocketLite with TLS against SignalR with TLS (on a TLS link WebSocketLite skips its own encryption, so both encrypt once, in TLS). WebSocketLite's own encryption (`UseEncryption` without TLS) has no SignalR counterpart: rows and columns marked **WSL only** show what that feature costs against WebSocketLite plain, and no ratio or count against SignalR includes them. Compression is each framework's own (zstd for WebSocketLite, permessage-deflate for SignalR), so compressed cells compare two different codecs on the same payload, not identical work. Each machine's run is one folder with a CSV per suite, and every cell has a number (the `cell_no` column; `--cells` runs chosen cells again, section 26.1). Each folder of a 32-thread machine also holds `push-1die` and `push-2dies`, the push suite pinned to 16 logical CPUs on one die and spread over two (section 27.5). The stream blocks are JSON-like text, so zstd has work to do. The in-process numbers (test suite) are from the 16-thread laptop (machine E) in [WebSocketLite.Tests/PerformanceResults](https://github.com/WebSocketLite/WebSocketLite/tree/main/WebSocketLite.Tests/PerformanceResults) (`20261205-025738-*`). [README.html](https://websocketlite.github.io/WebSocketLite/) has an interactive table of every cell on every machine, and a tooltip on every outlier with the machine, its setup, how it differs from the others and a reading of the cause.
 
-**Where WebSocketLite leads.** Every stream cell on every machine: 240 of 240 head-to-head cells (plain, TLS, compressed, TLS and compressed), 1.31-11.1x SignalR MessagePack (27.4). Small calls next to a running stream, where streams get a WebSocket of their own: 4.2-105x SignalR's calls per second with a p99 3-284 times lower, while the stream itself moves 2-6x the bytes (27.4). Calls without compression: 229 of 240 cells (27.2). Push to clients: 164 of 180 plain cells and 161 of 180 TLS cells (27.5). Against WCF on .NET Framework 4.8 over net.tcp, 64 B and 1 KB with 16 or 128 in flight on every machine: calls at 1.2-6.6x and callbacks at 1.7-7.6x, with TLS 1.7-8.9x and 2.0-8.6x; one stream of 1 KB or 16 KB items with TLS at 1.4-3.3x its bytes (29.1). Durable queues against RabbitMQ in Docker on D and E: 1.4-2.0x its confirmed publishes and 7-18x its consumption for 64 B and 1 KB messages, with fsync on both sides (28.1). Between servers, with a link on several sockets (WSL scaled, 29.2), the 16 KB calls and callbacks WCF leads on one socket turn into a lead on every machine: calls at 1.2-2.5x WCF and callbacks at 2.2-5.0x.
+**Where WebSocketLite leads.** Every stream cell on every machine: 240 of 240 head-to-head cells (plain, TLS, compressed, TLS and compressed), 1.33-10.7x SignalR MessagePack (27.4). Small calls next to a running stream, where streams get a WebSocket of their own: 4.2-105x SignalR's calls per second with a p99 5-336 times lower, while the stream itself moves 2.1-5.6x the bytes (27.4). Calls without compression: 234 of 240 cells (27.2). Push to clients: 167 of 180 plain cells and 157 of 180 TLS cells (27.5). Against WCF on .NET Framework 4.8 over net.tcp, 64 B and 1 KB with 16 or 128 in flight on every machine: calls at 1.2-6.8x and callbacks at 1.5-8.1x, with TLS 1.6-9.2x and 2.0-9.6x; one stream of 1 KB or 16 KB items with TLS at 1.4-3.4x its bytes (29.1). Durable queues against RabbitMQ in Docker on D and E: 1.5-2.6x its confirmed publishes and 7-25x its consumption for 64 B and 1 KB messages, with fsync on both sides (28.1). Between servers, with a link on several sockets (WSL scaled, 29.2), 16 KB calls run at 1.3-2.7x WCF and 16 KB callbacks at 2.2-5.5x on every machine.
 
-**Open items.** Six results are behind where they should be:
+**Open items.** Five results are behind where they should be:
 
-1. **Push streams to many clients on two dies.** Streams to 10 or 100 clients on A, B and C run at 0.52-0.87x SignalR in a few cells (64 B and 1 KB items), where D and E, with one die, lead most of them by up to 2x. Push in general costs several times the server CPU per message on two dies; pinned to one die those machines are the fastest of the five. Section 27.5.
-2. **`Flush` queues with publishers and consumers at once.** With fsync per group commit, publishing and consuming 64-byte messages together runs at 2,000-24,000 messages/s on A, B and C, while publishing alone runs at 20,000-66,000 and the same cells with `Write` at 1.1-1.5 million; in Linux containers on D and E the same `Flush` cell runs at 247,000-309,000. 64 KB `Flush` messages with publishers and consumers at once are uneven on E: 347-720 per second in Docker against RabbitMQ's 2,639-4,534 there and 8,331-9,038 on D, and in two passes on Windows once 203-278 and once 2,116-6,243 (cells 5017-5018). A consumer's acknowledgements and the publisher's flushes should share a group commit; my guess, to be checked with a profile, is that on NTFS they queue behind each other. With the publisher and the consumer on one link (28.2) the same `Flush` cells run 2.7-2.9x faster (median of five machines, up to 8.8x), which points the same way. Section 28.1.
-3. **Many large calls in flight against WCF.** 16 KB calls with 16 or 128 in flight run at 0.61-1.10x WCF net.tcp (0.66-1.07x with TLS), and 16 KB callbacks with 128 in flight at 0.44-1.67x: WCF spreads them over one connection each, WebSocketLite carries them on one connection, whose send and receive loops then bound it at about 2.5 GB/s of payload on A. One at a time and with small messages WebSocketLite leads. On a link with 4 call sockets (section 4.3), 16 KB calls run at 1.24-2.52x WCF (TLS 1.27-2.38x) and 16 KB callbacks at 2.21-3.79x (TLS 2.87-4.95x) on all five machines, so between servers the gap closes by configuration; on the default single call socket it stays. Sections 29.1 and 29.2.
-4. **Several streams on one link.** Streams to one client share its stream link: 16 streams of 1 KB items deliver about a quarter of what one stream does (A: 698 MB/s against 2,682), and 16 KB streams no more than one, while WCF, with one connection per stream, moves 3-8 times the bytes with 16 or 128 streams. With 4 stream links (section 4.3) the same streams move 1.9-9.3x what they move on one stream link, 0.57-1.17x WCF's bytes with TLS and 0.41-0.65x plain: closer, and still short of WCF without TLS. Sections 29.1 and 29.2.
-5. **Small calls on B and E.** Eleven of the 240 uncompressed matrix cells trail SignalR MessagePack: five are calls with 16 in flight on B (four of 1 KB, one of 64 B; 0.83-0.91x), where SignalR runs faster than anywhere else, and six are 64 B and 1 KB calls with 1 or 16 in flight on E (0.88-0.98x), which shared its CPUs with a remote desktop session and calls. A, C and D lead all of them.
-6. **Whole suites of WebSocketLite cells on two dies in the second run.** In the 21.1.6 run, C's matrix ran its WebSocketLite cells a median of 19% lower than the first run (SignalR in the same suite within 1%), and the WCF suite's WebSocketLite calls and callbacks with 1 or 16 in flight ran 13-26% lower on A, B and C (WCF within 2%; D and E unchanged; the matrix on A and B unchanged). Those cells ran once more that night (21.1.6 again, `--cells`): B's and C's WCF-suite cells came back to the first run's level (0.95-1.02x), so they were run-to-run variance, while A's WCF-suite cells at 1 and 16 in flight (0.85-0.90x) and C's matrix (0.83-0.90x, with 17-18% more CPU per call, while SignalR ran 15-22% faster in the same rerun) repeated. The same 21.1.6 code shows no change in A's matrix or on B, D and E, so a cost in the code would have to depend on the machine; `benchmark-ab.ps1` runs the affected cells on A and C with the 21.1.4 and 21.1.6 libraries in turns to settle it.
+1. **Push streams to many clients on two dies.** Streams to 10 or 100 clients on A, B and C run behind SignalR in 8 of 18 plain cells (0.52-0.98x) and 13 of 18 with TLS (0.58-0.99x), where D and E, with one die, run at 0.95-2.1x with 64 B and 1 KB items. Push in general costs several times the server CPU per message on two dies; pinned to one die, those machines are the fastest of the five. Section 27.5.
+2. **`Flush` queues with publishers and consumers at once.** With fsync per group commit, publishing and consuming 64-byte messages together runs at 2,500-38,000 messages/s on A, B and C, while publishing alone runs at 18,000-60,000 and the same cells with `Write` at 1.0-1.3 million; in Linux containers on D and E the same `Flush` cell runs at 283,000-326,000. On E, in Docker, 64 KB `Flush` messages with both at once stalled: none delivered with one consumer and 364 per second with four, against RabbitMQ's 5,859 and 3,680 there and 7,873-8,898 on D (cells 5017-5018). A consumer's acknowledgements and the publisher's flushes should share a group commit; my guess, to be checked with a profile, is that on NTFS they queue behind each other. With the publisher and one consumer on one link (28.2) the same `Flush` cells run 1.9-3.4x faster (median of five machines, up to 6.9x), which points the same way. Section 28.1.
+3. **Many large calls in flight against WCF.** 16 KB calls with 16 or 128 in flight run at 0.76-1.14x WCF net.tcp (0.66-1.14x with TLS): WCF spreads them over one connection each, WebSocketLite carries them on one connection, whose send and receive loops then bound it at about 1.5 GB/s of payload each way on A. One at a time, with small messages, and in plain 16 KB callbacks (1.03-2.08x) WebSocketLite leads on nearly every machine. On a link with 4 call sockets (section 4.3) 16 KB calls run at 1.31-2.72x WCF (TLS 1.31-2.36x) on all five machines, so between servers the gap closes by configuration; on the default single call socket it stays. Sections 29.1 and 29.2.
+4. **Several streams on one link.** Streams to one client share its stream link: on A and B 16 streams of 1 KB items deliver about a quarter of what one stream does (A: 727 MB/s against 2,724), elsewhere at most about the same, while WCF, with one connection per stream, moves 2-17 times the bytes with 16 or 128 streams. With 8 stream links (section 4.3) the same streams move 1.5-9.8x what they move on one stream link: 1.2-1.3x WCF's bytes with TLS (median; under WCF on B) and about 0.6x plain (median), still short of WCF without TLS. Sections 29.1 and 29.2.
+5. **Small calls on B.** Six of the 240 uncompressed matrix cells trail SignalR MessagePack: four are 1 KB calls with 16 in flight on B (0.92-0.96x), where SignalR runs faster than anywhere else, and two are 64 B calls one at a time, on A (0.96x) and D (0.97x). C and E lead all of them.
+
 
 
 ### 26.1 How it is measured
@@ -2528,8 +2580,8 @@ Tables and charts show the median of the five machines unless they name one (the
 | Tool | What it runs | Output |
 |---|---|---|
 | Test suite, `Category=Performance` | In one process (client and server share the CPUs, both sides counted): part 1 echo against SignalR, part 2 forwarding cost, part 2b forwarding over each transport, part 3 transports (same/other process x WebSocket/Unix socket/loopback), part 4 100 MB serialized against Blob, part 5 streams against SignalR, then the loopback, codec, serializer and compression studies. 3 s per cell (`WSL_PERF_SECONDS`), about 45 minutes | `WebSocketLite.Tests/PerformanceResults/<time>-perf-run.md` plus one CSV per part; `WSL_PERF_RUN=<stamp>` adds parts to an existing report |
-| `WebSocketLite.Benchmark` | Two processes on loopback TCP, a console client and a console server it starts, so each side's CPU and allocations are measured on their own. Suites: `matrix` (TLS x encryption x compression x interleaving x auth x size x calls in flight, plus small calls during a 1 MB transfer), `compare` (hosts and security), `stream`, `scale` (1-128 connections), `push` (server to client: one-way per connection, group, stream, two-way; 1-100 clients, 64 B-16 KB), `queue` (durable queues against RabbitMQ, section 28.1), `wcf` (against WCF on .NET Framework 4.8, Windows, sections 29.1 and 29.2), `links` (calls and streams over 1 to 16 sockets per link, section 30.4) | `BenchmarkResults/benchmark-<time>-<suite>.md` and `.csv` |
-| `WebSocketLite.Benchmark --suite all` | Every suite, each against its own server process (on 32 or more logical CPUs also the push suite on half of them, one die and then two, about 9 minutes more; queue first, so a stopped Docker shows at once): 105-113 minutes in the first run below and 132-137 in the second, which adds the links suite and WSL scaled, about 2.5 hours with `--long` (2 s + 6 s per cell); `--parts` picks suites, `--cores N` limits both processes to N logical CPUs, `--auth off` or `on` keeps one auth setting; every cell has a fixed number (matrix from 1, compare 1001, stream 2001, scale 3001, push 4001, queue 5001, wcf 6001, push-1die 7001, push-2dies 8001, links 9001), shown in the console and in the `cell_no` column, and `--cells 12,381,4030-4035` runs only those cells | A folder `<machine>-<N>t-<time>` with `machine.json`, `summary.md`, `console.log` and each suite's md + csv |
+| `WebSocketLite.Benchmark` | Two processes on loopback TCP, a console client and a console server it starts, so each side's CPU and allocations are measured on their own. Suites: `matrix` (TLS x encryption x compression x interleaving x auth x size x calls in flight, plus small calls during a 1 MB transfer), `compare` (hosts and security), `stream`, `scale` (1-128 connections), `push` (server to client: one-way per connection, group, stream, two-way; 1-100 clients, 64 B-16 KB), `queue` (durable queues against RabbitMQ, section 28.1), `wcf` (against WCF on .NET Framework 4.8, Windows, sections 29.1 and 29.2), `links` (calls and streams over 1 to 16 sockets per link, section 30.4), `scheduler` (handler schedulers, section 30.5) | `BenchmarkResults/benchmark-<time>-<suite>.md` and `.csv` |
+| `WebSocketLite.Benchmark --suite all` | Every suite, each against its own server process (on 32 or more logical CPUs also the push suite on half of them, one die and then two, about 9 minutes more; queue first, so a stopped Docker shows at once): about 2 h 40 min to 2 h 50 min on the five machines (on Windows it ends with the WCF suite once more, clients and servers pinned to different halves of the CPUs); `--long` doubles the time per cell (2 s + 6 s); `--parts` picks suites, `--cores N` limits both processes to N logical CPUs, `--auth off` or `on` keeps one auth setting; every cell has a fixed number (matrix from 1, compare 1001, stream 2001, scale 3001, push 4001, queue 5001, wcf 6001, push-1die 7001, push-2dies 8001, links 9001, scheduler 10001, wcf-pinned 11001), shown in the console and in the `cell_no` column, and `--cells 12,381,4030-4035` runs only those cells | A folder `<machine>-<N>t-<time>` with `machine.json`, `summary.md`, `console.log` and each suite's md + csv |
 | `WebSocketLite.Benchmark report <folder> <folder>...` | Puts complete runs from several machines (or core counts) side by side | `cross-<time>.md` |
 | `WebSocketLite.Benchmark merge <run> <cells run>` | Puts the cells of a `--cells` run into the complete run of the same machine, replacing the rows with the same numbers | The run's CSVs, and `reruns.md` with the old and new rows |
 
@@ -2546,7 +2598,7 @@ ASP.NET Core SignalR is the default choice for real-time .NET, and the closest t
 | Contract | A C# interface; generated typed proxy and service base on both sides, checked at compile time | Hub classes; clients call hub methods by string name; typed `Hub<T>` for server-to-client calls |
 | Serialization | Pluggable, binary: MemoryPack, MessagePack or your own (derive from `RpcSerializer`) | JSON or MessagePack |
 | Direction | Either peer hosts services and calls the other; servers can dial clients | Clients call hubs; servers invoke client handlers, with return values since .NET 7 |
-| Concurrency per connection | Many channels; two-way calls run concurrently, up to 256 in flight | One hub invocation at a time per client by default (`MaximumParallelInvocationsPerClient`) |
+| Concurrency per connection | Many channels; two-way calls run concurrently, up to 960 in flight per link (more wait for a place) | One hub invocation at a time per client by default (`MaximumParallelInvocationsPerClient`) |
 | Head-of-line blocking | Large messages are chunked and interleaved, so small calls keep flowing | Messages go whole, in order; a large one delays everything behind it |
 | Streaming | `IAsyncEnumerable` and `ChannelReader` results and parameters in both directions, with credit-based flow control, cancellation from either side, and streams interleaved with other calls; Blobs for bulk bytes | `IAsyncEnumerable` and `ChannelReader` streams in both directions; the hub protocol has no per-stream flow-control message |
 | Transports | WebSocket; Unix socket on the same machine and in-memory in the same process, both automatic | WebSockets, with Server-Sent Events and long polling as fallbacks |
@@ -2570,30 +2622,30 @@ ASP.NET Core SignalR is the default choice for real-time .NET, and the closest t
 
 | Payload | WSL calls/s, 128 in flight | SignalR MessagePack | SignalR JSON | vs MessagePack | WSL CPU µs/call | MessagePack CPU µs/call | JSON CPU µs/call |
 |---|--:|--:|--:|--:|--:|--:|--:|
-| 64 B | 1,022,920 | 534,040 | 475,415 | 1.92x | 7.4 | 26.9 | 29.9 |
-| 1 KB | 820,912 | 334,802 | 199,879 | 2.33x | 11.0 | 34.0 | 50.2 |
-| 16 KB | 73,709 | 22,576 | 18,154 | 3.01x | 101 | 329 | 172 |
-| 256 KB | 2,634 | 986 | 415 | 1.99x | 1,271 | 4,164 | 2,324 |
+| 64 B | 1,061,505 | 548,912 | 449,578 | 1.84x | 7.4 | 27.1 | 30.7 |
+| 1 KB | 883,711 | 344,970 | 196,287 | 2.61x | 10.9 | 35.9 | 53.5 |
+| 16 KB | 67,998 | 22,379 | 41,960 | 2.99x | 117 | 341 | 158 |
+| 256 KB | 2,433 | 1,175 | 368 | 1.95x | 1,607 | 4,779 | 2,591 |
 
-CPU is client plus server per call. A 64-byte call one at a time allocates about 530 bytes on the client and 400 on the server, against 1,490 and 1,050 for SignalR MessagePack, the same on every machine (at 128 in flight WebSocketLite's fall to about 340 and 210; SignalR's counters vary too much there to quote).
+CPU is client plus server per call. A 64-byte call one at a time allocates about 530 bytes on the client and 400 on the server, against 1,490 and 1,050 for SignalR MessagePack; at 128 in flight about 340 and 210 against 1,710 and 1,060. The figures are the same on every machine.
 
-**The Windows send buffer.** Windows gives a TCP socket a 64 KB send buffer. With about 2 MB of 16 KB calls in flight, a link with that buffer stops and starts: every 10-30 ms all its calls finish in one burst, so p99 reaches 20-40 ms while p50 stays near 2 ms. WebSocketLite sets 4 MB on the sockets it dials and on its Kestrel listener (`SocketSendBufferSize`, Windows only). Plain 16 KB calls at 128 in flight run at 61,845-97,289 calls/s across the machines, with p99 from 2.4 ms (A) to 8.1 ms (C; B 7.7 ms, E 6.2 ms, D 3.6 ms). SignalR JSON shows the stall: its p99 for the same cell is 21-49 ms on every machine.
+**The Windows send buffer.** Windows gives a TCP socket a 64 KB send buffer. With about 2 MB of 16 KB calls in flight, a link with that buffer stops and starts: every 10-30 ms all its calls finish in one burst, so p99 reaches 20-40 ms while p50 stays near 2 ms. WebSocketLite sets 4 MB on the sockets it dials and on its Kestrel listener (`SocketSendBufferSize`, Windows only). Plain 16 KB calls at 128 in flight run at 56,992-98,816 calls/s across the machines, with p99 from 1.9 ms (B) to 3.8 ms (E; A 2.0 ms, C 2.3 ms, D 3.2 ms). SignalR JSON's p99 for the same cell is 17-43 ms.
 
 WebSocketLite against SignalR MessagePack on each machine, calls/s at 128 in flight:
 
 | Machine | 64 B | 1 KB | 16 KB | 256 KB | 64 B, TLS | 1 KB, TLS | 16 KB, TLS | 256 KB, TLS |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|
-| A: 9950X, 32 threads | 1.88x | 2.33x | 3.47x | 1.93x | 1.56x | 2.48x | 2.03x | 3.02x |
-| B: 9950X, 32 threads | 3.06x | 2.82x | 2.57x | 1.77x | 2.01x | 1.90x | 1.74x | 1.96x |
-| C: 7940HX, 32 threads | 1.92x | 2.31x | 3.26x | 2.76x | 1.35x | 2.26x | 2.48x | 2.85x |
-| D: 7940HS, 16 threads | 1.98x | 2.65x | 3.01x | 3.08x | 1.38x | 2.29x | 1.93x | 2.44x |
-| E: 7940HS, 16 threads | 1.78x | 2.28x | 2.98x | 1.99x | 1.34x | 2.06x | 1.85x | 2.66x |
+| A: 9950X, 32 threads | 1.76x | 2.66x | 3.23x | 1.78x | 1.39x | 2.30x | 1.99x | 2.18x |
+| B: 9950X, 32 threads | 2.52x | 2.61x | 2.38x | 1.80x | 1.80x | 1.79x | 1.69x | 2.09x |
+| C: 7940HX, 32 threads | 1.64x | 2.56x | 3.04x | 2.07x | 1.23x | 2.15x | 1.96x | 2.33x |
+| D: 7940HS, 16 threads | 1.84x | 2.54x | 2.83x | 2.38x | 1.35x | 2.27x | 1.88x | 2.73x |
+| E: 7940HS, 16 threads | 2.13x | 2.61x | 2.99x | 1.95x | 1.61x | 2.47x | 2.14x | 2.47x |
 
-Latency of one call at a time (p50, median of the five machines): 64 B 46 µs against 66 µs for SignalR MessagePack and 54 µs for JSON; 1 KB 46 / 68 / 58 µs; 16 KB 67 / 117 / 90 µs; 256 KB 378 / 1,028 / 742 µs. The 64-byte p50 on each machine: A 36 against 46 µs, B 34 against 52 µs, C 46 against 66, D 61 against 69 (Balanced power plan: each call pays a core wake-up), E 78 against 71 (E shared its CPUs with a remote desktop session; the fourth open item).
+Latency of one call at a time (p50, median of the five machines): 64 B 56 µs against 66 µs for SignalR MessagePack and 69 µs for JSON; 1 KB 56 / 69 / 73 µs; 16 KB 80 / 118 / 110 µs; 256 KB 460 / 1,070 / 764 µs. The 64-byte p50 on each machine: A 44 against 46 µs, B 39 against 45, C 61 against 66, D 65 against 70 (Balanced power plan: each call pays a core wake-up), E 56 against 70.
 
-**SignalR with parallel invocations.** SignalR runs one hub invocation of a client at a time by default (`MaximumParallelInvocationsPerClient` 1), so calls in flight on one connection wait for each other on the server. The matrix and the compare and scale suites also run SignalR MessagePack on a hub with it raised to 128 ("SignalR MsgPack par"). It changes nothing measurable here: against the default hub, 0.86-1.30x per cell and 1.00x on the geometric mean of all 480 cells with 16 or 128 in flight, so every ratio above holds against both. The echo hub method returns synchronously, so its invocations finish before the next one is read either way; a hub method that awaits I/O would gain more from the setting.
+**SignalR with parallel invocations.** SignalR runs one hub invocation of a client at a time by default (`MaximumParallelInvocationsPerClient` 1), so calls in flight on one connection wait for each other on the server. The matrix and the compare and scale suites also run SignalR MessagePack on a hub with it raised to 128 ("SignalR MsgPack par"). It changes nothing measurable here: against the default hub, 0.92-1.14x per cell and 1.00x on the geometric mean of the 320 matrix cells with 16 or 128 in flight, so every ratio above holds against both. The echo hub method returns synchronously, so its invocations finish before the next one is read either way; a hub method that awaits I/O would gain more from the setting.
 
-**Small calls during a large transfer:** 16 64-byte calls in flight on one channel while a 1 MB echo runs on another. Median small-call latency, median of the five machines: WebSocketLite 206 µs, SignalR MessagePack 3,588 µs, SignalR JSON 8,630 µs (17x and 39x); across the five machines WebSocketLite 174-272 µs against 2,144-4,188 µs for MessagePack. The 1 MB echo itself runs at 320 MB/s with interleaving (860 MB/s with interleaving off, when the small calls wait behind whole 1 MB frames: p50 1,362 µs) against 442 MB/s for SignalR MessagePack; bulk data belongs in [Blob methods](#11-large-payloads-blobs). A stream next to calls is a different case: section 27.4.
+**Small calls during a large transfer:** 16 64-byte calls in flight on one channel while a 1 MB echo runs on another. Median small-call latency, median of the five machines: WebSocketLite 214 µs, SignalR MessagePack 3,856 µs, SignalR JSON 5,635 µs (18x and 26x); across the five machines WebSocketLite 203-304 µs against 2,114-4,213 µs for MessagePack. The 1 MB echo itself runs at 330 MB/s with interleaving (834 MB/s with interleaving off, when the small calls wait behind whole 1 MB frames: p50 1,273 µs) against 464 MB/s for SignalR MessagePack; bulk data belongs in [Blob methods](#11-large-payloads-blobs). A stream next to calls is a different case: section 27.4.
 
 **In one process** (test suite part 1, machine E, 3 s cells, 32 in flight), WebSocketLite against SignalR MessagePack: 64 B 484,002 vs 374,969 (1.29x), 1 KB 301,428 vs 250,414 (1.20x), 16 KB 51,036 vs 19,412 (2.63x), 256 KB 1,748 vs 721 (2.42x). CPU per call at 1 KB: 17.3 µs, against 41.1 for MessagePack and 53.0 for JSON. With TLS: 64 B 396,578 vs 321,471 (1.23x), 16 KB 26,663 vs 15,741 (1.69x).
 
@@ -2603,42 +2655,42 @@ The same matrix, every combination of TLS, WebSocketLite encryption (`UseEncrypt
 
 | TLS | WSL encryption | Compression | 64 B | 1 KB | 16 KB | 256 KB |
 |---|---|---|--:|--:|--:|--:|
-| off | off | off | 1,022,920 | 820,912 | 73,709 | 2,634 |
-| off | off | zstd | 998,685 | 282,563 | 35,398 | 2,276 |
-| off | on | off | 671,587 | 605,516 | 62,662 | 2,790 |
-| off | on | zstd | 675,673 | 260,049 | 30,896 | 1,948 |
-| on | off | off | 834,000 | 575,052 | 41,082 | 2,485 |
-| on | off | zstd | 831,201 | 259,455 | 28,707 | 1,868 |
-| on | on | off | 626,788 | 467,937 | 38,213 | 2,382 |
-| on | on | zstd | 593,241 | 246,146 | 28,645 | 1,771 |
-| WSL on HttpListener | off | off | 875,881 | 615,272 | 52,578 | 407 |
-| SignalR MessagePack | | off | 534,040 | 334,802 | 22,576 | 986 |
-| SignalR MessagePack | | deflate | 632,895 | 217,541 | 8,886 | 187 |
-| SignalR MessagePack, TLS | | off | 604,983 | 253,899 | 17,274 | 871 |
-| SignalR MessagePack, TLS | | deflate | 608,473 | 191,120 | 8,332 | 181 |
-| SignalR JSON | | off | 475,415 | 199,879 | 18,154 | 415 |
-| SignalR JSON, TLS | | deflate | 517,310 | 130,143 | 44,047 | 282 |
+| off | off | off | 1,061,505 | 883,711 | 67,998 | 2,433 |
+| off | off | zstd | 1,052,412 | 255,741 | 30,950 | 1,876 |
+| off | on | off | 607,876 | 659,091 | 56,624 | 2,397 |
+| off | on | zstd | 600,327 | 227,234 | 28,323 | 1,828 |
+| on | off | off | 910,458 | 586,178 | 35,297 | 2,442 |
+| on | off | zstd | 870,883 | 233,422 | 27,843 | 1,791 |
+| on | on | off | 542,161 | 443,746 | 33,260 | 2,261 |
+| on | on | zstd | 563,570 | 211,022 | 23,237 | 1,798 |
+| WSL on HttpListener | off | off | 900,399 | 635,406 | 44,831 | 898 |
+| SignalR MessagePack | | off | 548,912 | 344,970 | 22,379 | 1,175 |
+| SignalR MessagePack | | deflate | 654,251 | 218,865 | 8,817 | 187 |
+| SignalR MessagePack, TLS | | off | 630,916 | 259,953 | 17,401 | 1,010 |
+| SignalR MessagePack, TLS | | deflate | 630,620 | 196,780 | 8,241 | 181 |
+| SignalR JSON | | off | 449,578 | 196,287 | 41,960 | 368 |
+| SignalR JSON, TLS | | deflate | 527,162 | 130,410 | 44,569 | 280 |
 
 What to take from it:
 
-- **Without compression and without its own encryption, WebSocketLite is ahead of SignalR MessagePack in 229 of 240 cells** across the five machines (TLS off and on, auth off and on, every size and 1, 16 or 128 in flight). The eleven exceptions are on the two machines that shared their CPUs with other work: five calls with 16 in flight on B (0.83-0.91x) and six 64 B and 1 KB calls with 1 or 16 in flight on E (0.88-0.98x); the fourth open item.
-- **TLS or WSL encryption, not both.** The benchmark host registers sockets without `transportEncrypted`, so its "TLS on, encryption on" rows encrypt twice. A real host listening with TLS (`UseTls`, `CertificatePath`, or `RegisterClientAsync(..., transportEncrypted: true)`) skips WSL encryption on those links and lands on the "TLS on, encryption off" row. Without TLS, WSL encryption costs 26-45% of throughput on 64-byte calls at 128 in flight on A, C, D and E (an AES-GCM seal and open per message) and less as messages grow; at 16 in flight, 64-byte and 1 KB calls run at 0.86-1.14x SignalR MessagePack, which encrypts nothing, and 16 KB and 256 KB calls at 1.89-3.07x. B pays the most: 58% on 64-byte calls and 0.69-0.73x SignalR at 16 in flight, against 26% on A with the same CPU; the data is in cache, so the platform (build, possibly memory integrity) and the other work B was doing are likelier causes than its memory speed.
-- **Compression costs CPU that loopback doesn't pay back.** zstd at level Low turns a 1 KB echo from 821,000 into 283,000 calls/s here (median of the five machines), because loopback moves bytes for free. On a real network the smaller messages win once the link, not the CPU, is the limit: the test suite's compression study (`*-perf-compression.csv`) ranks the algorithms and levels by link speed. Leave `UseCompression` off on fast LANs and on loopback; turn it on per service (`RequireCompression`) for large compressible data over slow links. Messages under 1 KB are never compressed (`MinCompressLength`), so the 64-byte rows match with and without zstd. Most of the cells where SignalR MessagePack is ahead are compressed ones (its permessage-deflate against zstd).
-- **Latency of one call** moves less: 36.1 µs plain, 37.2 µs with WSL encryption (WSL only), 47.2 µs with TLS, 48.5 µs with both, against 46.4 µs (52.2 µs with TLS) for SignalR MessagePack at 64 B.
+- **Without compression and without its own encryption, WebSocketLite is ahead of SignalR MessagePack in 234 of 240 cells** across the five machines (TLS off and on, auth off and on, every size and 1, 16 or 128 in flight). The six exceptions are within 8%: four 1 KB calls with 16 in flight on B (0.92-0.96x) and one 64 B call at a time on A and D (0.96x and 0.97x); the fifth open item.
+- **TLS or WSL encryption, not both.** The benchmark host registers sockets without `transportEncrypted`, so its "TLS on, encryption on" rows encrypt twice. A real host listening with TLS (`UseTls`, `CertificatePath`, or `RegisterClientAsync(..., transportEncrypted: true)`) skips WSL encryption on those links and lands on the "TLS on, encryption off" row. Without TLS, WSL encryption costs 35-44% of throughput on 64-byte calls at 128 in flight on A, C, D and E (an AES-GCM seal and open per message) and less as messages grow; at 16 in flight, 64-byte and 1 KB calls run at 0.88-1.09x SignalR MessagePack, which encrypts nothing, and 16 KB and 256 KB calls at 1.90-2.75x. B pays the most: 55% on 64-byte calls, against 36% on A with the same CPU, and 0.73-0.89x SignalR at 16 in flight; the data is in cache, so the platform (build, possibly memory integrity) is a likelier cause than its memory speed.
+- **Compression costs CPU that loopback doesn't pay back.** zstd at level Low turns a 1 KB echo from 884,000 into 256,000 calls/s here (median of the five machines), because loopback moves bytes for free. On a real network the smaller messages win once the link, not the CPU, is the limit: the test suite's compression study (`*-perf-compression.csv`) ranks the algorithms and levels by link speed. Leave `UseCompression` off on fast LANs and on loopback; turn it on per service (`RequireCompression`) for large compressible data over slow links. Messages under 1 KB are never compressed (`MinCompressLength`), so the 64-byte rows match with and without zstd. Most of the cells where SignalR MessagePack is ahead are compressed ones (its permessage-deflate against zstd).
+- **Latency of one call** moves less: 44.5 µs plain, 45.4 µs with WSL encryption (WSL only), 48.6 µs with TLS, 48.8 µs with both, against 46.0 µs (51.5 µs with TLS) for SignalR MessagePack at 64 B on machine A.
 
 **Auth.** Every matrix cell ran twice back to back, auth off and then on. With auth on, WebSocketLite opens its channel with a token and the handler checks it the way section 10 ("Authorization per method") shows: compared once, then `RpcChannel.TryGetTrust` on every later call. SignalR connects with a bearer token (an authentication handler reads it) and calls a hub method with `[Authorize]`, which evaluates the policy on every invocation. Change from auth off to auth on, geometric mean over all cells of each framework on each machine:
 
 | | Calls/s | p50 latency | CPU per call |
 |---|--:|--:|--:|
-| WebSocketLite, Kestrel | -1.7% to +0.3% | +0.8% to +3.2% | -0.5% to +3.0% |
-| WebSocketLite, HttpListener | -2.8% to +0.1% | -0.7% to +5.4% | +0.7% to +2.0% |
-| SignalR MessagePack | -6.9% to -3.8% | +3.9% to +6.9% | +3.4% to +6.4% |
-| SignalR MessagePack, parallel invocations | -7.2% to -4.5% | +4.7% to +7.3% | +5.1% to +7.1% |
-| SignalR JSON | -7.0% to -3.3% | +2.9% to +7.7% | +2.5% to +6.5% |
+| WebSocketLite, Kestrel | -0.5% to +0.0% | -0.3% to +1.1% | +0.2% to +1.0% |
+| WebSocketLite, HttpListener | -4.8% to -1.4% | +0.9% to +3.4% | -1.0% to +3.6% |
+| SignalR MessagePack | -6.5% to -3.2% | +2.3% to +6.7% | +4.0% to +6.7% |
+| SignalR MessagePack, parallel invocations | -6.9% to -3.3% | +2.9% to +7.5% | +3.9% to +6.2% |
+| SignalR JSON | -6.4% to -3.1% | +2.8% to +6.3% | +1.9% to +6.8% |
 
 A trusted channel makes WebSocketLite's check nearly free; SignalR pays for the policy on each call.
 
-The `compare` suite (hosts and security, in the same folders) repeats a subset of these cells; `cross-5-machines.md` lists it with the others.
+The `compare` suite (hosts and security, in the same folders) repeats a subset of these cells.
 
 ### 27.3 Scaling with connections
 
@@ -2646,28 +2698,28 @@ The `compare` suite (hosts and security, in the same folders) repeats a subset o
 
 | Scenario | 1 conn | 8 conns | 32 conns | 128 conns | Peak | Server CPU µs/call at peak |
 |---|--:|--:|--:|--:|--:|--:|
-| WSL Kestrel, 64 B | 302,416 | 1,313,973 | 2,282,538 | 3,274,881 | **3,274,881** (128) | 4.09 |
-| WSL Kestrel + WSL encryption, 64 B | 250,885 | 1,101,252 | 1,869,113 | 2,986,084 | 2,986,084 (128) | 4.68 |
-| WSL Kestrel + TLS, 64 B | 266,516 | 1,159,788 | 2,044,923 | 3,034,774 | 3,034,774 (128) | 4.50 |
-| WSL HttpListener, 64 B | 270,151 | 930,720 | 1,921,016 | 2,201,039 | 2,543,984 (64) | 5.44 |
-| SignalR MessagePack, 64 B | 252,302 | 758,567 | 470,190 | 416,481 | 928,070 (16) | 14.26 |
-| SignalR MessagePack + TLS, 64 B | 208,304 | 708,522 | 423,085 | 388,827 | 757,458 (16) | 17.68 |
-| SignalR MessagePack, parallel invocations, 64 B | 247,858 | 757,576 | 433,515 | 416,428 | 870,882 (16) | 14.95 |
-| WSL Kestrel, 1 KB | 264,323 | 1,021,375 | 1,306,016 | 2,116,865 | 2,116,865 (128) | 6.35 |
-| WSL Kestrel + TLS, 1 KB | 195,376 | 769,397 | 1,061,465 | 1,374,176 | 1,374,176 (128) | 9.74 |
-| SignalR MessagePack, 1 KB | 194,126 | 505,218 | 405,014 | 403,638 | 589,510 (16) | 22.69 |
+| WSL Kestrel, 64 B | 284,333 | 1,290,828 | 2,437,411 | 3,389,400 | **3,389,400** (128) | 4.22 |
+| WSL Kestrel + WSL encryption, 64 B | 250,543 | 1,087,756 | 2,443,316 | 3,040,432 | 3,040,432 (128) | 4.68 |
+| WSL Kestrel + TLS, 64 B | 265,062 | 1,177,234 | 2,344,644 | 3,149,394 | 3,149,394 (128) | 4.61 |
+| WSL HttpListener, 64 B | 267,274 | 921,444 | 2,127,535 | 2,241,501 | 2,640,390 (64) | 5.05 |
+| SignalR MessagePack, 64 B | 256,691 | 838,059 | 517,322 | 391,673 | 976,392 (16) | 13.72 |
+| SignalR MessagePack + TLS, 64 B | 207,544 | 766,303 | 480,374 | 384,932 | 851,532 (16) | 16.49 |
+| SignalR MessagePack, parallel invocations, 64 B | 249,785 | 821,722 | 511,118 | 391,526 | 962,854 (16) | 14.03 |
+| WSL Kestrel, 1 KB | 255,100 | 1,029,704 | 1,843,397 | 2,293,642 | 2,293,642 (128) | 6.83 |
+| WSL Kestrel + TLS, 1 KB | 190,796 | 762,459 | 1,125,608 | 1,378,227 | 1,378,227 (128) | 8.82 |
+| SignalR MessagePack, 1 KB | 199,870 | 541,607 | 466,193 | 377,721 | 625,365 (16) | 21.60 |
 
 Peak 64-byte calls/s on each machine:
 
 | Machine | WSL Kestrel | SignalR MessagePack | Ratio |
 |---|--:|--:|--:|
-| A: 9950X, 32 threads | 3,274,881 | 928,070 | 3.5x |
-| B: 9950X, 32 threads | 4,384,894 | 1,634,195 | 2.7x |
-| C: 7940HX, 32 threads | 3,395,805 | 833,908 | 4.1x |
-| D: 7940HS, 16 threads | 2,752,072 | 635,694 | 4.3x |
-| E: 7940HS, 16 threads | 1,825,350 (32) | 639,534 | 2.9x |
+| A: 9950X, 32 threads | 3,389,400 | 976,392 | 3.5x |
+| B: 9950X, 32 threads | 4,565,418 | 1,954,060 | 2.3x |
+| C: 7940HX, 32 threads | 3,490,224 | 937,656 | 3.7x |
+| D: 7940HS, 16 threads | 2,896,018 (64) | 793,860 | 3.6x |
+| E: 7940HS, 16 threads | 2,775,959 (64) | 744,096 | 3.7x |
 
-SignalR peaks at 4-16 connections and falls back after on A, C, D and E (A: 416,000 calls/s at 128); on B (1.63 million calls/s; B is the one machine on Windows build 26100) it holds its peak to 128 connections; with parallel invocations it peaks at the same counts. WebSocketLite keeps growing to 128 connections at about a quarter of SignalR's server CPU per call on every machine but E, where it peaks at 32 connections: E shared its 16 threads with a remote desktop session. Each two-way call takes its pending-call object from a lock-free slot per CPU core, so 2,048 calls in flight share no lock. At 128 connections the 64-byte p99 on machine A is 1.5 ms for WebSocketLite and 16.7 ms for SignalR MessagePack.
+SignalR peaks at 8-16 connections and falls back after on A, C, D and E (A: 392,000 calls/s at 128); on B (1.95 million calls/s; B is the one machine on Windows build 26100) it nearly holds its peak to 128 connections; with parallel invocations it peaks at the same counts. WebSocketLite keeps growing to 128 connections on A, B and C and peaks at 64 on D and E (16 threads), where 128 stays within 8% of the peak, at about 0.3 of SignalR's server CPU per call. Each two-way call takes its pending-call object from a lock-free slot per CPU core, so 2,048 calls in flight share no lock. At 128 connections the 64-byte p99 on machine A is 0.9 ms for WebSocketLite and 20.4 ms for SignalR MessagePack.
 
 ### 27.4 Streams
 
@@ -2677,36 +2729,36 @@ Two processes (`--suite stream`), items/s, median of the five machines. The rati
 
 | Direction | Item | WSL plain | WSL encryption (WSL only) | WSL zstd + encryption (WSL only) | WSL TLS | SignalR MessagePack | MessagePack TLS | SignalR JSON | WSL vs MessagePack (plain / TLS) |
 |---|---|--:|--:|--:|--:|--:|--:|--:|--:|
-| server -> client | int | 3,685,451 | 3,849,587 | 3,716,053 | 3,508,205 | 2,006,193 | 1,894,478 | 1,292,738 | 1.83x / 1.77x |
-| server -> client | 1 KB | 1,741,824 | 1,546,236 | 1,338,286 | 1,401,546 | 568,679 | 813,438 | 346,857 | 3.28x / 1.74x |
-| server -> client | 4 KB | 473,229 | 415,979 | 324,442 | 369,165 | 138,259 | 186,096 | 117,954 | 3.88x / 1.77x |
-| server -> client | 8 KB | 222,912 | 188,523 | 119,796 | 184,855 | 75,857 | 94,098 | 63,796 | 3.55x / 1.79x |
-| server -> client | 16 KB | 109,512 | 90,229 | 27,163 | 88,747 | 45,585 | 48,863 | 34,275 | 2.47x / 1.63x |
-| server -> client | 32 KB | 53,586 | 42,640 | 16,197 | 46,697 | 19,231 | 25,106 | 11,683 | 3.26x / 1.68x |
-| client -> server | int | 4,097,951 | 3,833,126 | 3,653,885 | 3,491,674 | 2,243,668 | 2,187,850 | 1,538,155 | 1.68x / 1.49x |
-| client -> server | 1 KB | 1,219,697 | 1,367,622 | 1,328,791 | 861,802 | 374,616 | 315,729 | 199,113 | 3.02x / 2.73x |
-| client -> server | 4 KB | 321,447 | 374,682 | 308,572 | 216,155 | 95,553 | 81,070 | 94,247 | 3.36x / 2.67x |
-| client -> server | 8 KB | 167,626 | 164,655 | 117,140 | 99,362 | 47,953 | 41,166 | 85,298 | 3.50x / 2.41x |
-| client -> server | 16 KB | 82,551 | 70,502 | 24,942 | 38,631 | 24,228 | 20,728 | 20,939 | 3.31x / 1.86x |
-| client -> server | 32 KB | 57,111 | 52,427 | 14,734 | 24,063 | 12,203 | 10,330 | 9,076 | 4.18x / 2.32x |
+| server -> client | int | 3,647,980 | 3,783,393 | 3,613,629 | 3,527,847 | 1,906,866 | 1,886,862 | 1,232,024 | 1.81x / 1.77x |
+| server -> client | 1 KB | 1,851,472 | 1,654,809 | 1,310,826 | 1,455,959 | 629,402 | 821,806 | 366,379 | 2.96x / 1.74x |
+| server -> client | 4 KB | 494,527 | 438,331 | 310,795 | 372,384 | 125,529 | 211,447 | 121,252 | 3.99x / 1.73x |
+| server -> client | 8 KB | 225,908 | 193,889 | 119,165 | 186,618 | 75,117 | 103,328 | 78,467 | 3.14x / 1.68x |
+| server -> client | 16 KB | 110,091 | 91,738 | 27,134 | 90,035 | 34,463 | 54,695 | 61,455 | 3.16x / 1.63x |
+| server -> client | 32 KB | 53,664 | 42,949 | 16,148 | 47,903 | 17,043 | 26,419 | 25,596 | 2.68x / 1.74x |
+| client -> server | int | 4,054,741 | 3,859,856 | 3,605,223 | 3,439,475 | 2,252,585 | 2,186,032 | 1,511,654 | 1.69x / 1.44x |
+| client -> server | 1 KB | 1,299,502 | 1,362,236 | 1,284,267 | 885,861 | 369,087 | 316,862 | 197,400 | 3.04x / 2.66x |
+| client -> server | 4 KB | 467,305 | 383,078 | 300,315 | 219,541 | 94,062 | 80,012 | 92,558 | 3.40x / 2.61x |
+| client -> server | 8 KB | 189,424 | 175,487 | 115,376 | 100,201 | 47,317 | 40,221 | 82,548 | 3.74x / 2.38x |
+| client -> server | 16 KB | 85,477 | 69,624 | 24,557 | 38,860 | 23,789 | 20,246 | 61,323 | 3.32x / 1.84x |
+| client -> server | 32 KB | 60,162 | 51,694 | 14,777 | 23,457 | 12,057 | 10,190 | 16,272 | 4.20x / 2.30x |
 
 
-Across the five machines WebSocketLite leads SignalR MessagePack in all 60 plain cells and all 60 TLS cells (1.64-6.10x plain, 1.44-2.87x with TLS), and in all 120 compressed cells, zstd against permessage-deflate (1.31-11.1x); per int item it uses 0.52-0.93 µs of CPU (both sides together) against 2.67-3.97 µs for SignalR MessagePack. Large items are paced by bytes: with items over 2 KB a stream keeps about 512 KB unacknowledged instead of 256 items, so a plain client-to-server stream of 32 KB items runs at 43,000-73,500 items/s on every machine (2.3-5.2x SignalR MessagePack) without filling the 4 MB socket send buffer.
+Across the five machines WebSocketLite leads SignalR MessagePack in all 60 plain cells and all 60 TLS cells (1.65-6.13x plain, 1.41-2.89x with TLS), and in all 120 compressed cells, zstd against permessage-deflate (1.33-10.7x); per int item it uses 0.53-0.94 µs of CPU (both sides together) against 2.74-4.00 µs for SignalR MessagePack. Large items are paced by bytes: with items over 2 KB a stream keeps about 512 KB unacknowledged instead of 256 items, so a plain client-to-server stream of 32 KB items runs at 46,000-79,400 items/s on every machine (2.3-5.6x SignalR MessagePack) without filling the 4 MB socket send buffer.
 
-WSL only: with zstd on, a stream of text blocks is bound by the codec, which runs in the link's send loop: 8 KB items at 98,000-151,000 per second, the same with or without WSL encryption on every machine but E (77,000 with encryption against 98,000 without, client to server, while E's other work ran), so encryption adds nothing measurable on top of compression.
+WSL only: with zstd on, a stream of text blocks is bound by the codec, which runs in the link's send loop: 8 KB items at 98,000-152,000 per second, the same with or without WSL encryption on every machine (within 3%), so encryption adds nothing measurable on top of compression.
 
 **Calls next to a stream.** Interleaving orders frames before they reach the socket, but a running stream keeps about 512 KB in the socket buffers, and a call queued behind those bytes waits for them; on a lossy network it also waits for the stream's retransmits. So a client link carries streams on a WebSocket of its own by default (`RpcOptions.StreamLink`, on the listen port unless `StreamPort` names another; see 4.2). `--suite stream` measures it: 4 callers make 64-byte echo calls back to back on their own channels while a stream of 16 KB blocks runs flat out on another channel of the same connection; SignalR runs both on its hub connection. Median of the five machines, TLS off:
 
 | Stream direction | Setup | Calls/s | p50 µs | p99 µs | Stream MB/s |
 |---|---|--:|--:|--:|--:|
-| server -> client | WebSocketLite | 57,862 | 59 | 187 | 1,679 |
-| server -> client | WebSocketLite, stream link off | 22,270 | 108 | 312 | 1,000 |
-| server -> client | SignalR MessagePack | 4,160 | 231 | 14,770 | 409 |
-| client -> server | WebSocketLite | 77,845 | 48 | 86 | 1,291 |
-| client -> server | WebSocketLite, stream link off | 23,813 | 102 | 417 | 644 |
-| client -> server | SignalR MessagePack | 2,232 | 1,534 | 14,821 | 338 |
+| server -> client | WebSocketLite | 58,237 | 60 | 92 | 1,707 |
+| server -> client | WebSocketLite, stream link off | 20,083 | 109 | 245 | 878 |
+| server -> client | SignalR MessagePack | 4,811 | 240 | 15,256 | 467 |
+| client -> server | WebSocketLite | 78,105 | 49 | 76 | 1,296 |
+| client -> server | WebSocketLite, stream link off | 26,924 | 102 | 223 | 648 |
+| client -> server | SignalR MessagePack | 2,286 | 1,475 | 17,185 | 326 |
 
-On every machine and in every TLS and compression setting the calls run at 4.2-105x SignalR's rate (10-45x plain, the most with the stream going up) with a p99 3-284 times lower, while WebSocketLite's stream moves 2.0-5.8x SignalR's bytes. Against WebSocketLite with the stream on the calls' socket, the separate link gives the calls 2.4-4.3x the rate and a p99 1.4-6.3 times lower, and the stream runs faster too (1.1-2.7x). Calls per second with the stream link on, plain, down / up: A 76,556 / 97,899, B 120,856 / 127,232, C 57,862 / 77,845, D 53,806 / 74,156, E 50,029 / 65,809. The test suite's part 7 (`DedicatedStreamLinkPerformanceTests`) runs the same setup through a network emulator: with 1% loss on a WAN path a call's p50 drops from 450 ms to 31 ms, with 2% loss and 50 ms delay from 1.4 s to 62 ms. The raw cells are `stream-calls.csv` in each machine folder.
+On every machine and in every TLS and compression setting the calls run at 4.2-105x SignalR's rate (11-45x plain, the most with the stream going up) with a p99 5-336 times lower, while WebSocketLite's stream moves 2.1-5.6x SignalR's bytes. Against WebSocketLite with the stream on the calls' socket, the separate link gives the calls 2.2-3.8x the rate and a p99 2.2-8.4 times lower, and the stream runs faster too (1.0-2.4x). Calls per second with the stream link on, plain, down / up: A 80,481 / 101,876, B 99,735 / 103,004, C 58,237 / 78,105, D 56,078 / 74,644, E 54,834 / 73,770. The test suite's part 7 (`DedicatedStreamLinkPerformanceTests`) runs the same setup through a network emulator: with 1% loss on a WAN path a call's p50 drops from 450 ms to 31 ms, with 2% loss and 50 ms delay from 1.4 s to 62 ms. The raw cells are `stream-calls.csv` in each machine folder.
 
 One process (test suite part 5, machine E), items/s and CPU per item:
 
@@ -2748,70 +2800,70 @@ Allocation per delivered message for a tick, both sides together: one-way per ch
 
 | Clients | Size | One-way per channel | Group | Stream | Two-way |
 |--:|--:|--:|--:|--:|--:|
-| 1 | 64 B | 1.81M / 1.08M (1.54x) | 1.62M / 1.05M (1.58x) | 2.67M / 1.12M (2.45x) | 377k / 173k (2.10x) |
-| 1 | 1 KB | 998k / 931k (1.07x) | 993k / 827k (1.25x) | 1.31M / 913k (1.46x) | 321k / 180k (1.66x) |
-| 1 | 16 KB | 79k / 74k (1.06x) | 77k / 71k (1.11x) | 89k / 74k (1.24x) | 23k / 13k (1.69x) |
-| 10 | 64 B | 1.88M / 1.05M (1.78x) | 1.32M / 1.11M (1.19x) | 2.72M / 3.81M (1.03x) | 1.73M / 924k (2.33x) |
-| 10 | 1 KB | 3.80M / 926k (3.61x) | 1.22M / 998k (1.22x) | 3.94M / 2.85M (1.38x) | 1.28M / 784k (2.39x) |
-| 10 | 16 KB | 350k / 213k (1.68x) | 329k / 218k (1.62x) | 303k / 258k (1.22x) | 172k / 150k (1.15x) |
-| 100 | 64 B | 3.90M / 1.14M (2.65x) | 3.22M / 1.48M (1.33x) | 4.89M / 6.29M (1.10x) | 4.57M / 2.41M (1.71x) |
-| 100 | 1 KB | 2.66M / 1.15M (1.88x) | 2.61M / 1.18M (1.54x) | 2.26M / 3.98M (0.69x) [A 0.54x, B 0.69x, C 0.52x, D 1.03x, E 0.69x] | 2.79M / 2.06M (1.36x) |
-| 100 | 16 KB | 314k / 213k (1.41x) | 318k / 233k (1.32x) | 215k / 208k (0.99x) [A 0.99x, B 1.05x, C 1.00x, D 0.92x, E 0.87x] | 274k / 222k (1.21x) |
+| 1 | 64 B | 1.80M / 1.17M (1.52x) | 1.73M / 1.14M (1.52x) | 2.68M / 1.16M (2.48x) | 366k / 199k (1.83x) |
+| 1 | 1 KB | 1.04M / 936k (1.10x) | 1.01M / 820k (1.25x) | 1.33M / 903k (1.48x) | 302k / 170k (1.69x) |
+| 1 | 16 KB | 82k / 79k (1.10x) | 82k / 77k (1.13x) | 90k / 80k (1.18x) | 24k / 14k (1.43x) |
+| 10 | 64 B | 1.56M / 1.06M (1.59x) | 1.32M / 1.13M (1.17x) | 2.38M / 2.67M (1.29x) | 2.34M / 823k (2.97x) |
+| 10 | 1 KB | 3.35M / 921k (3.39x) | 1.24M / 993k (1.25x) | 3.76M / 2.44M (1.57x) | 1.73M / 830k (2.29x) |
+| 10 | 16 KB | 411k / 228k (1.80x) | 395k / 227k (1.77x) | 333k / 264k (1.18x) | 230k / 155k (1.32x) |
+| 100 | 64 B | 3.77M / 1.04M (3.05x) | 3.03M / 1.39M (1.56x) | 4.50M / 6.14M (1.24x) | 5.03M / 2.78M (1.77x) |
+| 100 | 1 KB | 3.22M / 934k (2.05x) | 2.65M / 1.25M (1.43x) | 2.62M / 4.09M (0.65x) [A 0.52x, B 0.65x, C 0.53x, D 0.95x, E 1.00x] | 3.07M / 2.11M (1.39x) |
+| 100 | 16 KB | 343k / 209k (1.54x) | 341k / 226k (1.43x) | 234k / 245k (0.94x) [A 0.89x, B 1.06x, C 0.90x, D 0.94x, E 0.94x] | 308k / 240k (1.25x) |
 
 
 With TLS on both sides (WebSocketLite with TLS against SignalR MessagePack with TLS), msg/s ratio, the median of each machine's ratio:
 
 | Clients | Size | One-way per channel | Group | Stream | Two-way |
 |--:|--:|--:|--:|--:|--:|
-| 1 | 64 B | 1.49x | 2.45x | 2.06x | 1.26x |
-| 1 | 1 KB | 1.48x | 1.72x | 1.64x | 1.42x |
-| 1 | 16 KB | 1.64x | 1.67x | 1.70x | 1.05x |
-| 10 | 64 B | 4.95x | 2.13x | 0.71x | 2.25x |
-| 10 | 1 KB | 3.96x | 2.93x | 1.20x | 2.03x |
-| 10 | 16 KB | 1.80x | 1.79x | 1.19x | 1.29x |
-| 100 | 64 B | 3.06x | 1.54x | 0.63x | 1.63x |
-| 100 | 1 KB | 3.10x | 2.33x | 0.99x | 1.36x |
-| 100 | 16 KB | 1.47x | 1.47x | 0.94x | 1.42x |
+| 1 | 64 B | 1.47x | 2.43x | 2.06x | 1.33x |
+| 1 | 1 KB | 1.52x | 1.70x | 1.59x | 1.49x |
+| 1 | 16 KB | 1.70x | 1.71x | 1.66x | 1.18x |
+| 10 | 64 B | 4.92x | 2.07x | 0.95x | 2.10x |
+| 10 | 1 KB | 4.27x | 3.07x | 1.23x | 1.98x |
+| 10 | 16 KB | 1.77x | 1.80x | 1.24x | 1.30x |
+| 100 | 64 B | 3.15x | 1.54x | 0.66x | 1.63x |
+| 100 | 1 KB | 3.29x | 2.00x | 0.99x | 1.36x |
+| 100 | 16 KB | 1.63x | 1.52x | 0.94x | 1.39x |
 
 
-**Streams to one client** keep up with one-way calls on the same link: 16 KB items reach 74,000-133,000 items/s (1.2-1.7x SignalR, 1.6-1.7x with TLS) against 58,000-125,000 for one-way calls, and 1 KB items 1.4-1.7x SignalR on every machine. With 10 clients 16 KB streams run at 1.2-1.6x, with 100 clients at 0.87-1.05x.
+**Streams to one client** keep up with one-way calls on the same link: 16 KB items reach 79,000-139,000 items/s (1.1-1.8x SignalR, 1.6-1.7x with TLS) against 71,000-152,000 for one-way calls, and 1 KB items 1.4-1.8x SignalR on every machine. With 10 clients 16 KB streams run at 1.1-1.7x, with 100 clients at 0.89-1.06x.
 
 **One die against two.** Push is where the machines differ most. The same cell, 64-byte one-way calls per channel to 10 clients, TLS off, in the full run (all logical CPUs) and in the two passes `--suite all` adds on machines with 32 or more logical CPUs, the push suite pinned to half of them: first on one die (the first 16 CPUs, `push-1die`), then 8 on each die (`push-2dies`). D and E have one die and 16 logical CPUs; their full runs are the comparison:
 
 | Machine | Run | WebSocketLite msg/s | SignalR msg/s | WSL server CPU µs/msg | SignalR server CPU µs/msg |
 |---|---|--:|--:|--:|--:|
-| A: 9950X | all 32 CPUs, two dies | 1.88M | 1.05M | 6.74 | 15.86 |
-| A: 9950X | 16 CPUs, one die | 9.53M | 2.91M | 0.74 | 3.56 |
-| A: 9950X | 16 CPUs, two dies | 5.66M | 2.21M | 1.47 | 4.45 |
-| B: 9950X | all 32 CPUs, two dies | 1.64M | 1.00M | 8.33 | 14.45 |
-| B: 9950X | 16 CPUs, one die | 10.60M | 2.47M | 0.77 | 3.44 |
-| B: 9950X | 16 CPUs, two dies | 4.65M | 1.36M | 2.01 | 7.14 |
-| C: 7940HX | all 32 CPUs, two dies | 1.29M | 1.00M | 8.40 | 17.68 |
-| C: 7940HX | 16 CPUs, one die | 8.21M | 2.38M | 0.91 | 4.43 |
-| C: 7940HX | 16 CPUs, two dies | 4.29M | 1.73M | 1.99 | 6.34 |
-| D: 7940HS | all 16 CPUs, one die | 7.41M | 2.00M | 0.98 | 5.41 |
-| E: 7940HS | all 16 CPUs, one die | 5.95M | 1.62M | 1.01 | 6.26 |
+| A: 9950X | all 32 CPUs, two dies | 1.47M | 1.06M | 9.64 | 16.07 |
+| A: 9950X | 16 CPUs, one die | 9.13M | 2.57M | 1.01 | 4.47 |
+| A: 9950X | 16 CPUs, two dies | 4.93M | 2.32M | 1.97 | 4.91 |
+| B: 9950X | all 32 CPUs, two dies | 1.55M | 0.97M | 10.84 | 15.85 |
+| B: 9950X | 16 CPUs, one die | 10.52M | 2.61M | 0.89 | 3.20 |
+| B: 9950X | 16 CPUs, two dies | 3.93M | 1.55M | 2.60 | 5.52 |
+| C: 7940HX | all 32 CPUs, two dies | 1.56M | 0.99M | 8.93 | 18.01 |
+| C: 7940HX | 16 CPUs, one die | 8.01M | 2.35M | 1.04 | 4.75 |
+| C: 7940HX | 16 CPUs, two dies | 4.75M | 1.91M | 2.17 | 5.89 |
+| D: 7940HS | all 16 CPUs, one die | 6.97M | 2.07M | 1.19 | 5.44 |
+| E: 7940HS | all 16 CPUs, one die | 6.88M | 2.01M | 1.19 | 5.35 |
 
-On one die the 16-core desktops are the fastest machines of the five: A and B deliver 9.5-10.6 million messages per second at about 0.75 µs of server CPU each, 1.3-1.8x D and E. The same 16 CPUs spread over two dies deliver about half as much at 2-2.6x the CPU, and all 32 CPUs a fifth to a sixth as much at 9-11x the CPU. SignalR shows the same pattern, less steeply (2.91M on one die, 2.21M spread, 1.05M on all CPUs on A). The cost is cache lines moving between the dies and threads waking each other across them: the server's sender, each link's send loop and the client's receive loops hand messages along through shared queues, and with all 32 CPUs the thread pool runs the 10 links' loops on both dies. Two-way calls, which wait for each answer, lose less (A: 2.54M on one die, 979k on all CPUs). On a two-die server, an affinity mask that keeps the process on one die (Task Manager, `start /affinity`, or `DOTNET_PROCESSOR_COUNT` with an affinity mask) delivers the most for push-heavy work; it is the first open item.
+On one die the 16-core desktops are the fastest machines of the five: A and B deliver 9.1-10.5 million messages per second at 0.9-1.0 µs of server CPU each, 1.3-1.5x D and E. The same 16 CPUs spread over two dies deliver 37-59% as much at 2-2.9x the CPU (A, B and C), and all 32 CPUs a fifth to a seventh as much at 9-12x the CPU. SignalR shows the same pattern, less steeply (2.57M on one die, 2.32M spread, 1.06M on all CPUs on A). The cost is cache lines moving between the dies and threads waking each other across them: the server's sender, each link's send loop and the client's receive loops hand messages along through shared queues, and with all 32 CPUs the thread pool runs the 10 links' loops on both dies. Two-way calls, which wait for each answer, lose less (A: 3.31M on one die, 1.20M on all CPUs). On a two-die server, an affinity mask that keeps the process on one die (Task Manager, `start /affinity`, or `DOTNET_PROCESSOR_COUNT` with an affinity mask) delivers the most for push-heavy work; it is the first open item.
 
-Across the full runs SignalR MessagePack is ahead in 16 of 180 plain cells (WebSocketLite plain against SignalR plain) and 19 of 180 TLS cells, mostly streams to 10 and 100 clients on A, B and C (21 of the 35; the rest six group cells, four streams on D and E, two two-way cells and two one-way cells). With compression (zstd against permessage-deflate) it is ahead in 24 of 180 and, with TLS, 20 of 180 cells, mostly one 1 KB message to one client at a time, where zstd costs more CPU than deflate. On D and E WebSocketLite leads with 64-byte and 1 KB messages to 10 and 100 clients by 1.7-3.7x for one-way calls, 1.2-2.1x for groups, 0.7-2.0x for streams, 1.3-2.0x for two-way calls.
+Across the full runs SignalR MessagePack is ahead in 13 of 180 plain cells (WebSocketLite plain against SignalR plain) and 23 of 180 TLS cells, mostly streams to 10 and 100 clients on A, B and C (21 of the 36; the rest five streams on D and E, four group cells, three one-way and three two-way cells). With compression (zstd against permessage-deflate) it is ahead in 23 of 180 and, with TLS, 19 of 180 cells, mostly one 1 KB message to one client at a time, where zstd costs more CPU than deflate, and streams on the two-die machines. On D and E, 64-byte and 1 KB messages to 10 and 100 clients run at 2.1-3.6x SignalR for one-way calls, 1.4-1.9x for groups, 0.95-2.1x for streams, 1.3-2.3x for two-way calls.
 
 Server CPU per delivered 64-byte message at 100 clients (TLS off), machine A against machine D:
 
 | Method | WebSocketLite, A | SignalR, A | WebSocketLite, D | SignalR, D |
 |---|--:|--:|--:|--:|
-| One-way per channel | 12.93 µs | 22.20 µs | 1.08 µs | 4.38 µs |
-| Group | 16.52 µs | 18.83 µs | 1.25 µs | 2.13 µs |
-| Stream | 5.43 µs | 6.31 µs | 0.78 µs | 0.69 µs |
-| Two-way | 3.36 µs | 6.08 µs | 2.09 µs | 3.74 µs |
+| One-way per channel | 15.98 µs | 23.49 µs | 1.09 µs | 4.19 µs |
+| Group | 17.98 µs | 20.31 µs | 1.36 µs | 2.23 µs |
+| Stream | 6.16 µs | 8.88 µs | 0.77 µs | 0.68 µs |
+| Two-way | 3.25 µs | 6.10 µs | 1.79 µs | 3.46 µs |
 
-With zstd + encryption a stream of 1 KB items to 100 clients carries 5.8M msg/s against 2.8M for one-way calls on the same link (machine A): compression and encryption run once per frame of packed items. Fan-out latency is close for both frameworks (medians of the five machines; one way, per channel, to a group or as a stream): about 65-73 µs to one client (SignalR 76-80 µs), 280-340 µs to 100 for 64 B and 1 KB (SignalR 263-338 µs), 0.53 ms for 16 KB to 100 clients (SignalR 0.62 ms).
+With zstd + encryption a stream of 1 KB items to 100 clients carries 5.9M msg/s against 2.9M for one-way calls on the same link (machine A): compression and encryption run once per frame of packed items. Fan-out latency is close for both frameworks (medians of the five machines; one way, per channel, to a group or as a stream): for 64 B and 1 KB 57-65 µs to one client (SignalR 67-75 µs) and 250-330 µs to 100 (SignalR 240-300 µs); for 16 KB to 100 clients 0.47-0.54 ms (SignalR 0.49-0.62 ms).
 
 What this means:
 - **Streams carry the most with small items:** 1.2-1.6x one-way calls with ticks, 2.6-3x with compression and encryption. The sender packs the items that are ready into one frame, so one frame header, compression pass and encryption tag cover several items. Across processes a stream to one client now keeps up with one-way calls at every size; to 10 and 100 clients on two-die machines it can trail them (the first open item).
 - **Groups and one-way calls are close in throughput:** per-link work dominates (envelope, compression, encryption, the socket, and the client's receive). A group still serializes once instead of once per member, allocates nothing per member on the server (150 against 205 B per delivered tick), and costs less CPU at 100 clients. The saving grows with the cost of serializing the message. A group is also the only one of the four that needs no loop over channels, follows clients across reconnects, and spans a mesh.
-- **Two-way calls cost 2-8x** in throughput in one process and add an answer per message. Use them only when the server needs the answer. Against SignalR's client results WebSocketLite leads on every machine at 100 clients (1.3-1.9x for 64 B and 1 KB), and by 2.3-4.7x with 10 clients on the two-die machines.
-- **Against SignalR** the largest lead is in one-way calls per connection (1.27-4.34x with 10 or 100 clients on machine A; 1.7-3.7x for 64 B and 1 KB on D and E): SignalR's `Clients.Client(id).SendAsync` costs more per call than its `Clients.All`, while WebSocketLite's per-channel call is as cheap as its group send.
+- **Two-way calls cost 2-8x** in throughput in one process and add an answer per message. Use them only when the server needs the answer. Against SignalR's client results WebSocketLite leads on every machine at 100 clients (1.3-1.9x for 64 B and 1 KB), and by 2.3-3.8x with 10 clients on the two-die machines.
+- **Against SignalR** the largest lead is in one-way calls per connection (1.4-3.6x with 10 or 100 clients on machine A; 2.1-3.6x for 64 B and 1 KB on D and E): SignalR's `Clients.Client(id).SendAsync` costs more per call than its `Clients.All`, while WebSocketLite's per-channel call is as cheap as its group send.
 - **Latency is the same** for one-way calls, groups and streams at a given load (tens of µs to one client or ten, about 250 µs to fan out to 100 clients from one process). Streams have the tightest p99.
 
 So: push market data with groups (one serialization, membership kept across reconnects, mesh-wide). Use a stream per subscriber for per-client feeds that must not lose items or that need backpressure (execution reports with a sequence number, history, exports). Use two-way calls only when the server needs an answer.
@@ -2845,56 +2897,56 @@ WebSocketLite queues do the job of a RabbitMQ work queue for .NET services that 
 
 `--suite queue` (part of `--suite all`) measures durable queues (section 6) in the benchmark server process against a RabbitMQ broker on the same machine: WebSocketLite with `Flush`, `Write` and `None` next to RabbitMQ persistent (a durable classic queue with persistent messages, confirmed once written to disk, like `Flush`) and transient (the same kind of queue with non-persistent messages, kept in memory; RabbitMQ 4 refuses non-durable shared queues). Per message size (64 B, 1 KB, 64 KB): confirmed publishes with 256 in flight and nobody consuming, draining a stored backlog with 1 and 4 consumers, publishing and consuming at once with 1 and 4 consumers, and one message in flight for the publish-to-delivery latency. Every producer and consumer has its own connection; consumers acknowledge each message with prefetch 128; RabbitMQ is driven by RabbitMQ.Client 7 with tracked publisher confirms. With Docker the whole suite runs in Linux containers: `rabbitmq:4` in one, the WebSocketLite benchmark server in a second, the benchmark client in a third, on one Docker network, so the client reaches both brokers the same way and both run on the same kernel and disk; nothing is installed on the machine and the containers are removed afterwards. Without Docker it runs on the machine against `WSL_RABBITMQ` or a broker on localhost:5672, or with the WebSocketLite rows only, and the report says why. The RabbitMQ broker's own CPU is not measured. A feature comparison is in section 28.
 
-D and E ran the suite in Docker, so they have RabbitMQ rows, and their WebSocketLite queues ran in Linux containers too (E's Docker engine failed during the full run, so its queue part was run again with `--cells` once the engine answered). A, B and C have no Docker and ran the WebSocketLite rows on Windows: the benchmark server on the machine, its journal on the machine's NTFS disk. Machines D and E in Docker, the average of the two, messages per second:
+D and E ran the suite in Docker, so they have RabbitMQ rows, and their WebSocketLite queues ran in Linux containers too (E's in the rerun with `--cells`, merged). A, B and C have no Docker and ran the WebSocketLite rows on Windows: the benchmark server on the machine, its journal on the machine's NTFS disk. Machines D and E in Docker, the average of the two, messages per second:
 
 | Cell | WSL `Flush` | RabbitMQ persistent | WSL `Write` | WSL `None` | RabbitMQ transient |
 |---|--:|--:|--:|--:|--:|
-| Publish 64 B, 256 in flight | 106,239 | 62,329 | 585,574 | 605,790 | 41,502 |
-| Publish 1 KB, 256 in flight | 68,692 | 47,934 | 295,199 | 342,238 | 46,266 |
-| Publish 64 KB, 256 in flight | 5,727 | 6,753 | 10,987 | 13,127 | 8,196 |
-| Drain 64 B, 1 consumer | 348,312 | 38,966 | 401,838 | 406,632 | 37,547 |
-| Drain 64 B, 4 consumers | 1,280,396 | 83,628 | 1,331,179 | 1,424,207 | 74,486 |
-| Drain 1 KB, 4 consumers | 516,076 | 56,987 | 614,361 | 954,418 | 55,898 |
-| Drain 64 KB, 4 consumers | 22,516 | 23,296 | 22,289 | 27,505 | 24,199 |
-| Publish and consume 64 B, 1 consumer | 277,673 | 37,609 | 392,896 | 386,501 | 30,611 |
-| Publish and consume 1 KB, 4 consumers | 166,792 | 30,497 | 188,346 | 273,703 | 45,093 |
-| One 64 B message in flight (p50) | 1,827 (275) | 1,172 (461) | 3,712 (258) | 4,233 (237) | 3,544 (283) |
+| Publish 64 B, 256 in flight | 101,786 | 55,952 | 601,157 | 639,669 | 41,818 |
+| Publish 1 KB, 256 in flight | 73,969 | 43,653 | 333,149 | 397,957 | 44,329 |
+| Publish 64 KB, 256 in flight | 6,158 | 7,221 | 11,298 | 13,790 | 9,308 |
+| Drain 64 B, 1 consumer | 357,717 | 38,041 | 402,252 | 416,995 | 36,861 |
+| Drain 64 B, 4 consumers | 1,857,631 | 90,673 | 1,807,386 | 1,513,110 | 79,331 |
+| Drain 1 KB, 4 consumers | 895,319 | 65,957 | 1,061,568 | 1,234,955 | 63,214 |
+| Drain 64 KB, 4 consumers | 18,851 | 21,097 | 22,611 | 29,180 | 22,081 |
+| Publish and consume 64 B, 1 consumer | 293,910 | 37,509 | 412,278 | 406,386 | 30,660 |
+| Publish and consume 1 KB, 4 consumers | 177,431 | 33,074 | 221,713 | 300,030 | 42,470 |
+| One 64 B message in flight (p50) | 1,874 (268) | 1,183 (450) | 3,999 (252) | 4,277 (232) | 3,594 (277) |
 
-With fsync on both sides WebSocketLite confirms 1.4-1.5x RabbitMQ's publishes of 64 B and 1 KB messages on D (1.5-2.0x on E), drains 7-14x as many (8-18x on E) and, publishing and consuming at once, moves 5.4-8.7x as many on both. At 64 KB the disk and the copies decide: on D the two are within 15% for publishing and draining and WebSocketLite leads 1.5-1.9x with both at once; on E WebSocketLite's `Flush` falls to 347-720 messages/s with both at once against RabbitMQ's 2,639-4,534 (the second open item). A message in flight end to end takes 249 µs with an fsync against 404 µs on D, and 300 µs against 519 µs on E.
+With fsync on both sides WebSocketLite confirms 1.5x RabbitMQ's publishes of 64 B and 1 KB messages on D (2.1-2.6x on E), drains 7-17x as many (13-25x on E) and, publishing and consuming at once, moves 5.2-7.2x as many (5.6-10.6x on E). At 64 KB the disk and the copies decide: on D the two are within 10% for publishing and draining and WebSocketLite leads 1.4-1.8x with both at once; on E WebSocketLite runs at 0.72x for publishing and 0.84-0.88x for draining, and its `Flush` stalls with both at once: nothing delivered with one consumer and 364 messages/s with four, against RabbitMQ's 5,859 and 3,680 (the second open item). One more cell stalled on E: draining 1 KB messages from a `Write` queue with one consumer (13,747/s, against 277,616 on D). A message in flight end to end takes 250 µs with an fsync against 422 µs on D, and 286 µs against 478 µs on E.
 
 On Windows, 64-byte messages, WebSocketLite only, messages per second:
 
 | Machine | `Flush` publish | `Flush` publish and consume, 1 consumer | `Flush` one in flight, p50 | `Write` publish | `Write` drain, 4 consumers | `None` publish |
 |---|--:|--:|--:|--:|--:|--:|
-| A | 65,977 | 23,529 | 671 µs | 1,714,693 | 6,544,096 | 1,880,135 |
-| B | 38,539 | 4,477 | 1,919 µs | 1,898,133 | 5,204,186 | 2,152,226 |
-| C | 19,725 | 2,028 | 1,973 µs | 1,340,831 | 4,292,693 | 1,501,601 |
+| A | 59,935 | 10,335 | 671 µs | 1,884,687 | 1,832,705 | 2,173,601 |
+| B | 18,396 | 3,746 | 1,032 µs | 1,785,165 | 6,164,810 | 2,014,090 |
+| C | 18,404 | 2,511 | 1,945 µs | 1,433,733 | 4,288,486 | 1,656,102 |
 
-`Write` and `None` run at 1.3-2.2 million publishes and 4.3-6.5 million deliveries per second on Windows, several times what the same queues reach inside Docker's VM. `Flush` on Windows is bound by FlushFileBuffers, which costs 0.7-2 ms per call on these disks against about 0.25 ms in the Linux VM, and with publishers and consumers at once it falls much further than the fsync alone explains (the second open item).
+`Write` and `None` run at 1.4-2.2 million publishes and 1.8-8.5 million deliveries per second on Windows, up to several times what the same queues reach inside Docker's VM. `Flush` on Windows is bound by FlushFileBuffers, which costs 0.7-2 ms per call on these disks against about 0.25 ms in the Linux VM, and with publishers and consumers at once it falls much further than the fsync alone explains (the second open item).
 
 Draining is where the gap is largest: a WebSocketLite consumer gets batches of up to 256 messages pushed down its link, and a Flush queue confirms a publish whose messages were all acknowledged before its flush without waiting for the disk, as RabbitMQ does. One message in flight costs one fsync either way.
 
 ### 28.2 Queues on one link with several sockets
 
-The rows above give every producer and consumer a connection of its own, as RabbitMQ's clients have. Between two servers the producers and consumers of a service more likely share one link, and that link can run on several sockets (section 4.3). The queue suite's last rows (21.1.6 run, all five machines) do that: every producer and consumer of a cell on one client whose link has 2 or 4 call sockets and 4 stream links, each on its own queue channel. Queues do not use the stream links; their channels spread over the call sockets. These rows compare WebSocketLite with WebSocketLite, so they stay out of the RabbitMQ comparison. The regular row and the 4-4 row in messages per second, the median of the five machines, then each machine's one-link rows against its regular ones, the median with the range:
+The rows above give every producer and consumer a connection of its own, as RabbitMQ's clients have. Between two servers the producers and consumers of a service more likely share one link, and that link can run on several sockets (section 4.3). The queue suite's last rows (all five machines) do that: every producer and consumer of a cell on one client whose link has 2 or 4 call sockets and 4 stream links, each on its own queue channel. Queues do not use the stream links; their channels spread over the call sockets. These rows compare WebSocketLite with WebSocketLite, so they stay out of the RabbitMQ comparison. The regular row and the 4-4 row in messages per second, the median of the five machines, then each machine's one-link rows against its regular ones, the median with the range:
 
 | Cell | Durability | A connection each | One link 4-4 | One link 2-4, gain | One link 4-4, gain |
 |---|---|--:|--:|--:|--:|
-| Publish 64 B, 256 in flight | `Flush` | 26,970 | 58,669 | 1.20x (1.07-3.68) | 1.06x (0.66-3.59) |
-| Publish 1 KB, 256 in flight | `Flush` | 22,166 | 47,948 | 1.06x (0.99-18.41) | 0.96x (0.69-18.73) |
-| Drain 64 B, 4 consumers | `Flush` | 1,901,383 | 4,286,170 | 1.66x (0.85-3.02) | 1.35x (0.83-3.47) |
-| Publish and consume 64 B, 1 consumer | `Flush` | 12,472 | 52,416 | 2.88x (1.02-8.81) | 2.82x (1.01-6.98) |
-| Publish and consume 1 KB, 1 consumer | `Flush` | 18,464 | 32,874 | 2.66x (0.97-6.20) | 1.88x (0.95-6.10) |
-| Publish and consume 1 KB, 4 consumers | `Flush` | 21,001 | 36,661 | 1.48x (1.03-8.04) | 1.50x (1.05-8.06) |
-| Publish 1 KB, 256 in flight | `None` | 404,994 | 656,964 | 1.12x (1.02-1.92) | 1.13x (1.00-1.90) |
-| Drain 1 KB, 1 consumer | `None` | 699,661 | 705,600 | 0.99x (0.93-1.02) | 0.99x (0.96-1.05) |
-| Drain 1 KB, 4 consumers | `None` | 2,142,680 | 1,060,824 | 0.74x (0.49-1.01) | 0.62x (0.49-0.88) |
-| Drain 64 KB, 4 consumers | `None` | 26,164 | 18,454 | 0.41x (0.37-1.50) | 0.71x (0.50-1.51) |
-| Publish and consume 1 KB, 1 consumer | `None` | 639,137 | 617,009 | 0.82x (0.60-1.14) | 0.98x (0.96-1.15) |
-| Publish and consume 1 KB, 4 consumers | `None` | 491,275 | 443,659 | 1.03x (0.99-1.27) | 1.11x (0.74-1.32) |
-| One 64 B message in flight | `None` | 15,977 | 16,080 | 1.01x (0.95-1.04) | 0.94x (0.85-1.01) |
+| Publish 64 B, 256 in flight | `Flush` | 59,935 | 59,725 | 1.10x (1.01-1.31) | 1.08x (0.97-1.17) |
+| Publish 1 KB, 256 in flight | `Flush` | 53,174 | 49,624 | 1.04x (0.85-1.08) | 0.98x (0.75-1.08) |
+| Drain 64 B, 4 consumers | `Flush` | 1,939,994 | 3,245,062 | 1.38x (0.79-4.77) | 1.02x (0.78-4.63) |
+| Publish and consume 64 B, 1 consumer | `Flush` | 10,335 | 53,923 | 3.12x (0.96-6.54) | 3.44x (0.99-6.90) |
+| Publish and consume 1 KB, 1 consumer | `Flush` | 12,139 | 36,066 | 3.17x (0.91-4.36) | 1.90x (0.98-5.20) |
+| Publish and consume 1 KB, 4 consumers | `Flush` | 33,209 | 37,750 | 1.01x (0.88-1.83) | 1.14x (1.08-1.81) |
+| Publish 1 KB, 256 in flight | `None` | 451,318 | 504,145 | 1.07x (0.98-1.88) | 1.06x (1.01-1.99) |
+| Drain 1 KB, 1 consumer | `None` | 691,484 | 699,336 | 1.01x (0.97-1.51) | 1.01x (0.90-1.04) |
+| Drain 1 KB, 4 consumers | `None` | 2,106,644 | 1,953,896 | 0.51x (0.42-1.01) | 0.85x (0.37-1.06) |
+| Drain 64 KB, 4 consumers | `None` | 32,517 | 32,024 | 0.61x (0.32-1.00) | 0.76x (0.52-0.98) |
+| Publish and consume 1 KB, 1 consumer | `None` | 646,245 | 543,369 | 0.65x (0.52-0.89) | 0.95x (0.69-1.02) |
+| Publish and consume 1 KB, 4 consumers | `None` | 534,668 | 435,879 | 0.97x (0.96-1.12) | 1.01x (0.82-1.24) |
+| One 64 B message in flight | `None` | 15,445 | 15,690 | 1.01x (0.89-1.27) | 1.01x (0.87-1.03) |
 
-For `None`, publishing, draining with one consumer and a message in flight run as on a connection each (0.94-1.01x), 1 KB publishes 12-13% faster, and publishing and consuming 1 KB with one consumer 18% slower on 2-4 and as fast on 4-4. Two things change more. Four consumers draining a backlog get less (0.41-0.74x the regular rows), most with 2 call sockets: on separate connections each consumer has a socket and three loops of its own, on one link they share 2 or 4. And `Flush` with publishers and consumers at once runs 1.5-2.9x faster: the consumer's acknowledgements and the publisher's batches reach the server on one link, and more of them share each group commit (the second open item). `Flush` cells swing from run to run, on E's Docker disk most of all (E's regular 1 KB `Flush` publish ran at 3,995 messages/s in this run against 59,107 in the first), which is where the widest ranges come from.
+For `None`, publishing, draining with one consumer and a message in flight run as on a connection each (1.01-1.07x), and publishing and consuming 1 KB with one consumer runs at 0.65x on 2-4 and 0.95x on 4-4. Two things change more. Four consumers draining a `None` backlog get less (0.51-0.85x the regular rows), most with 2 call sockets: on separate connections each consumer has a socket and three loops of its own, on one link they share 2 or 4. And `Flush` with a publisher and one consumer at once runs 1.9-3.4x faster: the consumer's acknowledgements and the publisher's batches reach the server on one link, and more of them share each group commit (the second open item); with four consumers it gains at most 14%. `Flush` cells swing from run to run, which is where the widest ranges come from.
 
 ---
 
@@ -2908,7 +2960,7 @@ WCF is where many .NET services still run: .NET Framework 4.8 services with `[Se
 | Contract | A C# interface; proxy and service base generated at compile time | `[ServiceContract]` interfaces; proxies from `ChannelFactory<T>` or generated with svcutil from WSDL |
 | Serialization | Pluggable, binary: MemoryPack, MessagePack or your own | `DataContractSerializer` (binary XML on net.tcp, text XML on HTTP) or `XmlSerializer` |
 | Calls back to the client | Either peer hosts services and calls the other, with return values, on the same link | Duplex callback contracts on net.tcp, named pipes and WSDualHttp |
-| Concurrency per connection | Many channels and up to 256 two-way calls in flight per channel, large messages interleaved | One channel per connection; parallel calls need more channels (or `ConcurrencyMode.Multiple` on a shared one) |
+| Concurrency per connection | Many channels and up to 960 two-way calls in flight per link (more wait for a place), large messages interleaved | One channel per connection; parallel calls need more channels (or `ConcurrencyMode.Multiple` on a shared one) |
 | Streaming | `IAsyncEnumerable` / `ChannelReader` of typed items in both directions, flow control, resume after a dropped link; Blobs for bulk bytes | One `Stream` per message with `TransferMode.Streamed`; no typed item streams |
 | Transports | WebSocket; Unix socket on the same machine and in-memory in the same process, both automatic | net.tcp, named pipes, HTTP (SOAP), MSMQ, UDP |
 | Hosting | Own listener (Kestrel or HttpListener) or inside an ASP.NET Core app | IIS / WAS, a Windows service, or `ServiceHost` in any process |
@@ -2924,75 +2976,75 @@ WCF is where many .NET services still run: .NET Framework 4.8 services with `[Se
 
 ### 29.1 Measured
 
-`--suite wcf` (part of `--suite all` on Windows) compares WebSocketLite with WCF on .NET Framework 4.8, the stack many .NET services still run on, in three patterns, each without and with TLS: calls (client to server, a `byte[]` each way), callbacks (the server calls the client, a `byte[]` each way; WCF through a duplex callback contract) and streaming (server to client; WCF's streamed transfer, a `Stream`). Client and server run in separate processes on the same machine; WCF runs in a .NET Framework 4.8 companion program (`WebSocketLite.Benchmark.Wcf`, built with the benchmark). WebSocketLite runs on the benchmark server (Kestrel) with every call, callback or stream in flight on one connection; WCF runs net.tcp and gets one channel (connection) per call, callback or stream in flight, its best case. With TLS both use the benchmark's localhost certificate and no client credential. These cells were run again after the full run with `--cells` (same machines, same evening, benchmark 21.1.5 with the 21.1.4 library) and merged into the run folders. The median of the five machines, calls or callbacks per second, streaming in MB/s:
+`--suite wcf` (part of `--suite all` on Windows) compares WebSocketLite with WCF on .NET Framework 4.8, the stack many .NET services still run on, in three patterns, each without and with TLS: calls (client to server, a `byte[]` each way), callbacks (the server calls the client, a `byte[]` each way; WCF through a duplex callback contract) and streaming (server to client; WCF's streamed transfer, a `Stream`). Client and server run in separate processes on the same machine; WCF runs in a .NET Framework 4.8 companion program (`WebSocketLite.Benchmark.Wcf`, built with the benchmark). WebSocketLite runs on the benchmark server (Kestrel) with every call, callback or stream in flight on one connection; WCF runs net.tcp and gets one channel (connection) per call, callback or stream in flight, its best case. With TLS both use the benchmark's localhost certificate and no client credential. The median of the five machines, calls or callbacks per second, streaming in MB/s:
 
 | Pattern | Size | In flight | WSL | WCF net.tcp | WSL TLS | WCF net.tcp TLS |
 |---|---|--:|--:|--:|--:|--:|
-| Calls | 64 B | 1 | 20,476 | 11,109 | 17,973 | 8,149 |
-| Calls | 64 B | 16 | 300,716 | 109,748 | 247,468 | 79,466 |
-| Calls | 64 B | 128 | 1,019,376 | 184,218 | 858,039 | 155,341 |
-| Calls | 1 KB | 1 | 21,100 | 11,636 | 16,981 | 8,238 |
-| Calls | 1 KB | 16 | 227,323 | 107,273 | 176,335 | 77,331 |
-| Calls | 1 KB | 128 | 776,189 | 185,909 | 573,340 | 146,672 |
-| Calls | 16 KB | 1 | 15,062 | 8,048 | 12,158 | 4,717 |
-| Calls | 16 KB | 16 | 69,764 | 71,466 | 42,497 | 44,780 |
-| Calls | 16 KB | 128 | 67,188 | 102,226 | 43,215 | 55,292 |
-| Callbacks | 64 B | 1 | 21,533 | 10,602 | 18,613 | 7,135 |
-| Callbacks | 64 B | 16 | 291,549 | 100,158 | 253,715 | 71,562 |
-| Callbacks | 64 B | 128 | 1,094,764 | 179,970 | 961,835 | 146,281 |
-| Callbacks | 1 KB | 1 | 20,986 | 10,461 | 18,478 | 6,902 |
-| Callbacks | 1 KB | 16 | 230,518 | 96,848 | 205,869 | 69,459 |
-| Callbacks | 1 KB | 128 | 938,659 | 180,405 | 757,538 | 143,465 |
-| Callbacks | 16 KB | 1 | 17,648 | 7,246 | 15,246 | 4,340 |
-| Callbacks | 16 KB | 16 | 103,243 | 63,992 | 79,101 | 41,403 |
-| Callbacks | 16 KB | 128 | 73,394 | 99,383 | 57,731 | 57,644 |
-| Streaming, MB/s | 1 KB | 1 | 2,221 | 1,745 | 1,859 | 577 |
-| Streaming, MB/s | 1 KB | 16 | 757 | 9,211 | 968 | 3,976 |
-| Streaming, MB/s | 1 KB | 128 | 817 | 8,945 | 1,118 | 4,109 |
-| Streaming, MB/s | 16 KB | 1 | 2,237 | 1,720 | 1,805 | 579 |
-| Streaming, MB/s | 16 KB | 16 | 1,680 | 9,261 | 1,265 | 3,965 |
-| Streaming, MB/s | 16 KB | 128 | 1,671 | 8,886 | 1,343 | 4,110 |
+| Calls | 64 B | 1 | 19,069 | 10,706 | 17,686 | 8,272 |
+| Calls | 64 B | 16 | 278,735 | 109,322 | 240,010 | 77,499 |
+| Calls | 64 B | 128 | 956,091 | 187,744 | 837,233 | 153,632 |
+| Calls | 1 KB | 1 | 20,501 | 11,770 | 16,716 | 7,931 |
+| Calls | 1 KB | 16 | 216,812 | 107,593 | 173,558 | 75,958 |
+| Calls | 1 KB | 128 | 826,002 | 181,922 | 586,040 | 151,295 |
+| Calls | 16 KB | 1 | 14,534 | 7,976 | 12,095 | 4,661 |
+| Calls | 16 KB | 16 | 72,353 | 70,370 | 42,833 | 44,447 |
+| Calls | 16 KB | 128 | 78,044 | 98,051 | 43,830 | 56,550 |
+| Callbacks | 64 B | 1 | 21,662 | 10,401 | 18,211 | 6,932 |
+| Callbacks | 64 B | 16 | 291,803 | 100,217 | 248,463 | 71,106 |
+| Callbacks | 64 B | 128 | 1,097,976 | 185,126 | 958,727 | 144,660 |
+| Callbacks | 1 KB | 1 | 20,574 | 10,447 | 17,248 | 6,848 |
+| Callbacks | 1 KB | 16 | 254,621 | 96,832 | 205,473 | 69,296 |
+| Callbacks | 1 KB | 128 | 994,589 | 179,926 | 783,124 | 142,882 |
+| Callbacks | 16 KB | 1 | 17,152 | 7,314 | 15,277 | 4,288 |
+| Callbacks | 16 KB | 16 | 105,382 | 63,331 | 78,717 | 40,250 |
+| Callbacks | 16 KB | 128 | 107,282 | 104,319 | 70,691 | 60,334 |
+| Streaming, MB/s | 1 KB | 1 | 2,246 | 1,732 | 1,765 | 579 |
+| Streaming, MB/s | 1 KB | 16 | 1,706 | 9,293 | 1,258 | 3,953 |
+| Streaming, MB/s | 1 KB | 128 | 1,619 | 8,854 | 1,251 | 4,004 |
+| Streaming, MB/s | 16 KB | 1 | 2,285 | 1,718 | 1,835 | 580 |
+| Streaming, MB/s | 16 KB | 16 | 2,084 | 9,292 | 1,766 | 3,824 |
+| Streaming, MB/s | 16 KB | 128 | 1,984 | 8,832 | 1,715 | 4,037 |
 
-On each machine, 64 B and 1 KB with 16 or 128 in flight: calls at 1.2-6.6x WCF and 1.7-8.9x with TLS, callbacks at 1.7-7.6x and 2.0-8.6x with TLS; at 128 in flight the median 64-byte call takes 65-142 µs against 303-934 µs. One at a time WebSocketLite leads on every machine but B, where plain calls and callbacks run at 0.88-1.00x WCF (B had other work running); with TLS it leads everywhere, 1.3-2.7x. 16 KB one at a time: 1.4-1.9x plain, 1.7-3.6x with TLS. With 16 or 128 large calls in flight WCF catches up or leads: 16 KB calls at 0.61-1.10x (TLS 0.66-1.07x) and callbacks at 128 in flight at 0.44-1.67x, because WCF spreads them over 16 or 128 connections while WebSocketLite carries them on one (the third open item).
+On each machine, 64 B and 1 KB with 16 or 128 in flight: calls at 1.2-6.8x WCF and 1.6-9.2x with TLS, callbacks at 1.5-8.1x and 2.0-9.6x with TLS; at 128 in flight the median 64-byte call takes 76-145 µs against 306-867 µs. One small message at a time WebSocketLite leads on every machine but B, where plain calls run at 0.85-0.86x WCF; with TLS it leads everywhere, 1.3-2.6x. 16 KB one at a time: 1.2-2.3x plain, 1.9-3.6x with TLS. With 16 or 128 large calls in flight WCF catches up or leads: 16 KB calls at 0.76-1.14x (TLS 0.66-1.14x), because WCF spreads them over 16 or 128 connections while WebSocketLite carries them on one (the third open item). 16 KB callbacks with 128 in flight run at 1.03-1.59x (TLS 0.98-2.01x).
 
-Streaming: one stream of 1 KB or 16 KB items moves 0.9-1.4x WCF's bytes plain and 1.4-3.3x with TLS. With 16 or 128 streams at once WCF moves 3-8 times the bytes: each WCF stream is a raw byte stream on its own connection, while WebSocketLite's streams share one stream link and deliver items with framing, credit and pacing; on that one connection 16 streams of 1 KB items deliver about a quarter of what one stream does (A: 698 MB/s against 2,682), the fourth open item. With 64-byte items the comparison does not hold: a WCF `Stream` has no item boundaries, so its rows count bytes (`wcf.md` lists them).
+Streaming: one stream of 1 KB or 16 KB items moves 0.9-1.5x WCF's bytes plain and 1.4-3.4x with TLS. With 16 or 128 streams at once WCF moves 3-17 times the bytes plain and 2-8 times with TLS: each WCF stream is a raw byte stream on its own connection, while WebSocketLite's streams share one stream link and deliver items with framing, credit and pacing; on A and B 16 streams of 1 KB items deliver about a quarter of what one stream does (A: 727 MB/s against 2,724), the fourth open item. With 64-byte items the comparison does not hold: a WCF `Stream` has no item boundaries, so its rows count bytes (`wcf.md` lists them).
 
 WebSocketLite against WCF on each machine, with TLS (the size, then the number in flight):
 
 | Machine | Calls 64 B, 16 | Calls 1 KB, 128 | Calls 16 KB, 128 | Callbacks 1 KB, 128 | 1 stream, 16 KB | 16 streams, 16 KB |
 |---|--:|--:|--:|--:|--:|--:|
-| A: 9950X, 32 threads | 3.53x | 3.89x | 0.73x | 5.38x | 3.32x | 0.33x |
-| B: 9950X, 32 threads | 2.07x | 3.47x | 0.93x | 4.70x | 1.74x | 0.24x |
-| C: 7940HX, 32 threads | 3.17x | 3.91x | 0.78x | 5.28x | 3.12x | 0.30x |
-| D: 7940HS, 16 threads | 2.34x | 5.55x | 0.74x | 8.06x | 2.29x | 0.35x |
-| E: 7940HS, 16 threads | 2.20x | 5.96x | 0.88x | 7.26x | 2.91x | 0.36x |
+| A: 9950X, 32 threads | 3.44x | 3.97x | 0.77x | 5.38x | 3.37x | 0.53x |
+| B: 9950X, 32 threads | 1.94x | 3.60x | 0.99x | 4.82x | 1.73x | 0.31x |
+| C: 7940HX, 32 threads | 3.10x | 3.87x | 0.78x | 5.48x | 3.16x | 0.43x |
+| D: 7940HS, 16 threads | 2.34x | 5.65x | 0.74x | 8.36x | 2.29x | 0.36x |
+| E: 7940HS, 16 threads | 2.41x | 6.88x | 0.88x | 9.35x | 2.25x | 0.38x |
 
 ### 29.2 Several sockets per link: WSL scaled
 
-The rows of 29.1 keep WebSocketLite on one socket against WCF on as many connections as it has calls in flight. Between servers a WebSocketLite link can run on several sockets (section 4.3), so the suite's last block, WSL scaled, runs WebSocketLite on one connection whose link has 4 call sockets and 4 stream links (`--scaled-links` changes the counts), with a channel per call, callback or stream in flight, against the same WCF rows. It is a configuration for server-to-server traffic, not the default, so it is shown here on its own and not counted in 29.1. 21.1.6 run, all five machines: the median against WCF and against WebSocketLite on one socket (same run), with the range over the machines:
+The rows of 29.1 keep WebSocketLite on one socket against WCF on as many connections as it has calls in flight. Between servers a WebSocketLite link can run on several sockets (section 4.3), so the suite also runs WSL scaled: WebSocketLite on one connection whose link has 4 call sockets and 8 stream links (`--scaled-links` changes the counts), with a channel per call, callback or stream in flight, against the same WCF rows. It is a configuration for server-to-server traffic, not the default, so it is shown here on its own and not counted in 29.1. All five machines: the median against WCF and against WebSocketLite on one socket, with the range over the machines:
 
 | Pattern | Size | In flight | vs WCF | vs WCF, TLS | vs one socket | vs one socket, TLS |
 |---|---|--:|--:|--:|--:|--:|
-| Calls | 64 B | 16 | 1.71x (1.06-2.14) | 2.21x (2.06-2.40) | 0.78x (0.75-0.95) | 0.90x (0.84-1.36) |
-| Calls | 64 B | 128 | 5.83x (5.47-12.25) | 6.70x (6.10-13.79) | 1.20x (0.92-1.64) | 1.27x (1.01-1.57) |
-| Calls | 1 KB | 16 | 1.64x (0.93-1.74) | 1.91x (1.84-1.98) | 0.99x (0.92-1.04) | 1.09x (0.92-1.49) |
-| Calls | 1 KB | 128 | 4.56x (3.74-7.75) | 4.31x (4.19-8.38) | 1.24x (0.73-1.35) | 1.33x (1.03-1.51) |
-| Calls | 16 KB | 16 | 1.66x (1.56-1.70) | 1.68x (1.56-2.08) | 1.98x (1.40-2.12) | 2.23x (1.75-2.66) |
-| Calls | 16 KB | 128 | 1.69x (1.24-2.52) | 2.07x (1.27-2.38) | 2.01x (1.78-2.79) | 2.60x (2.25-2.90) |
-| Callbacks | 64 B | 16 | 2.03x (1.99-2.12) | 2.41x (2.14-2.56) | 0.89x (0.82-1.50) | 0.87x (0.78-1.29) |
-| Callbacks | 64 B | 128 | 6.03x (5.46-10.94) | 6.49x (5.54-13.79) | 1.24x (0.83-1.57) | 1.18x (0.90-1.53) |
-| Callbacks | 1 KB | 16 | 1.88x (1.76-2.11) | 2.28x (2.16-2.55) | 0.90x (0.77-1.39) | 1.00x (0.85-1.39) |
-| Callbacks | 1 KB | 128 | 5.34x (4.83-9.40) | 5.66x (4.92-11.14) | 1.26x (0.83-1.60) | 1.27x (0.79-1.42) |
-| Callbacks | 16 KB | 16 | 2.60x (2.34-3.08) | 3.05x (2.87-3.45) | 1.79x (1.22-2.09) | 1.64x (1.28-2.44) |
-| Callbacks | 16 KB | 128 | 3.54x (2.21-3.79) | 3.74x (2.96-4.95) | 2.63x (2.47-4.52) | 2.65x (1.91-3.30) |
-| Streams | 64 B | 16 | n/a | n/a | 2.40x (1.91-3.37) | 2.95x (2.02-3.33) |
-| Streams | 64 B | 128 | n/a | n/a | 3.35x (2.05-3.66) | 3.50x (2.28-3.82) |
-| Streams | 1 KB | 16 | 0.51x (0.50-0.61) | 0.95x (0.60-1.17) | 6.22x (3.08-9.27) | 4.69x (3.49-6.44) |
-| Streams | 1 KB | 128 | 0.53x (0.41-0.57) | 0.85x (0.57-1.10) | 5.83x (3.59-7.19) | 3.85x (2.14-5.28) |
-| Streams | 16 KB | 16 | 0.54x (0.49-0.65) | 1.06x (0.67-1.14) | 3.15x (2.42-4.07) | 3.27x (2.52-3.37) |
-| Streams | 16 KB | 128 | 0.51x (0.45-0.61) | 0.96x (0.63-1.10) | 3.30x (1.87-3.79) | 3.03x (2.55-3.38) |
+| Calls | 64 B | 16 | 1.70x (1.03-2.20) | 2.26x (1.36-2.46) | 0.75x (0.62-1.00) | 0.70x (0.70-1.02) |
+| Calls | 64 B | 128 | 5.74x (5.22-11.01) | 6.35x (5.40-14.44) | 1.14x (0.95-1.62) | 1.18x (1.00-1.58) |
+| Calls | 1 KB | 16 | 1.58x (0.89-2.19) | 1.95x (1.27-2.36) | 0.78x (0.72-1.26) | 0.85x (0.75-1.28) |
+| Calls | 1 KB | 128 | 4.45x (4.08-8.36) | 4.40x (4.29-9.19) | 1.02x (0.95-1.35) | 1.22x (1.08-1.42) |
+| Calls | 16 KB | 16 | 1.70x (1.51-1.87) | 1.83x (1.64-2.21) | 1.61x (1.49-2.43) | 1.93x (1.51-2.77) |
+| Calls | 16 KB | 128 | 1.68x (1.31-2.72) | 2.10x (1.31-2.36) | 1.90x (1.59-3.24) | 2.11x (1.71-2.99) |
+| Callbacks | 64 B | 16 | 1.96x (1.14-2.32) | 2.36x (1.48-2.64) | 0.76x (0.66-0.96) | 0.74x (0.68-0.91) |
+| Callbacks | 64 B | 128 | 6.13x (5.60-11.53) | 7.08x (5.80-14.47) | 1.10x (0.96-1.43) | 1.07x (0.88-1.56) |
+| Callbacks | 1 KB | 16 | 1.89x (1.13-2.24) | 2.27x (1.48-2.63) | 0.71x (0.68-0.98) | 0.75x (0.73-1.04) |
+| Callbacks | 1 KB | 128 | 5.66x (4.87-9.97) | 5.92x (5.44-11.19) | 1.30x (0.97-1.55) | 1.20x (1.01-1.31) |
+| Callbacks | 16 KB | 16 | 2.61x (2.46-2.87) | 3.20x (3.06-3.47) | 1.48x (1.18-2.15) | 1.66x (1.40-1.96) |
+| Callbacks | 16 KB | 128 | 3.46x (2.19-3.76) | 3.64x (3.00-5.50) | 2.31x (2.02-3.31) | 2.74x (2.54-3.10) |
+| Streams | 64 B | 16 | n/a | n/a | 2.95x (2.83-6.27) | 3.07x (2.78-5.46) |
+| Streams | 64 B | 128 | n/a | n/a | 6.33x (5.78-8.11) | 6.44x (5.35-8.67) |
+| Streams | 1 KB | 16 | 0.63x (0.54-1.03) | 1.24x (0.73-1.46) | 5.27x (3.26-9.83) | 3.70x (3.20-5.94) |
+| Streams | 1 KB | 128 | 0.61x (0.45-0.87) | 1.19x (0.61-1.42) | 4.74x (2.69-6.84) | 3.63x (2.69-4.73) |
+| Streams | 16 KB | 16 | 0.63x (0.54-0.96) | 1.29x (0.74-1.43) | 2.50x (1.87-5.79) | 2.97x (2.30-3.96) |
+| Streams | 16 KB | 128 | 0.59x (0.46-0.80) | 1.16x (0.67-1.38) | 2.45x (1.54-5.50) | 2.89x (2.08-3.98) |
 
-The cells WCF led on one socket now lead on every machine: 16 KB calls at 1.24-2.52x WCF and 16 KB callbacks at 2.21-4.95x, with or without TLS, 1.6-2.7x what one socket carries. Small messages with 128 in flight gain 1.2-1.3x over one socket and lead WCF 4.3-6.7x (median). With 16 small messages in flight one socket is not the limit, and spreading them costs a little (0.78-1.09x). Streams of 1 KB and 16 KB items move 3.0-6.2x what they move on one stream link: about WCF's bytes with TLS (0.85-1.06x, median) and half of them plain (0.51-0.54x), where a WCF stream is a raw byte stream on a connection of its own and WebSocketLite frames, credits and paces typed items. 64-byte streams do not compare with WCF, whose rows count bytes (29.1).
+The 16 KB calls WCF leads on one socket now lead on every machine, 1.31-2.72x WCF, and 16 KB callbacks run at 2.19-5.50x, with or without TLS: 1.5-2.7x what one socket carries (medians). Small messages with 128 in flight gain 1.0-1.3x over one socket and lead WCF 4.4-7.1x (median). With 16 small messages in flight one socket is not the limit, and spreading them costs 15-30% (0.70-0.85x). Streams of 1 KB and 16 KB items move 2.5-5.3x what they move on one stream link: more than WCF's bytes with TLS (1.16-1.29x, median; B 0.61-0.74x) and about 0.6 of them plain, where a WCF stream is a raw byte stream on a connection of its own and WebSocketLite frames, credits and paces typed items. 64-byte streams do not compare with WCF, whose rows count bytes (29.1).
 
 ---
 
@@ -3025,42 +3077,212 @@ Messages are serialized through per-link codec tables indexed by type id (`RpcSe
 
 ### 30.4 Several sockets per link
 
-`--suite links` (part of `--suite all` from 21.1.6) runs calls and streams over one link with 1, 2, 4, 8 and 16 sockets: `CallLinks` for calls, `StreamLinks` for streams (section 4.3), each plain, with WebSocketLite encryption and with TLS, 64 calls or streams in flight, each on its own channel, client and server in two processes. 21.1.6 run, five machines: calls or items per second on one socket, then the gain over one socket, both the median of the five machines with the range:
+`--suite links` (part of `--suite all`) runs calls and streams over one link with 1, 2, 4, 8 and 16 sockets: `CallLinks` for calls, `StreamLinks` for streams (section 4.3), each plain, with WebSocketLite encryption and with TLS, 64 calls or streams in flight, each on its own channel, client and server in two processes. Five machines: calls or items per second on one socket, then the gain over one socket, both the median of the five machines with the range:
 
 | Pattern | Size | 1 socket | 2 | 4 | 8 | 16 |
 |---|---|--:|--:|--:|--:|--:|
-| Calls, plain | 64 B | 580,847 | 1.37x (1.25-1.48) | 1.20x (1.02-1.57) | 1.11x (0.71-1.38) | 0.92x (0.48-1.17) |
-| Calls, plain | 1 KB | 535,363 | 1.14x (1.10-1.19) | 1.20x (0.83-1.40) | 1.03x (0.71-1.19) | 0.82x (0.44-0.93) |
-| Calls, plain | 16 KB | 68,288 | 1.66x (1.63-1.81) | 2.07x (1.64-2.84) | 2.12x (1.45-3.26) | 2.19x (1.74-2.79) |
-| Calls, plain | 64 KB | 5,138 | 3.64x (3.37-4.00) | 7.77x (4.04-9.33) | 7.57x (3.76-10.22) | 6.83x (3.86-7.81) |
-| Calls, plain | 256 KB | 1,643 | 2.00x (1.75-2.68) | 2.42x (2.24-3.39) | 2.79x (2.12-3.13) | 2.75x (1.81-3.35) |
-| Calls, WSL encryption | 64 B | 430,882 | 1.41x (1.39-1.56) | 1.92x (1.30-1.97) | 1.44x (1.03-2.04) | 1.10x (0.68-1.63) |
-| Calls, WSL encryption | 1 KB | 429,034 | 1.12x (1.07-1.35) | 1.43x (0.92-1.58) | 1.09x (0.89-1.52) | 0.89x (0.63-1.09) |
-| Calls, WSL encryption | 16 KB | 56,911 | 1.73x (1.64-1.99) | 2.43x (1.77-2.85) | 2.49x (1.57-3.00) | 2.43x (1.98-2.70) |
-| Calls, WSL encryption | 64 KB | 6,290 | 3.57x (1.97-4.81) | 5.69x (4.00-7.63) | 5.26x (3.53-8.90) | 4.64x (3.68-6.67) |
-| Calls, WSL encryption | 256 KB | 1,847 | 1.93x (1.74-2.10) | 2.54x (2.01-3.06) | 2.45x (1.93-2.78) | 2.39x (1.73-2.76) |
-| Calls, TLS | 64 B | 582,897 | 1.21x (1.15-1.23) | 1.25x (0.92-1.36) | 0.93x (0.66-1.38) | 0.73x (0.44-0.97) |
-| Calls, TLS | 1 KB | 399,810 | 1.17x (1.16-1.29) | 1.38x (1.06-1.46) | 1.12x (0.86-1.32) | 0.92x (0.61-0.94) |
-| Calls, TLS | 16 KB | 33,692 | 1.75x (1.66-1.82) | 2.71x (2.07-2.92) | 2.92x (1.86-3.53) | 2.86x (2.41-3.20) |
-| Calls, TLS | 64 KB | 6,597 | 1.72x (1.66-2.15) | 3.39x (2.94-4.43) | 3.76x (3.37-4.72) | 3.81x (3.15-4.01) |
-| Calls, TLS | 256 KB | 2,312 | 1.43x (1.36-1.88) | 1.97x (1.86-2.69) | 2.01x (1.86-2.61) | 1.91x (1.69-2.31) |
-| Streams, plain | 64 B | 9,116,046 | 1.78x (1.66-1.81) | 3.63x (2.44-3.90) | 5.08x (3.53-5.88) | 4.40x (3.54-7.35) |
-| Streams, plain | 1 KB | 967,475 | 1.92x (1.81-3.14) | 4.19x (3.54-6.37) | 5.47x (3.69-7.10) | 4.12x (3.55-6.44) |
-| Streams, plain | 16 KB | 89,580 | 1.84x (1.66-1.94) | 3.26x (2.01-3.68) | 3.25x (1.82-5.26) | 3.33x (1.81-3.93) |
-| Streams, plain | 64 KB | 22,783 | 1.95x (1.71-2.08) | 3.06x (2.31-3.31) | 2.55x (2.10-3.85) | 2.30x (1.95-2.94) |
-| Streams, plain | 256 KB | 6,045 | 1.69x (1.41-2.99) | 2.37x (1.78-4.04) | 1.81x (1.80-4.38) | 1.79x (1.50-4.24) |
-| Streams, WSL encryption | 64 B | 8,323,883 | 1.77x (1.71-1.93) | 3.66x (2.58-3.89) | 4.90x (3.34-5.91) | 4.02x (3.38-7.14) |
-| Streams, WSL encryption | 1 KB | 745,330 | 1.98x (1.50-2.62) | 5.69x (2.42-7.03) | 7.72x (3.03-8.63) | 5.94x (2.94-8.66) |
-| Streams, WSL encryption | 16 KB | 79,226 | 1.79x (1.33-2.04) | 3.39x (3.31-5.19) | 3.74x (3.06-7.06) | 3.65x (2.95-5.73) |
-| Streams, WSL encryption | 64 KB | 19,492 | 1.97x (1.95-2.10) | 3.21x (2.85-3.38) | 2.85x (2.35-4.61) | 2.75x (2.12-3.32) |
-| Streams, WSL encryption | 256 KB | 4,679 | 1.67x (1.56-1.99) | 2.51x (2.20-2.70) | 2.32x (2.06-2.72) | 2.01x (1.74-2.50) |
-| Streams, TLS | 64 B | 7,348,819 | 1.83x (1.72-2.10) | 3.51x (2.58-3.99) | 3.66x (3.03-5.46) | 3.89x (3.54-7.17) |
-| Streams, TLS | 1 KB | 945,003 | 1.85x (1.47-2.23) | 3.88x (2.97-4.19) | 4.58x (4.04-5.60) | 4.22x (3.86-5.32) |
-| Streams, TLS | 16 KB | 76,742 | 1.76x (1.71-1.95) | 2.93x (2.64-3.44) | 3.25x (2.98-3.99) | 2.99x (2.87-3.69) |
-| Streams, TLS | 64 KB | 20,453 | 1.76x (1.51-1.90) | 2.68x (2.43-3.39) | 2.75x (2.12-3.66) | 2.43x (2.13-3.12) |
-| Streams, TLS | 256 KB | 2,945 | 1.85x (1.71-2.57) | 2.77x (2.62-4.19) | 3.27x (2.65-4.06) | 3.09x (2.56-3.59) |
+| Calls, plain | 64 B | 579,720 | 1.37x (1.28-1.53) | 1.29x (0.93-1.58) | 1.34x (0.77-1.40) | 1.12x (0.63-1.21) |
+| Calls, plain | 1 KB | 537,868 | 1.14x (1.10-1.22) | 1.35x (0.92-1.50) | 1.31x (0.72-1.61) | 1.10x (0.63-1.47) |
+| Calls, plain | 16 KB | 66,417 | 1.72x (1.60-1.75) | 2.06x (1.80-3.19) | 2.52x (2.09-3.80) | 2.62x (2.30-3.75) |
+| Calls, plain | 64 KB | 6,346 | 3.78x (2.78-8.26) | 6.46x (4.44-8.79) | 7.25x (4.74-8.90) | 5.94x (4.99-8.25) |
+| Calls, plain | 256 KB | 1,969 | 2.09x (1.95-3.18) | 3.03x (2.32-4.38) | 2.88x (2.18-3.49) | 2.69x (1.96-3.32) |
+| Calls, WSL encryption | 64 B | 422,069 | 1.39x (1.32-1.44) | 1.98x (1.26-2.03) | 1.77x (0.98-2.08) | 1.40x (0.80-1.95) |
+| Calls, WSL encryption | 1 KB | 426,510 | 1.10x (1.08-1.19) | 1.43x (0.94-1.69) | 1.45x (0.93-1.94) | 1.20x (0.81-1.82) |
+| Calls, WSL encryption | 16 KB | 51,504 | 1.76x (1.73-1.96) | 2.44x (2.03-3.22) | 3.14x (2.46-3.59) | 2.87x (2.40-3.49) |
+| Calls, WSL encryption | 64 KB | 5,304 | 2.85x (2.37-4.72) | 6.67x (5.70-9.20) | 6.63x (5.81-8.58) | 6.54x (4.54-9.76) |
+| Calls, WSL encryption | 256 KB | 1,813 | 2.27x (1.92-2.46) | 3.20x (2.15-3.39) | 2.86x (1.98-3.07) | 2.63x (1.77-3.09) |
+| Calls, TLS | 64 B | 569,478 | 1.22x (1.15-1.28) | 1.39x (0.92-1.42) | 1.23x (0.68-1.42) | 1.01x (0.58-1.30) |
+| Calls, TLS | 1 KB | 397,371 | 1.15x (1.15-1.24) | 1.39x (1.07-1.57) | 1.41x (0.87-1.66) | 1.22x (0.78-1.58) |
+| Calls, TLS | 16 KB | 32,861 | 1.76x (1.69-1.84) | 2.65x (2.20-2.96) | 3.08x (2.39-3.93) | 3.31x (3.11-3.69) |
+| Calls, TLS | 64 KB | 6,767 | 1.84x (1.70-2.05) | 3.69x (3.32-4.75) | 4.24x (3.71-4.99) | 4.12x (3.36-4.43) |
+| Calls, TLS | 256 KB | 2,346 | 1.53x (1.39-1.99) | 2.08x (1.91-2.78) | 1.97x (1.87-2.62) | 1.84x (1.73-2.18) |
+| Streams, plain | 64 B | 9,247,303 | 1.72x (1.65-1.88) | 3.73x (2.24-4.26) | 5.37x (3.42-6.01) | 4.33x (3.68-7.71) |
+| Streams, plain | 1 KB | 1,521,497 | 1.92x (1.80-2.71) | 3.15x (2.46-5.04) | 4.05x (2.31-4.95) | 3.06x (2.51-4.84) |
+| Streams, plain | 16 KB | 92,769 | 1.87x (1.54-2.04) | 3.21x (1.83-3.47) | 3.28x (1.64-5.32) | 3.51x (1.73-4.48) |
+| Streams, plain | 64 KB | 22,682 | 1.94x (1.70-2.01) | 2.95x (2.25-3.38) | 2.46x (2.25-3.68) | 2.30x (1.97-3.08) |
+| Streams, plain | 256 KB | 5,587 | 1.84x (1.45-1.90) | 2.47x (1.70-2.68) | 1.90x (1.71-2.59) | 1.71x (1.54-2.33) |
+| Streams, WSL encryption | 64 B | 8,565,806 | 1.78x (1.71-1.79) | 3.76x (2.69-4.05) | 5.24x (3.89-6.22) | 4.16x (3.54-8.17) |
+| Streams, WSL encryption | 1 KB | 1,293,707 | 2.06x (1.33-2.63) | 3.59x (2.27-7.44) | 4.55x (2.43-9.99) | 3.53x (2.74-10.05) |
+| Streams, WSL encryption | 16 KB | 75,441 | 2.07x (1.99-2.28) | 3.48x (3.33-3.71) | 3.92x (3.08-5.23) | 4.23x (3.04-4.52) |
+| Streams, WSL encryption | 64 KB | 19,721 | 1.94x (1.63-2.03) | 3.07x (2.27-3.59) | 2.79x (2.24-4.72) | 2.54x (2.29-3.87) |
+| Streams, WSL encryption | 256 KB | 4,738 | 1.81x (1.51-1.93) | 2.68x (1.93-2.95) | 2.30x (1.86-3.31) | 1.89x (1.80-2.54) |
+| Streams, TLS | 64 B | 7,701,139 | 1.77x (1.55-1.86) | 3.89x (2.56-4.08) | 4.72x (3.96-6.25) | 4.36x (3.97-8.47) |
+| Streams, TLS | 1 KB | 1,153,162 | 1.87x (1.78-2.26) | 3.55x (3.31-4.00) | 4.14x (3.94-5.14) | 4.05x (3.34-4.88) |
+| Streams, TLS | 16 KB | 84,650 | 1.86x (1.73-1.87) | 3.05x (2.79-3.32) | 3.53x (2.89-3.94) | 3.43x (3.02-3.84) |
+| Streams, TLS | 64 KB | 22,083 | 1.82x (1.63-1.84) | 2.67x (2.49-3.12) | 2.58x (2.20-3.58) | 2.30x (2.17-3.07) |
+| Streams, TLS | 256 KB | 3,644 | 1.92x (1.68-2.16) | 3.34x (2.35-3.67) | 3.29x (2.29-3.96) | 2.97x (2.13-3.31) |
 
-Large calls gain the most: 64 KB calls run 5.3-7.8x faster on 4 or 8 sockets (3.4-3.8x with TLS, median), where one socket's loops queue them behind each other. Small calls gain 1.1-1.9x on 2 or 4 sockets, and on 16 sockets most machines run them slower than on one, A and C most of all (0.44-0.70x), whose two dies make the extra loops pay for crossing between them. Streams gain 2.5-7.7x from 4 or 8 stream links at every size up to 64 KB. B, with the slowest memory, carries the most on one socket at 64 KB and gains the least there, and its streams of 64-byte items keep gaining up to 16 stream links (7.1-7.4x).
+Large calls gain the most: 64 KB calls run 6.5-7.3x faster on 4 or 8 sockets (3.7-4.2x with TLS, median), where one socket's loops queue them behind each other. Small calls gain 1.1-2.0x on 2 or 4 sockets. On 16 sockets they run slower than on 4, and on A slower than on one (0.58-0.81x): its two dies make the extra loops pay for crossing between them. Streams gain 2.5-5.4x from 4 or 8 stream links at every size up to 64 KB. B's streams of 64-byte items keep gaining up to 16 stream links (7.7-8.5x).
+
+### 30.5 Handler schedulers
+
+The measurements behind [4.4 Schedulers](#44-schedulers-heavy-services-on-threads-of-their-own-advanced).
+
+Measured on one laptop (16 logical CPUs, one die; `SchedulerTests.LightCallLatency_UnderHeavyHandlers_WithAndWithoutScheduler`, median of three runs): light two-way calls (`Sum`, on the thread pool) for 3 s while 32 callers keep a heavy service busy with 5 ms CPU-bound calls, the heavy service run six ways. Every way but the unlimited pool gives the heavy work at most 4 CPUs, so the limited pool is the like-for-like comparison for a scheduler of 4 threads.
+
+| Heavy service | Light p50, own link | Light p50 / p99, heavy calls' link | Heavy calls/s | Process CPU |
+|---|---|---|---|---|
+| Synchronous, on the dispatch loop (the default) | 0.067 ms | 156 ms / 160 ms | 200 | 7-24% |
+| Asynchronous, thread pool, no limit | 0.087 ms | 0.37 ms / 8.6 ms | 3,675 | 91% |
+| Asynchronous, thread pool, 4 at once (`SemaphoreSlim`) | 0.048 ms | 0.049 ms / 0.104 ms | 800 | 41% |
+| Scheduler, 4 threads, unpinned | 0.047 ms | 0.048 ms / 0.117 ms | 783 | 41% |
+| Scheduler, 4 threads, pinned to die 0 (all CPUs here) | 0.047 ms | 0.045 ms / 0.106 ms | 797 | 41% |
+| Scheduler, 4 threads, pinned to CPUs 0-3 | 0.051 ms | 0.054 ms / 0.112 ms | 772 | 41% |
+
+What this shows, and what it does not:
+
+- A synchronous heavy handler holds its link's dispatch loop, so light calls on that link wait behind it (156 ms) and the heavy work runs one call at a time. Making the handler asynchronous, or putting it on a scheduler, fixes both.
+- Without a limit, the heavy work takes every CPU and light calls get slow at the tail (p99 7-9 ms).
+- A scheduler of 4 threads and the thread pool limited to 4 at once with a `SemaphoreSlim` measured the same within noise. On this machine a scheduler is a configuration-only way to cap a service and give it threads of its own, not a faster one.
+- Pinning showed no gain here: one die, and a heavy loop that touches no shared memory. Where it can help is a machine with several dies (CPUs on different L3 caches) and handlers that share data: keeping them on one die keeps that data in one cache. The five-machine suite below measures that case.
+
+On five machines (the benchmark's `scheduler` suite, `run-scheduler.ps1`: two Ryzen 9 9950X and one 7940HX with two dies each, two 7940HS with one), a server process per setup runs a work service that reads a shared data set at random and writes a shared hot table. The data set is 32 MB (about one die's L3 cache) or 4 MB (fits in it). The load is light (1,000 reads per call, 8 callers), medium (10,000, 32) or heavy (100,000, 128), while a second link sends about 2,000 light calls a second. Neither process is pinned. Work calls per second against the thread pool limited to N calls at once (`SemaphoreSlim`), median of the five machines (split: of the three two-die machines):
+
+| Data | Load | N | Unpinned | Die 0 | Split over two dies | `Cpus`: one hardware thread of each of N cores | `Cpus`: both hardware threads of N/2 cores | One CPU per thread |
+|---|---|--:|--:|--:|--:|--:|--:|--:|
+| 32 MB | Light | 8 | 0.94x | 0.97x | 0.90x | 0.94x | 0.92x | 0.90x |
+| 32 MB | Medium | 4 | 1.00x | 0.99x | **1.10x** | **1.14x** | 0.89x | **1.11x** |
+| 32 MB | Medium | 8 | 1.03x | 1.05x | **1.10x** | **1.16x** | 0.95x | **1.15x** |
+| 32 MB | Heavy | 4 | 1.00x | 0.98x | **1.10x** | **1.15x** | 0.89x | **1.15x** |
+| 32 MB | Heavy | 8 | 1.01x | 1.00x | 1.05x | **1.25x** | 0.96x | **1.26x** |
+| 4 MB | Light | 8 | 0.97x | 0.95x | 0.83x | 0.96x | 0.93x | 0.90x |
+| 4 MB | Medium | 4 | 1.01x | 1.00x | 0.77x | **1.11x** | 0.87x | 1.07x |
+| 4 MB | Medium | 8 | 0.95x | 0.93x | 0.98x | 0.97x | 0.86x | 0.96x |
+| 4 MB | Heavy | 4 | 0.95x | 0.92x | 0.78x | **1.10x** | 0.87x | 1.09x |
+| 4 MB | Heavy | 8 | 1.00x | 1.01x | 0.82x | **1.11x** | 0.88x | **1.15x** |
+
+- **A scheduler of N threads, unpinned, equals the thread pool limited to N calls at once** (0.94-1.03x, the same tail).
+- **One hardware thread per core is the pinning that pays.** A `Cpus` list with one hardware thread of each of N cores ran medium and heavy work 10-25% faster at 4 and 8 threads (medians; only medium work on 8 threads with 4 MB gained nothing; heavy, 8 threads, 32 MB: 1.21-1.36x on every machine), with a 7-26% shorter p99 with 32 MB (two-die machines, heavy, 8 threads: 9.7 ms against 11.4 ms). Unpinned or held to a die, two scheduler threads can share one core's two hardware threads; the list gives each thread a core of its own.
+- **Both hardware threads of fewer cores is the worst choice** (0.86-0.96x, down to 0.64x on one machine).
+- **One CPU per thread gains nothing over the one-per-core list**: the OS places threads well inside the set.
+- **A die alone gains nothing** (0.92-1.05x, within noise). **Splitting the threads over two dies** gained 5-10% with 32 MB of data, which can then use both dies' caches, and cost up to 23% with 4 MB, which fits one.
+- **Light work loses 3-10% when pinned** to N CPUs: with little work per call, the hand-off and the CPUs the rest of the process needs matter more than the core.
+- **Capping the heavy work is what protects the light calls.** With the heavy load on the unlimited pool, light calls on another link took 2.9 ms at p99; with the work capped at 8, by a scheduler or a `SemaphoreSlim`, 0.10-0.11 ms.
+---
+
+## 31. Recommendations
+
+Recommended settings for the links of a typical system: browser (Blazor) and desktop (WPF) clients that reach a gateway, a hub that coordinates workers, and a data service behind them. Each recommendation comes from the measurements above; where a setting stays at its default, the table says why the default is right.
+
+**Your own system.** The [Config Designer](DESIGNER.html) draws it: add nodes of these kinds, put any server on a mesh, connect them, adjust each connection and node (sockets, security, timeouts, schedulers, mesh networks and roles), and copy one `appsettings.json` for all of them, with placeholders for pre-shared keys, mesh certificates and network keys. New connections start with the values below.
+
+**Who sets what.** The dialer asks for sockets (`CallLinks`, `StreamLinks`); the acceptor grants them (`MaxLinks`) and owns the link settings (`RpcConnectionOptions`: encryption, compression, sizes, timeouts), which it sends in the handshake. So a node that accepts two kinds of peer gives each its own endpoint (`Rpc:Endpoints:<name>`, its own port), and a node that dials two kinds of peer gives each dial its own endpoint too.
+
+| Link (dialer → acceptor) | Sockets (calls-streams) | Security | Compression | Large payloads | Scheduler |
+|---|---|---|---|---|---|
+| Blazor client → Gateway | 1-1 | TLS (`wss`, required on an `https` page) | off; per service for large compressible data | HTTP side channel: `BlobPort` = the TLS port, `BlobOrigins` = the app | none |
+| WPF client → Gateway | 1-1 | TLS | off; per service over slow links | HTTP side channel (same port) | none |
+| WPF client → Worker (direct) | 1-1 | TLS on the worker's client endpoint | off | HTTP side channel on that endpoint | heavy services of the worker |
+| Gateway → Hub | 4-4 | `UseEncryption` + `PreSharedKey` inside the network, TLS across it | off | on the link (Blob) | none |
+| Gateway → Worker | 4-4 | as Gateway → Hub | off | on the link | heavy services of the worker |
+| Hub → Worker | 4-4 | as Gateway → Hub | off | on the link | heavy services of the worker |
+| Worker → Data | 4-8 | as Gateway → Hub | off | on the link; streams for large results | heavy services of the data service |
+| Hub → Data | 4-4 | as Gateway → Hub | off | on the link | heavy services of the data service |
+
+Why:
+
+- **Clients 1-1.** One socket carries about 1.5 GB/s of payload each way on a desktop (16 KB calls); no client comes near it, and WebAssembly runs on one thread, so more sockets add connections and no speed (section 4.3). The stream link (the second "1") keeps a busy stream from delaying calls.
+- **Servers 4-4, Worker → Data 4-8.** Four call sockets give 16 KB calls 2.1-2.7x one socket, 64 KB calls 3.7-6.7x and small calls 1.3-2.0x; 16 make small calls slower. Four stream links give streams 2.5-3.9x; eight pay off for many concurrent streams of small items (4.1-5.4x), which is what a data service feeding several workers carries (section 30.4). On four call sockets 16 KB calls beat WCF's connection per call on every machine (section 29.2).
+- **TLS where the network is not yours, WSL encryption inside it.** A link over TLS skips WSL encryption, so it is never paid twice. Between servers on a private network, `UseEncryption` with a `PreSharedKey` needs no certificates and costs about what TLS does from 1 KB up (1 KB calls at 128 in flight: 659,000/s with WSL encryption, 586,000/s with TLS, 884,000/s plain; section 27.2). Each socket of a 4-4 link encrypts on its own loops, so encryption spreads over cores too.
+- **Compression off on fast links.** zstd at level Low cut 1 KB calls from 884,000 to 256,000/s on loopback; it pays only when the network, not the CPU, is the limit. Turn it on per service (`RequireCompression`) for large compressible data to clients on slow links. Browsers run zstd managed (WebSocketLite.Zstd) and XChaCha20 managed (WebSocketLite.XChaCha20, registered by WebSocketLite.Blazor).
+- **Large payloads over HTTP for clients.** With a `BlobPort`, Blob payloads of 1 MB and more from TLS clients go over plain HTTP requests next to the link instead of through it, which in a browser is the fast path (section 11.2). Between servers they stay on the link, where interleaving keeps calls flowing beside them.
+- **Schedulers only where handlers are heavy.** Give a CPU-heavy service of a worker or the data service a scheduler with one hardware thread per core (section 30.5: 10-25% more medium and heavy work than the limited pool, and light calls on other links stay at about 0.1 ms p99). Leave gateways and hubs without one: their handlers are light, and light work ran 3-10% slower when pinned.
+- **Same machine, same process.** Two nodes on one machine meet over a Unix socket and two endpoints in one process over an in-memory link, without any setting (sections 13 and 14); the socket counts above do not apply to them.
+
+**Timeouts and sizes.** Set on the acceptor of each link (they are link settings); the dialer's `ConnectTimeout` and `ReconnectInterval` come from the acceptor after the first handshake.
+
+| Setting | Client links (Blazor, WPF) | Server links | Why |
+|---|---|---|---|
+| `ConnectTimeout` | 10 s | 5 s (default) | One attempt, TLS handshake included: give mobile and distant clients room; inside a data centre 5 s finds a dead peer sooner |
+| `ReconnectInterval` | 5 s (default) | 2 s | Servers come back quickly after a restart; clients should not hammer a gateway that is down |
+| `PingInterval` | 5 s (default) | 5 s (default) | Detects a dead link within about two intervals; shorter adds traffic without finding it much sooner |
+| `RequestTimeout` | 30 s (default) | 30 s (default) | Streams are exempt; raise it only for single calls that carry very large payloads over slow links |
+| `StreamResume` | 2 min (default) | 2 min (default) | A browser tab or a laptop that sleeps or loses Wi-Fi gets its streams back within it |
+| `MaxMessageSize` | 16 MB (default); larger only for Blob uploads (e.g. 256 MB) | 16 MB (default) | Larger results belong in streams or Blob payloads, which do not hold a whole message in memory on the way |
+| `InterleavingThreshold` | 64 KB (default) | 64 KB (default) | Larger messages go in 64 KB chunks between other traffic, so small calls keep a 0.2 ms median during a 1 MB transfer (section 27) |
+| `StreamWindow` | 256 (default) | 256 (default) | Pacing is by bytes as well; the window only caps items in flight |
+| `MaxLinks` | 2 on the client endpoint | 16 (default) | Caps what a client may ask for; servers need 4-4 or 4-8 |
+| `SocketSendBufferSize` | 4 MB (default) | 4 MB (default) | Windows' 64 KB default stalls a link with more than about 1 MB in flight |
+| `UseCompression` | `false` | `false` | See above |
+
+**Configuration of each node.** The gateway accepts clients on a public TLS endpoint and dials the hub and a worker; the hub dials the workers and the data service; a worker dials the data service and may accept desktop clients directly.
+
+```jsonc
+// Gateway
+"Rpc": {
+  "Endpoints": {
+    "Public": {                                        // Blazor and WPF clients
+      "Listen": { "Port": 443 }, "CertificatePath": "gateway.pfx", "CertificatePassword": "...",
+      "BlobPort": 443, "BlobOrigins": [ "https://app.example.com" ], "MaxLinks": 2,
+      "UseEncryption": true, "ConnectTimeout": "00:00:10", "MaxMessageSize": 268435456
+    },
+    "Hub":    { "Dial": [{ "Host": "hub", "Port": 9000 }], "CallLinks": 4, "StreamLinks": 4, "PreSharedKey": "<base64>" },
+    "Worker": { "Dial": [{ "Host": "worker-1", "Port": 9100 }], "CallLinks": 4, "StreamLinks": 4, "PreSharedKey": "<base64>" }
+  }
+}
+```
+
+```jsonc
+// Hub: accepts the gateway, dials workers and the data service
+"Rpc": {
+  "Endpoints": {
+    "Internal": { "Listen": { "Port": 9000 }, "PreSharedKey": "<base64>",
+                  "UseEncryption": true, "ReconnectInterval": "00:00:02" },
+    "Workers":  { "Dial": [{ "Host": "worker-1", "Port": 9100 }, { "Host": "worker-2", "Port": 9100 }],
+                  "CallLinks": 4, "StreamLinks": 4, "PreSharedKey": "<base64>" },
+    "Data":     { "Dial": [{ "Host": "data", "Port": 9200 }], "CallLinks": 4, "StreamLinks": 4, "PreSharedKey": "<base64>" }
+  }
+}
+```
+
+```jsonc
+// Worker: accepts the gateway and the hub, optionally desktop clients, dials the data service
+"Rpc": {
+  "Defaults": {
+    "Schedulers": { "pricing": { "Threads": 8, "Die": 0, "OnePerCore": true } }   // 8 threads on 8 different cores of die 0
+  },
+  "Endpoints": {
+    "Internal": { "Listen": { "Port": 9100 }, "PreSharedKey": "<base64>",
+                  "UseEncryption": true, "ReconnectInterval": "00:00:02" },
+    "Desktop":  { "Listen": { "Port": 9443 }, "CertificatePath": "worker.pfx", "CertificatePassword": "...",
+                  "BlobPort": 9443, "MaxLinks": 2,
+                  "UseEncryption": true, "ConnectTimeout": "00:00:10" },
+    "Data":     { "Dial": [{ "Host": "data", "Port": 9200 }], "CallLinks": 4, "StreamLinks": 8, "PreSharedKey": "<base64>" }
+  }
+}
+```
+
+```jsonc
+// Data service: accepts workers and the hub
+"Rpc": {
+  "Defaults": {
+    "Schedulers": { "queries": { "Threads": 8, "Die": 0, "OnePerCore": true } }
+  },
+  "Endpoints": {
+    "Internal": { "Listen": { "Port": 9200 }, "PreSharedKey": "<base64>",
+                  "UseEncryption": true, "ReconnectInterval": "00:00:02" }
+  }
+}
+```
+
+```jsonc
+// WPF client: the gateway, and a worker directly when it needs one
+"Rpc": {
+  "Endpoints": {
+    "Gateway": { "Dial": [{ "Host": "gateway.example.com", "Port": 443 }], "UseTls": true },
+    "Worker":  { "Dial": [{ "Host": "worker-1.example.com", "Port": 9443 }], "UseTls": true }
+  }
+}
+```
+
+```jsonc
+// Blazor client (wwwroot/appsettings.json): the gateway over wss
+"Rpc": { "Endpoints": { "Gateway": { "Dial": [{ "Host": "gateway.example.com", "Port": 443 }], "UseTls": true } } }
+```
+
+- **One hardware thread per core.** `"OnePerCore": true` picks one hardware thread of each core of the die from the core layout the OS reports (section 4.4). Keep the scheduler's threads below the cores of the die and leave cores for the link loops: on a 16-core die, 8 threads leave 8 cores for everything else.
+- **Pre-shared key.** The same value on both ends of each internal link, at least 32 bytes in Base64, kept out of source control (section 8).
+- **Clients ask for nothing.** Sockets, sizes and timeouts come from the acceptor; a client endpoint needs only where to dial and whether it is TLS.
 
 ---
 
