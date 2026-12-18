@@ -3055,12 +3055,19 @@ The 16 KB calls WCF leads on one socket now lead on every machine, 1.31-2.72x WC
 
 [MagicOnion](https://github.com/Cysharp/MagicOnion) is the closest relative of WebSocketLite among the .NET RPC frameworks: the contract is a C# interface, messages are binary, and the server can call the client. It builds on gRPC and HTTP/2 where WebSocketLite has its own frames over WebSocket. Both run on Kestrel and the same .NET, so this comparison is about the frameworks and their protocols, not about their runtimes.
 
-**In short**, with one connection on each side, MagicOnion always in the faster of its ways:
+**In short**, WebSocketLite leads except with many tiny streams on one connection. Each number is the middle result of five machines, and where MagicOnion has two ways to do the same thing (explained below), the faster one counts. Both sides use one connection; multi-link streams shows what more sockets do:
 
 - **Calls:** ahead in 89 of 90 cells over five machines. 64-byte calls run at 1.1x one at a time and 3.1x with 128 in flight; 16 KB calls at 1.2x to 1.4x.
 - **Callbacks** (the server calls the client): ahead in all 90 cells, 1.2x to 1.3x one at a time and 11x to 13x with 128 small ones in flight.
 - **One stream:** 1.4x to 2.5x the bytes with 1 KB and 16 KB items; level with 64-byte items.
 - **Where MagicOnion leads:** 16 or 128 streams of 64-byte items at once, where WebSocketLite runs at 0.56x to 0.68x until the link gets more stream links (30.2), and on machines A and B also 1 KB items without TLS.
+- **Multi-link streams:** with 8 stream links WebSocketLite runs the same 16 streams of 64-byte items at 1.4x MagicOnion on 16 connections (1.2x with TLS), 128 streams at 2.3x its 128 connections, and 1 KB and 16 KB items at 1.02x to 1.34x (30.2).
+
+MagicOnion's two ways:
+
+- **Calls: unary or StreamingHub.** A unary call is a gRPC request of its own, so many run side by side, but each carries the cost of an HTTP/2 request. A StreamingHub keeps one gRPC stream open and sends every call as a small message on it: less work per call, but the calls of one hub run one after another.
+- **Streams: a flush per item or batched.** By default gRPC sends each item as soon as it is written. Batched, the server tells gRPC to hold items back and sends them every 32 KB: more items per second, but the app has to do this itself, and on a slow stream an item waits for the next flush.
+- **Callbacks** with an answer have one way: a StreamingHub's client results.
 
 ![WebSocketLite against MagicOnion on one connection](images/magiconion.svg)
 

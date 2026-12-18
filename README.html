@@ -138,6 +138,7 @@ ul{padding-inline-start:22px}li{margin-bottom:6px}
 .br.wide3{grid-template-columns:150px minmax(0,1fr) 100px}
 .bl{font-size:14px}.bt{background:var(--panel);border-radius:3px}.bar{height:16px;min-width:3px}
 .bv{font-size:13.5px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.metric-grid.mo5{grid-template-columns:repeat(6,minmax(0,1fr))}.mo5 .metric{grid-column:span 2}.mo5 .metric:nth-child(n+4){grid-column:span 3}@media(max-width:700px){.metric-grid.mo5{grid-template-columns:1fr}.mo5 .metric:nth-child(n){grid-column:auto}}
 #mx .bar{transition:width .35s ease}#mx .br{margin:4px 0}#mx .bh{margin-top:12px}@media(prefers-reduced-motion:reduce){#mx .bar{transition:none}}
 @media(max-width:600px){.br.wide3{grid-template-columns:110px minmax(0,1fr) 84px}.bl{font-size:12.5px}.cmp td{width:auto}}
 footer{padding:36px 0 60px;color:var(--mute);font-size:14px}
@@ -3557,13 +3558,20 @@ dotnet run --project WebSocketLite.Tools -- network-key</code></pre>
 <h2>Compared with MagicOnion</h2>
 <p><a href="https://github.com/Cysharp/MagicOnion">MagicOnion</a> is the closest relative of WebSocketLite among the .NET RPC frameworks: the contract is a C# interface, messages are binary, and the server can call the client. It builds on gRPC and HTTP/2 where WebSocketLite has its own frames over WebSocket. Both run on Kestrel and the same .NET, so this comparison is about the frameworks and their protocols, not about their runtimes.</p>
 <h3 id="magiconion-short">In short</h3>
-<p>One connection on each side, MagicOnion always in the faster of its ways, median of five machines:</p>
-<div class="metric-grid">
+<p>WebSocketLite leads in every card except <strong>Many tiny streams</strong>. Each number is the middle result of five machines. Where MagicOnion has two ways to do the same thing (explained below the cards), the faster one counts. Both sides use one connection; <strong>Multi-link streams</strong> shows what more sockets do.</p>
+<div class="metric-grid mo5">
   <div class="metric"><span class="metric-label">Small calls</span><strong>3.1x</strong><span class="metric-unit">MagicOnion's calls / second</span><p>64 B, 128 in flight. One at a time 1.1x; 16 KB calls 1.2–1.4x.</p><small>Ahead in 89 of 90 cells</small></div>
   <div class="metric"><span class="metric-label">Server calls client</span><strong>12.6x</strong><span class="metric-unit">MagicOnion's callbacks / second</span><p>64 B, 128 in flight. One at a time 1.3x; 16 KB callbacks with 128 in flight 1.4x.</p><small>Ahead in 90 of 90 cells</small></div>
   <div class="metric"><span class="metric-label">One stream</span><strong>1.6x</strong><span class="metric-unit">MagicOnion's MB / second</span><p>1 KB items; 1.8x with TLS. 16 KB items 1.4x, with TLS 2.5x. 64 B items are level.</p><small>1 KB and 16 KB: ahead on all five machines</small></div>
-  <div class="metric" style="border-top-color:var(--rust)"><span class="metric-label">Many tiny streams</span><strong>0.66x</strong><span class="metric-unit" style="color:var(--rust)">MagicOnion leads</span><p>16 streams of 64 B items sharing one stream link. 0.56x with TLS.</p><small>With 8 stream links: 1.4x MagicOnion on 16 connections</small></div>
+  <div class="metric" style="border-top-color:var(--rust)"><span class="metric-label">Many tiny streams</span><strong>0.66x</strong><span class="metric-unit" style="color:var(--rust)">MagicOnion leads</span><p>64 B items, 16 streams at once on both sides, each side on one connection. 0.56x with TLS.</p><small>With 16 connections on each side: 1.1x</small></div>
+  <div class="metric"><span class="metric-label">Multi-link streams</span><strong>1.4x</strong><span class="metric-unit">MagicOnion's items / second</span><p>The same 16 streams of 64 B items, WebSocketLite with <a href="#several-sockets">8 stream links</a> against MagicOnion on 16 connections. 1.2x with TLS; 128 streams against 128 connections 2.3x.</p><small>1 KB and 16 KB items: 1.02–1.34x</small></div>
 </div>
+<p style="margin-top:1.2rem">MagicOnion's two ways:</p>
+<ul>
+  <li><strong>Calls: unary or StreamingHub.</strong> A unary call is a gRPC request of its own, so many run side by side, but each carries the cost of an HTTP/2 request. A StreamingHub keeps one gRPC stream open and sends every call as a small message on it: less work per call, but the calls of one hub run one after another.</li>
+  <li><strong>Streams: a flush per item or batched.</strong> By default gRPC sends each item as soon as it is written. Batched, the server tells gRPC to hold items back and sends them every 32 KB: more items per second, but the app has to do this itself, and on a slow stream an item waits for the next flush.</li>
+  <li><strong>Callbacks</strong> with an answer have one way: a StreamingHub's client results.</li>
+</ul>
 <h3 id="magiconion-features">Features</h3>
 <div class="scroll"><table class="stack cmp">
 <thead><tr><th>Aspect</th><th>WebSocketLite</th><th>MagicOnion</th></tr></thead>
