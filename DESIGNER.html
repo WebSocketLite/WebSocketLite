@@ -142,7 +142,7 @@ th{font-weight:600;font-size:13px;color:var(--mute)}
 <button class="menu" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
 <nav class="sec" id="nav" aria-label="Designer">
 <a class="brand" href="#top">WebSocketLite Config</a>
-<p class="ver">Version 21.2.1 · .NET 10 / 11</p>
+<p class="ver">Version 22.0.0 · .NET 10 / 11</p>
 <a class="sdk" href="README.html">README: concepts and guide</a>
 <a class="sdk" href="SDK.html">SDK reference</a>
 <p class="grp">Getting started</p>
@@ -167,7 +167,7 @@ th{font-weight:600;font-size:13px;color:var(--mute)}
 
 <main>
 <header class="top" id="top">
-<div class="hero-kicker"><span>WebSocketLite 21.2.1</span><span>Runs in your browser; nothing is sent anywhere</span></div>
+<div class="hero-kicker"><span>WebSocketLite 22.0.0</span><span>Wire protocol 22</span><span>Runs in your browser; nothing is sent anywhere</span></div>
 <h1>Config Designer</h1>
 <p class="lede">Draw the nodes of your system and the connections between them, set each connection (sockets, security, compression, timeouts) and each node (ports, certificates, schedulers, mesh), and copy the shared <code>appsettings.json</code> that configures all of them. Each new connection starts with the values of <a href="README.html#recommendations">Recommendations</a>.</p>
 </header>
@@ -303,6 +303,7 @@ var TYPES={
   worker:{label:'Worker',base:'Worker',port:9100},
   data:{label:'Data',base:'Data',port:9200},
   queue:{label:'Queue',base:'Queues',port:9500,queue:true,color:'#6741d9'},
+  log:{label:'Stream',base:'Streams',port:9600,log:true,color:'#0c8599'},
   server:{label:'Other',base:'Server',port:9400}
 };
 var DEF={connectTimeout:'00:00:05',reconnectInterval:'00:00:05',pingInterval:'00:00:05',requestTimeout:'00:00:30',streamResume:'00:02:00',maxMessageMb:16,interleavingKb:64,streamWindow:256};
@@ -339,6 +340,7 @@ function agentList(){
   S.nodes.forEach(function(x){ var cs=childSign(x); if(cs){ a.push({node:x,cs:cs,nets:meshParent(x).mesh.networks,child:true}); } });
   return a;
 }
+function logList(n){ return isClient(n) ? [] : list(n.logs).map(function(q){ return q.replace(/[^A-Za-z0-9._-]/g,''); }).filter(Boolean); }
 function queueList(n){ return isClient(n) ? [] : list(n.queues).map(function(q){ return q.replace(/[^A-Za-z0-9._-]/g,''); }).filter(Boolean); }
 function pascal(s){ return String(s).split(/[^A-Za-z0-9]+/).filter(Boolean).map(function(p){ return p.charAt(0).toUpperCase()+p.slice(1); }).join('')||'Message'; }
 function isMesh(n){ return !TYPES[n.type].browser && n.mesh.on; }
@@ -348,9 +350,10 @@ function newNode(type,x,y){
   var t=TYPES[type], name=t.base, i=2;
   while(S && S.nodes.some(function(n){ return n.name===name; })){ name=t.base+(i++); }
   var node={id:uid(),type:type,name:name,host:name.toLowerCase(),port:t.port||0,x:x,y:y,cert:'',certPassword:'',listener:'Auto',blobOrigins:'',
-    color:'',proxy:{on:false,host:'',port:443,tls:true},services:'',queues:'',reach:[],child:{on:false,name:'',roles:''},loopback:true,unixSocket:true,storage:'',schedulers:[],
+    color:'',proxy:{on:false,host:'',port:443,tls:true},services:'',queues:'',logs:'',reach:[],child:{on:false,name:'',roles:''},loopback:true,unixSocket:true,storage:'',schedulers:[],
     mesh:{on:!!t.mesh,callSign:name.toLowerCase(),roles:'',networks:[],transit:[],clientNetworks:[],metadata:'',description:'',maxHops:16,directLinks:true}};
   if(t.queue){ node.queues='orders'; node.storage='queues'; }
+  if(t.log){ node.logs='events'; node.storage='logs'; }
   return node;
 }
 function recommended(a,b){
@@ -449,6 +452,9 @@ function meshSection(n){
   return s;
 }
 
+function logDecl(n){ var d={}; logList(n).forEach(function(q){ d[q]={}; }); return d; }
+function hasLogs(n){ return !isClient(n) && (logList(n).length>0 || !!n.logsAuto); }
+function logConf(n){ var o={}; if(n.logsAuto){ o.AutoCreate=true; } if(logList(n).length){ o.Declare=logDecl(n); } return o; }
 function queueDecl(n){ var d={}; queueList(n).forEach(function(q){ d[q]={}; }); return d; }
 // Connections marked "Drawing only" are shown but not configured: build and the node code see only the real ones.
 function realEdges(fn){ var all=S.edges; S.edges=all.filter(function(e){ return !e.note; }); try{ return fn(); } finally { S.edges=all; } }
@@ -477,6 +483,7 @@ function buildAll(){
       acceptorSettings(ep,g.edges[0],n,port,clientsOnly,g.edges,epName);
       nodeSettings(ep,n,true);
       if(i===0 && queueList(n).length){ ep.Queues={Declare:queueDecl(n)}; qHost[n.id]=epName; }
+      if(i===0 && hasLogs(n)){ ep.Streams=logConf(n); qHost[n.id]=epName; }
       eps[epName]=ep; plan[n.id].hosts.push(epName);
       g.edges.forEach(function(e){ listenOf[e.id]={port:port,psk:epName}; });
       if(g.edges[0].http && (g.edges[0].security==='psk'||g.edges[0].security==='wsl')){
@@ -484,7 +491,8 @@ function buildAll(){
       }
     });
     if(!inc.length){ notes.push({lvl:'info',t:n.name+' accepts no connections, so it has no listening endpoint.'}); }
-    if(TYPES[n.type].queue && !queueList(n).length){ warn(n.name+' is a queue node without queues: name them under Queues.'); }
+    if(TYPES[n.type].queue && !queueList(n).length){ warn(n.name+' is a queue node without queues: name them under Durable queues.'); }
+    if(TYPES[n.type].log && !hasLogs(n)){ warn(n.name+' is a stream node without durable streams: name them under Durable streams.'); }
   });
   // pass 2: dialing endpoints and mesh endpoints
   S.nodes.forEach(function(n){
@@ -515,13 +523,14 @@ function buildAll(){
       if(!n.mesh.networks.length && !n.mesh.transit.length){ warn(n.name+' is in no mesh network, so other agents do not see it.'); }
       effClientNets(n).forEach(function(c){ if(n.mesh.networks.indexOf(c)<0 && n.mesh.transit.indexOf(c)<0){ warn(n.name+': its clients reach "'+c+'" through it, so it must be in that network (or relay it as transit).'); } });
       if(queueList(n).length){ ep.Queues={Declare:queueDecl(n)}; }
+      if(hasLogs(n)){ ep.Streams=logConf(n); }
       return;
     }
     out.forEach(function(e){
       var t=byId(e.to), L=listenOf[e.id]; if(!L){ return; }
       var name=ident(n.name)+'.To'+ident(t.name), ep={Dial:[dialAddr(e,L.port)]};
       if(childSign(n) && meshParent(n)===t){ ep.Name=childName(n); }
-      if(queueList(t).length && qHost[t.id] && qHost[t.id]!==L.psk){ warn(name+': the queues of '+t.name+' live on '+qHost[t.id]+', not on the endpoint this connection reaches.'); }
+      if(queueList(t).length+logList(t).length && qHost[t.id] && qHost[t.id]!==L.psk){ warn(name+': the '+(queueList(t).length?(logList(t).length?'queues and logs':'queues'):'logs')+' of '+t.name+' live on '+qHost[t.id]+', not on the endpoint this connection reaches.'); }
       if(e.security==='tls'){ ep.UseTls=true; }
       if(e.callLinks!==1){ ep.CallLinks=e.callLinks; }
       if(e.streamLinks!==1){ ep.StreamLinks=e.streamLinks; }
@@ -797,16 +806,22 @@ function draw(){
     lines=lines.map(function(s){ return s.length>32 ? s.slice(0,31)+'…' : s; });
     // A line a little too wide for the card is squeezed to fit (about 5.8 px a character at 11-12 px).
     var fitL=function(s,px){ return s.length*px>W-24 ? ' textLength="'+(W-24)+'" lengthAdjust="spacingAndGlyphs"' : ''; };
-    var tip=t.label+(nq?' · queues: '+queueList(n).join(', '):'')+(n.schedulers.length?' · schedulers: '+n.schedulers.map(function(s){ return s.name; }).join(', '):'');
+    var tip=t.label+(nq?' · queues: '+queueList(n).join(', '):'')+(logList(n).length?' · logs: '+logList(n).join(', '):'')+(n.schedulers.length?' · schedulers: '+n.schedulers.map(function(s){ return s.name; }).join(', '):'');
     var sub=lines.length>1 ? '<text class="t2 two" x="16" y="35"'+fitL(lines[0],5.6)+'>'+esc(lines[0])+'</text><text class="t2 two" x="16" y="48"'+fitL(lines[1],5.6)+'>'+esc(lines[1])+'</text>' : '<text class="t2" x="16" y="43"'+fitL(lines[0],6.2)+'>'+esc(lines[0])+'</text>';
     var anc=''; ANCHORS.forEach(function(id){ var q=anchorPt(n,id); anc+='<circle class="port'+(id==='r2'?' main':'')+'" data-port="'+n.id+'" data-anc="'+id+'" cx="'+(q.x-n.x)+'" cy="'+(q.y-n.y)+'" r="'+(id==='r2'?7:5)+'"><title>Drag to another node to connect</title></circle>'; });
     h+='<g class="node '+kind(n)+(on?' sel':'')+(hiNet&&!inNet(n,hiNet)?' dim':'')+'" data-node="'+n.id+'" transform="translate('+n.x+','+n.y+')">'+
-       '<rect class="box" width="'+W+'" height="'+H+'" rx="9"'+(col?' style="stroke:'+col+'"':'')+'/><rect class="band" width="6" height="'+H+'" rx="3"'+(col?' style="fill:'+col+'"':'')+'/>'+(t.queue?queueIcon(col):'')+
+       '<rect class="box" width="'+W+'" height="'+H+'" rx="9"'+(col?' style="stroke:'+col+'"':'')+'/><rect class="band" width="6" height="'+H+'" rx="3"'+(col?' style="fill:'+col+'"':'')+'/>'+(t.queue?queueIcon(col):'')+(t.log?logIcon(col):'')+
        '<title>'+esc(n.name+' · '+tip)+'</title><text x="16" y="'+(lines.length>1?19:24)+'">'+esc(n.name)+'</text>'+sub+meshRow(n)+anc+'</g>';
   });
   legend(); netBar();
   if(link){ h+='<path class="ghost" d="M'+link.x1+' '+link.y1+'L'+link.x2+' '+link.y2+'"/>'; }
   svg.innerHTML=h+top;
+}
+// A log node's mark: lines written one under the other, the last one still short, top right.
+function logIcon(c){
+  var h='<g class="qicon" transform="translate('+(W-40)+',7)" style="stroke:'+c+';fill:none"><rect width="30" height="18" rx="3" stroke-width="1.5"/>';
+  for(var i=0;i<3;i++){ h+='<rect x="5" y="'+(4+i*4)+'" width="'+(i<2?20:11)+'" height="2" rx="1" style="fill:'+c+';stroke:none"/>'; }
+  return h+'</g>';
 }
 // A queue node's mark: messages waiting in a tube, top right.
 function queueIcon(c){
@@ -1076,13 +1091,13 @@ function renderNode(P,n){
   P.appendChild(el('h3',{},esc(n.name)));
   var fs=el('fieldset'); fs.appendChild(el('legend',{},'Node'));
   field(fs,'Name',n,'name','text',{onset:function(v){ var old=n.mesh.callSign, oldName=n.name; n.name=v; if(!old||old===oldName.toLowerCase()){ n.mesh.callSign=ident(v).toLowerCase(); } if(n.host===oldName.toLowerCase()){ n.host=ident(v).toLowerCase(); } }},'Endpoint names start with it');
-  field(fs,'Type',n,'type','select',{choices:Object.keys(TYPES).map(function(k){ return [k,TYPES[k].label]; }),onset:function(v){ n.type=v; if(TYPES[v].queue&&!n.queues){ n.queues='orders'; if(!n.storage){ n.storage='queues'; } } if(TYPES[v].port&&!n.port){ n.port=TYPES[v].port; } if(TYPES[v].client){ S.edges=S.edges.filter(function(e){ return e.to!==n.id; }); } }},null,true);
+  field(fs,'Type',n,'type','select',{choices:Object.keys(TYPES).map(function(k){ return [k,TYPES[k].label]; }),onset:function(v){ n.type=v; if(TYPES[v].queue&&!n.queues){ n.queues='orders'; if(!n.storage){ n.storage='queues'; } } if(TYPES[v].log&&!n.logs){ n.logs='events'; if(!n.storage){ n.storage='logs'; } } if(TYPES[v].port&&!n.port){ n.port=TYPES[v].port; } if(TYPES[v].client){ S.edges=S.edges.filter(function(e){ return e.to!==n.id; }); } }},null,true);
   var colRow=el('div',{'class':'f'}); colRow.appendChild(el('span',{},'Colour')); var cbx=el('div',{'class':'bar'}); cbx.style.margin='0';
   var ci=el('input',{type:'color','aria-label':'Node colour'}); ci.value=n.color||t.color||(isClient(n)?'#2f6f9f':'#0b5d63'); ci.style.cssText='width:44px;height:30px;padding:0;border:1px solid var(--rule);border-radius:6px;background:none';
   ci.addEventListener('input',function(){ n.color=ci.value; draw(); }); ci.addEventListener('change',function(){ n.color=ci.value; changed(false); });
   cbx.appendChild(ci); button(cbx,'Default','',function(){ n.color=''; changed(true); }); colRow.appendChild(cbx); fs.appendChild(colRow);
   field(fs,'Services',n,'services','text',{placeholder:'IPricer, IMarketData'},'Contract interfaces this node serves, comma separated');
-  if(!t.client){ field(fs,'Queues',n,'queues','text',{placeholder:'orders, audit'},'Durable queues this node keeps, comma separated'); }
+  if(!t.client){ field(fs,'Durable queues',n,'queues','text',{placeholder:'orders, audit'},'Durable queues this node keeps, comma separated'); field(fs,'Durable streams',n,'logs','text',{placeholder:'events, audit'},'Durable streams this node keeps, comma separated'); field(fs,'Streams on demand',n,'logsAuto','check',null,'A durable stream is made when a client first names it (Streams:AutoCreate)'); }
   if(!t.client){
     field(fs,'Host',n,'host','text',null,'The address dialers use');
     field(fs,'Port',n,'port','number',{min:1,max:65535},'First listening port; a second listening endpoint takes the next');
@@ -1219,11 +1234,12 @@ function nodeCodeAll(n){
   function handlers(arg){ return svcs.length ? '['+svcs.map(function(s){ return 'new '+implName(s)+'('+arg+')'; }).join(', ')+']' : '[]'; }
   function proxy(target,via,svc,expr){ var b=svcBase(svc), tn=ident(target), vn=v(b.indexOf(tn)===0?b:tn+b); L.push(svcBase(svc)+'Proxy '+vn+' = await '+via+expr+';'); proxies++; }
   var out=S.edges.filter(function(e){ return e.from===n.id; });
-  var agents=agentList().filter(function(a){ return svcList(a.node).length || queueList(a.node).length; });
+  var agents=agentList().filter(function(a){ return svcList(a.node).length || queueList(a.node).length || logList(a.node).length; });
   function aspNet(server){
     L.push('// ASP.NET takes the WebSockets (and does TLS): hand each one to the endpoint, e.g. in Program.cs of the web app:','// app.UseWebSockets();','// app.Use(async (context, next) =>','// {','//     if (!context.WebSockets.IsWebSocketRequest) { await next(); return; }','//     var socket = await context.WebSockets.AcceptWebSocketAsync();','//     await '+server+'.RegisterClientAsync(socket, context.RequestAborted, transportEncrypted: context.Request.IsHttps);','// });');
   }
-  function queue(via,q,args){ var ty=pascal(q)+'Message', vn=v(lower(pascal(q))+'Queue'); L.push('RpcQueue<'+ty+'> '+vn+' = await '+via+'.GetQueueAsync<'+ty+'>('+args+');','await '+vn+'.PublishAsync(new '+ty+'(/* ... */));   // confirmed once stored'); proxies++; }
+  function log(via,q,args){ var ty=pascal(q)+'Record', vn=v(lower(pascal(q))+'Stream'); L.push('RpcDurableStream<'+ty+'> '+vn+' = await '+via+'.GetStreamAsync<'+ty+'>('+args+');','// await foreach (RpcDurableStreamRecord<'+ty+'> record in '+vn+'.ReadAsync(0)) { ... }   // history, then live'); proxies++; }
+  function queue(via,q,args){ var ty=pascal(q)+'Message', vn=v(lower(pascal(q))+'Queue'); L.push('RpcDurableQueue<'+ty+'> '+vn+' = await '+via+'.GetQueueAsync<'+ty+'>('+args+');','await '+vn+'.PublishAsync(new '+ty+'(/* ... */));   // confirmed once stored'); proxies++; }
   if(t.browser){
     L.push('// '+n.name+': Program.cs of the Blazor WebAssembly app. Its part of the config goes in wwwroot/appsettings.json.');
     L.push('using Microsoft.AspNetCore.Components.WebAssembly.Hosting;','using WebSocketLite;','using WebSocketLite.Blazor;','using WebSocketLite.Client;'); if(svcs.length){ L.push('using WebSocketLite.Shared;'); } L.push('');
@@ -1248,11 +1264,12 @@ function nodeCodeAll(n){
     if(p.hosts.length || (p.agent && !isClient(n))){ L.push('RpcContracts.Register(sp.GetRpcConfiguration());   // the contract assemblies of Rpc:Contracts'); }
     L.push('using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));','');
     if(n.listener==='AspNet'){ p.hosts.forEach(function(h){ aspNet('sp.GetRpcServer("'+h+'")'); }); }
-    p.hosts.forEach(function(h){ var vn=v(h.split('.')[1]+'Host'); L.push('RpcServerHost '+vn+' = sp.GetRpcServerHost("'+h+'");','await '+vn+'.StartAsync();   // returns once listening'); if(queueList(n).length && last.qHost && last.qHost[n.id]===h){ L.push('// Queues declared on this endpoint: '+queueList(n).join(', ')+'.'); } });
+    p.hosts.forEach(function(h){ var vn=v(h.split('.')[1]+'Host'); L.push('RpcServerHost '+vn+' = sp.GetRpcServerHost("'+h+'");','await '+vn+'.StartAsync();   // returns once listening'); if(queueList(n).length && last.qHost && last.qHost[n.id]===h){ L.push('// Durable queues declared on this endpoint: '+queueList(n).join(', ')+'.'); } if(logList(n).length && last.qHost && last.qHost[n.id]===h){ L.push('// Logs declared on this endpoint: '+logList(n).join(', ')+'.'); } });
     if(p.agent){
       L.push('await using RpcMeshAgent agent = await sp.StartRpcMeshAgentAsync("'+p.agent+'");','await agent.Mesh.JoinAsync(cts.Token);');
       S.nodes.forEach(function(c){ if(childSign(c) && meshParent(c)===n){ var rl=list(c.child.roles); L.push('agent.Mesh.AddChild("'+childName(c)+'"'+(rl.length?', roles: ['+rl.map(function(x){ return '"'+x+'"'; }).join(', ')+']':'')+');   // '+c.name+': listed as "'+childSign(c)+'" while it is connected'); } });
-      if(queueList(n).length){ L.push('// Queues declared in the config: '+queueList(n).join(', ')+'.'); }
+      if(queueList(n).length){ L.push('// Durable queues declared in the config: '+queueList(n).join(', ')+'.'); }
+      if(logList(n).length){ L.push('// Durable streams declared in the config: '+logList(n).join(', ')+'.'); }
       if(n.listener==='AspNet'){ aspNet('agent.Server'); }
     }
     if(p.hosts.length||p.agent){ L.push(''); }
@@ -1265,7 +1282,8 @@ function nodeCodeAll(n){
     L.push('RpcClient '+cv+' = '+(t.browser?'services':'sp')+'.GetRpcClient("'+d+'");','await '+cv+'.ConnectAsync(ConnectionMode.Wait);');
     svcList(tg).forEach(function(s){ proxy(tg.name,cv,s,'.GetProxyAsync<'+svcBase(s)+'Proxy>()'); });
     queueList(tg).forEach(function(q){ queue(cv,q,'"'+q+'"'); });
-    if(!svcList(tg).length && !queueList(tg).length){ L.push('// '+tg.name+' lists no services or queues: add them to the node to get them here.'); }
+    logList(tg).forEach(function(q){ log(cv,q,'"'+q+'"'); });
+    if(!svcList(tg).length && !queueList(tg).length && !logList(tg).length){ L.push('// '+tg.name+' lists no services, queues or logs: add them to the node to get them here.'); }
     if(isMesh(tg)){
       var nets=isClient(n) && n.reach.length ? n.reach : effClientNets(tg);
       agents.forEach(function(a){
@@ -1273,6 +1291,7 @@ function nodeCodeAll(n){
         L.push('// '+a.node.name+' through '+tg.name+': the route "@'+a.cs+'"'+(a.child?' (a child agent, while it is connected)':''));
         svcList(a.node).forEach(function(s){ proxy(a.node.name,cv,s,'.GetProxyAsync<'+svcBase(s)+'Proxy>("@'+a.cs+'")'); });
         queueList(a.node).forEach(function(q){ queue(cv,q,'"'+q+'", "@'+a.cs+'"'); });
+        logList(a.node).forEach(function(q){ log(cv,q,'"'+q+'", "@'+a.cs+'"'); });
       });
     }
     L.push('');
@@ -1285,6 +1304,7 @@ function nodeCodeAll(n){
       L.push('await agent.Mesh.WaitForAgentAsync("'+a.cs+'", cts.Token);');
       svcList(a.node).forEach(function(s){ proxy(a.node.name,'agent.Mesh',s,'.GetProxyAsync<'+svcBase(s)+'Proxy>("'+a.cs+'")'); });
       queueList(a.node).forEach(function(q){ queue('agent.Mesh',q,'"'+a.cs+'", "'+q+'"'); });
+      logList(a.node).forEach(function(q){ log('agent.Mesh',q,'"'+a.cs+'", "'+q+'"'); });
       L.push('');
     });
     out.forEach(function(e){ var tg=byId(e.to); if(!isMesh(tg)){ L.push('// '+tg.name+' is not on the mesh: its link is one of agent.Server.Peers; open its proxies with peer.GetProxyAsync<...>().',''); } });
@@ -1295,7 +1315,8 @@ function nodeCodeAll(n){
     L.push('','public sealed class '+implName(s)+' : '+svcBase(s)+'Base','{','    public '+implName(s)+'(IRpcEndpoint endpoint) : base(endpoint) { }','','    // Override the methods of '+s+' here.','}');
   });
   while(L.length && L[L.length-1]===''){ L.pop(); }
-  if(L.some(function(x){ return x.indexOf('RpcQueue<')>=0; })){ var u=L.indexOf('using WebSocketLite.Shared;'); if(u<0){ u=L.indexOf('using WebSocketLite.Client;')+1; } L.splice(u,0,'using WebSocketLite.Queues;'); }
+  if(L.some(function(x){ return x.indexOf('RpcDurableQueue<')>=0; })){ var u=L.indexOf('using WebSocketLite.Shared;'); if(u<0){ u=L.indexOf('using WebSocketLite.Client;')+1; } L.splice(u,0,'using WebSocketLite.DurableQueues;'); }
+  if(L.some(function(x){ return x.indexOf('RpcDurableStream<')>=0; })){ var w=L.findIndex(function(x){ return /^using WebSocketLite\.(Mesh|DurableQueues|Server|Shared);/.test(x); }); if(w<0){ w=L.indexOf('using WebSocketLite.Client;')+1; } L.splice(w,0,'using WebSocketLite.DurableStreams;'); }
   return L.join('\n')+'\n';
 }
 function codebox(parent,lang,text){

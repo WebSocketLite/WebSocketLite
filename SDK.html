@@ -79,7 +79,7 @@ table.members td:first-child code{background:none;padding:0;font-size:12.5px}
 <button class="menu" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
 <nav class="sec" id="nav" aria-label="Reference">
 <a class="brand" href="#top">WebSocketLite SDK</a>
-<p class="ver">Version 21.2.1 · .NET 10 / 11</p>
+<p class="ver">Version 22.0.0 · .NET 10 / 11</p>
 <a class="sdk" href="README.html">README: concepts and guide</a>
 <a class="sdk" href="DESIGNER.html">Config Designer</a>
 <input id="filter" type="search" placeholder="Filter types" aria-label="Filter types">
@@ -103,7 +103,9 @@ table.members td:first-child code{background:none;padding:0;font-size:12.5px}
 <li><a class="ch" href="#security">Encryption and compression</a><ul><li><a href="#t-rpcproviders">RpcProviders</a></li><li><a href="#t-irpcencryption">IRpcEncryption</a></li><li><a href="#t-irpccompression">IRpcCompression</a></li><li><a href="#t-irpcproviderpackage">IRpcProviderPackage</a></li><li><a href="#t-rpcproviderpackageattribute">RpcProviderPackageAttribute</a></li></ul></li>
 <li><a class="ch" href="#streams">Streams</a><ul><li><a href="#t-rpcstreamreader">RpcStreamReader&lt;T&gt;</a></li><li><a href="#t-rpcstreamstate">RpcStreamState</a></li><li><a href="#t-rpcstreamsession">RpcStreamSession</a></li><li><a href="#t-rpcstreamresume">RpcStreamResume</a></li><li><a href="#t-irpcstreamsessionstore">IRpcStreamSessionStore</a></li><li><a href="#t-irpcstreamsessionrecord">IRpcStreamSessionRecord</a></li><li><a href="#t-rpcfilestreamsessionstore">RpcFileStreamSessionStore</a></li><li><a href="#t-rpcmemorystreamsessionstore">RpcMemoryStreamSessionStore</a></li><li><a href="#t-irpcstreamjournal">IRpcStreamJournal</a></li><li><a href="#t-rpcmemorystreamjournal">RpcMemoryStreamJournal</a></li><li><a href="#t-rpcstreams">RpcStreams</a></li><li><a href="#t-irpcstreamresult">IRpcStreamResult&lt;T&gt;</a></li><li><a href="#t-irpcstreamrequest">IRpcStreamRequest</a></li><li><a href="#t-rpcstreamcontext">RpcStreamContext</a></li></ul></li>
 <li><a class="ch" href="#groups">Groups</a><ul><li><a href="#t-rpcgroups">RpcGroups</a></li><li><a href="#t-rpcgroup">RpcGroup</a></li><li><a href="#t-rpcgrouptarget">RpcGroupTarget</a></li><li><a href="#t-rpcgroupkind">RpcGroupKind</a></li><li><a href="#t-rpcgroupscope">RpcGroupScope</a></li><li><a href="#t-rpcgroupmember">RpcGroupMember</a></li><li><a href="#t-rpcgroupreply">RpcGroupReply&lt;T&gt;</a></li><li><a href="#t-rpcnone">RpcNone</a></li><li><a href="#t-rpclocalgroups">RpcLocalGroups</a></li><li><a href="#t-rpcmeshgroups">RpcMeshGroups</a></li></ul></li>
-<li><a class="ch" href="#queues">Durable queues</a><ul><li><a href="#t-rpcqueue">RpcQueue&lt;T&gt;</a></li><li><a href="#t-rpcqueuedelivery">RpcQueueDelivery&lt;T&gt;</a></li><li><a href="#t-rpcqueues">RpcQueues</a></li><li><a href="#t-rpcqueueoptions">RpcQueueOptions</a></li><li><a href="#t-rpcqueuesoptions">RpcQueuesOptions</a></li><li><a href="#t-rpcqueuedurability">RpcQueueDurability</a></li><li><a href="#t-rpcqueueoverflow">RpcQueueOverflow</a></li><li><a href="#t-rpcqueuedeadletterreason">RpcQueueDeadLetterReason</a></li><li><a href="#t-rpcqueueinfo">RpcQueueInfo</a></li><li><a href="#t-rpcqueuefullexception">RpcQueueFullException</a></li></ul></li>
+<li><a class="ch" href="#queues">Durable queues</a><ul><li><a href="#t-rpcdurablequeue">RpcDurableQueue&lt;T&gt;</a></li><li><a href="#t-rpcdurablequeuedelivery">RpcDurableQueueDelivery&lt;T&gt;</a></li><li><a href="#t-rpcdurablequeues">RpcDurableQueues</a></li><li><a href="#t-rpcdurablequeueoptions">RpcDurableQueueOptions</a></li><li><a href="#t-rpcdurablequeuesoptions">RpcDurableQueuesOptions</a></li><li><a href="#t-rpcdurablequeuedurability">RpcDurableQueueDurability</a></li><li><a href="#t-rpcdurablequeueoverflow">RpcDurableQueueOverflow</a></li><li><a href="#t-rpcdurablequeuedeadletterreason">RpcDurableQueueDeadLetterReason</a></li><li><a href="#t-rpcdurablequeueinfo">RpcDurableQueueInfo</a></li><li><a href="#t-rpcdurablequeuefullexception">RpcDurableQueueFullException</a></li></ul></li>
+<li><a class="ch" href="#streams">Durable streams</a><ul><li><a href="#t-rpcdurablestream">RpcDurableStream&lt;T&gt;</a></li><li><a href="#t-rpcdurablestreamreader">RpcDurableStreamReader&lt;T&gt;</a></li><li><a href="#t-rpcdurablestreamrecord">RpcDurableStreamRecord&lt;T&gt;</a></li><li><a href="#t-rpcdurablestreampage">RpcDurableStreamPage&lt;T&gt;</a></li><li><a href="#t-rpcdurablestreams">RpcDurableStreams</a></li><li><a href="#t-rpcdurablestreambytes">RpcDurableStreamBytes</a></li><li><a href="#t-rpcdurablestreamoptions">RpcDurableStreamOptions</a></li><li><a href="#t-rpcdurablestreamsoptions">RpcDurableStreamsOptions</a></li><li><a href="#t-rpcdurablestreamreadoptions">RpcDurableStreamReadOptions</a></li><li><a href="#t-rpcdurablestreamdurability">RpcDurableStreamDurability</a></li><li><a href="#t-rpcdurablestreaminfo">RpcDurableStreamInfo</a></li><li><a href="#t-rpcdurablestreamsegment">RpcDurableStreamSegment</a></li><li><a href="#t-rpcdurablestreamerror">RpcDurableStreamError</a></li><li><a href="#t-rpcdurablestreamexception">RpcDurableStreamException</a></li></ul></li>
+<li><a class="ch" href="#stream-services">Service calls through a durable stream</a><ul><li><a href="#t-rpcdurablestream">RpcDurableStream</a></li><li><a href="#t-rpcdurablestreamhost">RpcDurableStreamHost</a></li><li><a href="#t-rpcdurablestreammessage">RpcDurableStreamMessage</a></li><li><a href="#t-rpcdurablestreamkind">RpcDurableStreamKind</a></li><li><a href="#t-rpcdistributionmode">RpcDistributionMode</a></li><li><a href="#t-rpcnotdeliveredexception">RpcNotDeliveredException</a></li><li><a href="#t-rpcdurablestreampartyoptions">RpcDurableStreamPartyOptions</a></li><li><a href="#t-rpcdurablestreamhostoptions">RpcDurableStreamHostOptions</a></li><li><a href="#t-rpcdurablestreambegin">RpcDurableStreamBegin</a></li><li><a href="#t-rpcdelivery">RpcDelivery</a></li><li><a href="#t-rpcsendresult">RpcSendResult</a></li><li><a href="#t-rpcsentcommand">RpcSentCommand&lt;TCommand&gt;</a></li></ul></li>
 <li><a class="ch" href="#blobs">Large payloads and HTTP transfers</a><ul><li><a href="#t-irpcblob">IRpcBlob</a></li><li><a href="#t-rpcblobs">RpcBlobs</a></li><li><a href="#t-rpcblobticket">RpcBlobTicket</a></li><li><a href="#t-rpcuploadhandler">RpcUploadHandler</a></li><li><a href="#t-rpcdownloadhandler">RpcDownloadHandler</a></li><li><a href="#t-rpcblobexception">RpcBlobException</a></li><li><a href="#t-rpcblobendpoints">RpcBlobEndpoints</a></li></ul></li>
 </ul>
 <p class="grp">Platforms and networks</p>
@@ -115,7 +117,7 @@ table.members td:first-child code{background:none;padding:0;font-size:12.5px}
 </nav>
 <main id="top">
 <header class="top">
-<div class="hero-kicker"><span>.NET 10 / 11</span><span>Version 21.2.1</span><span>136 public types</span><span>732 members</span></div>
+<div class="hero-kicker"><span>.NET 10 / 11</span><span>Version 22.0.0</span><span>Wire protocol 22</span><span>162 public types</span><span>899 members</span></div>
 <h1>SDK reference</h1>
 <p class="sub">Every public type and member of WebSocketLite and its packages, and what each is for.</p>
 <p class="lede">Generated from the source and its documentation comments. Filter the menu by type name.</p>
@@ -181,6 +183,7 @@ public interface IChat
 <tr><td><code>bool Ignore</code></td><td>If true, this method is excluded from code generation.</td></tr>
 <tr><td><code>bool Group</code></td><td>False: no group send or group call for this method on a service with <code>RpcServiceAttribute.Groups</code> (default true; streams and Blob methods never get them, methods with a result get only the group call).</td></tr>
 <tr><td><code>Microsoft.Extensions.Logging.LogLevel LogLevel</code></td><td>The level at which the transport logs this method's requests and responses, sent and received, e.g. <code>[RpcMethod(LogLevel = LogLevel.Information)]</code> to see them in a production log, or <code>LogLevel.Trace</code> for a chatty method. Default: the service's <code>RpcServiceAttribute.LogLevel</code>, else <code>LogLevel.Debug</code>. The generator writes the level into the request and response types as a constant; nothing is looked up per message.</td></tr>
+<tr><td><code>RpcDurableStreamKind Kind</code></td><td>What the method's message is in a durable stream: <code>[RpcMethod(Kind = RpcDurableStreamKind.Action)]</code> for work that one of the stream parties takes, <code>RpcDurableStreamKind.Stored</code> for a message that is only stored. Default <code>RpcDurableStreamKind.Notification</code>: everyone gets it. Outside streams it means nothing. The generator writes it into the request type as a constant.</td></tr>
 <tr><td><code>RpcMethodAttribute()</code></td><td>Includes the method (needed with <code>RpcGenerationMode.MarkedMethods</code>) without overrides.</td></tr>
 <tr><td><code>RpcMethodAttribute(RpcMethodFlags flags)</code></td><td>Includes the method with <code>flags</code>.</td></tr>
 <tr><td><code>RpcMethodAttribute(bool ignore)</code></td><td><code>[RpcMethod(ignore: true)]</code> leaves the method out of the service.</td></tr>
@@ -474,7 +477,8 @@ await host.StartAsync();</code></pre></div>
 <tr><td><code>IRpcRequestHandler[] Services</code></td><td>The services this server hosts, one handler per service (the generated <code>XxxBase</code> classes the handlers factory returned).</td></tr>
 <tr><td><code>RpcOptions Options</code></td><td>The options the server was created with.</td></tr>
 <tr><td><code>WebSocketLite.Blobs.RpcBlobs Blobs</code></td><td>HTTP transfers: large files uploaded or downloaded over plain HTTP(S) with a ticket a service method hands out (see <code>RpcBlobs</code>).</td></tr>
-<tr><td><code>WebSocketLite.Queues.RpcQueues Queues</code></td><td>The durable queues this server hosts (see <code>Queues.RpcQueues</code>): declared from <code>RpcOptions.Queues</code> or with <code>RpcQueues.Declare</code>; peers reach them with <code>RpcPeer.GetQueueAsync</code>.</td></tr>
+<tr><td><code>WebSocketLite.DurableQueues.RpcDurableQueues Queues</code></td><td>The durable queues this server hosts (see <code>DurableQueues.RpcDurableQueues</code>): declared from <code>RpcOptions.Queues</code> or with <code>RpcDurableQueues.Declare</code>; peers reach them with <code>RpcPeer.GetQueueAsync</code>.</td></tr>
+<tr><td><code>WebSocketLite.DurableStreams.RpcDurableStreams Streams</code></td><td>The durable streams this server hosts, plain ones and those that carry the messages of services (see <code>DurableStreams.RpcDurableStreams</code>): declared from <code>RpcOptions.Streams</code> or with <code>RpcDurableStreams.Declare</code>; peers reach them with <code>RpcPeer.GetStreamAsync</code>.</td></tr>
 <tr><td><code>WebSocketLite.Mesh.RpcMesh? Mesh</code></td><td>The mesh layer (networks, roles, call signs; see <code>RpcMesh</code>) when <code>RpcOptions.Mesh</code> gives this server a call sign; null otherwise. Every link of this server, accepted or dialed, takes part.</td></tr>
 <tr><td><code>event Action&lt;RpcConnection&gt;? ClientConnected</code></td><td>Raised when a peer that dialed in has a usable link (handshake accepted).</td></tr>
 <tr><td><code>event Action&lt;RpcConnection, DisconnectReason&gt;? ClientDisconnected</code></td><td>Raised once when a dialed-in peer's link ends, with the reason.</td></tr>
@@ -491,7 +495,7 @@ await host.StartAsync();</code></pre></div>
 <tr><td><code>Task RegisterClientAsync(WebSocket webSocket, CancellationToken cancellationToken, bool transportEncrypted = false)</code></td><td>Serves an accepted WebSocket until it closes. Pass <code>transportEncrypted</code> true when the socket came in over TLS (e.g. <code>context.Request.IsHttps</code> under ASP.NET): the link then skips WebSocketLite's own link encryption instead of encrypting twice; methods marked RequireEncryption stay encrypted.</td></tr>
 <tr><td><code>void EnableLoopback(int port)</code></td><td>Accepts in-memory links from endpoints in this process that dial <code>port</code> on a local host name (see <code>RpcOptions.Loopback</code>). <code>RpcServerHost</code> calls it with its listen port when this server's Loopback is on; call it yourself when the server is hosted elsewhere (e.g. ASP.NET middleware).</td></tr>
 <tr><td><code>string? UnixSocketPath</code></td><td>The Unix domain socket this server accepts links on, or null (see <code>RpcOptions.UnixSocket</code>).</td></tr>
-<tr><td><code>bool EnableUnixSocket(int port)</code></td><td>Accepts Unix domain socket links from processes on this machine and offers the socket to WebSocket dialers on this machine in the handshake, which then move to it (see <code>RpcOptions.UnixSocket</code>). Binds <code>RpcOptions.UnixSocketPath</code>, or a file named after <code>port</code> in the temp folder. <code>RpcServerHost</code> calls it with its listen port when this server's UnixSocket is on; call it yourself when the server is hosted elsewhere (e.g. ASP.NET middleware). Returns false, with a warning in the log, when the socket can't be bound (the server then keeps serving WebSocket links only), or when UnixSocket is off.</td></tr>
+<tr><td><code>bool EnableUnixSocket(int port)</code></td><td>Accepts Unix domain socket links from processes on this machine and offers the socket to WebSocket dialers on this machine in the handshake, which then move to it (see <code>RpcOptions.UnixSocket</code>). Binds <code>RpcOptions.UnixSocketPath</code>, or a file named after <code>port</code> in the temp folder. <code>RpcServerHost</code> calls it with its listen port when this server's UnixSocket is on; call it yourself when the server is hosted elsewhere (e.g. ASP.NET middleware). Returns false, with a warning in the stream, when the socket can't be bound (the server then keeps serving WebSocket links only), or when UnixSocket is off.</td></tr>
 <tr><td><code>Task DisableUnixSocketAsync()</code></td><td>Stops accepting Unix socket links and removes the socket file. Links already up stay until they are closed (the host closes them with the rest of its clients).</td></tr>
 <tr><td><code>IRpcStreamSessionStore StreamSessions</code></td><td>Where this server keeps what named stream sessions (<code>RpcStreamSession</code>) need across a restart of this process: the committed counts of the stream parameters it reads and the journals of the result streams it sends. A file store in streams/ of the endpoint's storage folder when it has its own <code>RpcOptions.Storage</code>, else <code>RpcStreamSession.DefaultStore</code>, unless set (before clients connect).</td></tr>
 <tr><td><code>void StartDialing()</code></td><td>Starts dialing every address in <code>RpcOptions.Dial</code> in the background. Idempotent, and a no-op when no addresses are configured. <code>RpcServerHost.StartAsync</code> calls it; call it yourself when the server is hosted elsewhere (e.g. ASP.NET middleware).</td></tr>
@@ -576,6 +580,7 @@ RoomInfo[] rooms = await chat.ListRoomsAsync();</code></pre></div>
 <tr><td><code>event Action&lt;RpcChannel&gt;? ChannelReleased</code></td><td>Raised when a channel of this client's link is released (disposed by either side, or dropped with a link that was not restored).</td></tr>
 <tr><td><code>event Action&lt;ConnectionState&gt;? StateChanged</code></td><td>Raised when the link changes between Disconnected, Connecting and Connected (<code>ConnectionState</code>).</td></tr>
 <tr><td><code>RpcClient(RpcOptions options, ChannelFactoryRegistry? channelFactory = null, ILoggerFactory? loggerFactory = null, Func&lt;RpcClient, IRpcRequestHandler[]?&gt;? handlersFactory = null)</code></td><td>Creates a client from <code>options</code> (Dial says where to connect). <code>channelFactory</code> maps proxy types the server opens (null: found by name), <code>handlersFactory</code> returns the services this client hosts for the server to call. Nothing connects until <code>ConnectAsync</code>.</td></tr>
+<tr><td><code>Task&lt;WebSocketLite.DurableStreams.RpcDurableStream&gt; GetStreamAsync(string name, WebSocketLite.DurableStreams.RpcDurableStreamPartyOptions? options = null, string? route = null, byte[]? authToken = null)</code></td><td>Joins durable stream <code>name</code> for the messages of any services (see <code>RpcDurableStreams.Declare(...)</code>): proxies from <code>RpcDurableStream.GetProxy</code> send through it, and service classes handle what the server publishes, over lost links and restarts of both sides. With <code>route</code> the stream is on the agent or peer behind the server that the route names. Fails with <code>DurableStreams.RpcDurableStreamException</code> when the server did not declare the stream or refuses the client name.</td></tr>
 <tr><td><code>Task&lt;bool&gt; ConnectAsync(ConnectionMode mode = ConnectionMode.Connect, CancellationToken cancellationToken = default)</code></td><td>Connects to the server. <code>ConnectionMode.Connect</code> — single attempt; throws on failure. <code>ConnectionMode.Monitor</code> — starts a supervisor that retries forever in the background. Returns <code>true</code> if the first attempt succeeds within <code>RpcConnectionOptions.ConnectTimeout</code>, <code>false</code> otherwise. Subscribe to <code>Connected</code> for deferred notification.</td></tr>
 <tr><td><code>Task DisconnectAsync()</code></td><td>Closes the link gracefully and stops reconnecting. Channels and proxies stay valid objects; calls on them fail until the client connects again.</td></tr>
 <tr><td><code>ValueTask DisposeAsync()</code></td><td>Disconnects (see <code>DisconnectAsync</code>), stops the heartbeat and releases the client's resources.</td></tr>
@@ -678,12 +683,13 @@ RoomInfo[] rooms = await chat.ListRoomsAsync();</code></pre></div>
 <tr><td><code>bool HasHttpChannel</code></td><td>True when large Blob payloads of this link travel over the HTTP side channel (client: its probe succeeded; host: the client said so). See <code>RpcOptions.BlobPort</code>.</td></tr>
 <tr><td><code>Task&lt;T&gt; GetProxyAsync&lt;T&gt;(byte[]? authToken = null, LoopbackDetection loopback = LoopbackDetection.Auto) where T : RpcChannel, new()</code></td><td>Opens a new channel and returns a proxy that calls the remote side's implementation of the service. Each call opens a separate channel; dispose the proxy to release it. <code>loopback</code>: on a loopback link (a peer in this process), <code>LoopbackDetection.Auto</code> passes requests and responses by reference; <code>LoopbackDetection.Disabled</code> forces RPC: they are serialized as on a socket, in the same order. No effect on a socket link.</td></tr>
 <tr><td><code>Task&lt;T&gt; GetProxyAsync&lt;T&gt;(string route, byte[]? authToken = null, LoopbackDetection loopback = LoopbackDetection.Auto) where T : RpcChannel, new()</code></td><td>Opens a channel through a forwarding node (a proxy server) to the peer behind it that <code>route</code> names, and returns a proxy that calls that peer as if it were connected directly. The node relays the channel's frames without deserializing them. The proxy survives disconnects at every level: if the target goes away, calls in flight fail at once, <code>RpcChannel.TargetLost</code> fires and the channel keeps trying to rebind the route every reconnect interval (raising <code>RpcChannel.TargetRestored</code>); if this connection drops, the channel is rebound on reconnect. List the routes with <code>GetRoutesAsync</code>.</td></tr>
-<tr><td><code>Task&lt;WebSocketLite.Queues.RpcQueue&lt;T&gt;&gt; GetQueueAsync&lt;T&gt;(string name, string? route = null, byte[]? authToken = null)</code></td><td>Opens durable queue <code>name</code> on this peer (a server that declared it, see <code>RpcServer.Queues</code>), or with <code>route</code> on the agent or peer behind this one that the route names (a mesh <code>&quot;@callsign&quot;</code>, or a forwarding node's route), and returns a handle to publish and consume messages of type <code>T</code> (written with the link's serializer). The handle has a channel of its own, restored with the link; dispose it to close it. Fails with <code>RpcResponseException</code> (<code>RpcResponseErrorCode.QueueNotFound</code>) when the queue is not declared.</td></tr>
+<tr><td><code>Task&lt;WebSocketLite.DurableQueues.RpcDurableQueue&lt;T&gt;&gt; GetQueueAsync&lt;T&gt;(string name, string? route = null, byte[]? authToken = null)</code></td><td>Opens durable queue <code>name</code> on this peer (a server that declared it, see <code>RpcServer.Queues</code>), or with <code>route</code> on the agent or peer behind this one that the route names (a mesh <code>&quot;@callsign&quot;</code>, or a forwarding node's route), and returns a handle to publish and consume messages of type <code>T</code> (written with the link's serializer). The handle has a channel of its own, restored with the link; dispose it to close it. Fails with <code>RpcResponseException</code> (<code>RpcResponseErrorCode.QueueNotFound</code>) when the queue is not declared.</td></tr>
+<tr><td><code>Task&lt;WebSocketLite.DurableStreams.RpcDurableStream&lt;T&gt;&gt; GetStreamAsync&lt;T&gt;(string name, string? route = null, byte[]? authToken = null)</code></td><td>Opens durable stream <code>name</code> on this peer (a server that declared it, see <code>RpcServer.Streams</code>), or with <code>route</code> on the agent or peer behind this one that the route names (a mesh <code>&quot;@callsign&quot;</code>, or a forwarding node's route), and returns a handle to read it, and to append when the stream allows it. The handle has a channel of its own, restored with the link: reads go on after the last record received. Dispose it to close it. Fails with <code>DurableStreams.RpcDurableStreamException</code> (<code>RpcDurableStreamError.StreamNotFound</code>) when the stream is not declared.</td></tr>
 <tr><td><code>Task&lt;string[]&gt; GetRoutesAsync&lt;T&gt;() where T : RpcChannel</code></td><td>Asks the remote node for the routes it forwards to that serve <code>T</code>. By default these are the names of the connected peers hosting the service; the node can change that (<code>RpcServer.RoutesProvider</code>).</td></tr>
 <tr><td><code>Task&lt;string[]&gt; GetRoutesAsync()</code></td><td>Asks the remote node for every route it forwards to, whatever service they host.</td></tr>
 <tr><td><code>ValueTask&lt;T&gt; GetSharedProxyAsync&lt;T&gt;(LoopbackDetection loopback = LoopbackDetection.Auto) where T : RpcChannel, new()</code></td><td>Returns this peer's shared proxy of type <code>T</code>, opening it on first use. Later calls return the same instance with no lookup cost beyond an array read. There is one shared proxy per <code>loopback</code> value: <code>LoopbackDetection.Auto</code> passes requests and responses by reference when the peer is in this process; <code>LoopbackDetection.Disabled</code> forces RPC (serialized, as on a socket) for that proxy's channel.</td></tr>
 <tr><td><code>T? GetChannel&lt;T&gt;(ushort id) where T : RpcChannel</code></td><td>Returns the channel with the given id if it exists and is a <code>T</code>. Use it to pick up a channel the remote side opened for you, e.g. a forwarded channel whose id a proxy service returned.</td></tr>
-<tr><td><code>string ToString()</code></td><td>Name, node id and transport, for logs.</td></tr>
+<tr><td><code>string ToString()</code></td><td>Name, node id and transport, for streams.</td></tr>
 </tbody></table></div>
 </article>
 <article class="type" id="t-irpcendpoint">
@@ -721,6 +727,7 @@ RoomInfo[] rooms = await chat.ListRoomsAsync();</code></pre></div>
 <tr><td><code>RpcPeer Peer</code></td><td>The peer at the other end of this channel's connection. Use it to call back into the remote side, e.g. <code>sender.Peer.GetSharedProxyAsync&lt;OtherProxy&gt;()</code>.</td></tr>
 <tr><td><code>event Action&lt;RpcRequestEventArgs&gt;? RequestReceived</code></td><td>Raised for a request on this channel that no hosted service answered, before the generated <code>XxxReceived</code> events; set <code>RpcRequestEventArgs.Response</code> to answer a two-way call.</td></tr>
 <tr><td><code>bool IsSubscribedTo(string message)</code></td><td>True when the other side subscribed to event <code>message</code> (a proxy there has a handler on its <code>XxxReceived</code> event), so sending it is worth the bytes.</td></tr>
+<tr><td><code>DurableStreams.RpcDurableStreamMessage? StreamMessage</code></td><td>In a handler of a durable stream's message (a service class given to <code>RpcDurableStreams.Declare(...)</code> or to <code>RpcDurableStream.HandleAsync(...)</code>): which stream and client the message is of, its number and whether it is replayed or recovered. Null for a channel of a link.</td></tr>
 <tr><td><code>Task SendRequestAsync&lt;TRequest&gt;(TRequest request, RpcMethodFlags methodFlags = RpcMethodFlags.None) where TRequest : IRpcRequest</code></td><td>Sends <code>request</code> one-way on this channel with the given flags. Generated proxies call it; use the generated methods instead.</td></tr>
 <tr><td><code>ValueTask&lt;TResponse&gt; SendRequestAsync&lt;TRequest, TResponse&gt;(TRequest request, RpcMethodFlags methodFlags = RpcMethodFlags.None)</code></td><td>A two-way call on this channel. Await it once (a pooled call; AsTask() to keep it).</td></tr>
 <tr><td><code>Task&lt;TResponse&gt; SendStreamRequestAsync&lt;TRequest, TResponse&gt;(TRequest request, RpcMethodFlags methodFlags, CancellationToken cancellationToken = default)</code></td><td>Generated proxies: a streaming call with an ordinary result (stream parameters only). If the call fails, the streams it opened end too. When <code>cancellationToken</code> (which stops the stream parameters) was cancelled, the call fails with <code>OperationCanceledException</code>.</td></tr>
@@ -821,7 +828,7 @@ RoomInfo[] rooms = await chat.ListRoomsAsync();</code></pre></div>
 <tr><td><code>LinkLost = 5</code></td><td>A stream ended because its link (or, through a forwarding node, the link to its target) ended and it could not continue on the next one (see <code>RpcConnectionOptions.StreamResume</code>).</td></tr>
 <tr><td><code>Cancelled = 6</code></td><td>The producer of a stream was cancelled by its caller; reading the stream throws <code>OperationCanceledException</code>.</td></tr>
 <tr><td><code>SessionBusy = 7</code></td><td>A named stream session (<code>RpcStreamSession</code>) was opened while its producer still runs on another link (the server has not seen the old link end yet). Open it again shortly.</td></tr>
-<tr><td><code>QueueFull = 8</code></td><td>A queue publish was refused: the queue is full and rejects publishes (<code>Queues.RpcQueueFullException</code>).</td></tr>
+<tr><td><code>QueueFull = 8</code></td><td>A queue publish was refused: the queue is full and rejects publishes (<code>DurableQueues.RpcDurableQueueFullException</code>).</td></tr>
 <tr><td><code>QueueNotFound = 9</code></td><td>The queue is not declared on the host (or the host has no queues), or the channel is not bound to one.</td></tr>
 </tbody></table></div>
 </article>
@@ -833,6 +840,7 @@ RoomInfo[] rooms = await chat.ListRoomsAsync();</code></pre></div>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
 <tr><td><code>RpcMethodFlags MethodFlags</code></td><td>The method's effective flags where the receiver must enforce them. The generator overrides this only for methods that require encryption: the receiving side then refuses the request if it arrived unencrypted. Not serialized.</td></tr>
 <tr><td><code>Microsoft.Extensions.Logging.LogLevel LogLevel</code></td><td>The level at which the transport logs this request when it sends or receives it: the method's <code>RpcMethodAttribute.LogLevel</code> (the generator overrides this only when it is not Debug). Not serialized.</td></tr>
+<tr><td><code>RpcDurableStreamKind StreamKind</code></td><td>What the message is when it is sent through a durable stream: the method's <code>RpcMethodAttribute.Kind</code> (the generator overrides this only when it is not Notification). Not serialized.</td></tr>
 </tbody></table></div>
 </article>
 <article class="type" id="t-irpcresponse">
@@ -880,7 +888,7 @@ RoomInfo[] rooms = await chat.ListRoomsAsync();</code></pre></div>
 <pre class="decl"><code>public sealed class RpcOptions</code></pre>
 <p>Settings for one endpoint. The same class configures an <code>RpcServer</code> (host) and an <code>RpcClient</code> (client); the class you start decides the role. A client needs only <code>Name</code>, <code>Dial</code> and optionally <code>Listen</code>: its <code>Connection</code> settings come from the server in the handshake. Addresses are plain host and port; the library builds the WebSocket and listener URLs itself. From configuration (see <code>RpcConfiguration</code>), an endpoint is one section with flat keys: <code>Name</code>, <code>Listen</code>, <code>Dial</code>, <code>UseTls</code>, <code>Forward</code> and the <code>RpcConnectionOptions</code> keys, layered over <code>Rpc:Defaults</code>.</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
-<tr><td><code>string Name</code></td><td>Name sent to the other side in the handshake (shown in its logs). Default: machine name.</td></tr>
+<tr><td><code>string Name</code></td><td>Name sent to the other side in the handshake (shown in its streams). Default: machine name.</td></tr>
 <tr><td><code>RpcAddress? Listen</code></td><td>Where this side accepts connections. Usually just a port: an empty host listens on all interfaces. Optional on a client (lets its server dial in). On a server hosted by <code>RpcServerHost</code> it is required; under ASP.NET it is ignored because Kestrel listens. Listening on all interfaces needs a one-time URL reservation, run elevated: <code>netsh http add urlacl url=http://+:PORT/ws/ user=Everyone</code> (https with <code>UseTls</code>), plus an inbound firewall rule for the port.</td></tr>
 <tr><td><code>RpcAddress[]? Dial</code></td><td>Addresses this side dials. Server: dials every address and keeps a link to each; a dialed peer is served exactly like one that connected in. Client: keeps one link to its server, so these are alternative addresses tried in turn. If the other side dials too, only one link per pair of nodes is kept.</td></tr>
 <tr><td><code>bool UseTls</code></td><td>Use TLS (wss / https) for this endpoint's <code>Listen</code> and <code>Dial</code> addresses (a dial address with its own <code>RpcAddress.UseTls</code> excepted). A dialing side must know it before it connects, so it is not a setting the server sends. Default off.</td></tr>
@@ -892,7 +900,7 @@ RoomInfo[] rooms = await chat.ListRoomsAsync();</code></pre></div>
 <tr><td><code>string? MachineId</code></td><td>Identifies the machine to peers in the handshake, to decide whether a link can move to a Unix domain socket. Default (null): the OS machine id (MachineGuid on Windows, /etc/machine-id on Linux) and the machine name. Set the same value on containers that share a socket folder, or different values to keep two endpoints on WebSocket.</td></tr>
 <tr><td><code>string? Forward</code></td><td>Name of another configured endpoint whose peers this server forwards routed channels to (sets <code>RpcServer.ForwardTarget</code>). E.g. <code>&quot;Forward&quot;: &quot;Internal&quot;</code> on the internet-facing endpoint of a proxy, so clients reach workers by route.</td></tr>
 <tr><td><code>ulong NodeId</code></td><td>Node id sent in the handshake, used to keep one link per pair of nodes. 0 (default) uses a random id per process (<code>RpcProtocol.LocalNodeId</code>).</td></tr>
-<tr><td><code>string? PreSharedKey</code></td><td>Optional pre-shared key, base64, at least 32 bytes once decoded. Both ends of a link must set the same value (this is the one setting a client sets besides Name, Dial and Listen). It is mixed into the per-connection key derivation, so a peer without it cannot complete the key confirmation: it authenticates both ends of the encrypted traffic and blocks a man in the middle even without TLS. It is not access control (use auth tokens), does not protect messages sent with encryption off, and never goes on the wire or into logs.</td></tr>
+<tr><td><code>string? PreSharedKey</code></td><td>Optional pre-shared key, base64, at least 32 bytes once decoded. Both ends of a link must set the same value (this is the one setting a client sets besides Name, Dial and Listen). It is mixed into the per-connection key derivation, so a peer without it cannot complete the key confirmation: it authenticates both ends of the encrypted traffic and blocks a man in the middle even without TLS. It is not access control (use auth tokens), does not protect messages sent with encryption off, and never goes on the wire or into streams.</td></tr>
 <tr><td><code>RpcConnectionOptions Connection</code></td><td>Link settings. Set them on the server: it sends them to every client in the handshake, whichever side dialed, and the client uses them from then on. A client's own values only apply until its first handshake.</td></tr>
 <tr><td><code>RpcListener Listener</code></td><td>Which web server <code>RpcServerHost</code> listens with. <code>RpcListener.Auto</code> (default): Kestrel when the WebSocketLite.Kestrel package is referenced, HttpListener otherwise. <code>RpcListener.Kestrel</code> falls back to HttpListener, with a warning, when the package is missing. Not used under ASP.NET (sockets come from your own Kestrel) or by a listening client (HttpListener).</td></tr>
 <tr><td><code>string? CertificatePath</code></td><td>TLS certificate (.pfx) for a Kestrel-hosted <code>RpcServerHost</code>. Setting it turns TLS on (as does <code>UseTls</code>, which then uses Kestrel's default certificate: the ASP.NET Core development certificate or Kestrel:Certificates:Default). Clients dial with UseTls. Links over TLS skip WebSocketLite's own link encryption (UseEncryption); methods marked RequireEncryption stay encrypted. HttpListener can't use a certificate file: there it is ignored with a warning, and without UseTls the server runs without TLS and turns WebSocketLite encryption on.</td></tr>
@@ -906,7 +914,8 @@ RoomInfo[] rooms = await chat.ListRoomsAsync();</code></pre></div>
 <tr><td><code>int StreamLinks</code></td><td>How many stream links a link has (see <code>StreamLink</code>; default 1). Each call with streams, and each stream bound on its own, takes the next in round robin, so many busy streams to one peer pack, encrypt and write in parallel. 0, like <code>StreamLink</code> false, keeps streams on the link's own sockets. Dialer: how many it asks for; host: 0 refuses them, else it grants what is asked, at most <code>MaxLinks</code>.</td></tr>
 <tr><td><code>int MaxLinks</code></td><td>Host: the most WebSockets it lets one link use for calls (see <code>CallLinks</code>), and for streams (see <code>StreamLinks</code>); default 16.</td></tr>
 <tr><td><code>WebSocketLite.Mesh.RpcMeshOptions? Mesh</code></td><td>This endpoint's identity in the mesh: call sign, roles, networks with their membership certificates, network keys (see <code>RpcMesh</code>). Null (default), or no CallSign: no mesh. From configuration: the endpoint's <code>&quot;Mesh&quot;</code> section (keys usually under <code>Defaults:Mesh:Keys</code>).</td></tr>
-<tr><td><code>WebSocketLite.Queues.RpcQueuesOptions? Queues</code></td><td></td></tr>
+<tr><td><code>WebSocketLite.DurableQueues.RpcDurableQueuesOptions? Queues</code></td><td></td></tr>
+<tr><td><code>WebSocketLite.DurableStreams.RpcDurableStreamsOptions? Streams</code></td><td></td></tr>
 <tr><td><code>Dictionary&lt;string, RpcSchedulerOptions&gt;? Schedulers</code></td><td>Advanced, optional: named schedulers (<code>RpcSchedulerOptions</code>), dedicated threads that run the handlers of services marked <code>[RpcService(Scheduler = &quot;name&quot;)]</code>, optionally pinned to a CPU die or to given CPUs. Null or empty (default): every handler runs on the.NET thread pool. In configuration, <code>Schedulers</code> in the endpoint's section or <code>Defaults</code>, for example <code>&quot;Schedulers&quot;: { &quot;pricing&quot;: { &quot;Threads&quot;: 4, &quot;Die&quot;: 1 } }</code>.</td></tr>
 <tr><td><code>RpcOptions Clone()</code></td><td>A deep copy (addresses, connection options and mesh options included), so one template can configure several endpoints.</td></tr>
 </tbody></table></div>
@@ -1641,134 +1650,504 @@ PostOneWay(room.Except(sender), roomId, text);</code></pre></div>
 </section>
 <section id="queues">
 <h2>Durable queues</h2>
-<p>A server hosts named queues (the <code>Queues</code> endpoint key, or <code>server.Queues.Declare</code>). Any peer opens one with <code>GetQueueAsync&lt;T&gt;(name)</code>, the server with <code>server.Queues.Get&lt;T&gt;(name)</code>, and gets an <code>RpcQueue&lt;T&gt;</code>: <code>PublishAsync</code> completes when the queue stored the message at its durability, <code>Consume</code> and <code>ConsumeAsync</code> take deliveries that are acknowledged, nacked (retried) or rejected (dead-lettered). Delivery is at least once; messages are journaled on disk unless the queue's durability is <code>None</code>.</p>
-<article class="type" id="t-rpcqueue">
-<h3>RpcQueue&lt;T&gt;</h3>
-<p class="tmeta">class in <code>WebSocketLite.Queues</code> · package WebSocketLite</p>
-<pre class="decl"><code>public sealed class RpcQueue&lt;T&gt; : IAsyncDisposable</code></pre>
-<p>A handle to a durable queue on a server (<code>RpcPeer.GetQueueAsync</code>, or <code>RpcQueues.Get</code> in the server's own process). Publish with <code>PublishAsync</code>; consume with <code>Consume</code> (settle each delivery yourself) or <code>ConsumeAsync</code> (ack on return, nack on exception). Each message goes to one consumer; a message is removed only when acknowledged, and one a consumer did not acknowledge (it disconnected, crashed or nacked) is delivered again. Publishes are batched: those made while earlier ones wait for their confirm go together in the next batch, so many small publishes cost one frame and one journal write per batch. Over a client link, a batch whose confirm was lost with the link is sent again after the reconnect and stored once. Thread-safe for publishing; consume from one place at a time.</p>
+<p>A server hosts named queues (the <code>Queues</code> endpoint key, or <code>server.Queues.Declare</code>). Any peer opens one with <code>GetQueueAsync&lt;T&gt;(name)</code>, the server with <code>server.Queues.Get&lt;T&gt;(name)</code>, and gets an <code>RpcDurableQueue&lt;T&gt;</code>: <code>PublishAsync</code> completes when the queue stored the message at its durability, <code>Consume</code> and <code>ConsumeAsync</code> take deliveries that are acknowledged, nacked (retried) or rejected (dead-lettered). Delivery is at least once; messages are journaled on disk unless the queue's durability is <code>None</code>.</p>
+<article class="type" id="t-rpcdurablequeue">
+<h3>RpcDurableQueue&lt;T&gt;</h3>
+<p class="tmeta">class in <code>WebSocketLite.DurableQueues</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcDurableQueue&lt;T&gt; : IAsyncDisposable</code></pre>
+<p>A handle to a durable queue on a server (<code>RpcPeer.GetQueueAsync</code>, or <code>RpcDurableQueues.Get</code> in the server's own process). Publish with <code>PublishAsync</code>; consume with <code>Consume</code> (settle each delivery yourself) or <code>ConsumeAsync</code> (ack on return, nack on exception). Each message goes to one consumer; a message is removed only when acknowledged, and one a consumer did not acknowledge (it disconnected, crashed or nacked) is delivered again. Publishes are batched: those made while earlier ones wait for their confirm go together in the next batch, so many small publishes cost one frame and one journal write per batch. Over a client link, a batch whose confirm was lost with the link is sent again after the reconnect and stored once. Thread-safe for publishing; consume from one place at a time.</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
 <tr><td><code>string Name</code></td><td>The queue's name.</td></tr>
 <tr><td><code>int MaxInFlight</code></td><td>Batches waiting for their confirm at most; more publishes collect in the next batch meanwhile. Default 8.</td></tr>
-<tr><td><code>ValueTask PublishAsync(T message, TimeSpan ttl = default, TimeSpan delay = default)</code></td><td>Publishes <code>message</code>. Completes when the queue stored it at its durability (the publisher confirm; with Flush, also when it was consumed and acknowledged before the flush, as it then needs no fsync); not awaiting it is fire-and-forget (the message still goes, in order, in the next batch). <code>ttl</code>: dead-lettered (Expired) if not delivered within it (else the queue's MessageTtl); <code>delay</code>: not delivered before it. Fails with <code>RpcQueueFullException</code> when the queue is full and rejects.</td></tr>
+<tr><td><code>ValueTask PublishAsync(T message, TimeSpan ttl = default, TimeSpan delay = default)</code></td><td>Publishes <code>message</code>. Completes when the queue stored it at its durability (the publisher confirm; with Flush, also when it was consumed and acknowledged before the flush, as it then needs no fsync); not awaiting it is fire-and-forget (the message still goes, in order, in the next batch). <code>ttl</code>: dead-lettered (Expired) if not delivered within it (else the queue's MessageTtl); <code>delay</code>: not delivered before it. Fails with <code>RpcDurableQueueFullException</code> when the queue is full and rejects.</td></tr>
 <tr><td><code>ValueTask FlushAsync()</code></td><td>Completes when every message published before the call is stored (or failed).</td></tr>
-<tr><td><code>IAsyncEnumerable&lt;RpcQueueDelivery&lt;T&gt;&gt; Consume(int prefetch = 64, CancellationToken cancellationToken = default)</code></td><td>Consumes the queue: yields each delivery as it arrives, with at most <code>prefetch</code> unsettled at a time (handed out, or waiting here). Settle each one with <code>RpcQueueDelivery.Ack</code>, <code>RpcQueueDelivery.Nack</code> or <code>RpcQueueDelivery.Reject</code>. Ends when <code>cancellationToken</code> is cancelled or the loop is left; deliveries received and not yet handed out then go back to the queue at once. One consumer per handle at a time.</td></tr>
-<tr><td><code>Task ConsumeAsync(Func&lt;RpcQueueDelivery&lt;T&gt;, CancellationToken, ValueTask&gt; handler, int prefetch = 64, int concurrency = 1, CancellationToken cancellationToken = default)</code></td><td>Consumes the queue with <code>handler</code> until <code>cancellationToken</code> is cancelled: a delivery is acknowledged when the handler returns and nacked (delivered again, after the queue's RetryDelay; dead-lettered after MaxAttempts) when it throws. Up to <code>concurrency</code> handlers run at once (1: one at a time, in order).</td></tr>
-<tr><td><code>Task&lt;RpcQueueInfo&gt; GetInfoAsync()</code></td><td>The queue's counters.</td></tr>
+<tr><td><code>IAsyncEnumerable&lt;RpcDurableQueueDelivery&lt;T&gt;&gt; Consume(int prefetch = 64, CancellationToken cancellationToken = default)</code></td><td>Consumes the queue: yields each delivery as it arrives, with at most <code>prefetch</code> unsettled at a time (handed out, or waiting here). Settle each one with <code>RpcDurableQueueDelivery.Ack</code>, <code>RpcDurableQueueDelivery.Nack</code> or <code>RpcDurableQueueDelivery.Reject</code>. Ends when <code>cancellationToken</code> is cancelled or the loop is left; deliveries received and not yet handed out then go back to the queue at once. One consumer per handle at a time.</td></tr>
+<tr><td><code>Task ConsumeAsync(Func&lt;RpcDurableQueueDelivery&lt;T&gt;, CancellationToken, ValueTask&gt; handler, int prefetch = 64, int concurrency = 1, CancellationToken cancellationToken = default)</code></td><td>Consumes the queue with <code>handler</code> until <code>cancellationToken</code> is cancelled: a delivery is acknowledged when the handler returns and nacked (delivered again, after the queue's RetryDelay; dead-lettered after MaxAttempts) when it throws. Up to <code>concurrency</code> handlers run at once (1: one at a time, in order).</td></tr>
+<tr><td><code>Task&lt;RpcDurableQueueInfo&gt; GetInfoAsync()</code></td><td>The queue's counters.</td></tr>
 <tr><td><code>ValueTask DisposeAsync()</code></td><td>Waits for unconfirmed publishes (briefly), then closes the handle: the consumer stops, the channel is released.</td></tr>
 </tbody></table></div>
 </article>
-<article class="type" id="t-rpcqueuedelivery">
-<h3>RpcQueueDelivery&lt;T&gt;</h3>
-<p class="tmeta">struct in <code>WebSocketLite.Queues</code> · package WebSocketLite</p>
-<pre class="decl"><code>public readonly struct RpcQueueDelivery&lt;T&gt;</code></pre>
-<p>One delivery of a queue message (<code>RpcQueue.Consume</code>). Settle it once: <code>Ack</code> when handled, <code>Nack</code> to have it delivered again, <code>Reject</code> to dead-letter it. Settles are sent in batches.</p>
+<article class="type" id="t-rpcdurablequeuedelivery">
+<h3>RpcDurableQueueDelivery&lt;T&gt;</h3>
+<p class="tmeta">struct in <code>WebSocketLite.DurableQueues</code> · package WebSocketLite</p>
+<pre class="decl"><code>public readonly struct RpcDurableQueueDelivery&lt;T&gt;</code></pre>
+<p>One delivery of a queue message (<code>RpcDurableQueue.Consume</code>). Settle it once: <code>Ack</code> when handled, <code>Nack</code> to have it delivered again, <code>Reject</code> to dead-letter it. Settles are sent in batches.</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
 <tr><td><code>T Message</code></td><td>The message.</td></tr>
 <tr><td><code>long Sequence</code></td><td>The message's sequence number in its queue (increasing in publish order).</td></tr>
 <tr><td><code>int Attempt</code></td><td>This delivery's number: 1 the first time.</td></tr>
 <tr><td><code>bool Redelivered</code></td><td>True when the message was delivered before (and not acknowledged).</td></tr>
 <tr><td><code>DateTimeOffset EnqueuedAt</code></td><td>When the message was published.</td></tr>
-<tr><td><code>RpcQueueDeadLetterReason DeadLetterReason</code></td><td>In a dead-letter queue: why the message was dead-lettered; otherwise None.</td></tr>
+<tr><td><code>RpcDurableQueueDeadLetterReason DeadLetterReason</code></td><td>In a dead-letter queue: why the message was dead-lettered; otherwise None.</td></tr>
 <tr><td><code>void Ack()</code></td><td>Handled: the queue removes the message.</td></tr>
 <tr><td><code>void Nack(TimeSpan delay = default)</code></td><td>Not handled: delivered again after <code>delay</code> (default: the queue's RetryDelay, else at once); dead-lettered after the queue's MaxAttempts.</td></tr>
 <tr><td><code>void Reject()</code></td><td>Never to be handled: dead-lettered now (reason Rejected).</td></tr>
 </tbody></table></div>
 </article>
-<article class="type" id="t-rpcqueues">
-<h3>RpcQueues</h3>
-<p class="tmeta">class in <code>WebSocketLite.Queues</code> · package WebSocketLite</p>
-<pre class="decl"><code>public sealed class RpcQueues</code></pre>
+<article class="type" id="t-rpcdurablequeues">
+<h3>RpcDurableQueues</h3>
+<p class="tmeta">class in <code>WebSocketLite.DurableQueues</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcDurableQueues</code></pre>
 <p>The durable queues a server hosts (<code>RpcServer.Queues</code>): declared from <code>RpcOptions.Queues</code> when the server is made, or with <code>Declare</code>. Peers reach a queue with <code>RpcPeer.GetQueueAsync</code> (also along mesh routes); the server itself with <code>Get</code>. A durable queue keeps its journal in <code>queues/&lt;server name&gt;/&lt;queue&gt;/</code> of the endpoint's storage folder (<code>RpcStorageOptions.Path</code>) and picks up where it was when it is declared again after a restart.</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
 <tr><td><code>string[] Names</code></td><td>The names of the declared queues.</td></tr>
-<tr><td><code>void Declare(string name, RpcQueueOptions? options = null)</code></td><td>Declares queue <code>name</code> (letters, digits, '.', '-' and '_') with <code>options</code> (default: the configured <code>Queues:Defaults</code>). A durable queue opens its journal now and recovers what it holds. Declaring a queue again does nothing (its first options stay).</td></tr>
+<tr><td><code>void Declare(string name, RpcDurableQueueOptions? options = null)</code></td><td>Declares queue <code>name</code> (letters, digits, '.', '-' and '_') with <code>options</code> (default: the configured <code>Queues:Defaults</code>). A durable queue opens its journal now and recovers what it holds. Declaring a queue again does nothing (its first options stay).</td></tr>
 <tr><td><code>bool Exists(string name)</code></td><td>True when queue <code>name</code> is declared.</td></tr>
-<tr><td><code>RpcQueueInfo GetInfo(string name)</code></td><td>The counters of queue <code>name</code>; throws when it is not declared.</td></tr>
+<tr><td><code>RpcDurableQueueInfo GetInfo(string name)</code></td><td>The counters of queue <code>name</code>; throws when it is not declared.</td></tr>
 <tr><td><code>long Purge(string name)</code></td><td>Removes every ready and delayed message of queue <code>name</code> (unacknowledged ones stay); returns how many.</td></tr>
-<tr><td><code>RpcQueue&lt;T&gt; Get&lt;T&gt;(string name)</code></td><td>A handle to queue <code>name</code> in this process: publish and consume without a link (deliveries handed over in memory, written with the server's serializer). Throws when the queue is not declared and <code>RpcQueuesOptions.AutoCreate</code> is off.</td></tr>
+<tr><td><code>RpcDurableQueue&lt;T&gt; Get&lt;T&gt;(string name)</code></td><td>A handle to queue <code>name</code> in this process: publish and consume without a link (deliveries handed over in memory, written with the server's serializer). Throws when the queue is not declared and <code>RpcDurableQueuesOptions.AutoCreate</code> is off.</td></tr>
 <tr><td><code>void Close()</code></td><td>Closes every queue: what was stored stays on disk for the next start, consumers get nothing more. Declaring a queue again opens it again (the host declares the configured ones when it starts again). <code>RpcServerHost.StopAsync</code> calls it; call it yourself when the server is hosted elsewhere and stops.</td></tr>
 </tbody></table></div>
 </article>
-<article class="type" id="t-rpcqueueoptions">
-<h3>RpcQueueOptions</h3>
-<p class="tmeta">class in <code>WebSocketLite.Queues</code> · package WebSocketLite</p>
-<pre class="decl"><code>public sealed class RpcQueueOptions</code></pre>
-<p>The settings of one queue (<code>RpcQueues.Declare</code>, or <code>Queues:Declare:&lt;name&gt;</code> in an endpoint's configuration over <code>Queues:Defaults</code>). Durations take <code>&quot;500ms&quot;</code>, <code>&quot;45s&quot;</code>, <code>&quot;30m&quot;</code>, <code>&quot;12h&quot;</code>, <code>&quot;3d&quot;</code> or a TimeSpan; sizes take bytes or <code>&quot;64KB&quot;</code>, <code>&quot;1MB&quot;</code>, <code>&quot;1GB&quot;</code>.</p>
+<article class="type" id="t-rpcdurablequeueoptions">
+<h3>RpcDurableQueueOptions</h3>
+<p class="tmeta">class in <code>WebSocketLite.DurableQueues</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcDurableQueueOptions</code></pre>
+<p>The settings of one queue (<code>RpcDurableQueues.Declare</code>, or <code>Queues:Declare:&lt;name&gt;</code> in an endpoint's configuration over <code>Queues:Defaults</code>). Durations take <code>&quot;500ms&quot;</code>, <code>&quot;45s&quot;</code>, <code>&quot;30m&quot;</code>, <code>&quot;12h&quot;</code>, <code>&quot;3d&quot;</code> or a TimeSpan; sizes take bytes or <code>&quot;64KB&quot;</code>, <code>&quot;1MB&quot;</code>, <code>&quot;1GB&quot;</code>.</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
-<tr><td><code>RpcQueueDurability Durability</code></td><td>How messages are kept. Default <code>RpcQueueDurability.Flush</code>.</td></tr>
+<tr><td><code>RpcDurableQueueDurability Durability</code></td><td>How messages are kept. Default <code>RpcDurableQueueDurability.Flush</code>.</td></tr>
 <tr><td><code>long MaxLength</code></td><td>Ready messages (waiting or delayed, in memory and on disk) kept at most; 0 (default) for no limit.</td></tr>
 <tr><td><code>long MaxBytes</code></td><td>Bytes of ready message bodies kept at most; 0 (default) for no limit.</td></tr>
-<tr><td><code>RpcQueueOverflow Overflow</code></td><td>What a publish to a full queue does. Default <code>RpcQueueOverflow.RejectPublish</code>.</td></tr>
+<tr><td><code>RpcDurableQueueOverflow Overflow</code></td><td>What a publish to a full queue does. Default <code>RpcDurableQueueOverflow.RejectPublish</code>.</td></tr>
 <tr><td><code>TimeSpan MessageTtl</code></td><td>A message not delivered within this time of its publish is dead-lettered (reason Expired) instead. Zero (default): none.</td></tr>
 <tr><td><code>int MaxAttempts</code></td><td>A message delivered this many times without an ack is dead-lettered (reason Rejected). 0 (default): no limit. At most 255.</td></tr>
 <tr><td><code>TimeSpan RetryDelay</code></td><td>How long a nacked message, or one whose consumer went away, waits before it is delivered again. Zero (default): at once, at the head of the queue.</td></tr>
 <tr><td><code>string? DeadLetter</code></td><td>The queue on the same server that gets this queue's dead letters; null (default): they are dropped (logged).</td></tr>
 <tr><td><code>long MemoryLimit</code></td><td>Bytes of message bodies a durable queue keeps in memory for delivery; the rest wait on disk and are read back in order. Default 32 MB.</td></tr>
 <tr><td><code>long SegmentSize</code></td><td>Size at which a durable queue starts a new journal segment file. A segment is deleted once all its messages are acknowledged. Default 64 MB.</td></tr>
-<tr><td><code>RpcQueueOptions Clone()</code></td><td>A copy, to change without touching this one.</td></tr>
+<tr><td><code>RpcDurableQueueOptions Clone()</code></td><td>A copy, to change without touching this one.</td></tr>
 </tbody></table></div>
 </article>
-<article class="type" id="t-rpcqueuesoptions">
-<h3>RpcQueuesOptions</h3>
-<p class="tmeta">class in <code>WebSocketLite.Queues</code> · package WebSocketLite</p>
-<pre class="decl"><code>public sealed class RpcQueuesOptions</code></pre>
+<article class="type" id="t-rpcdurablequeuesoptions">
+<h3>RpcDurableQueuesOptions</h3>
+<p class="tmeta">class in <code>WebSocketLite.DurableQueues</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcDurableQueuesOptions</code></pre>
 <p>The queues of a server endpoint (<code>RpcOptions.Queues</code>; <code>&quot;Queues&quot;</code> in its configuration section): <code> &quot;Queues&quot;: { &quot;AutoCreate&quot;: false, &quot;Defaults&quot;: { &quot;Durability&quot;: &quot;Flush&quot;, &quot;MaxAttempts&quot;: 5 }, &quot;Declare&quot;: { &quot;orders&quot;: { &quot;RetryDelay&quot;: &quot;10s&quot;, &quot;DeadLetter&quot;: &quot;orders.dead&quot; }, &quot;orders.dead&quot;: { } } }</code></p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
 <tr><td><code>const string SectionName = &quot;Queues&quot;</code></td><td>The configuration key in an endpoint's section or <code>Defaults</code>.</td></tr>
 <tr><td><code>bool AutoCreate</code></td><td>A peer that opens a queue that was not declared creates it with <code>Defaults</code>. Default false: it gets an error.</td></tr>
-<tr><td><code>RpcQueueOptions Defaults</code></td><td>The settings of queues declared without their own and the basis of each <code>Declare</code> entry's.</td></tr>
-<tr><td><code>Dictionary&lt;string, RpcQueueOptions&gt; Declare</code></td><td>The queues the server declares when it starts, by name (letters, digits, '.', '-' and '_').</td></tr>
-<tr><td><code>RpcQueuesOptions Clone()</code></td><td>A deep copy.</td></tr>
+<tr><td><code>RpcDurableQueueOptions Defaults</code></td><td>The settings of queues declared without their own and the basis of each <code>Declare</code> entry's.</td></tr>
+<tr><td><code>Dictionary&lt;string, RpcDurableQueueOptions&gt; Declare</code></td><td>The queues the server declares when it starts, by name (letters, digits, '.', '-' and '_').</td></tr>
+<tr><td><code>RpcDurableQueuesOptions Clone()</code></td><td>A deep copy.</td></tr>
 </tbody></table></div>
 </article>
-<article class="type" id="t-rpcqueuedurability">
-<h3>RpcQueueDurability</h3>
-<p class="tmeta">enum in <code>WebSocketLite.Queues</code> · package WebSocketLite</p>
-<pre class="decl"><code>public enum RpcQueueDurability : byte</code></pre>
-<p>How a queue keeps its messages (<code>RpcQueueOptions.Durability</code>).</p>
+<article class="type" id="t-rpcdurablequeuedurability">
+<h3>RpcDurableQueueDurability</h3>
+<p class="tmeta">enum in <code>WebSocketLite.DurableQueues</code> · package WebSocketLite</p>
+<pre class="decl"><code>public enum RpcDurableQueueDurability : byte</code></pre>
+<p>How a queue keeps its messages (<code>RpcDurableQueueOptions.Durability</code>).</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
 <tr><td><code>Flush = 0</code></td><td>Written to the queue's journal and flushed to disk (fsync) before the publish is confirmed: survives a power loss. Publishes that arrive while a flush runs share the next one (group commit).</td></tr>
 <tr><td><code>Write = 1</code></td><td>Written to the journal (the operating system's cache) before the confirm: survives the process, not a power loss.</td></tr>
-<tr><td><code>None = 2</code></td><td>Memory only: lost when the server stops. Bounded by <code>RpcQueueOptions.MaxLength</code> / <code>RpcQueueOptions.MaxBytes</code>.</td></tr>
+<tr><td><code>None = 2</code></td><td>Memory only: lost when the server stops. Bounded by <code>RpcDurableQueueOptions.MaxLength</code> / <code>RpcDurableQueueOptions.MaxBytes</code>.</td></tr>
 </tbody></table></div>
 </article>
-<article class="type" id="t-rpcqueueoverflow">
-<h3>RpcQueueOverflow</h3>
-<p class="tmeta">enum in <code>WebSocketLite.Queues</code> · package WebSocketLite</p>
-<pre class="decl"><code>public enum RpcQueueOverflow : byte</code></pre>
-<p>What a full queue does with a publish (<code>RpcQueueOptions.Overflow</code>).</p>
+<article class="type" id="t-rpcdurablequeueoverflow">
+<h3>RpcDurableQueueOverflow</h3>
+<p class="tmeta">enum in <code>WebSocketLite.DurableQueues</code> · package WebSocketLite</p>
+<pre class="decl"><code>public enum RpcDurableQueueOverflow : byte</code></pre>
+<p>What a full queue does with a publish (<code>RpcDurableQueueOptions.Overflow</code>).</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
-<tr><td><code>RejectPublish = 0</code></td><td>The publish fails (<code>RpcQueueFullException</code>); nothing of its batch is stored.</td></tr>
-<tr><td><code>DropHead = 1</code></td><td>The oldest ready messages are dead-lettered (reason <code>RpcQueueDeadLetterReason.Overflow</code>) to make room.</td></tr>
+<tr><td><code>RejectPublish = 0</code></td><td>The publish fails (<code>RpcDurableQueueFullException</code>); nothing of its batch is stored.</td></tr>
+<tr><td><code>DropHead = 1</code></td><td>The oldest ready messages are dead-lettered (reason <code>RpcDurableQueueDeadLetterReason.Overflow</code>) to make room.</td></tr>
 </tbody></table></div>
 </article>
-<article class="type" id="t-rpcqueuedeadletterreason">
-<h3>RpcQueueDeadLetterReason</h3>
-<p class="tmeta">enum in <code>WebSocketLite.Queues</code> · package WebSocketLite</p>
-<pre class="decl"><code>public enum RpcQueueDeadLetterReason : byte</code></pre>
-<p>Why a message was dead-lettered (<code>RpcQueueDelivery.DeadLetterReason</code> in the dead-letter queue).</p>
+<article class="type" id="t-rpcdurablequeuedeadletterreason">
+<h3>RpcDurableQueueDeadLetterReason</h3>
+<p class="tmeta">enum in <code>WebSocketLite.DurableQueues</code> · package WebSocketLite</p>
+<pre class="decl"><code>public enum RpcDurableQueueDeadLetterReason : byte</code></pre>
+<p>Why a message was dead-lettered (<code>RpcDurableQueueDelivery.DeadLetterReason</code> in the dead-letter queue).</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
 <tr><td><code>None = 0</code></td><td>Not a dead letter.</td></tr>
-<tr><td><code>Rejected = 1</code></td><td>Rejected by a consumer, or delivered <code>RpcQueueOptions.MaxAttempts</code> times without an ack.</td></tr>
-<tr><td><code>Expired = 2</code></td><td>Older than its TTL (<code>RpcQueueOptions.MessageTtl</code> or the publish's own) before it was delivered.</td></tr>
-<tr><td><code>Overflow = 3</code></td><td>Dropped from the head of a full queue (<code>RpcQueueOverflow.DropHead</code>).</td></tr>
+<tr><td><code>Rejected = 1</code></td><td>Rejected by a consumer, or delivered <code>RpcDurableQueueOptions.MaxAttempts</code> times without an ack.</td></tr>
+<tr><td><code>Expired = 2</code></td><td>Older than its TTL (<code>RpcDurableQueueOptions.MessageTtl</code> or the publish's own) before it was delivered.</td></tr>
+<tr><td><code>Overflow = 3</code></td><td>Dropped from the head of a full queue (<code>RpcDurableQueueOverflow.DropHead</code>).</td></tr>
 </tbody></table></div>
 </article>
-<article class="type" id="t-rpcqueueinfo">
-<h3>RpcQueueInfo</h3>
-<p class="tmeta">record in <code>WebSocketLite.Queues</code> · package WebSocketLite</p>
-<pre class="decl"><code>public readonly record struct RpcQueueInfo(string Name, long Ready, long Unacked, long Delayed, int Consumers, long Published, long Acked, long DeadLettered, RpcQueueDurability Durability)</code></pre>
-<p>A queue's counters (<code>RpcQueue.GetInfoAsync</code>, <code>RpcQueues.GetInfo</code>).</p>
+<article class="type" id="t-rpcdurablequeueinfo">
+<h3>RpcDurableQueueInfo</h3>
+<p class="tmeta">record in <code>WebSocketLite.DurableQueues</code> · package WebSocketLite</p>
+<pre class="decl"><code>public readonly record struct RpcDurableQueueInfo(string Name, long Ready, long Unacked, long Delayed, int Consumers, long Published, long Acked, long DeadLettered, RpcDurableQueueDurability Durability)</code></pre>
+<p>A queue's counters (<code>RpcDurableQueue.GetInfoAsync</code>, <code>RpcDurableQueues.GetInfo</code>).</p>
 </article>
-<article class="type" id="t-rpcqueuefullexception">
-<h3>RpcQueueFullException</h3>
-<p class="tmeta">class in <code>WebSocketLite.Queues</code> · package WebSocketLite</p>
-<pre class="decl"><code>public sealed class RpcQueueFullException : Exception</code></pre>
-<p>A publish to a full queue with <code>RpcQueueOverflow.RejectPublish</code>: nothing of its batch was stored.</p>
+<article class="type" id="t-rpcdurablequeuefullexception">
+<h3>RpcDurableQueueFullException</h3>
+<p class="tmeta">class in <code>WebSocketLite.DurableQueues</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcDurableQueueFullException : Exception</code></pre>
+<p>A publish to a full queue with <code>RpcDurableQueueOverflow.RejectPublish</code>: nothing of its batch was stored.</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
 <tr><td><code>string Queue</code></td><td>The queue's name.</td></tr>
 </tbody></table></div>
+</article>
+</section>
+<section id="streams">
+<h2>Durable streams</h2>
+<p>A stream keeps numbered records after they are read. A server hosts named streams (the <code>Streams</code> endpoint key, or <code>server.Streams.Declare</code>); any peer opens one with <code>GetStreamAsync&lt;T&gt;(name)</code>, the server with <code>server.Streams.Get&lt;T&gt;(name)</code>, and a process without a server with <code>RpcDurableStream&lt;T&gt;.Open(directory)</code>. <code>Append</code> returns the record's number once it is stored; <code>ReadAsync(after)</code> gives every record after a number, history first and then live, and goes on by itself after a dropped link. <code>GetCountAsync</code> and <code>GetItemsAsync</code> count and page through the records of a range of time. Failures are an <code>RpcDurableStreamException</code> with the stream's id and range.</p>
+<article class="type" id="t-rpcdurablestream">
+<h3>RpcDurableStream&lt;T&gt;</h3>
+<p class="tmeta">class in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcDurableStream&lt;T&gt; : IAsyncDisposable</code></pre>
+<p>A handle to a durable stream: an append-only, numbered sequence of records that stay after they are read. Open one on a server with <code>RpcDurableStreams.Get</code>, on a peer's server with <code>RpcPeer.GetStreamAsync</code>, or without any server or link with <code>Open</code>. Records are numbered from 1, rising by 1, for the life of the stream. Any number of readers (<code>ReadAsync(...)</code>) each get every record from where they want to start and go on with new ones; the stream keeps no state for them and never waits for them, so a reader stores its own position (<code>RpcDurableStreamRecord.Sequence</code> with <code>Id</code>). Values are written with the server's serializer; <code>RpcDurableStream&lt;byte[]&gt;</code> stores bytes as they are. Thread-safe.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>static RpcDurableStream&lt;T&gt; Open(string directory, RpcDurableStreamOptions? options = null, RpcSerializer? serializer = null, ILogger? logger = null)</code></td><td>Opens the stream in <code>directory</code>, or makes a new one there, for use in this process only: no server, no link. Dispose the handle to close it. Values are written with <code>serializer</code> (default: the one this process has). Throws <code>RpcDurableStreamException</code> when the stream is damaged (<code>RpcDurableStreamError.StreamDamaged</code>, with file and position) or open already (<code>RpcDurableStreamError.StreamInUse</code>). <code>RpcDurableStreamOptions.MaxAge</code> is checked when the stream opens and on appends.</td></tr>
+<tr><td><code>string Name</code></td><td>The stream's name (its folder for one opened with <code>Open</code>).</td></tr>
+<tr><td><code>Guid Id</code></td><td>The stream's identity, made once and stored with it: a stream whose storage was wiped has another one, though its name is the same.</td></tr>
+<tr><td><code>long FirstSequence</code></td><td>The oldest record kept (one past <code>LastSequence</code> when there is none). On a remote handle, as of when it was opened or <code>GetInfoAsync</code> was last called.</td></tr>
+<tr><td><code>long LastSequence</code></td><td>The newest record stored; 0 if none ever was. On a remote handle, as of when it was opened or <code>GetInfoAsync</code> was last called.</td></tr>
+<tr><td><code>bool IsRemote</code></td><td>True when the stream is on a peer: <code>Append(...)</code>, <code>Roll</code>, <code>GetSegments</code> and <code>ReadSegment</code> then throw.</td></tr>
+<tr><td><code>TimeSpan ResumeTimeout</code></td><td>On a remote handle: how long reads and appends wait for a lost link (or a restarting host) before they fail with <code>RpcDurableStreamError.LinkLost</code>. Default 2 minutes; <code>Timeout.InfiniteTimeSpan</code>: for ever. Only a client's link comes back; on any other they fail with it.</td></tr>
+<tr><td><code>long Append(in T record, byte kind = 0)</code></td><td>Appends <code>record</code> and returns its number once it is stored at the stream's durability: with <code>RpcDurableStreamDurability.Flush</code> it is on disk, so what it announces may be done next (a write-ahead stream). Appends of many threads share one flush. A failed append throws and uses no number; when the failure leaves the file in doubt, later appends fail with <code>RpcDurableStreamError.StreamFaulted</code> until the stream is opened again. Readers never hold it up. Local only. <code>kind</code> is a byte of the app's own, readable without the value.</td></tr>
+<tr><td><code>long Append(ReadOnlySpan&lt;T&gt; records, byte kind = 0)</code></td><td>Appends <code>records</code> as one batch (consecutive numbers, one flush, all or none) and returns the first one's number. Local only.</td></tr>
+<tr><td><code>ValueTask&lt;long&gt; AppendAsync(T record, byte kind = 0)</code></td><td>Appends <code>record</code> without blocking; completes with its number once it is stored at the stream's durability. Works on a remote handle when the stream allows it (<code>RpcDurableStreamOptions.AllowRemoteAppend</code>): appends made while earlier ones wait for their confirm then travel together, and one whose confirm was lost with the link is sent again and stored once. Appends made one after the other are numbered in that order.</td></tr>
+<tr><td><code>ValueTask&lt;long&gt; AppendAsync(ReadOnlySpan&lt;T&gt; records, byte kind = 0)</code></td><td>Appends <code>records</code> as one batch, like <code>AppendAsync(...)</code>; completes with the first one's number.</td></tr>
+<tr><td><code>RpcDurableStreamReader&lt;T&gt; ReadAsync(long afterSequence, Guid expectedStreamId = default, bool follow = true, CancellationToken cancellationToken = default)</code></td><td>Reads every record after <code>afterSequence</code> (the last one the reader has; 0: from the start), then, with <code>follow</code>, new ones as they are stored; without it the read ends at the newest record when it opened. Records come in number order without a gap or a repeat, also across a lost link or a restarted host (<code>ResumeTimeout</code>). The read fails with <code>RpcDurableStreamException</code>: <code>RpcDurableStreamError.StreamIdMismatch</code> when the stream is not <code>expectedStreamId</code> (empty: any), <code>RpcDurableStreamError.StreamTruncated</code> when retention removed the next record, <code>RpcDurableStreamError.StreamPositionAhead</code> when the position is past the newest one. A slow reader is sent no more than it takes, and reads from the files what it missed.</td></tr>
+<tr><td><code>RpcDurableStreamReader&lt;T&gt; ReadAsync(RpcDurableStreamReadOptions options, CancellationToken cancellationToken = default)</code></td><td>Reads as <code>options</code> say: from the oldest record or a time, up to a record, only some kinds.</td></tr>
+<tr><td><code>Task&lt;long&gt; GetCountAsync(DateTimeOffset from, DateTimeOffset to, byte[]? kinds = null)</code></td><td>How many records were appended from <code>from</code> (included) to <code>to</code> (not included), of one of <code>kinds</code> (null: of any). Times are those of the stream's server when it stored the record. Found with the stream's index, without reading the records. Fails with <code>RpcDurableStreamError.StreamTruncated</code> when retention removed records of the range.</td></tr>
+<tr><td><code>Task&lt;RpcDurableStreamPage&lt;T&gt;&gt; GetItemsAsync(DateTimeOffset from, DateTimeOffset to, int pageIndex, int pageSize, byte[]? kinds = null, bool newestFirst = false, CancellationToken cancellationToken = default)</code></td><td>A page of the records appended from <code>from</code> (included) to <code>to</code> (not included), of one of <code>kinds</code> (null: of any), and how many there are in all: records <code>pageIndex</code> * <code>pageSize</code> (from 0) and on, in number order, or newest first. While records are still appended to the range, the total grows and pages counted from the newest one shift. To go on with new records after a disconnect, use <code>ReadAsync(...)</code>. Fails with <code>RpcDurableStreamError.StreamTruncated</code> when retention removed records of the range.</td></tr>
+<tr><td><code>IEnumerable&lt;RpcDurableStreamRecord&lt;T&gt;&gt; ReadSegment(RpcDurableStreamSegment segment)</code></td><td>The records of <code>segment</code> (from <code>GetSegments</code>), read from its file. It stays until the enumeration ends, whatever retention says. Local only.</td></tr>
+<tr><td><code>void Roll(string? label = null)</code></td><td>Starts a new segment now, labelled <code>label</code> (say, a day or a run; at most 128 bytes of UTF-8): the old one is complete, can be read on its own (<code>ReadSegment</code>) and goes as a whole when retention says so. Numbers go on. When the current segment is still empty, it takes the label. A stream with days (<code>RpcDurableStreamOptions.DayStart</code>) labels its segments itself: give none. Local only.</td></tr>
+<tr><td><code>RpcDurableStreamSegment[] GetSegments()</code></td><td>The segments, oldest first; the last one is the current one. Local only (see <code>GetSegmentsAsync</code>).</td></tr>
+<tr><td><code>Task&lt;RpcDurableStreamSegment[]&gt; GetSegmentsAsync()</code></td><td>The segments, oldest first, of a local or remote stream.</td></tr>
+<tr><td><code>Task&lt;RpcDurableStreamInfo&gt; GetInfoAsync()</code></td><td>The stream's identity, range and size now. On a remote handle this also refreshes <code>FirstSequence</code> and <code>LastSequence</code>.</td></tr>
+<tr><td><code>ValueTask DisposeAsync()</code></td><td>A handle from <code>Open</code>: closes the stream (everything appended is on disk first). A remote handle: waits for unconfirmed appends (briefly), ends its reads and closes its channel. A handle from <code>RpcDurableStreams.Get</code>: nothing.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamreader">
+<h3>RpcDurableStreamReader&lt;T&gt;</h3>
+<p class="tmeta">class in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcDurableStreamReader&lt;T&gt; : IAsyncEnumerable&lt;RpcDurableStreamRecord&lt;T&gt;&gt;, IAsyncEnumerator&lt;RpcDurableStreamRecord&lt;T&gt;&gt;</code></pre>
+<p>One read of a stream (<code>RpcDurableStream.ReadAsync(...)</code>): history, then live records, in number order without a gap or a repeat. Enumerate it once, with <code>await foreach</code>; it opens with the first step and ends when the loop is left. Records are read ahead in blocks, so a step usually completes at once, and a step allocates nothing (beyond what the serializer does).</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>Guid StreamId</code></td><td>The stream's identity (empty before the first step): keep it with the position and give it to the next read.</td></tr>
+<tr><td><code>long HeadSequence</code></td><td>The stream's newest record when the read opened (0 before the first step): the read has caught up when <code>Position</code> reaches it.</td></tr>
+<tr><td><code>long Position</code></td><td>The last record handed out (or passed over by a filter): what to read after next time.</td></tr>
+<tr><td><code>bool IsCaughtUp</code></td><td>True once every record up to <code>HeadSequence</code> was handed out.</td></tr>
+<tr><td><code>event Action? CaughtUp</code></td><td>Raised once, when the reader comes back for more after the record <code>HeadSequence</code> (at once when there was nothing to catch up with): all of the history is handled, what follows is newer.</td></tr>
+<tr><td><code>RpcDurableStreamRecord&lt;T&gt; Current</code></td><td>The record of the last step.</td></tr>
+<tr><td><code>IAsyncEnumerator&lt;RpcDurableStreamRecord&lt;T&gt;&gt; GetAsyncEnumerator(CancellationToken cancellationToken = default)</code></td><td>Starts the enumeration. A reader is enumerated once.</td></tr>
+<tr><td><code>ValueTask&lt;bool&gt; MoveNextAsync()</code></td><td>The next record. Throws <code>RpcDurableStreamException</code> when the read can't go on, <code>OperationCanceledException</code> when it was cancelled.</td></tr>
+<tr><td><code>ValueTask DisposeAsync()</code></td><td>Ends the read.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamrecord">
+<h3>RpcDurableStreamRecord&lt;T&gt;</h3>
+<p class="tmeta">struct in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public readonly struct RpcDurableStreamRecord&lt;T&gt;</code></pre>
+<p>One record of a stream.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>long Sequence</code></td><td>The record's number: from 1, rising by 1.</td></tr>
+<tr><td><code>DateTimeOffset AppendedAt</code></td><td>When it was appended, by the clock of the stream's process (never earlier than the record before it).</td></tr>
+<tr><td><code>byte Kind</code></td><td>The app's own byte, given to the append.</td></tr>
+<tr><td><code>bool IsReplay</code></td><td>True for a record that was in the stream when the read opened; false for those stored since.</td></tr>
+<tr><td><code>T Value</code></td><td>The value.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreampage">
+<h3>RpcDurableStreamPage&lt;T&gt;</h3>
+<p class="tmeta">class in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcDurableStreamPage&lt;T&gt;</code></pre>
+<p>A page of a stream's records in a time range (<code>RpcDurableStream.GetItemsAsync</code>).</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RpcDurableStreamRecord&lt;T&gt;[] Items</code></td><td>The page's records; empty past the last page.</td></tr>
+<tr><td><code>long TotalCount</code></td><td>All records in the range (of the kinds asked for) when the page was read, on every page together.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreams">
+<h3>RpcDurableStreams</h3>
+<p class="tmeta">class in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcDurableStreams</code></pre>
+<p>The durable streams a server hosts (<code>RpcServer.Streams</code>): declared from <code>RpcOptions.Streams</code> when the server is made, or with <code>Declare</code>. Peers reach a stream with <code>RpcPeer.GetStreamAsync</code> (also along mesh routes); the server itself with <code>Get</code>. A stream keeps its files in <code>streams/&lt;server name&gt;/&lt;stream&gt;/</code> of the endpoint's storage folder (<code>RpcStorageOptions.Path</code>) and goes on where it was when it is declared again after a restart.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>string[] Names</code></td><td>The names of the declared streams.</td></tr>
+<tr><td><code>void Declare(string name, RpcDurableStreamOptions? options = null)</code></td><td>Declares stream <code>name</code> (letters, digits, '.', '-', '_' and spaces inside) with <code>options</code> (default: the configured <code>Streams:Defaults</code>): opens its files now, or makes them. Throws <code>RpcDurableStreamException</code> when they are damaged or open in another process. Declaring a stream that is open does nothing (its first options stay).</td></tr>
+<tr><td><code>bool Exists(string name)</code></td><td>True when stream <code>name</code> is declared.</td></tr>
+<tr><td><code>RpcDurableStreamInfo GetInfo(string name)</code></td><td>The identity, range and size of stream <code>name</code>; throws when it is not declared.</td></tr>
+<tr><td><code>RpcDurableStream&lt;T&gt; Get&lt;T&gt;(string name)</code></td><td>A handle to stream <code>name</code> in this process: appends and reads without a link. Throws when the stream is not declared. The handle holds nothing: disposing it is not needed and does not close the stream.</td></tr>
+<tr><td><code>RpcDurableStreamHost Declare(string name, RpcDurableStreamHostOptions? options, params IRpcRequestHandler[] services)</code></td><td>Declares a stream for the messages of services and the parties that join it: every party reads everything said in it and adds to it through generated proxies (<code>RpcClient.GetStreamAsync(...)</code>). <code>services</code> are the server's own service classes for those messages; none: the server only keeps the stream.</td></tr>
+<tr><td><code>void DeclareAny(RpcDurableStreamHostOptions? options, params IRpcRequestHandler[] services)</code></td><td>Lets clients make streams for the messages of services by naming them (<code>RpcDurableStreamHostOptions.Names</code> says which names): each gets a stream of its own, with <code>services</code> as the server's service classes. Those made before a restart are there again.</td></tr>
+<tr><td><code>RpcDurableStreamHost? GetHost(string name)</code></td><td>The server's side of the stream for services named <code>name</code>; null when there is none.</td></tr>
+<tr><td><code>event Action&lt;RpcDurableStreamHost&gt;? Declared</code></td><td>Raised when a stream for services was declared, also one a client named.</td></tr>
+<tr><td><code>bool Close(string name)</code></td><td>Closes stream <code>name</code>; <code>Declare</code> opens it again (which also ends <code>RpcDurableStreamError.StreamFaulted</code>). Handles to it in this process end; remote reads go on when it is open again within their <code>RpcDurableStream.ResumeTimeout</code>. False when it is not declared.</td></tr>
+<tr><td><code>void Close()</code></td><td>Closes every stream: what was written is on disk for the next start. <code>RpcServerHost.StopAsync</code> calls it; call it yourself when the server is hosted elsewhere and stops.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreambytes">
+<h3>RpcDurableStreamBytes</h3>
+<p class="tmeta">static class in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public static class RpcDurableStreamBytes</code></pre>
+<p>Appends of plain bytes to a stream of bytes, without an array of their own.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>static long Append(this RpcDurableStream&lt;byte[]&gt; log, ReadOnlySpan&lt;byte&gt; record, byte kind = 0)</code></td><td>Appends a copy of <code>record</code>, like <code>RpcDurableStream.Append(...)</code>.</td></tr>
+<tr><td><code>static ValueTask&lt;long&gt; AppendAsync(this RpcDurableStream&lt;byte[]&gt; log, ReadOnlySpan&lt;byte&gt; record, byte kind = 0)</code></td><td>Appends a copy of <code>record</code>, like <code>RpcDurableStream.AppendAsync(...)</code>.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamoptions">
+<h3>RpcDurableStreamOptions</h3>
+<p class="tmeta">class in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcDurableStreamOptions</code></pre>
+<p>The settings of one stream (<code>RpcDurableStreams.Declare</code>, <code>RpcDurableStream.Open</code>, or <code>Streams:Declare:&lt;name&gt;</code> in an endpoint's configuration over <code>Streams:Defaults</code>). Durations take <code>&quot;500ms&quot;</code>, <code>&quot;45s&quot;</code>, <code>&quot;30m&quot;</code>, <code>&quot;12h&quot;</code>, <code>&quot;3d&quot;</code> or a TimeSpan; sizes take bytes or <code>&quot;64KB&quot;</code>, <code>&quot;1MB&quot;</code>, <code>&quot;1GB&quot;</code>.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RpcDurableStreamDurability Durability</code></td><td>How records are kept. Default <code>RpcDurableStreamDurability.Flush</code>.</td></tr>
+<tr><td><code>long SegmentSize</code></td><td>Size at which a new segment file starts (a larger batch gets a segment of its own). Default 64 MB, at least 64 KB.</td></tr>
+<tr><td><code>TimeSpan SegmentAge</code></td><td>A new segment file starts once the current one's first record is this old. Zero (default): after a day when <code>MaxAge</code> is set (or after MaxAge, when that is shorter), so records go at most about that much later than MaxAge says; without MaxAge, only at <code>SegmentSize</code>.</td></tr>
+<tr><td><code>string? DayStart</code></td><td>When the stream's days start: a time of day and a time zone, <code>&quot;17:00 America/New_York&quot;</code> (without a zone: the machine's). Each day then has segments of its own, labelled with the date it started on (<code>2026-12-18</code>), and a read can start with the current day (<code>RpcDurableStreamReadOptions.FromDayStart</code>). Numbers go on from day to day. Null (default): no days.</td></tr>
+<tr><td><code>TimeSpan MaxAge</code></td><td>Segments whose newest record is older than this are deleted. Zero (default): no limit.</td></tr>
+<tr><td><code>long MaxBytes</code></td><td>The oldest segments are deleted while the stream is larger than this. 0 (default): no limit.</td></tr>
+<tr><td><code>int MaxSegments</code></td><td>The oldest segments are deleted while the stream has more than this many, the current one included. 0 (default): no limit.</td></tr>
+<tr><td><code>bool AllowRemoteAppend</code></td><td>Whether peers may append (<code>RpcDurableStream.AppendAsync</code> on a remote handle). Default false: they only read.</td></tr>
+<tr><td><code>long MemoryLimit</code></td><td>Bytes of the newest records kept in memory for live readers (only while the stream has readers); readers further behind are served from the files. With <code>RpcDurableStreamDurability.None</code>, all the stream keeps. Default 32 MB, at least 64 KB.</td></tr>
+<tr><td><code>RpcDurableStreamOptions Clone()</code></td><td>A copy, to change without touching this one.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamsoptions">
+<h3>RpcDurableStreamsOptions</h3>
+<p class="tmeta">class in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcDurableStreamsOptions</code></pre>
+<p>The streams of a server endpoint (<code>RpcOptions.Streams</code>; <code>&quot;Streams&quot;</code> in its configuration section): <code> &quot;Streams&quot;: { &quot;Defaults&quot;: { &quot;Durability&quot;: &quot;Flush&quot;, &quot;SegmentSize&quot;: &quot;64MB&quot; }, &quot;Declare&quot;: { &quot;events&quot;: { &quot;MaxAge&quot;: &quot;30d&quot; }, &quot;audit&quot;: { &quot;AllowRemoteAppend&quot;: true } } }</code></p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>const string SectionName = &quot;Streams&quot;</code></td><td>The configuration key in an endpoint's section or <code>Defaults</code>.</td></tr>
+<tr><td><code>RpcDurableStreamOptions Defaults</code></td><td>The settings of streams declared without their own and the basis of each <code>Declare</code> entry's.</td></tr>
+<tr><td><code>bool AutoCreate</code></td><td>A peer that opens a stream that was not declared creates it with <code>Defaults</code>. Default false: it gets an error.</td></tr>
+<tr><td><code>Dictionary&lt;string, RpcDurableStreamOptions&gt; Declare</code></td><td>The streams the server declares when it starts, by name (letters, digits, '.', '-' and '_').</td></tr>
+<tr><td><code>RpcDurableStreamsOptions Clone()</code></td><td>A deep copy.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamreadoptions">
+<h3>RpcDurableStreamReadOptions</h3>
+<p class="tmeta">class in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcDurableStreamReadOptions</code></pre>
+<p>Where and how a read of a stream starts and ends (<code>RpcDurableStream.ReadAsync(...)</code>).</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>long AfterSequence</code></td><td>The last record the reader has: reading starts at the next one. 0 (default): the reader has none, reading starts at record 1.</td></tr>
+<tr><td><code>bool FromOldest</code></td><td>Start at the oldest record the stream still has, whatever retention removed, instead of after <code>AfterSequence</code>. A read that starts after 0 fails with <code>RpcDurableStreamError.StreamTruncated</code> once record 1 is gone; this one does not.</td></tr>
+<tr><td><code>DateTimeOffset? FromTime</code></td><td>Start at the first record appended at or after this time, instead of after <code>AfterSequence</code>. Null (default): not by time.</td></tr>
+<tr><td><code>bool FromDayStart</code></td><td>Start with the current day (<code>RpcDurableStreamOptions.DayStart</code>): its first record the stream still has. Without days, with the newest segments that have the same label (<code>RpcDurableStream.Roll</code>).</td></tr>
+<tr><td><code>bool NewOnly</code></td><td>No history: only records stored from now on.</td></tr>
+<tr><td><code>long UpToSequence</code></td><td>The last record to read; the read ends after it. 0 (default): no such end.</td></tr>
+<tr><td><code>Guid ExpectedStreamId</code></td><td>The <code>RpcDurableStream.Id</code> the reader's position belongs to; another stream fails with <code>RpcDurableStreamError.StreamIdMismatch</code>. Empty (default): not checked.</td></tr>
+<tr><td><code>bool Follow</code></td><td>True (default): continue with new records as they are stored. False: end at the newest record when the read opened.</td></tr>
+<tr><td><code>byte[]? Kinds</code></td><td>Only records of these kinds, chosen where the stream is (the others are not sent). Null (default): every kind.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamdurability">
+<h3>RpcDurableStreamDurability</h3>
+<p class="tmeta">enum in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public enum RpcDurableStreamDurability : byte</code></pre>
+<p>How a stream keeps its records (<code>RpcDurableStreamOptions.Durability</code>).</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>Flush = 0</code></td><td>Written to the stream's file and flushed to disk (fsync) before the append returns: survives a power loss. Appends that arrive while a flush runs share the next one (group commit).</td></tr>
+<tr><td><code>Write = 1</code></td><td>Written to the file (the operating system's cache) before the append returns: survives the process, not a power loss.</td></tr>
+<tr><td><code>None = 2</code></td><td>Memory only: the newest records up to <code>RpcDurableStreamOptions.MemoryLimit</code>, lost when the stream closes. The stream gets a new <code>RpcDurableStream.Id</code> each time it is opened.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreaminfo">
+<h3>RpcDurableStreamInfo</h3>
+<p class="tmeta">record in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public readonly record struct RpcDurableStreamInfo(string Name, Guid Id, long FirstSequence, long LastSequence, int Segments, long Bytes, RpcDurableStreamDurability Durability, bool AllowRemoteAppend)</code></pre>
+<p>A stream's identity, range and size (<code>RpcDurableStream.GetInfoAsync</code>, <code>RpcDurableStreams.GetInfo</code>).</p>
+</article>
+<article class="type" id="t-rpcdurablestreamsegment">
+<h3>RpcDurableStreamSegment</h3>
+<p class="tmeta">record in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public readonly record struct RpcDurableStreamSegment(string? Label, long FirstSequence, long LastSequence, DateTimeOffset StartedAt, DateTimeOffset LastAppendedAt, long Size, bool IsCurrent)</code></pre>
+<p>One segment of a stream (<code>RpcDurableStream.GetSegments</code>): a run of records in a file of its own, deleted as a whole by retention.</p>
+</article>
+<article class="type" id="t-rpcdurablestreamerror">
+<h3>RpcDurableStreamError</h3>
+<p class="tmeta">enum in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public enum RpcDurableStreamError : byte</code></pre>
+<p>Why a stream refused or ended an operation (<code>RpcDurableStreamException.Error</code>).</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>None = 0</code></td><td>No error.</td></tr>
+<tr><td><code>StreamIdMismatch = 1</code></td><td>The stream is not the one the reader's position belongs to (its storage was wiped, or another stream has its name).</td></tr>
+<tr><td><code>StreamTruncated = 2</code></td><td>A record the reader needs was removed by retention.</td></tr>
+<tr><td><code>StreamPositionAhead = 3</code></td><td>The reader's position is past the stream's newest record.</td></tr>
+<tr><td><code>StreamDamaged = 4</code></td><td>A file of the stream is damaged, missing, not its own or of an unknown version: <code>RpcDurableStreamException.File</code> and <code>RpcDurableStreamException.Position</code> say where.</td></tr>
+<tr><td><code>StreamInUse = 5</code></td><td>Another process, or another handle in this one, has the stream open for writing.</td></tr>
+<tr><td><code>StreamNotFound = 6</code></td><td>The host did not declare a stream of this name.</td></tr>
+<tr><td><code>AppendRefused = 7</code></td><td>The stream does not take appends from peers (<code>RpcDurableStreamOptions.AllowRemoteAppend</code>).</td></tr>
+<tr><td><code>StreamFaulted = 8</code></td><td>An earlier write or flush failed and left the file in doubt: no appends until the stream is opened again.</td></tr>
+<tr><td><code>AppendInDoubt = 9</code></td><td>The host restarted before it confirmed a remote append: whether it was stored is not known (read the end of the stream to see).</td></tr>
+<tr><td><code>LinkLost = 10</code></td><td>The link did not come back within <code>RpcDurableStream.ResumeTimeout</code>, or ended for good.</td></tr>
+<tr><td><code>StreamClosed = 11</code></td><td>The stream was closed.</td></tr>
+<tr><td><code>RecordTooLarge = 12</code></td><td>A record is larger than a message of the reader's link may be (<code>RpcConnectionOptions.MaxMessageSize</code>).</td></tr>
+<tr><td><code>ClientReplaced = 13</code></td><td>Another process opened the session under the same client name; this one has ended.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamexception">
+<h3>RpcDurableStreamException</h3>
+<p class="tmeta">class in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcDurableStreamException : Exception</code></pre>
+<p>A stream refused or ended an operation: <code>Error</code> says why, the other members which stream and its range then.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RpcDurableStreamError Error</code></td><td>What went wrong.</td></tr>
+<tr><td><code>string Stream</code></td><td>The stream's name (its folder for one opened with <code>RpcDurableStream.Open</code>).</td></tr>
+<tr><td><code>Guid StreamId</code></td><td>The stream's identity (empty when it could not be read).</td></tr>
+<tr><td><code>long FirstSequence</code></td><td>The oldest record the stream had.</td></tr>
+<tr><td><code>long LastSequence</code></td><td>The newest record the stream had.</td></tr>
+<tr><td><code>string? File</code></td><td>The damaged file (<code>RpcDurableStreamError.StreamDamaged</code>, where the stream is), else null.</td></tr>
+<tr><td><code>long Position</code></td><td>The position in <code>File</code> where the damage starts, or -1.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="stream-services">
+<h2>Service calls through a durable stream</h2>
+<p>A durable stream can carry the messages of any services and join several parties, the way a FIX session joins two. The server declares it with <code>server.Streams.Declare(name, options, services)</code>, where <code>services</code> are ordinary service classes; a client joins with <code>client.GetStreamAsync(name)</code> and gets an <code>RpcDurableStream</code> whose <code>GetProxy&lt;TProxy&gt;()</code> returns generated proxies that write into the stream, and <code>HandleAsync(begin, handlers)</code> hands everything in the stream to service classes, missed messages first and then live. <code>sender.StreamMessage</code> tells a handler who sent the message, its number and whether it is replayed or recovered. An awaited call returns once the server stored the message and throws <code>RpcNotDeliveredException</code> when it did not arrive: a message that did not arrive is never sent later. <code>GetSentAsync</code> lists what a party sent, also after a crash.</p>
+<p>Everything said in such a stream is stored once and read by every party, whoever said it. A method marked <code>[RpcMethod(Kind = RpcDurableStreamKind.Action)]</code> is done by one party only: the server gives it out (<code>RpcDistributionMode.Assign</code>, with <code>RpcDurableStreamPartyOptions.Take</code> per party) or the parties claim it (<code>RpcDurableStreamMessage.TryClaimAsync</code>), and <code>CompleteAsync</code>, <code>ReleaseAsync</code>, <code>ClaimTimeout</code> and <code>ClaimGrace</code> say what becomes of it. <code>RpcDurableStreamKind.Stored</code> messages are kept and sent to nobody. <code>Streams.DeclareAny</code> makes streams when clients name them.</p>
+<article class="type" id="t-rpcdurablestream">
+<h3>RpcDurableStream</h3>
+<p class="tmeta">class in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcDurableStream : IAsyncDisposable</code></pre>
+<p>A recoverable stream for the messages of any services (<code>RpcClient.GetStreamAsync(...)</code>). Everything in it is one stored, numbered stream that every party of the stream reads and adds to. <code>GetProxy</code> gives the generated proxy of a service: its calls are stored, sent, and end as delivered or not delivered, never late. <code>HandleAsync(...)</code> hands the stream's messages, whoever sent them, to ordinary service classes, missed ones first, then live. Messages that are actions (<code>RpcDurableStreamKind.Action</code>) go to one party only. All of it goes on after a lost link and after a restart of either side. Methods called through a stream return nothing; what others answer comes as their messages. Dispose it to close it.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>string Name</code></td><td>The stream's name.</td></tr>
+<tr><td><code>string Client</code></td><td>This party's name in the stream.</td></tr>
+<tr><td><code>bool IsReady</code></td><td>True while messages can be sent: the link is up, the server has the stream open and this side has read what it missed.</td></tr>
+<tr><td><code>RpcDurableStream&lt;IRpcRequest&gt; Records</code></td><td>The stream: everything in it, for reading back by number or by date, also the messages that are only stored.</td></tr>
+<tr><td><code>TProxy GetProxy&lt;TProxy&gt;() where TProxy : RpcChannel, new()</code></td><td>A generated proxy whose calls go through this stream: <code>await proxy.XxxAsync(...)</code> returns once the server stored the message and throws <code>RpcNotDeliveredException</code> when it did not arrive; <code>proxy.XxxOneWay(...)</code> stores and sends without waiting. Made once per type: every call gives the same object.</td></tr>
+<tr><td><code>ValueTask&lt;RpcSendResult&gt; SendAsync&lt;TRequest&gt;(TRequest request) where TRequest : IRpcRequest</code></td><td>Stores and sends <code>request</code>; the result says whether it was delivered and gives its number at this party.</td></tr>
+<tr><td><code>long Confirmed</code></td><td>The number up to which the stream's messages are confirmed: <code>RpcDurableStreamBegin.Resume</code> goes on after it.</td></tr>
+<tr><td><code>void Confirm(long number)</code></td><td>Confirms the messages up to <code>number</code> (needed only with <code>RpcDurableStreamPartyOptions.AutoConfirm</code> off).</td></tr>
+<tr><td><code>event Action? CaughtUp</code></td><td>Raised once the messages missed were handled and live ones follow.</td></tr>
+<tr><td><code>Task HandleAsync(RpcDurableStreamBegin start, IRpcRequestHandler[] handlers, CancellationToken cancellationToken = default)</code></td><td>Hands the stream's messages to <code>handlers</code> (generated <code>XxxBase</code> classes), from where <code>start</code> says, then live, until <code>cancellationToken</code> is cancelled or the stream is disposed. Messages for everyone are handled one at a time, in order; actions run next to them, as many at a time as <code>RpcDurableStreamPartyOptions.Take</code> says. Once per stream.</td></tr>
+<tr><td><code>Task HandleAsync(long after, IRpcRequestHandler[] handlers, CancellationToken cancellationToken = default)</code></td><td>The same, from the message after number <code>after</code> (0: the oldest kept).</td></tr>
+<tr><td><code>Task HandleAsync(DateTimeOffset from, IRpcRequestHandler[] handlers, CancellationToken cancellationToken = default)</code></td><td>The same, from the first message stored at or after <code>from</code>.</td></tr>
+<tr><td><code>IAsyncEnumerable&lt;RpcSentCommand&lt;IRpcRequest&gt;&gt; GetSentAsync(long after = 0, CancellationToken cancellationToken = default)</code></td><td>The messages this party sent after number <code>after</code> (its own numbers) and what became of each, also those of earlier runs: after a crash, the ones whose result the app never saw.</td></tr>
+<tr><td><code>ValueTask DisposeAsync()</code></td><td>Closes the stream on this side; the server keeps everything.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamhost">
+<h3>RpcDurableStreamHost</h3>
+<p class="tmeta">class in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcDurableStreamHost</code></pre>
+<p>A stream for the messages of any services on its server (<code>RpcDurableStreams.Declare(...)</code>): the messages of its clients go to the service classes it was declared with, and <code>GetProxy</code> publishes messages to every client.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>string Name</code></td><td>The stream's name.</td></tr>
+<tr><td><code>RpcDurableStream&lt;IRpcRequest&gt; Records</code></td><td>The stream: everything in it, for reads, counts and pages by date.</td></tr>
+<tr><td><code>bool IsConnected(string client)</code></td><td>Whether a client of this name has the stream open on a link that is up.</td></tr>
+<tr><td><code>TProxy GetProxy&lt;TProxy&gt;() where TProxy : RpcChannel, new()</code></td><td>The generated proxy of a service, bound to this stream: each call is a message stored once and sent to every client, which gets it in its handlers (<code>RpcDurableStream.HandleAsync(...)</code>). <code>proxy.FilledOneWay(fill)</code> returns at once; <code>await proxy.FilledAsync(fill)</code> returns once the message is stored. A method that returns a value cannot be called. Made once per type: every call gives the same object. In a handler, <code>RpcDurableStreamMessage.GetProxy</code> gives it without a lookup.</td></tr>
+<tr><td><code>ValueTask&lt;long&gt; PublishAsync&lt;TRequest&gt;(TRequest request) where TRequest : IRpcRequest</code></td><td>Publishes one message, a generated request type; completes with its number once it is stored. This is what a proxy's call does underneath.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreammessage">
+<h3>RpcDurableStreamMessage</h3>
+<p class="tmeta">class in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcDurableStreamMessage</code></pre>
+<p>What a handler of a stream's message can know about it: <code>RpcChannel.StreamMessage</code> of the <code>sender</code> it gets. One object per sender, filled in before each message; read it in the handler, do not keep it.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>string Stream</code></td><td>The stream's name.</td></tr>
+<tr><td><code>TProxy GetProxy&lt;TProxy&gt;() where TProxy : RpcChannel, new()</code></td><td>The generated proxy of a service, bound to the stream this message is in: what a handler calls to answer in the same stream, on the server and on a party alike. The proxy is made once per stream and type and is the same object on every call, and the same one as the stream's own <code>GetProxy</code> gives.</td></tr>
+<tr><td><code>string Client</code></td><td>The client that sent the message; empty for a message of the server.</td></tr>
+<tr><td><code>long Number</code></td><td>The message's number in the stream: one numbering for everything in it, whoever sent it.</td></tr>
+<tr><td><code>Shared.RpcDurableStreamKind Kind</code></td><td>What the message is: for everyone, an action for one of them, or only stored.</td></tr>
+<tr><td><code>long Action</code></td><td>The action this is about: the message's own number for an action, the action's number for its result; else 0.</td></tr>
+<tr><td><code>long ClientNumber</code></td><td>For a message a client sent: its number at that client, the one <code>RpcSendResult.Number</code> gave it. 0 for the server's.</td></tr>
+<tr><td><code>DateTimeOffset StoredAt</code></td><td>When the server stored it.</td></tr>
+<tr><td><code>bool IsRecovered</code></td><td>A command stored before the server last started, whose handler had not returned when it ended: it was perhaps carried out, perhaps not, and may be old. An order should be looked up or refused then, not sent.</td></tr>
+<tr><td><code>bool IsReplay</code></td><td>An event that was stored before the client began to listen: history, not live.</td></tr>
+<tr><td><code>bool IsClaimed</code></td><td>For an action: this party has it, because the server gave it or <code>TryClaimAsync</code> got it.</td></tr>
+<tr><td><code>ValueTask&lt;bool&gt; TryClaimAsync()</code></td><td>For an action in a stream whose parties claim (<code>RpcDistributionMode.Claim</code>): asks the server for it. True when this party has it now; false when another has it, it is done, or the server could not be asked. Who has it is stored in the stream, so everyone sees it.</td></tr>
+<tr><td><code>ValueTask&lt;bool&gt; CompleteAsync()</code></td><td>The action is done: stored in the stream, so everyone sees it. False when this party does not have it (any more). Without a call, an action is done when its handler returns (<code>RpcDurableStreamPartyOptions.AutoComplete</code>).</td></tr>
+<tr><td><code>ValueTask&lt;bool&gt; CompleteAsync&lt;TResult&gt;(TResult result) where TResult : IRpcRequest</code></td><td>The action is done, with <code>result</code>: one stored message that says both, which everyone in the stream gets like any other message, with <code>Action</code> set to the action's number.</td></tr>
+<tr><td><code>ValueTask&lt;bool&gt; ReleaseAsync()</code></td><td>Gives the action back: another party gets it. False when this party does not have it.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamkind">
+<h3>RpcDurableStreamKind</h3>
+<p class="tmeta">enum in <code>WebSocketLite.Shared</code> · package WebSocketLite</p>
+<pre class="decl"><code>public enum RpcDurableStreamKind : byte</code></pre>
+<p>What a method's message is when it is sent through a durable stream (<code>RpcMethodAttribute.Kind</code>): how those who share the stream get it.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>Notification = 0</code></td><td>Everyone in the stream gets it. The default.</td></tr>
+<tr><td><code>Action = 1</code></td><td>Everyone gets it and one of them takes it: the server gives it to one of those that take actions, or they claim it, as the stream <code>DurableStreams.RpcDistributionMode</code> says. Who has it, and that it is done, is stored in the stream as well.</td></tr>
+<tr><td><code>Stored = 2</code></td><td>Stored and not sent to anyone: found later by reading the stream or its pages by date.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdistributionmode">
+<h3>RpcDistributionMode</h3>
+<p class="tmeta">enum in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public enum RpcDistributionMode : byte</code></pre>
+<p>How the actions of a stream (<code>RpcDurableStreamKind.Action</code>) find the one party that does each.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>Assign = 0</code></td><td>The server gives each action to one of the parties that take actions (<code>RpcDurableStreamPartyOptions.Take</code>), in turn, as many at a time as each said it holds. Their handlers run only for the actions they were given. The default.</td></tr>
+<tr><td><code>Claim = 1</code></td><td>Every party's handler runs for every action, and the one whose <code>RpcDurableStreamMessage.TryClaimAsync</code> comes first has it.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcnotdeliveredexception">
+<h3>RpcNotDeliveredException</h3>
+<p class="tmeta">class in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcNotDeliveredException : Exception</code></pre>
+<p>Thrown by an awaited call of a stream's proxy when the message did not reach the server and never will (<code>RpcDelivery.NotDelivered</code>): the link is down, or the client is still reading events from before. Nothing was carried out; send it again when the stream is ready, if it still makes sense.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RpcDelivery Delivery</code></td><td>What became of the message.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreampartyoptions">
+<h3>RpcDurableStreamPartyOptions</h3>
+<p class="tmeta">class in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcDurableStreamPartyOptions</code></pre>
+<p>How a party joins a stream that carries the messages of services (<code>RpcDurableStream</code>).</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>string? Client</code></td><td>The party's name in the stream (letters, digits, '.', '-', '_' and spaces inside): every message it sends carries it, and one name is joined once at a time; joining again ends the one before. Null (default): the client endpoint's <code>RpcOptions.Name</code>.</td></tr>
+<tr><td><code>string? Directory</code></td><td>The folder of what this party sent and of its position. Null (default): <code>&lt;endpoint name&gt;/streams/&lt;stream&gt;/sent/&lt;client&gt;</code> in the endpoint's storage folder.</td></tr>
+<tr><td><code>RpcDurableStreamOptions Sent</code></td><td>How the party keeps what it sent. Default: <code>RpcDurableStreamDurability.Write</code> (a message is in the operating system's cache before it is sent, which survives the process but not a power loss) and 30 days.</td></tr>
+<tr><td><code>bool AutoConfirm</code></td><td>For a stream of service messages (<code>RpcDurableStream</code>): confirm each message of the server once its handler returned, so that <code>RpcDurableStreamBegin.Resume</code> goes on after it. Default true. Turn it off to confirm yourself, or when the app keeps the number with its own state.</td></tr>
+<tr><td><code>int Take</code></td><td>For a stream of service messages whose server gives actions out (<code>RpcDistributionMode.Assign</code>): how many actions this client holds at a time, once it handles the stream's messages with handlers. Default 1; 0: it takes none.</td></tr>
+<tr><td><code>bool AutoComplete</code></td><td>An action is done when its handler returns, and given back when the handler throws; with claiming, when the handler claimed it. Default true. Turn it off to call <code>RpcDurableStreamMessage.CompleteAsync(...)</code> and <code>RpcDurableStreamMessage.ReleaseAsync</code> yourself.</td></tr>
+<tr><td><code>RpcDurableStreamDurability Durability</code></td><td>How safely this party keeps what it sends, short for <code>Sent</code>.Durability. <code>RpcDurableStreamDurability.Flush</code>: on disk before a message is sent (survives a power loss; a send then waits for the disk). <code>RpcDurableStreamDurability.Write</code> (default): in the operating system's cache. <code>RpcDurableStreamDurability.None</code>: in memory, fastest, and a crash of the client forgets what it sent.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamhostoptions">
+<h3>RpcDurableStreamHostOptions</h3>
+<p class="tmeta">class in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public sealed class RpcDurableStreamHostOptions</code></pre>
+<p>How a server hosts a stream that carries the messages of services (<code>RpcDurableStreams.Declare(...)</code>).</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RpcDurableStreamOptions Stream</code></td><td>How the stream is kept; not used when the server declared a stream of that name already (say, in configuration). Default: <code>RpcDurableStreamDurability.Write</code>, days from midnight UTC, 30 days.</td></tr>
+<tr><td><code>Func&lt;RpcChannel, string, bool&gt;? Authorize</code></td><td>Whether a channel (its <code>RpcChannel.Peer</code> and <code>RpcChannel.AuthToken</code>) may join as the party of that name. Null (default): any may. The name is the client's own word, so check it when clients must not act for each other.</td></tr>
+<tr><td><code>Func&lt;string, bool&gt;? Names</code></td><td>For <code>RpcDurableStreams.DeclareAny</code>: which stream names a client may bring into being. Default null: any valid name.</td></tr>
+<tr><td><code>RpcDistributionMode Distribution</code></td><td>For a stream of service messages: how its actions (<code>RpcDurableStreamKind.Action</code>) find the party that does each. Default <code>RpcDistributionMode.Assign</code>.</td></tr>
+<tr><td><code>TimeSpan ClaimTimeout</code></td><td>How long a party may have an action before it is free for the others again. Default 5 minutes; <code>Timeout.InfiniteTimeSpan</code> or zero: as long as it likes.</td></tr>
+<tr><td><code>TimeSpan ClaimGrace</code></td><td>How long a party that lost its link, or a server that restarted, keeps the actions it has. Default 30 seconds.</td></tr>
+<tr><td><code>RpcDurableStreamDurability Durability</code></td><td>How safely the server keeps the stream, short for <code>Stream</code>.Durability. <code>RpcDurableStreamDurability.Flush</code>: on disk before a message goes out or is confirmed as delivered (survives a power loss; those that arrive while the disk works share one flush). <code>RpcDurableStreamDurability.Write</code> (default): in the operating system's cache, which survives a crash of the process. <code>RpcDurableStreamDurability.None</code>: in memory only.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreambegin">
+<h3>RpcDurableStreamBegin</h3>
+<p class="tmeta">enum in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public enum RpcDurableStreamBegin : byte</code></pre>
+<p>Where a party begins with a stream's messages (<code>RpcDurableStream.HandleAsync(...)</code>).</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>Resume = 0</code></td><td>After the last message confirmed (<code>RpcDurableStream.Confirm</code>): what was missed, then live. The first time: from when the stream was first opened.</td></tr>
+<tr><td><code>NewOnly = 1</code></td><td>Only messages from now on.</td></tr>
+<tr><td><code>Replay = 2</code></td><td>The whole current day (<code>RpcDurableStreamOptions.DayStart</code>), then live.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdelivery">
+<h3>RpcDelivery</h3>
+<p class="tmeta">enum in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public enum RpcDelivery : byte</code></pre>
+<p>What became of a message a party sent into a stream (<code>RpcDurableStream.SendAsync</code>).</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>NotDelivered = 0</code></td><td>The host does not have it and never will: a message that did not arrive is not sent again later.</td></tr>
+<tr><td><code>Delivered = 1</code></td><td>The host stored it, so every party gets it.</td></tr>
+<tr><td><code>Unknown = 2</code></td><td>Not known: the stream was disposed before the host could say (the next <code>RpcClient.GetStreamAsync(...)</code> finds out, see <code>RpcDurableStream.GetSentAsync</code>), or the host's storage was wiped.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcsendresult">
+<h3>RpcSendResult</h3>
+<p class="tmeta">record in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public readonly record struct RpcSendResult(long Number, RpcDelivery Delivery)</code></pre>
+<p>The answer to a message sent into a stream.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>bool IsDelivered</code></td><td>True when the host stored it.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcsentcommand">
+<h3>RpcSentCommand&lt;TCommand&gt;</h3>
+<p class="tmeta">record in <code>WebSocketLite.DurableStreams</code> · package WebSocketLite</p>
+<pre class="decl"><code>public readonly record struct RpcSentCommand&lt;TCommand&gt;(long Number, DateTimeOffset SentAt, TCommand Value, RpcDelivery Delivery)</code></pre>
+<p>A message this party sent, and what became of it (<code>RpcDurableStream.GetSentAsync</code>).</p>
 </article>
 </section>
 <section id="blobs">
@@ -1901,14 +2280,15 @@ PostOneWay(room.Except(sender), roomId, text);</code></pre></div>
 <tr><td><code>Task&lt;RpcAgent&gt; WaitForAgentAsync(string callSign, CancellationToken cancellationToken = default)</code></td><td>Waits until agent <code>callSign</code> is visible and returns it (at once when it already is).</td></tr>
 <tr><td><code>RpcAgent? Get(string callSign)</code></td><td>The agent with <code>callSign</code>, or null when this endpoint does not see it.</td></tr>
 <tr><td><code>Task&lt;T&gt; GetProxyAsync&lt;T&gt;(string callSign, byte[]? authToken = null, LoopbackDetection loopback = LoopbackDetection.Auto, CancellationToken cancellationToken = default) where T : RpcChannel, new()</code></td><td>Opens a channel to the agent <code>callSign</code> and returns its proxy, over the fastest path there is: a direct link when one is up (in memory, Unix socket or WebSocket); else, with <code>RpcMeshOptions.DirectLinks</code>, a new direct link to an address the agent advertises (in memory when it is in this process, a Unix socket when it is on this machine); else, or when that dial fails, a channel relayed along the route (each node on the way forwards its frames without deserializing them). A relayed channel keeps its route: when the route breaks, calls fail with <code>RpcTargetLostException</code> and the channel rebinds when a route is back (<code>RpcChannel.TargetRestored</code>). Dispose the proxy to release the channel. Throws <code>RpcMeshException</code> when no route is known.</td></tr>
-<tr><td><code>Task&lt;WebSocketLite.Queues.RpcQueue&lt;T&gt;&gt; GetQueueAsync&lt;T&gt;(string callSign, string name, byte[]? authToken = null, CancellationToken cancellationToken = default)</code></td><td>Opens the queue <code>name</code> that the agent <code>callSign</code> hosts, over the same paths as <code>GetProxyAsync</code>: a direct link when there is one or one can be dialed, else a channel relayed along the route. Throws <code>RpcMeshException</code> when no route is known.</td></tr>
+<tr><td><code>Task&lt;WebSocketLite.DurableQueues.RpcDurableQueue&lt;T&gt;&gt; GetQueueAsync&lt;T&gt;(string callSign, string name, byte[]? authToken = null, CancellationToken cancellationToken = default)</code></td><td>Opens the queue <code>name</code> that the agent <code>callSign</code> hosts, over the same paths as <code>GetProxyAsync</code>: a direct link when there is one or one can be dialed, else a channel relayed along the route. Throws <code>RpcMeshException</code> when no route is known.</td></tr>
+<tr><td><code>Task&lt;WebSocketLite.DurableStreams.RpcDurableStream&lt;T&gt;&gt; GetStreamAsync&lt;T&gt;(string callSign, string name, byte[]? authToken = null, CancellationToken cancellationToken = default)</code></td><td>Opens the stream <code>name</code> that the agent <code>callSign</code> hosts, over the same paths as <code>GetProxyAsync</code>: a direct link when there is one or one can be dialed, else a channel relayed along the route. Throws <code>RpcMeshException</code> when no route is known.</td></tr>
 <tr><td><code>Task&lt;RpcPeer?&gt; ConnectAsync(string callSign, CancellationToken cancellationToken = default)</code></td><td>The direct link to the agent <code>callSign</code>: the neighbour's peer when one is up, or a new link dialed to an address it advertises (<code>RpcMeshOptions.DirectLinks</code>). Null when there is none and none can be made (the agent is then reached through the route, see <code>GetProxyAsync</code>). A failed dial is not retried for 30 seconds.</td></tr>
 <tr><td><code>void Update(string[]? roles = null, IReadOnlyDictionary&lt;string, string&gt;? metadata = null, string? description = null)</code></td><td>Changes this endpoint's roles, metadata and/or description (null keeps the current value) and announces the new record to every neighbour that shares a network with it, from where it spreads.</td></tr>
 <tr><td><code>string AddChild(string name, string[]? roles = null, string? description = null, IReadOnlyDictionary&lt;string, string&gt;? metadata = null, int processId = 0)</code></td><td>Parent side: declares a child agent, a process linked to this agent as a plain client (no Mesh section, no certificate) whose endpoint <code>RpcOptions.Name</code> is <code>name</code>. While it is connected, this agent vouches for it in its own record: every member that sees this agent sees the child as <code>CallSign/name</code>, in this agent's networks, with the services it hosts and the <code>roles</code> given here (in each network, only those this agent's own certificate allows). Calls and channels to it (<code>GetProxyAsync</code>, web clients' <code>&quot;@CallSign/name&quot;</code> routes) are relayed through this agent. It leaves when its link drops and returns when it reconnects. Declare it before or after it connects; the name is 1 to 255 UTF-8 bytes without '/'. Returns the child's call sign. Gate who may connect with the server's HandshakeValidator: the name is what identifies the child.</td></tr>
 <tr><td><code>void RemoveChild(string name)</code></td><td>Parent side: stops vouching for child <code>name</code> (its link, if any, stays up as a plain client).</td></tr>
 <tr><td><code>string[] Children</code></td><td>The call signs of this agent's children that are connected now.</td></tr>
 <tr><td><code>ValueTask DisposeAsync()</code></td><td>Closes the direct links this mesh dialed for good. The endpoint's own links are its owner's.</td></tr>
-<tr><td><code>string ToString()</code></td><td>Call sign, roles and the number of known agents, for logs.</td></tr>
+<tr><td><code>string ToString()</code></td><td>Call sign, roles and the number of known agents, for streams.</td></tr>
 </tbody></table></div>
 </article>
 <article class="type" id="t-rpcmeshoptions">

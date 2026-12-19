@@ -15,7 +15,9 @@ dotnet add package WebSocketLite
 dotnet add package WebSocketLite.CodeGen
 ```
 
-**Author:** Kirill Prokopenko (websocketlite@outlook.com) | **GitHub:** [WebSocketLite/WebSocketLite](https://github.com/WebSocketLite/WebSocketLite) | **Version:** 21.2.1 | **Target:** .NET 10 and .NET 11 | **License:** [Free for personal and educational use · 60-day commercial evaluation](#licensing)
+**Author:** Kirill Prokopenko (websocketlite@outlook.com) | **GitHub:** [WebSocketLite/WebSocketLite](https://github.com/WebSocketLite/WebSocketLite) | **Version:** 22.0.0 | **Target:** .NET 10 and .NET 11 | **License:** [Free for personal and educational use · 60-day commercial evaluation](#licensing)
+
+> **Upgrading.** Version 22 speaks wire protocol 22. A peer on another protocol version is refused in the handshake, so update servers and clients to 22 together.
 
 This file is meant to be complete: it covers every feature, how to turn it on in code and in configuration, and how to use it. You should not need to read the source to set WebSocketLite up. For every public type and member, and what each is for, see the SDK reference: [SDK.md](https://github.com/WebSocketLite/WebSocketLite/blob/main/SDK.md) (also as a page with a searchable menu, [SDK.html](https://websocketlite.github.io/WebSocketLite/SDK.html)).
 
@@ -27,15 +29,15 @@ One programming model for service calls, events, streams and messaging, from loc
 
 - **[Strongly typed RPC](#2-defining-services).** Define services as C# interfaces. A source generator writes typed proxies, service bases and binary messages for your serializer (MemoryPack or MessagePack) at build time; contract ids need no id file.
 - **[Bidirectional channels](#5-calling-in-both-directions-events-auth-tokens).** Client and server are roles, not capabilities: both peers host and call services, and servers can dial clients. Many independent channels share one link; one-way calls and events keep their order per channel, two-way calls run concurrently.
-- **[Resumable streaming](#22-streams-iasyncenumerablet-and-channelreadert).** `IAsyncEnumerable<T>` and `ChannelReader<T>` in both directions, with flow control. Streams resume after a dropped link or a restart, and a dedicated stream WebSocket keeps bulk traffic away from latency-sensitive calls.
-- **[Durable queues](#6-durable-queues-rpcqueuet).** Server-hosted queues with a journal that survives restarts: publisher confirms, competing consumers, acknowledgements, retries, delays and dead letters.
+- **[Built-in resilience](#52-mesh-groups-group-calls-failover-and-queries).** Automatic reconnection, restored channels and subscriptions, and groups that follow clients when they fail over to another mesh agent. [Streams](#22-streams-iasyncenumerablet-and-channelreadert) (`IAsyncEnumerable<T>` and `ChannelReader<T>` in both directions) resume after a dropped link or a restart, on a stream WebSocket of their own that keeps bulk traffic away from latency-sensitive calls.
+- **[Durable queues](#6-durable-queues-rpcdurablequeuet).** Server-hosted queues with a journal that survives restarts: publisher confirms, competing consumers, acknowledgements, retries, delays and dead letters.
+- **[Durable streams](#61-durable-streams-rpcdurablestreamt).** Append-only, numbered records that stay after they are read: any number of readers replay the history from any position and go on live, across dropped links and restarts. A stream can also [carry the messages of services](#62-service-calls-through-a-stream-rpcdurablestream) and join its parties like a FIX session: missed messages first and then live, and what a side sends is either delivered or reported as not delivered, never sent late.
 - **[Real-time broadcasting](#51-groups-one-call-to-many-channels).** Send to groups, rooms or single users, serialized once per send. Memberships come back with their channels after a reconnect.
 - **[Flexible transports](#13-loopback-same-process).** In the same process, messages pass in memory by reference; on the same machine they go over a [Unix domain socket](#14-unix-domain-sockets-same-machine); otherwise over a WebSocket, with or without TLS.
 - **[Security and compression](#8-security-tls-encryption-pre-shared-key).** TLS, or Curve25519 + XChaCha20/AES-GCM link encryption with an optional pre-shared key; per-channel authentication; zstd, Brotli or LZ4; encryption and compression chosen per method.
 - **[Large binary payloads](#11-large-payloads-blobs).** Blob methods stream raw bytes with one copy per side, interleaved with small calls, and can leave the link over a plain HTTP side channel.
 - **[Transparent forwarding](#15-forwarding-proxy-nodes).** A proxy node relays channels to workers behind it by rewriting two header bytes, without deserializing anything.
 - **[Distributed mesh](#16-mesh-networks-roles-and-call-signs).** Agents find each other by network and role, with Ed25519 membership certificates, and call each other by call sign over a direct link or relays.
-- **[Built-in resilience](#52-mesh-groups-group-calls-failover-and-queries).** Automatic reconnection, restored channels and subscriptions, resumable streams, and groups that follow clients when they fail over to another mesh agent.
 - **[Blazor WebAssembly](#12-blazor-webassembly).** Browser apps use the same typed contracts as the back end, with a fast path for large uploads and downloads and file uploads straight from an input.
 
 Zero-allocation hot paths: the send, receive and dispatch loops, framing and relaying. The architecture is in [How it works](#how-it-works).
@@ -51,9 +53,10 @@ Selected results from the published two-process loopback benchmarks: client and 
 | **Concurrent RPC throughput** | **3.39M calls/s** (2.55M-4.57M) | SignalR MessagePack: 938K calls/s (its peak) | 64-byte echo, 128 connections with 16 calls in flight each, Kestrel |
 | **RPC latency during streaming** | **92 µs p99** (65-104) | SignalR MessagePack: 15,256 µs p99 | 64-byte echo calls alongside a 16 KB server-to-client stream, with the default stream link (a WebSocket of its own) |
 | **Streaming throughput** | **1,707 MB/s** (1,500-3,314) | SignalR MessagePack: 467 MB/s | The same mixed workload: the stream's own throughput |
-| **Durable queue delivery** | **895K messages/s** (D 989K, E 802K) | RabbitMQ persistent queue: 66K messages/s | 1 KB messages from a durable queue (`Flush`: on disk before it is confirmed) to 4 consumers, in Linux containers; the average of D and E, the two machines that ran RabbitMQ (in Docker) |
+| **Durable queue delivery** | **1.19M messages/s** (0.89M-2.33M) | RabbitMQ persistent queue: 67K messages/s | 1 KB messages from a durable queue (`Flush`: on disk before it is confirmed) to 4 consumers; both brokers in Linux containers |
+| **Durable stream delivery** | **538K messages/s** (311K-1.06M); replay 9.4M messages/s | RabbitMQ stream: 353K messages/s; replay 450K messages/s | 64-byte messages appended to a durable stream and read live by one reader (`Write`, RabbitMQ's own guarantee); replay is one reader reading a stored backlog; both in Linux containers |
 
-Author-published measurements on five Windows machines (Ryzen 9 9950X, 7940HX and 7940HS), .NET 10, WebSocketLite 21.2.1, MemoryPack, TLS off. These are distinct benchmark scenarios, not physical-network throughput or independent measurements. Test setup and every result: [section 26](#26-performance); against SignalR: [Compared with SignalR](#27-compared-with-signalr).
+Author-published measurements on five Windows machines (Ryzen 9 9950X, 7940HX and 7940HS), .NET 10, WebSocketLite 21.2.1 (the comparisons with RabbitMQ: 22.0.0), MemoryPack, TLS off unless a row says so. These are distinct benchmark scenarios, not physical-network throughput or independent measurements. Test setup and every result: [section 26](#26-performance); compared with [SignalR](#27-compared-with-signalr), [MagicOnion](#28-compared-with-magiconion), [WCF](#29-compared-with-wcf) and [RabbitMQ](#30-queues-and-streams-compared-with-rabbitmq).
 
 ---
 
@@ -272,7 +275,7 @@ For comparison, here is how the same functionality is usually assembled from com
 | Service to service | The same contracts and links, by call sign | gRPC with `.proto` files, addresses from Consul |
 | Browser to a back-end service | A route, `@marketdata`, relayed by the gateway and the hub, limited by mesh networks | A YARP route per service and path, kept in step with Consul |
 | Contracts | One C# interface per service, generated code on both sides | Hub interfaces, `.proto` files, AMQP message classes and routing keys, the SQL schema |
-| Durable queue, retries, dead letters | `RpcQueue<T>` on the orders node, declared in configuration | RabbitMQ quorum queue with a delivery limit and a dead-letter exchange; retry delays through a TTL queue or a plugin |
+| Durable queue, retries, dead letters | `RpcDurableQueue<T>` on the orders node, declared in configuration | RabbitMQ quorum queue with a delivery limit and a dead-letter exchange; retry delays through a TTL queue or a plugin |
 | Execution reports and replay | Journal with a sequence per account; a stream that resumes from a number | SQL table with a locked counter per account, an outbox so a report is not lost between commit and publish, an outbox relay, a reports exchange, a consumer per gateway |
 | Groups and presence | Mesh groups with membership events; members follow their channels after a reconnect | SignalR groups over the Redis backplane; presence kept in Redis by app code; groups rejoined by the app after a reconnect |
 | Peer to peer | Child agents: `@gateway/<account>` | `Clients.User(...)` through the backplane |
@@ -293,7 +296,7 @@ For comparison, here is how the same functionality is usually assembled from com
 3. [Hosting a server](#3-hosting-a-server)
 4. [Clients](#4-clients)
 5. [Calling in both directions, events, auth tokens](#5-calling-in-both-directions-events-auth-tokens), [groups](#51-groups-one-call-to-many-channels), [mesh groups](#52-mesh-groups-group-calls-failover-and-queries)
-6. [Durable queues: `RpcQueue<T>`](#6-durable-queues-rpcqueuet)
+6. [Durable queues: `RpcDurableQueue<T>`](#6-durable-queues-rpcdurablequeuet), [durable streams: `RpcDurableStream<T>`](#61-durable-streams-rpcdurablestreamt), [service calls through a stream: `RpcDurableStream`](#62-service-calls-through-a-stream-rpcdurablestream)
 7. [Contract registration (servers)](#7-contract-registration-servers)
 8. [Security: TLS, encryption, pre-shared key](#8-security-tls-encryption-pre-shared-key)
 9. [Compression](#9-compression)
@@ -315,9 +318,9 @@ For comparison, here is how the same functionality is usually assembled from com
 25. [Wire format and limits](#25-wire-format-and-limits)
 26. [Performance](#26-performance)
 27. [Compared with SignalR](#27-compared-with-signalr)
-28. [Queues compared with RabbitMQ](#28-queues-compared-with-rabbitmq)
+28. [Compared with MagicOnion](#28-compared-with-magiconion)
 29. [Compared with WCF](#29-compared-with-wcf)
-30. [Compared with MagicOnion](#30-compared-with-magiconion)
+30. [Queues and streams compared with RabbitMQ](#30-queues-and-streams-compared-with-rabbitmq)
 31. [Other benchmarks](#31-other-benchmarks)
 32. [Recommendations](#32-recommendations)
 
@@ -335,12 +338,14 @@ Put the `[RpcService]` interfaces and the DTOs they use in a class library that 
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="WebSocketLite" Version="21.2.1" />
-    <PackageReference Include="WebSocketLite.CodeGen" Version="21.2.1" PrivateAssets="all" />
-    <PackageReference Include="WebSocketLite.MemoryPack" Version="21.2.1" />
+    <PackageReference Include="WebSocketLite" Version="22.0.0" />
+    <PackageReference Include="WebSocketLite.CodeGen" Version="22.0.0" PrivateAssets="all" />
+    <PackageReference Include="WebSocketLite.MemoryPack" Version="22.0.0" />
   </ItemGroup>
 </Project>
 ```
+
+All WebSocketLite packages of an app carry the same version. Version 22 speaks wire protocol 22. A peer on another protocol version is refused in the handshake, so update servers and clients to 22 together.
 
 (Inside this repository the generator is referenced as `<ProjectReference Include="..\WebSocketLite.CodeGen\WebSocketLite.CodeGen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />`.)
 
@@ -954,7 +959,7 @@ Against WCF, which opens one connection per call or stream in flight, 4 call soc
 "Rpc": { "Endpoints": { "Orders": { "Dial": [{ "Host": "orders", "Port": 9000 }], "CallLinks": 4, "StreamLinks": 4 } } }
 ```
 
-Queue consumers that drain a backlog side by side on one shared 4-4 link get about 0.8x of what they get on a connection each for messages of 1 KB and more (section 28.2): give a consumer that must drain fast a link of its own.
+Queue consumers that drain a backlog side by side on one shared 4-4 link get about 0.8x of what they get on a connection each for messages of 1 KB and more (section 30.2): give a consumer that must drain fast a link of its own.
 
 ### 4.4 Schedulers: heavy services on threads of their own (advanced)
 
@@ -1241,7 +1246,7 @@ Because the client names its own rooms, set `Groups.RestoreFilter = (channel, gr
 
 Mesh records carry their group tags, and the channel reserve carries the room names. A local group call is an ordinary two-way request on each member's channel. Peers of 18.x and 19 refuse each other in the handshake.
 
-## 6. Durable queues: `RpcQueue<T>`
+## 6. Durable queues: `RpcDurableQueue<T>`
 
 A server can host named queues, like a message broker. Producers publish messages, the server stores them, and each message goes to one of the queue's consumers, which acknowledges it once it is handled. Messages wait while no consumer runs, survive a restart of the server (unless the queue keeps them in memory only), and go to another consumer when one fails or disconnects before acknowledging. Groups (5.1) are the other way to fan out: a group message goes to every member that is connected now and is not stored.
 
@@ -1275,7 +1280,7 @@ A server can host named queues, like a message broker. Producers publish message
 |---|---|---|
 | `Durability` | `Flush` | `Flush`: a publish is confirmed once it is written and flushed to disk (fsync, grouped across publishers; on Linux fdatasync, into space the segment file already has, zero-filled ahead, so each flush writes only the data). `Write`: once it is written to the OS cache (survives a crash of the process, not of the machine). `None`: memory only, lost when the server stops |
 | `MaxLength` / `MaxBytes` | 0 (no limit) | Ready messages, or their bytes, the queue holds at most |
-| `Overflow` | `RejectPublish` | What a full queue does: refuse the publish (`RpcQueueFullException`), or `DropHead`: drop its oldest messages (to the dead-letter queue, reason `Overflow`), ready ones first, then the delayed ones that are due soonest |
+| `Overflow` | `RejectPublish` | What a full queue does: refuse the publish (`RpcDurableQueueFullException`), or `DropHead`: drop its oldest messages (to the dead-letter queue, reason `Overflow`), ready ones first, then the delayed ones that are due soonest |
 | `MessageTtl` | 0 (none) | A message not delivered within this time goes to the dead-letter queue (reason `Expired`), or is dropped without one. A publish can give its own |
 | `MaxAttempts` | 0 (no limit) | Deliveries a message gets at most (up to 255); after the last one fails it goes to the dead-letter queue (reason `Rejected`) |
 | `RetryDelay` | 0 | How long a nacked message waits before it is delivered again (a nack can give its own) |
@@ -1283,19 +1288,19 @@ A server can host named queues, like a message broker. Producers publish message
 | `MemoryLimit` | `32MB` | Message bytes kept in memory; beyond it, messages stay on disk and are read back in order as consumers catch up |
 | `SegmentSize` | `64MB` | Size of one journal file |
 
-Durations and sizes take the forms of section 20.2. The queue files live in `<Storage.Path>/queues/<server name>/<queue>/`; a browser keeps no files, so its queues are memory only.
+Durations and sizes take the forms of section 20.2. The queue files live in `<Storage.Path>/<server name>/queues/<queue>/`; a browser keeps no files, so its queues are memory only.
 
 **Publishing.** Any peer of the server, or the server itself, opens a queue by name and publishes:
 
 ```csharp
-RpcQueue<OrderPlaced> orders = await client.GetQueueAsync<OrderPlaced>("orders");
+RpcDurableQueue<OrderPlaced> orders = await client.GetQueueAsync<OrderPlaced>("orders");
 await orders.PublishAsync(new OrderPlaced(42, "AAPL", 100));                    // completes when stored
 _ = orders.PublishAsync(next);                                                  // fire and forget, still in order
 await orders.PublishAsync(reminder, delay: TimeSpan.FromMinutes(5));           // not delivered before 5 minutes
 await orders.PublishAsync(quote, ttl: TimeSpan.FromSeconds(30));               // expires after 30 s
 await orders.FlushAsync();                                                     // everything published so far is stored
 
-RpcQueue<OrderPlaced> local = server.Queues.Get<OrderPlaced>("orders");        // the server's own handle, no link
+RpcDurableQueue<OrderPlaced> local = server.Queues.Get<OrderPlaced>("orders");        // the server's own handle, no link
 ```
 
 `T` is any type the link's serializer handles (a MemoryPack or MessagePack type, `string`, `byte[]`). `PublishAsync` completes when the queue stored the message at its durability: that is the publisher confirm. With `Flush`, a publish whose messages were all delivered and acknowledged before the flush is confirmed then, without waiting for the disk (as RabbitMQ does): a consumed message needs no fsync to be safe. Publishes are batched: up to `MaxInFlight` (8) batches wait for their confirm at a time, and what is published meanwhile goes in the next batch, so many small publishes cost few messages on the wire. A batch that was sent when the link dropped is sent again when the client reconnects, and the server stores it once; the resent batch is confirmed once everything the queue had written by then is on disk, so never before the first send could have been. If a flush to disk fails (a full or failing disk), the queue stops confirming: that publish and every later one, resent batches included, fail with the error, and no later flush counts as durable until the queue is opened again, for example by a restart. `GetQueueAsync<T>(name, route)` also opens a queue through a forwarding node or a mesh route (sections 15 and 16), like any channel.
@@ -1312,7 +1317,7 @@ await orders.ConsumeAsync(async (delivery, ct) =>
 }, prefetch: 64, concurrency: 4, cancellationToken: stop);
 
 // Or settle each delivery yourself.
-await foreach (RpcQueueDelivery<OrderPlaced> delivery in orders.Consume(prefetch: 64, stop))
+await foreach (RpcDurableQueueDelivery<OrderPlaced> delivery in orders.Consume(prefetch: 64, stop))
 {
     if (Valid(delivery.Message))
     {
@@ -1327,18 +1332,274 @@ await foreach (RpcQueueDelivery<OrderPlaced> delivery in orders.Consume(prefetch
 
 - `prefetch` is how many unacknowledged messages a consumer holds at most; the server sends the next ones as acknowledgements come back. Acknowledgements are sent in batches, at the latest when half the prefetch is settled or nothing else is waiting.
 - `Ack()` removes the message. `Nack(delay)` puts it back after `delay` (default the queue's `RetryDelay`), and counts the attempt. `Reject()` sends it to the dead-letter queue (or drops it) at once.
-- `RpcQueueDelivery<T>` also has `Sequence` (the queue's number for the message), `Attempt` (1 on the first delivery), `Redelivered`, `EnqueuedAt` and, in a dead-letter queue, `DeadLetterReason`.
+- `RpcDurableQueueDelivery<T>` also has `Sequence` (the queue's number for the message), `Attempt` (1 on the first delivery), `Redelivered`, `EnqueuedAt` and, in a dead-letter queue, `DeadLetterReason`.
 - Several consumers of one queue (on any peers) share its messages: each goes to one of them, round robin in batches. Messages are delivered in publish order; a redelivered message goes back to the front of the queue.
 - Leaving the loop, or cancelling, stops new deliveries; what the consumer still holds can be settled until it disposes the queue. After a reconnect the consumer subscribes again by itself; settles of deliveries from before the drop are ignored, since those messages were already given back. When a consumer disposes its queue, or its link drops, every message it had not acknowledged goes back to the front of the queue for the others.
 - `ConsumeAsync` with `concurrency` above 1 runs that many handlers at once (completion order may then differ from publish order).
 
 **Guarantees.** At least once: a message is delivered until it is acknowledged, so a consumer that fails after its work but before its acknowledgement reaches the server gets the message again (`Redelivered` is true). Make handlers idempotent, or check `Sequence`. With `Flush`, a confirmed publish survives a crash of the machine; with `Write`, a crash of the process. Attempts, acknowledgements and the order survive a restart.
 
-**Managing queues** (server side, `server.Queues`): `Names`, `Exists(name)`, `GetInfo(name)` (`RpcQueueInfo`: `Ready`, `Unacked`, `Delayed`, `Consumers`, `Published`, `Acked`, `DeadLettered`, `Durability`), `Purge(name)` (removes ready and delayed messages, returns how many), `Declare(name, options)`, `Close()`. A peer reads the same counters with `await queue.GetInfoAsync()`.
+**Managing queues** (server side, `server.Queues`): `Names`, `Exists(name)`, `GetInfo(name)` (`RpcDurableQueueInfo`: `Ready`, `Unacked`, `Delayed`, `Consumers`, `Published`, `Acked`, `DeadLettered`, `Durability`), `Purge(name)` (removes ready and delayed messages, returns how many), `Declare(name, options)`, `Close()`. A peer reads the same counters with `await queue.GetInfoAsync()`.
 
 **How it is stored.** Each queue appends its messages to journal files (`<seq>.wslq`, records with a CRC-32C, checked on start; a torn tail is cut) and its acknowledgements to an ack log (`acks.wsla`, rewritten when it grows over 1 MB). A file is deleted once every message in it is acknowledged. Messages over the memory limit are read back from the journal when consumers reach them. Retries and delayed publishes are released by the server's existing sweeper (every 100 ms to 1 s), with no thread or timer of their own. Each queue has one lock; publishes and deliveries go as batches of up to 256 messages (256 KB).
 
 **Not covered.** Queues live on one server: no replication to another node (run a queue on the agent that owns the work, and reach it through the mesh), no exchanges or routing keys (name the queue), no priorities.
+
+### 6.1 Durable streams: `RpcDurableStream<T>`
+
+A stream is an append-only, numbered list of records on a server's disk. Unlike a queue, reading takes nothing away: any number of readers each get every record, from any position, and then go on live. Use it for what must be replayed: audit trails, market data, event feeds, the history behind a screen. A reader keeps its own position (the last number it handled); the server stores none, and there is nothing to acknowledge.
+
+```csharp
+server.Streams.Declare("events", new RpcDurableStreamOptions { MaxAge = TimeSpan.FromDays(30) });   // or in configuration
+RpcDurableStream<TradeEvent> stream = server.Streams.Get<TradeEvent>("events");
+long number = stream.Append(new TradeEvent(...));                    // returns once it is stored
+long first = stream.Append(batch);                                   // a batch stays together; its first number
+
+// On any peer: history after the last record it has, then live, as one stream.
+RpcDurableStream<TradeEvent> events = await client.GetStreamAsync<TradeEvent>("events");
+await foreach (RpcDurableStreamRecord<TradeEvent> record in events.ReadAsync(lastSequence, logId, cancellationToken: stop))
+{
+    Apply(record.Value);
+    lastSequence = record.Sequence;                               // keep it, with events.Id, where the result is kept
+}
+```
+
+A stream also works inside one process without a server: `RpcDurableStream<T>.Open(directory, options)`. Through the mesh, `mesh.GetStreamAsync<T>("events-agent", "events")` opens an agent's stream by call sign, and `GetStreamAsync<T>("events", "@events-agent")` takes a route.
+
+**Configuration.** `Streams` is an endpoint key (also in `Defaults`), in the form of `Queues`:
+
+```json
+"Main": {
+  "Listen": { "Host": "0.0.0.0", "Port": 8443 },
+  "Streams": {
+    "Defaults": { "Durability": "Flush" },
+    "Declare": {
+      "events": { "MaxAge": "30d" },
+      "audit": { "AllowRemoteAppend": true, "SegmentSize": "256MB" }
+    }
+  }
+}
+```
+
+| Key | Default | Meaning |
+|---|---|---|
+| `Durability` | `Flush` | `Flush`: an append returns once its record is flushed to disk, one flush for all appends that arrived meanwhile. `Write`: once in the OS cache (survives a crash of the process, not of the machine). `None`: memory only, at most `MemoryLimit` of records, and a new stream `Id` each time it opens |
+| `SegmentSize` | `64MB` | A new segment file starts at this size (or with `Roll(label)`) |
+| `SegmentAge` | 0: a day with `MaxAge`, else no limit | A new segment file also starts once the current one's first record is this old. With `MaxAge` and no `SegmentAge` that is after a day (or after `MaxAge`, if shorter), so `"MaxAge": "60d"` keeps 60 to about 61 days |
+| `DayStart` | none | When the stream's days start, a time of day and a time zone: `"17:00 America/New_York"` (without a zone: the machine's). Each day then has segment files of its own, labelled with the date it started on, and a read can start with the current day. Numbers go on from day to day |
+| `MaxAge` / `MaxBytes` / `MaxSegments` | 0 (keep everything) | Oldest segments beyond it are deleted: whole segments only, never the current one |
+| `AllowRemoteAppend` | `false` | Whether peers may append |
+| `MemoryLimit` | `32MB` | Newest records kept in memory while there are readers: the buffer fills up to this once and is then reused; readers further behind read from the files |
+
+The files live in `<Storage.Path>/<server name>/streams/<stream>/`.
+
+**Appending.** `Append` is local and synchronous: it returns the record's number once the record is stored at the stream's durability, so it can serve as a write-ahead stream. `AppendAsync` does the same without holding the thread, and is the way to append from a peer. Appends are thread-safe, numbers follow the order in the file, and no reader can hold an append up. `kind` is a free byte per record that readers see, and can filter on, without deserializing. `RpcDurableStream<byte[]>` stores the bytes as they are.
+
+- Numbers start at 1, rise by 1 and never start over, whatever is restarted or deleted.
+- An append that fails because the disk is full throws and uses no number. When a flush fails, nobody knows what the disk holds: the stream refuses appends (`StreamFaulted`) until it is opened again; on a server, `server.Streams.Close(name)` and then `Declare`.
+- A peer's appends travel in batches and keep their order. A batch in flight when the link dropped is sent again and stored once. Only when the server process itself ended in between can the peer not know: the append then fails with `AppendInDoubt`, and the record may or may not be in the stream.
+
+**Reading.** `ReadAsync(after)` gives the records after number `after` (0: from the start): first history, then live records, without gap or repeat. `follow: false` ends at the last record the stream had when the read began.
+
+- `RpcDurableStreamReader<T>` tells where it is: `HeadSequence` (the last record when it opened), `IsCaughtUp` and the event `CaughtUp`, raised once the reader has handed over everything up to there.
+- `ReadAsync(new RpcDurableStreamReadOptions { ... })` can also start at a time (`FromTime`) or at the oldest record there is (`FromOldest`), end at a number (`UpToSequence`) and take only some kinds (`Kinds`, filtered on the server). `FromDayStart` starts with the current day (`DayStart`), `NewOnly` with records stored from now on.
+- `record.IsReplay` is true for records that were in the stream when the read opened, false for those stored since.
+- After a dropped link or a restart of the server, a client's remote read goes on by itself after the last record handed to the caller. It gives up after the handle's `ResumeTimeout` (2 minutes by default) with `LinkLost`.
+- A remote reader has at most about 1 MB on its way. One that stops taking records costs the server a position, and is served from the files when it goes on.
+- Each stream has an `Id`, made once. Keep it next to your position and pass it as `expectedStreamId`: if the server's storage was wiped, the numbers mean something else, and the read fails instead of giving wrong records.
+
+**History by date.** `GetCountAsync` counts the records appended in a range of time, and `GetItemsAsync` returns them in pages, on the server or from a peer:
+
+```csharp
+DateTimeOffset today = DateTime.Today;
+long count = await events.GetCountAsync(today, today.AddDays(1));                          // from (included), to (not included)
+RpcDurableStreamPage<TradeEvent> page = await events.GetItemsAsync(today, today.AddDays(1), pageIndex: 0, pageSize: 100,
+    kinds: [1], newestFirst: true);                                                        // only records of kind 1, newest first
+// page.Items: up to 100 RpcDurableStreamRecord<TradeEvent>; page.TotalCount: all that match
+```
+
+- Times are the server's, taken when it stored the record. They never go back, also when the machine's clock does.
+- An index finds the range and the page and counts the kinds, so only the page's own records and a few blocks of 64 KB are read, however long the history is.
+- While records are still added to the range, `TotalCount` grows and pages counted from the newest one shift.
+- A range that reaches into what retention deleted fails with `StreamTruncated` instead of giving a count that is too low; the message says up to when records are gone.
+- To catch up after a disconnect, use `ReadAsync` with your last number: it gives exactly what was missed and goes on live. Paging through today again and then subscribing leaves a gap between the two.
+
+Errors are `RpcDurableStreamException` with `Error`, `StreamId`, `FirstSequence` and `LastSequence`:
+
+| `Error` | Meaning |
+|---|---|
+| `StreamIdMismatch` | This is not the stream the reader knows: start over with its `StreamId` |
+| `StreamTruncated` | Records after the reader's position, or of the range asked for, were deleted: go on after `FirstSequence - 1` (or with `FromOldest`) and handle the gap |
+| `StreamPositionAhead` | The position is after the stream's last record |
+| `StreamDamaged` | A file is damaged, at `File` and `Position`. Nothing is skipped or repaired silently |
+| `StreamInUse` | Another process has the stream open |
+| `StreamNotFound` / `AppendRefused` | No such stream on the server / the stream takes no appends from peers |
+| `StreamFaulted` / `AppendInDoubt` / `LinkLost` / `StreamClosed` / `RecordTooLarge` | See above; the handle or its stream was closed; a record over the link's `MaxMessageSize` |
+| `ClientReplaced` | Another process joined the stream under this party's name (section 6.2) |
+
+**Segments.** `Roll("2026-12-18")` closes the current file and starts the next one under a label (a stream with `DayStart` labels its files itself). `GetSegments()` lists them (label, first and last number, times, size), and `ReadSegment(segment)` reads one on its own. A segment that is being read is deleted only after its reader left it.
+
+**How it is stored.** Each segment is one file, `<first number, 20 digits>.wslg`. All numbers are little-endian.
+
+| File | Content (format version 1) |
+|---|---|
+| `stream.wsli` | `[WSLI][Version:2][0:2][Id:16][Created:8][CRC:4]`; at 64 `[Started:1][0:7][Floor:8][FloorTime:8][CRC:4]`, the oldest number retention left and the time of the newest record it deleted |
+| `*.wslg` header, 512 bytes | `[WSLG][Version:2][HeaderSize:2][Id:16][FirstSequence:8][Created:8][LabelLength:1][Label:128][0:3][CRC:4]`; at 256 the state `[ConfirmedSequence:8][ConfirmedLength:8][LastAppended:8][Sealed:1][Durability:1][0:2][CRC:4]` |
+| `*.wslg` records | `[Length:4][CRC:4][Sequence:8][Appended:8][Kind:1][Flags:1][Value]`; the CRC-32C covers everything after it, the length everything after the length; times are UTC ticks; the high 4 bits of the flags are the serializer's id (0: raw bytes) |
+| `<first number>.wslx` | Index of a finished segment: `[WSLX][Version:2][0:2][Id:16][FirstSequence:8][LastSequence:8][Length:8][Blocks:4][Entries:4]`, per block of about 64 KB the arrays `[FirstSequence:8]`, `[Offset:8]`, `[Appended:8]`, `[EntriesEnd:4]`, per kind in a block `[Count:4]` and `[Kind:1]`, then `[CRC:4]` |
+| `stream.lock` | Held by the process that has the stream open |
+
+Opening reads the headers and checks the records of the current segment only. A record that a crash cut short at the end is dropped, with a warning in the log output. Damage anywhere else makes the open fail; damage in an older segment is found when that part is read. A folder with segments but without a readable `stream.wsli` is refused, so old records never get a new identity. An index file that is missing or damaged is made again from its segment when it is needed.
+
+A record is serialized once, by its writer, and passed on as bytes to the files and to every reader. Appends and local live reads of unmanaged records allocate nothing per record; a remote read allocates a few small objects per message of up to 60 KB. A stream or a reader has no thread and no timer of its own: `MaxAge` and `SegmentAge` are checked by the server's sweeper, and for a stream from `RpcDurableStream<T>.Open` when it opens and as it is appended to.
+
+**Looking inside.** `wsl-tools stream <folder>` writes the records as JSON, one per line (`--after`, `--to`, `--from <time>`, `--kind`, `--out <file>`), and `--segments` lists the segment files. It only reads, so the server may be running. Text, JSON and MessagePack values come out readable, others as base64.
+
+**Not covered.** Streams live on one server: no replication. No positions stored on the server, no sharing of records between consumers (that is a queue), no changing or deleting of single records.
+
+### 6.2 Service calls through a stream: `RpcDurableStream`
+
+A durable stream can carry the messages of your services instead of records of one type. It then joins its parties the way a FIX session does, without the app doing any of the recovery: every call made through a generated proxy is a stored, numbered message of the stream, and every party gets it in an ordinary service class. All of it goes on after a dropped link, a restart of the server or a restart of a party. A typical use is a broker connection: orders go up, execution reports come back. No code is generated differently for it.
+
+```csharp
+[RpcService] public interface IOrderService { void Place(OrderRequest order); void Cancel(string clientOrderId); }   // desk to broker
+[RpcService] public interface IOrderEvents  { void Accepted(string clientOrderId); void Filled(Fill fill); }        // broker to desks
+
+// ---- Server: ordinary service classes; only those listed can be reached through the stream ----
+var orders = new OrderService(server);
+RpcDurableStreamHost broker = server.Streams.Declare("broker-1", new RpcDurableStreamHostOptions { Durability = RpcDurableStreamDurability.Flush }, orders);
+OrderEventsProxy events = broker.GetProxy<OrderEventsProxy>();
+events.FilledOneWay(fill);                                               // stored once, every desk gets it
+
+sealed class OrderService(IRpcEndpoint endpoint) : OrderServiceBase(endpoint)
+{
+    protected override void Place(OrderServiceProxy sender, PlaceRequest request, CancellationToken cancellationToken)
+    {
+        RpcDurableStreamMessage message = sender.StreamMessage!;         // Client, Number, StoredAt, IsRecovered
+        if (message.IsRecovered) { Refuse(message.Client, request.Order); return; }
+        Send(message.Client, request.Order);
+    }
+}
+
+// ---- Client ----
+await using RpcDurableStream stream = await client.GetStreamAsync("broker-1");
+_ = stream.HandleAsync(RpcDurableStreamBegin.Resume, [new DeskEvents(client, book)]);   // an OrderEventsBase; missed first, then live
+
+OrderServiceProxy desk = stream.GetProxy<OrderServiceProxy>();
+try { await desk.PlaceAsync(order); }                                    // returns once the server stored it
+catch (RpcNotDeliveredException) { book.MarkRejected(order); }           // it did not arrive and never will
+desk.CancelOneWay(order.ClientOrderId);                                  // stored and sent, nobody waits
+
+RpcSendResult result = await stream.SendAsync(new PlaceRequest(order));  // the same without an exception, with the number
+```
+
+`GetStreamAsync<T>(name)` with a type gives the plain stream of section 6.1; `GetStreamAsync(name)` without one gives this form. Both are the same stream on disk and on the wire.
+
+- **One numbering and one order.** The messages of all proxies of a stream are numbered together and arrive in the order of the calls, whatever service they belong to.
+- **Methods return nothing.** An answer that must survive a restart has to be a stored message, so what the other side answers comes as its messages. A method that returns a value throws `NotSupportedException` when called through a stream; methods with streamed parameters or results, or `Blob` payloads, cannot be called either.
+- **The handler knows the message.** `sender.StreamMessage` gives `Stream`, `Client` (who sent it; empty for the server), `Number` (its number in the stream), `ClientNumber`, `Kind`, `StoredAt`, on the server `IsRecovered` and on a client `IsReplay`. The `sender` of a stream's message stands for the other side; it has no link, so it cannot be called and has no `Peer`. To answer in the same stream, a handler calls `sender.StreamMessage.GetProxy<TProxy>()`: the proxy of that stream, made once and reused, with no lookup by name. `GetProxy` of a stream gives the same object on every call, so keep it in a field or ask again, as you like.
+- **On a client, messages are handled one at a time,** and each is confirmed when its handler returns, so `Resume` goes on after it (`RpcDurableStreamPartyOptions.AutoConfirm`, default on). `stream.CaughtUp` is raised when history is in.
+- **Stored messages name their type by its full name,** as a hash, not by its contract id: adding or removing methods does not change what stored history means. Renaming a method or its namespace does: older messages of that method are then passed over.
+- **Along mesh routes.** `GetStreamAsync(name, route: "@callsign")` reaches a stream on another agent. Hops store nothing and pass the stored bytes on; when a hop is lost the stream goes on by itself once there is a path again, after the last message it got.
+
+**One stream for everyone.** Everything said in a stream, by the server and by every party, is stored once, and every party gets all of it: what the others said too. A stream can therefore join more than two sides, for example two schedulers and five workers on a stream named `Backburner`. Each method says what its message is:
+
+| `[RpcMethod(Kind = ...)]` | Who gets it |
+|---|---|
+| `RpcDurableStreamKind.Notification` (default) | Every party's handler |
+| `RpcDurableStreamKind.Action` | Every party can see it, exactly one does it |
+| `RpcDurableStreamKind.Stored` | Nobody: it is kept, and anyone can read it back by number or by date and page (`stream.Records.GetItemsAsync(from, to, page, size, kinds)`) |
+
+```csharp
+[RpcService] public interface IJobs    { [RpcMethod(Kind = RpcDurableStreamKind.Action)] void Run(Job job); }
+[RpcService] public interface IJobNews { void Finished(int job, string worker);
+                                         [RpcMethod(Kind = RpcDurableStreamKind.Stored)] void Trace(string text); }
+
+// ---- Server: the stream, and how its actions find a party ----
+server.Streams.Declare("Backburner", new RpcDurableStreamHostOptions { Distribution = RpcDistributionMode.Assign });
+
+// ---- A scheduler: posts jobs, hears the news ----
+await using RpcDurableStream stream = await client.GetStreamAsync("Backburner");
+_ = stream.HandleAsync(RpcDurableStreamBegin.Resume, [new News(client)]);          // a JobNewsBase
+await stream.GetProxy<JobsProxy>().RunAsync(job);
+
+// ---- A worker ----
+sealed class Worker(IRpcEndpoint endpoint) : JobsBase(endpoint)
+{
+    protected override async Task? RunAsync(JobsProxy sender, RunRequest request, CancellationToken cancellationToken)
+    {
+        RpcDurableStreamMessage message = sender.StreamMessage!;
+        if (!message.IsClaimed && !await message.TryClaimAsync()) { return; }       // only needed with RpcDistributionMode.Claim
+        Result result = await DoAsync(request.Job, cancellationToken);
+        await message.CompleteAsync(new FinishedRequest(request.Job.Id, "worker-3")); // done, and everyone gets the result
+    }
+}
+```
+
+- **Assign (default):** the server gives each action to one party that takes actions and has room: a party holds at most `RpcDurableStreamPartyOptions.Take` at a time (default 1; 0: it takes none). Only that party's handler runs.
+- **Claim:** every party that takes actions gets the action in its handler and calls `TryClaimAsync()`. The first gets true, the others false. A claim is asked once and never takes effect late.
+- **Who has an action is part of the stream.** Claimed, given back and done are stored records, so every party and every restart sees the same. `CompleteAsync(result)` stores the result and the completion as one message, which everyone gets as an ordinary message with `StreamMessage.Action` set to the action's number.
+- **An action is done when its handler returns** and given back when the handler throws (`RpcDurableStreamPartyOptions.AutoComplete`, default on). `ReleaseAsync()` gives it back at once.
+- **A party that goes away loses its actions.** After `ClaimGrace` (default 30 s) without its link, or `ClaimTimeout` (default 5 min) with it, an action is free again and goes to another party. A party that comes back in time keeps what it has, also after it restarted: its handler gets those actions again.
+- **Open actions survive a restart of the server,** and the stream keeps the segments that hold them whatever the retention says.
+- **Actions run next to the other messages.** Notifications are handled one at a time, in order; actions run beside them, `Take` at a time, so a long job does not hold up the news.
+- **Streams by name.** A name can have spaces (`"Algo 1 - Alpaca"`). `server.Streams.DeclareAny(options, services)` makes a stream when a client first names it (`RpcDurableStreamHostOptions.Names` decides which names are allowed), each with files of its own, so the messages of one algo never reach another. `Streams.GetHost(name)` gives the server's side and `Streams.Declared` tells when one was made. For plain streams the same is `Streams:AutoCreate`.
+
+**Where a party begins.** `HandleAsync` gives one run of messages: first what the start asks for, then live.
+
+| Start | Handling begins |
+|---|---|
+| `RpcDurableStreamBegin.Resume` (default) | After the last message the party confirmed. The first time: with messages stored from then on |
+| `RpcDurableStreamBegin.NewOnly` | With messages stored from now on |
+| `RpcDurableStreamBegin.Replay` | With the first message of the current day |
+| `HandleAsync(after: number, handlers)` | After a number the app stored with its own state (0: everything kept) |
+| `HandleAsync(from: time, handlers)` | With the first message stored at that time or later, by the server's clock. A number is exact; a time is for when the app has none |
+
+- The start counts once. After a dropped link or a restart of the server, handling always goes on after the last message it gave, so nothing is missed and nothing comes twice, also with `NewOnly`. The app sees no error and does nothing.
+- `message.IsReplay` is true for messages that were stored before handling began. `stream.CaughtUp` is raised once they were all handed over.
+- `stream.Records` is the plain stream underneath, for counts and pages by date (`GetItemsAsync`).
+
+**Days.** The server decides when a day starts: `DayStart`, a time of day and a time zone, for example `"17:00 America/New_York"` (default for a stream declared this way: `"00:00 UTC"`). Each day gets files of its own, labelled with the date it started on (`2026-12-18`). The stream's name stays the same and numbers go on from day to day, so a position stays valid over the boundary, and any day still kept can be read again by date. Clocks that change for summer time are handled.
+
+```csharp
+server.Streams.Declare("broker-1", new RpcDurableStreamHostOptions
+{
+    Stream = { DayStart = "17:00 America/New_York", MaxAge = TimeSpan.FromDays(60) },
+    Durability = RpcDurableStreamDurability.Flush,                    // on disk before "Delivered" and before a message goes out
+    Authorize = (channel, client) => channel.User == client           // who may join under which name
+}, orders);
+```
+
+**Delivered or not delivered.** A call through a proxy stores the message at the party, which gives it its number there, sends it once and tells what became of it:
+
+| `RpcDelivery` | Meaning |
+|---|---|
+| `Delivered` | The server stored the message. Every party gets it, also if the server restarts first |
+| `NotDelivered` | The server does not have it and never will |
+| `Unknown` | Only when the stream was disposed before the answer came, or the server's storage was wiped. The next `GetStreamAsync` finds out |
+
+- **A message is never sent late.** While the link is down, a call answers `NotDelivered` at once and nothing is stored or queued. A message that was on its way when the link dropped gets its answer after the reconnect: the server says the last number it has, and what it lacks is `NotDelivered` for good, because the server refuses whatever was sent before that reconnect. An order can therefore not reach the market minutes after the trader saw it fail.
+- **Nothing leaves before the party has caught up.** After joining and after every reconnect, a call answers `NotDelivered` until the messages stored meanwhile were read. `stream.IsReady` tells whether a message can be sent now.
+- Messages arrive in the order they were sent.
+- After a crash of a party, `GetStreamAsync` settles the messages whose answer the old process never saw, and `stream.GetSentAsync(after)` lists what was sent with what became of each.
+- One name is joined once at a time. The name is `RpcDurableStreamPartyOptions.Client` (default: the endpoint's `Name`). When another process joins under the same name, the older one ends: its handling and its sends fail with `ClientReplaced`. `RpcDurableStreamHostOptions.Authorize` decides which peer may use which name.
+- On the server, a message that was stored and whose handler had not returned when the server ended comes again after the restart with `IsRecovered` set. It may be old and may have been carried out already, so an order should be refused or looked up, not sent.
+
+**Storage.** The stream is in `<Storage.Path>/<server name>/streams/<stream>/`, like any durable stream, with the server's positions in its `host/` folder. A party keeps what it sent in `<Storage.Path>/<endpoint name>/streams/<stream>/sent/<client>/` (or `RpcDurableStreamPartyOptions.Directory`). Both use `Durability` `Write` by default: a message is in the operating system's cache before anything is sent, which survives a crash of the process and costs no wait for the disk. Set it in one place with `RpcDurableStreamHostOptions.Durability` on the server and `RpcDurableStreamPartyOptions.Durability` at a party:
+
+| `Durability` | Before a message goes out, or counts as delivered, it is | Survives | Cost |
+|---|---|---|---|
+| `None` | In memory | Nothing; the fastest, for data that can be made again | None |
+| `Write` (default) | In the operating system's cache | A crash or a kill of the process | No wait for the disk |
+| `Flush` | On disk (fsync), the same as a durable queue's `Flush` | A power loss too | A wait for the disk. Everything that arrives while the disk works shares the next flush |
+
+With `Flush` at a party, the message is written to disk while it travels, and the call answers when both the disk and the server are done. Everything is kept 30 days by default.
+
+**Speed.** A message is one frame and one answer. A message read live travels as the stored bytes in blocks of up to 60 KB and is serialized once however many parties read it. The positions (confirmed, handled) are files mapped into memory, so moving one is a few stores without a system call. A stream has no thread and no timer of its own. Measurements: [31.6](#316-durable-streams).
+
+**What happens without any code of the app.** The link drops: handling goes on after the last message, and calls are refused until the party has caught up. The server restarts: stored messages are handled, unfinished ones come back with `IsRecovered`. A party restarts: `GetSentAsync` settles what it sent, and `Resume` goes on after the last message it confirmed.
+
+**Not covered.** A stream lives on one server. The server keeps no reading position per party: the party does, with `Confirm` or in its own state. Calls are not answered with a value; answers are messages.
 
 ---
 
@@ -1771,7 +2032,7 @@ Example: A links to B; B links to C and D. A, B and D are in `trading`, B and C 
 
 ### 16.2 Keys and certificates
 
-Use the `wsl-tools` command line (project `WebSocketLite.Tools`, `dotnet run --project WebSocketLite.Tools -- <command>`) or the `RpcNetworkKeys` class.
+Use the `wsl-tools` command line (project `WebSocketLite.Tools`, `dotnet run --project WebSocketLite.Tools -- <command>`; it also exports durable streams, section 6.1) or the `RpcNetworkKeys` class.
 
 ```bash
 wsl-tools network-key
@@ -2316,7 +2577,7 @@ All settings live in one section (`Rpc` by default):
 - `Contracts` (servers only): the contract assemblies (section 7).
 - `Storage`: where WebSocketLite keeps what it writes to disk, how long, and when it cleans up (section 20.2).
 - `Defaults` is applied first, then each endpoint's own keys on top, so an endpoint lists only what differs.
-- Keys are flat: the `RpcOptions` keys and the `RpcConnectionOptions` keys sit side by side in an endpoint. The nested objects are `Mesh` (section 16.3) and `Queues` (section 6).
+- Keys are flat: the `RpcOptions` keys and the `RpcConnectionOptions` keys sit side by side in an endpoint. The nested objects are `Mesh` (section 16.3), `Queues` (section 6) and `Streams` (section 6.1).
 - `Name` defaults to the endpoint's key.
 
 ### 20.2 Storage (`RpcStorageOptions`)
@@ -2488,7 +2749,8 @@ var options = new RpcOptions
 | `RpcMeshException` | `RpcMesh.GetProxyAsync` / `ConnectAsync`: the call sign is not visible or has no route (section 16) |
 | `RpcConnectionRejectedException` | The server refused the connection in the handshake (validator, duplicate link, key confirmation failure / PreSharedKey mismatch, contract mismatch) |
 | `RpcBlobException` (`StatusCode`) | A Blob ticket transfer was refused (404 unknown, used or expired ticket; 413 too large; 500 handler failed) |
-| `RpcQueueFullException` (`Queue`) | A publish to a full queue whose `Overflow` is `RejectPublish` (section 6). Opening a queue that is not declared (without `AutoCreate`) fails with `RpcResponseException`, `ErrorCode = QueueNotFound` |
+| `RpcDurableQueueFullException` (`Queue`) | A publish to a full queue whose `Overflow` is `RejectPublish` (section 6). Opening a queue that is not declared (without `AutoCreate`) fails with `RpcResponseException`, `ErrorCode = QueueNotFound` |
+| `RpcDurableStreamException` (`Error`, `StreamId`, `FirstSequence`, `LastSequence`) | A durable stream could not be opened, read or appended to; `Error` says why (section 6.1) |
 | `FormatException` / `InvalidOperationException` at startup | Invalid configuration JSON, unknown endpoint, bad PreSharedKey, unknown provider, invalid contract list, incomplete mesh identity or a refused own certificate (section 16.2) |
 
 ---
@@ -2528,7 +2790,7 @@ Building needs the .NET 11 SDK and the .NET 10 runtime: the packages target net1
 
 ## 25. Wire format and limits
 
-- WebSocket path `/ws/`, binary messages. Wire protocol 21; peers with another version are refused in the handshake.
+- WebSocket path `/ws/`, binary messages. Wire protocol 22; peers with another version are refused in the handshake.
 - Frame: `[Flags:1][ChannelId:2 LE][Envelope]`. Envelope: `[Head:1]([CallbackId:2 LE] two-way only)[TypeId:2 LE]([TokenLength: varint][Token])[Body]`; head bits 0-1 kind (0 one-way, 1 request, 2 response), 0x04 auth token present, bits 4-7 serializer id (0 for WebSocketLite's own messages, ids below 50, in its built-in format). Flags: 0x01 compressed, 0x02 encrypted, 0x08 encryption required.
 - Batch: `[0x10]([Length: varint][Frame])...`.
 - Chunk: `[0x20 | First 0x80 | Last 0x40][Slot:1]([Total:4])[data]`, at most 8 large messages in flight per direction.
@@ -2541,40 +2803,41 @@ Building needs the .NET 11 SDK and the .NET 10 runtime: the packages target net1
 - Mesh (section 16): one-way `MeshHello`, `MeshAnnounce`, `MeshWithdraw` and two-way `MeshPing` on the system channel (core contracts 18-22); routed channels name the agent as route `@<callsign>`.
 - Groups (section 5.2): one-way `GroupMessage` and two-way `GroupQuery` on the system channel, one-way `ChannelGroups` from host to client (core contracts 23-26); `ReserveChannel` carries the channel's group names.
 - Queues (section 6): on a channel of the queue service, two-way `QueueOpen`, `QueueInfo` and `QueuePublish` (`[1][Batch:8][Count:4][Length:4]` then records `[Length:4][Flags:1]([TTL ms: varint])([Delay ms: varint])[message]`), one-way `QueueSubscribe` (prefetch), `QueueDeliver` (`[1][Count:4][Length:4]` then records `[Tag:8][Seq:8][Enqueued:8][Attempt:1][Flags:1][Length: varint][message]`) and `QueueAck` (`[1][Count:4][Length:4]` then `[Op:1][Tag:8]([Delay ms: varint])`; ops ack, nack, reject, release) (core contracts 27-34). The flags byte carries the serializer id in its high 4 bits; messages are serialized once by the publisher and passed on as bytes.
+- Durable streams (section 6.1): on a channel of the durable stream service, two-way `StreamOpen`, `StreamInfo`, `StreamAppend` (batches of records), `StreamSegments` and `StreamQuery`, one-way `StreamRead`, `StreamCredit` and `StreamDeliver` (core contracts 35-46). Records travel exactly as they are in the segment files. A session (section 6.2) uses the same messages: `StreamOpen` with a client name binds the channel to that client's commands and is answered with the last command number the server has, and each command is a `StreamAppend`.
 
 ---
 
 ## 26. Performance
 
-The two-process numbers below come from five Windows machines that ran the same self-contained `WebSocketLite.Benchmark --suite all` package (1 s warm-up and 3 s measured per cell) on the evening of 2026-12-17, with version 21.2.1, MemoryPack, .NET 10.0.16, Release and Server GC: every suite in one run, including durable queues against RabbitMQ (28.1), WCF (29.1, 29.2), several sockets per link (31.4) and handler schedulers (31.5). Each machine ran its own client and server; nothing crossed machines. Cells that looked off were run again the same evening with `--cells` and merged into the run folders; each folder's `reruns.md` lists what changed. The comparison with MagicOnion (section 30) ran on the same machines and version in a run of its own, in the night of 2026-12-18. E's screen was off for much of its run (last column), and Windows slows a laptop in that state.
+The two-process numbers below come from five Windows machines that ran the same self-contained `WebSocketLite.Benchmark --suite all` package (1 s warm-up and 3 s measured per cell) on the evening of 2026-12-17, with version 21.2.1, MemoryPack, .NET 10.0.16, Release and Server GC: every suite in one run, including durable queues against RabbitMQ (30.1), WCF (29.1, 29.2), several sockets per link (31.4) and handler schedulers (31.5). Each machine ran its own client and server; nothing crossed machines. Cells that looked off were run again the same evening with `--cells` and merged into the run folders; each folder's `reruns.md` lists what changed. $1 The comparisons with RabbitMQ (section 30: durable queues and durable streams) ran on the five machines in the evening of 2026-12-18 with version 22.0.0, every machine in Docker. E's screen was off for much of its run (last column), and Windows slows a laptop in that state.
 
 | Machine | CPU | Logical CPUs | Dies (CCDs) | Memory | Memory speed | Power plan | Windows build | Notes |
 |---|---|--:|--:|--:|--:|---|---|---|
 | A (reference) | Ryzen 9 9950X | 32 | 2 | 64 GB | 5200 MT/s | High performance | 26300 | |
 | B | Ryzen 9 9950X | 32 | 2 | 192 GB | 3600 MT/s | High performance | 26100 | |
 | C | Ryzen 9 7940HX | 32 | 2 | 32 GB | 5200 MT/s | High performance | 26300 | |
-| D | Ryzen 9 7940HS | 16 | 1 | 96 GB | 5600 MT/s | Balanced | 26300 | Docker: the queue suite ran in Linux containers against RabbitMQ |
-| E | Ryzen 9 7940HS (laptop) | 16 | 1 | 32 GB | 6400 MT/s (LPDDR5X) | Turbo | 26300 | Docker, as D. The screen was off (Windows modern standby) for about two hours of the run: the matrix from about cell 241, compare, stream, parts of scale and push, WCF, links and the schedulers |
+| D | Ryzen 9 7940HS | 16 | 1 | 96 GB | 5600 MT/s | Balanced | 26300 | |
+| E | Ryzen 9 7940HS (laptop) | 16 | 1 | 32 GB | 6400 MT/s (LPDDR5X) | Turbo | 26300 | The screen was off (Windows modern standby) for about two hours of the run: the matrix from about cell 241, compare, stream, parts of scale and push, WCF, links and the schedulers |
 
 Three differences matter most in the results. A, B and C have two CPU dies, each with its own L3 cache, while D and E have one; code that hands work between threads pays more on two dies (section 27.5). B has the slowest memory and an older Windows build, and SignalR runs faster on B than on any other machine. While E's screen was off its WebSocketLite cells on Kestrel ran about 13% lower, so read a cell where only E stands out as the machine's state before reading it as the framework's.
 
 **GC.** Both processes run Server GC with a fixed heap count (machine.json says "Server, fixed heaps"). The .NET default, a heap count that follows the load (DATAS), makes the runtime's allocation counter step back whenever it removes a heap, so allocation per call cannot be measured with it; `DOTNET_GCDynamicAdaptationMode=1` turns it back on for a comparison.
 
-Tables and charts show the median of the five machines unless they name one (the queue tables against RabbitMQ: the average of D and E, the two that ran it), and ratios are the median of each machine's ratio; the cross-machine tables show each machine. Treat the numbers as relative: compare WebSocketLite with SignalR in the same cell rather than across tables, since repeated runs drift by 10-30% (E, a laptop, drifts most). SignalR runs with its defaults (one invocation at a time per connection; JSON sends `byte[]` as base64). Higher is better unless the column says otherwise.
+Tables and charts show the median of the five machines unless they name one, and ratios are the median of each machine's ratio; the cross-machine tables show each machine. Treat the numbers as relative: compare WebSocketLite with SignalR in the same cell rather than across tables, since repeated runs drift by 10-30% (E, a laptop, drifts most). SignalR runs with its defaults (one invocation at a time per connection; JSON sends `byte[]` as base64). Higher is better unless the column says otherwise.
 
 **Like with like.** Every comparison with SignalR pairs the same work: WebSocketLite plain against SignalR plain, and WebSocketLite with TLS against SignalR with TLS (on a TLS link WebSocketLite skips its own encryption, so both encrypt once, in TLS). WebSocketLite's own encryption (`UseEncryption` without TLS) has no SignalR counterpart: rows and columns marked **WSL only** show what that feature costs against WebSocketLite plain, and no ratio or count against SignalR includes them. Compression is each framework's own (zstd for WebSocketLite, permessage-deflate for SignalR), so compressed cells compare two different codecs on the same payload, not identical work. Each machine's run is one folder with a CSV per suite, and every cell has a number (the `cell_no` column; `--cells` runs chosen cells again, section 26.1). Each folder of a 32-thread machine also holds `push-1die` and `push-2dies`, the push suite pinned to 16 logical CPUs on one die and spread over two (section 27.5). The stream blocks are JSON-like text, so zstd has work to do. The in-process numbers (test suite) are from the 16-thread laptop (machine E) in [WebSocketLite.Tests/PerformanceResults](https://github.com/WebSocketLite/WebSocketLite/tree/main/WebSocketLite.Tests/PerformanceResults) (`20261205-025738-*`). [README.html](https://websocketlite.github.io/WebSocketLite/) has an interactive table of every cell on every machine, and a tooltip on every outlier with the machine, its setup, how it differs from the others and a reading of the cause.
 
-**Where WebSocketLite leads.** Every stream cell on every machine: 240 of 240 head-to-head cells (plain, TLS, compressed, TLS and compressed), 1.33-10.7x SignalR MessagePack (27.4). Small calls next to a running stream, where streams get a WebSocket of their own: 4.2-105x SignalR's calls per second with a p99 5-336 times lower, while the stream itself moves 2.1-5.6x the bytes (27.4). Calls without compression: 234 of 240 cells (27.2). Push to clients: 167 of 180 plain cells and 157 of 180 TLS cells (27.5). Against WCF on .NET Framework 4.8 over net.tcp, 64 B and 1 KB with 16 or 128 in flight on every machine: calls at 1.2-6.8x and callbacks at 1.5-8.1x, with TLS 1.6-9.2x and 2.0-9.6x; one stream of 1 KB or 16 KB items with TLS at 1.4-3.4x its bytes (29.1). Durable queues against RabbitMQ in Docker on D and E: 1.5-2.6x its confirmed publishes and 7-25x its consumption for 64 B and 1 KB messages, with fsync on both sides (28.1). Between servers, with a link on several sockets (WSL scaled, 29.2), 16 KB calls run at 1.3-2.7x WCF and 16 KB callbacks at 2.2-5.5x on every machine.
+**Where WebSocketLite leads.** Every stream cell on every machine: 240 of 240 head-to-head cells (plain, TLS, compressed, TLS and compressed), 1.33-10.7x SignalR MessagePack (27.4). Small calls next to a running stream, where streams get a WebSocket of their own: 4.2-105x SignalR's calls per second with a p99 5-336 times lower, while the stream itself moves 2.1-5.6x the bytes (27.4). Calls without compression: 234 of 240 cells (27.2). Push to clients: 167 of 180 plain cells and 157 of 180 TLS cells (27.5). Against WCF on .NET Framework 4.8 over net.tcp, 64 B and 1 KB with 16 or 128 in flight on every machine: calls at 1.2-6.8x and callbacks at 1.5-8.1x, with TLS 1.6-9.2x and 2.0-9.6x; one stream of 1 KB or 16 KB items with TLS at 1.4-3.4x its bytes (29.1). Durable queues against RabbitMQ in Docker on all five machines: 13-19x its consumption and 7.5-9.9x with publishers and consumers at once for 64 B and 1 KB messages (medians), with fsync on both sides (30.1). Durable streams against RabbitMQ streams: 1.6-1.8x its appends and 2.9-22x its replay for 64 B and 1 KB messages (30.3). Between servers, with a link on several sockets (WSL scaled, 29.2), 16 KB calls run at 1.3-2.7x WCF and 16 KB callbacks at 2.2-5.5x on every machine.
 
-Against MagicOnion 7.12 (gRPC) on one connection each: calls in 89 of 90 cells (1.05-5.66x) and callbacks in all 90 (1.04-15.0x), and one stream of 1 KB or 16 KB items at 1.17-3.86x its bytes on every machine (30.1).
+Against MagicOnion 7.12 (gRPC) on one connection each: calls in 89 of 90 cells (1.05-5.66x) and callbacks in all 90 (1.04-15.0x), and one stream of 1 KB or 16 KB items at 1.17-3.86x its bytes on every machine (28.1).
 
-**Open items.** Five results are behind where they should be:
+**Open items.** Six results are behind where they should be:
 
 1. **Push streams to many clients on two dies.** Streams to 10 or 100 clients on A, B and C run behind SignalR in 8 of 18 plain cells (0.52-0.98x) and 13 of 18 with TLS (0.58-0.99x), where D and E, with one die, run at 0.95-2.1x with 64 B and 1 KB items. Push in general costs several times the server CPU per message on two dies; pinned to one die, those machines are the fastest of the five. Section 27.5.
-2. **`Flush` queues with publishers and consumers at once.** With fsync per group commit, publishing and consuming 64-byte messages together runs at 2,500-38,000 messages/s on A, B and C, while publishing alone runs at 18,000-60,000 and the same cells with `Write` at 1.0-1.3 million; in Linux containers on D and E the same `Flush` cell runs at 283,000-326,000. On E, in Docker, 64 KB `Flush` messages with both at once stalled: none delivered with one consumer and 364 per second with four, against RabbitMQ's 5,859 and 3,680 there and 7,873-8,898 on D (cells 5017-5018). A consumer's acknowledgements and the publisher's flushes should share a group commit; my guess, to be checked with a profile, is that on NTFS they queue behind each other. With the publisher and one consumer on one link (28.2) the same `Flush` cells run 1.9-3.4x faster (median of five machines, up to 6.9x), which points the same way. Section 28.1.
+${1}On Windows (A, B and C in the run of 2026-12-17, which had no Docker), publishing and consuming 64-byte messages together with fsync per group commit ran at 2,500-38,000 messages/s, while publishing alone ran at 18,000-60,000 and the same cells with `Write` at 1.0-1.3 million. In Linux containers the same `Flush` cell runs at 270,000-542,000 on all five machines (2026-12-18), and the stall seen earlier with 64 KB messages on E did not come back. A consumer's acknowledgements and the publisher's flushes should share a group commit; my guess, to be checked with a profile, is that on NTFS they queue behind each other. On Windows the same cells ran 1.9-3.4x faster with the publisher and the consumer on one link, which points the same way. Section 30.1.
 3. **Many large calls in flight against WCF.** 16 KB calls with 16 or 128 in flight run at 0.76-1.14x WCF net.tcp (0.66-1.14x with TLS): WCF spreads them over one connection each, WebSocketLite carries them on one connection, whose send and receive loops then bound it at about 1.5 GB/s of payload each way on A. One at a time, with small messages, and in plain 16 KB callbacks (1.03-2.08x) WebSocketLite leads on nearly every machine. On a link with 4 call sockets (section 4.3) 16 KB calls run at 1.31-2.72x WCF (TLS 1.31-2.36x) on all five machines, so between servers the gap closes by configuration; on the default single call socket it stays. Sections 29.1 and 29.2.
-4. **Several streams on one link.** Streams to one client share its stream link: on A and B 16 streams of 1 KB items deliver about a quarter of what one stream does (A: 727 MB/s against 2,724), elsewhere at most about the same, while WCF, with one connection per stream, moves 2-17 times the bytes with 16 or 128 streams. With 8 stream links (section 4.3) the same streams move 1.5-9.8x what they move on one stream link: 1.2-1.3x WCF's bytes with TLS (median; under WCF on B) and about 0.6x plain (median), still short of WCF without TLS. Against MagicOnion on one connection it is the same story: 16 or 128 streams of 64-byte items run at 0.22-1.06x MagicOnion and 1 KB items on A and B at 0.30-0.59x without TLS, while 8 stream links lead it on every median (30.2). Sections 29.1, 29.2 and 30.1.
-5. **Small calls on B.** Six of the 240 uncompressed matrix cells trail SignalR MessagePack: four are 1 KB calls with 16 in flight on B (0.92-0.96x), where SignalR runs faster than anywhere else, and two are 64 B calls one at a time, on A (0.96x) and D (0.97x). C and E lead all of them.
+4. **Several streams on one link.** Streams to one client share its stream link: on A and B 16 streams of 1 KB items deliver about a quarter of what one stream does (A: 727 MB/s against 2,724), elsewhere at most about the same, while WCF, with one connection per stream, moves 2-17 times the bytes with 16 or 128 streams. With 8 stream links (section 4.3) the same streams move 1.5-9.8x what they move on one stream link: 1.2-1.3x WCF's bytes with TLS (median; under WCF on B) and about 0.6x plain (median), still short of WCF without TLS. Against MagicOnion on one connection it is the same story: 16 or 128 streams of 64-byte items run at 0.22-1.06x MagicOnion and 1 KB items on A and B at 0.30-0.59x without TLS, while 8 stream links lead it on every median (28.2). Sections 29.1, 29.2 and 30.1.
+${1}6. **Large records in durable streams.** Appending 64 KB records to a durable stream over a link runs at 0.40x a RabbitMQ stream (12,700 against 29,400 a second, medians) and is no faster with durability `None`, so the cost is in the path of the bytes to the host, not in the disk. On E, the laptop, `Write` streams of 64 KB records stalled (318 appends a second, three cells without a delivery) and one cell of service calls failed with `RpcNotDeliveredException`. Section 30.3.
 
 
 
@@ -2583,7 +2846,7 @@ Against MagicOnion 7.12 (gRPC) on one connection each: calls in 89 of 90 cells (
 | Tool | What it runs | Output |
 |---|---|---|
 | Test suite, `Category=Performance` | In one process (client and server share the CPUs, both sides counted): part 1 echo against SignalR, part 2 forwarding cost, part 2b forwarding over each transport, part 3 transports (same/other process x WebSocket/Unix socket/loopback), part 4 100 MB serialized against Blob, part 5 streams against SignalR, then the loopback, codec, serializer and compression studies. 3 s per cell (`WSL_PERF_SECONDS`), about 45 minutes | `WebSocketLite.Tests/PerformanceResults/<time>-perf-run.md` plus one CSV per part; `WSL_PERF_RUN=<stamp>` adds parts to an existing report |
-| `WebSocketLite.Benchmark` | Two processes on loopback TCP, a console client and a console server it starts, so each side's CPU and allocations are measured on their own. Suites: `matrix` (TLS x encryption x compression x interleaving x auth x size x calls in flight, plus small calls during a 1 MB transfer), `compare` (hosts and security), `stream`, `scale` (1-128 connections), `push` (server to client: one-way per connection, group, stream, two-way; 1-100 clients, 64 B-16 KB), `queue` (durable queues against RabbitMQ, section 28.1), `wcf` (against WCF on .NET Framework 4.8, Windows, sections 29.1 and 29.2), `magiconion` (against MagicOnion, section 30), `links` (calls and streams over 1 to 16 sockets per link, section 31.4), `scheduler` (handler schedulers, section 31.5) | `BenchmarkResults/benchmark-<time>-<suite>.md` and `.csv` |
+| `WebSocketLite.Benchmark` | Two processes on loopback TCP, a console client and a console server it starts, so each side's CPU and allocations are measured on their own. Suites: `matrix` (TLS x encryption x compression x interleaving x auth x size x calls in flight, plus small calls during a 1 MB transfer), `compare` (hosts and security), `stream`, `scale` (1-128 connections), `push` (server to client: one-way per connection, group, stream, two-way; 1-100 clients, 64 B-16 KB), `queue` (durable queues against RabbitMQ, section 30.1), `wcf` (against WCF on .NET Framework 4.8, Windows, sections 29.1 and 29.2), `magiconion` (against MagicOnion, section 28), `links` (calls and streams over 1 to 16 sockets per link, section 31.4), `scheduler` (handler schedulers, section 31.5) | `BenchmarkResults/benchmark-<time>-<suite>.md` and `.csv` |
 | `WebSocketLite.Benchmark --suite all` | Every suite, each against its own server process (on 32 or more logical CPUs also the push suite on half of them, one die and then two, about 9 minutes more; queue first, so a stopped Docker shows at once): about 2 h 40 min to 2 h 50 min on the five machines (on Windows it ends with the WCF suite once more, clients and servers pinned to different halves of the CPUs); `--long` doubles the time per cell (2 s + 6 s); `--parts` picks suites, `--cores N` limits both processes to N logical CPUs, `--auth off` or `on` keeps one auth setting; every cell has a fixed number (matrix from 1, compare 1001, stream 2001, scale 3001, push 4001, queue 5001, wcf 6001, push-1die 7001, push-2dies 8001, links 9001, scheduler 10001, wcf-pinned 11001, magiconion 12001), shown in the console and in the `cell_no` column, and `--cells 12,381,4030-4035` runs only those cells | A folder `<machine>-<N>t-<time>` with `machine.json`, `summary.md`, `console.log` and each suite's md + csv |
 | `WebSocketLite.Benchmark report <folder> <folder>...` | Puts complete runs from several machines (or core counts) side by side | `cross-<time>.md` |
 | `WebSocketLite.Benchmark merge <run> <cells run>` | Puts the cells of a `--cells` run into the complete run of the same machine, replacing the rows with the same numbers | The run's CSVs, and `reruns.md` with the old and new rows |
@@ -2593,6 +2856,18 @@ To compare machines, `publish.ps1` builds a self-contained zip (no SDK needed on
 ---
 
 ## 27. Compared with SignalR
+
+**Summary.** Each result is WebSocketLite's divided by SignalR's, the middle of five machines unless it says otherwise; above 1x WebSocketLite is ahead.
+
+WebSocketLite leads in every row except **Streams to many clients**. One connection per client on both sides, SignalR with its faster MessagePack protocol.
+
+| Scenario | Result | | Details |
+|---|--:|---|---|
+| **Small calls** | **1.8x** | SignalR's calls / second | 64 B, 128 in flight; 1.4x with TLS. 1 KB calls 2.6x, 16 KB calls 3.0x. Ahead in 234 of 240 cells without compression. |
+| **Server calls client** | **3.0x** | SignalR's callbacks / second | 64 B, 10 clients; 2.1x with TLS. With 1 or 100 clients 1.8x. Ahead in 87 of 90 cells. |
+| **One stream** | **3.0x** | SignalR's items / second | 1 KB items; 1.7x with TLS. 16 KB items 3.2x, with TLS 1.6x. Ahead in 240 of 240 cells, both directions. |
+| **Streams to many clients** | **0.65x** | **SignalR leads** | One stream of 1 KB items to each of 100 clients; level with TLS. 16 KB items 0.94x. 64 B items 1.2x, with TLS 0.66x. Behind mostly on CPUs with two dies; with 10 clients 1.2-1.6x. |
+| **Calls next to a stream** | **13x** | SignalR's calls / second | 64 B calls while a 16 KB stream runs on the same connection; 4.4x with TLS. The slowest 1% of calls (p99) take 92 µs against 15 ms. The stream itself moves 3.7x the bytes. |
 
 ASP.NET Core SignalR is the default choice for real-time .NET, and the closest thing to WebSocketLite. Both keep a long-lived connection and let either side call the other. They make different trade-offs: SignalR aims at reach (any browser, any network, several client languages, managed scale-out); WebSocketLite aims at .NET-to-.NET systems that need typed contracts, many concurrent conversations per link and low overhead. Measured results are in section 26.
 
@@ -2613,7 +2888,7 @@ ASP.NET Core SignalR is the default choice for real-time .NET, and the closest t
 | Authentication | Per-channel tokens with cached decisions, a handshake validator, a pre-shared key | ASP.NET Core authentication and `[Authorize]` |
 | Server-to-server routing | Forwarding proxies; a mesh with networks, roles and call signs | None built in |
 | Fan-out and scale-out | Groups (rooms, users, filters, except / union / intersect), serialized once per send and kept across reconnects; reach agents through the mesh; no backplane | Groups and users, Redis backplane, Azure SignalR Service |
-| Durable queues | `RpcQueue<T>`: messages stored on the server (fsync, OS cache or memory), publisher confirms, competing consumers with acks, retries, dead letters, TTL and delays | None built in; a separate broker |
+| Durable queues | `RpcDurableQueue<T>`: messages stored on the server (fsync, OS cache or memory), publisher confirms, competing consumers with acks, retries, dead letters, TTL and delays | None built in; a separate broker |
 | Clients | .NET, including Blazor WebAssembly | .NET, JavaScript / TypeScript, Java and more |
 | Support | One author | Microsoft, part of ASP.NET Core, large ecosystem |
 
@@ -2873,87 +3148,160 @@ So: push market data with groups (one serialization, membership kept across reco
 
 ---
 
-## 28. Queues compared with RabbitMQ
+## 28. Compared with MagicOnion
 
-WebSocketLite queues do the job of a RabbitMQ work queue for .NET services that already talk over WebSocketLite: named durable queues, publisher confirms, prefetch, acknowledgements and dead letters. There is no separate broker to run. The queue lives in a server you already have, on the links you already have.
+[MagicOnion](https://github.com/Cysharp/MagicOnion) is the closest relative of WebSocketLite among the .NET RPC frameworks: the contract is a C# interface, messages are binary, and the server can call the client. It builds on gRPC and HTTP/2 where WebSocketLite has its own frames over WebSocket. Both run on Kestrel and the same .NET, so this comparison is about the frameworks and their protocols, not about their runtimes.
 
-| | WebSocketLite queues | RabbitMQ |
+**Summary.** Each result is WebSocketLite's divided by MagicOnion's, the middle of five machines unless it says otherwise; above 1x WebSocketLite is ahead.
+
+WebSocketLite leads in every row except **Many tiny streams**. Where MagicOnion has two ways to do the same thing ([explained here](#28-compared-with-magiconion)), the faster one counts. Both sides use one connection; **Multi-link streams** shows what more sockets do.
+
+| Scenario | Result | | Details |
+|---|--:|---|---|
+| **Small calls** | **3.1x** | MagicOnion's calls / second | 64 B, 128 in flight. One at a time 1.1x; 16 KB calls 1.2-1.4x. Ahead in 89 of 90 cells. |
+| **Server calls client** | **12.6x** | MagicOnion's callbacks / second | 64 B, 128 in flight. One at a time 1.3x; 16 KB callbacks with 128 in flight 1.4x. Ahead in 90 of 90 cells. |
+| **One stream** | **1.6x** | MagicOnion's MB / second | 1 KB items; 1.8x with TLS. 16 KB items 1.4x, with TLS 2.5x. 64 B items are level. 1 KB and 16 KB: ahead on all five machines. |
+| **Many tiny streams** | **0.66x** | **MagicOnion leads** | 64 B items, 16 streams at once on both sides, each side on one connection. 0.56x with TLS. With 16 connections on each side: 1.1x. |
+| **Multi-link streams** | **1.4x** | MagicOnion's items / second | The same 16 streams of 64 B items, WebSocketLite with [8 stream links](#43-several-sockets-per-link-calllinks-streamlinks) against MagicOnion on 16 connections. 1.2x with TLS; 128 streams against 128 connections 2.3x. 1 KB and 16 KB items: 1.02-1.34x. |
+
+MagicOnion can do the same job in two ways. The comparison runs both and counts the faster one:
+
+- **Calls: unary or StreamingHub.** A unary call is a gRPC request of its own, so many run side by side, but each carries the cost of an HTTP/2 request. A StreamingHub keeps one gRPC stream open and sends every call as a small message on it: less work per call, but the calls of one hub run one after another.
+- **Streams: a flush per item or batched.** By default gRPC sends each item as soon as it is written. Batched, the server tells gRPC to hold items back and sends them every 32 KB: more items per second, but the app has to do this itself, and on a slow stream an item waits for the next flush.
+- **Callbacks** with an answer have one way: a StreamingHub's client results.
+
+![WebSocketLite against MagicOnion on one connection](images/magiconion.svg)
+
+| Aspect | WebSocketLite | MagicOnion |
 |---|---|---|
-| Where the queue runs | Inside a WebSocketLite server (any mesh agent can host queues) | A separate broker process (Erlang), clustered for availability |
-| Protocol and security | The WebSocketLite link: TLS or WSL encryption, the link's compression, auth tokens checked once per channel | AMQP 0-9-1 (also MQTT, STOMP with plugins), TLS, users and virtual hosts |
-| Who can connect | .NET peers, Blazor WebAssembly in the browser (straight over the WebSocket), any node through a gateway or mesh route (`GetQueueAsync<T>(name, "@agent")`) | Clients in many languages; browsers through the Web STOMP or Web MQTT plugin |
-| Publisher confirms | Every publish; batched automatically (`MaxInFlight` batches in flight) | Opt in per channel |
-| Durability | Per queue: `Flush` (fsync, grouped), `Write` (OS cache), `None` (memory) | Durable queues with persistent or transient messages |
-| Delivery | Round robin over consumers, prefetch per consumer, ack / nack with retry delay / reject / release, `Redelivered` flag | Round robin, prefetch (basic.qos), ack / nack / reject, redelivered flag |
-| Limits and expiry | `MaxLength`, `MaxBytes`, overflow reject or drop-head, message TTL (per queue or per publish) | Max length and bytes, overflow policies, per-queue and per-message TTL |
-| Delayed messages | Built in (`PublishAsync(message, delay: ...)`) | A plugin (delayed message exchange) |
-| Retries and dead letters | `MaxAttempts`, `RetryDelay`, dead-letter queue with the reason | Dead-letter exchanges; retry delays through TTL and a second queue; delivery limit on quorum queues |
-| A consumer goes away | Its unacknowledged messages return to the front of the queue at once (the link ended) | Requeued when the channel or connection closes |
-| Routing | By queue name; fan-out to connected peers with groups (not stored) | Exchanges (direct, topic, fanout, headers) and bindings |
-| Replication | None: a queue lives on one server | Quorum queues replicate over Raft |
-| Priorities | No | Priority queues |
-| Management | `server.Queues` API: `GetInfo` (ready, unacked, delayed, consumers, published, acked, dead-lettered), `Purge`, configuration | Management UI and HTTP API, Prometheus metrics |
+| Runtime | .NET 10 and 11 on both ends, Blazor WebAssembly | Servers on .NET 8 or later; clients also on .NET Framework 4.6.1 and later, .NET Standard 2.0, and Unity 2022.3 or later with IL2CPP |
+| Protocol | Its own frames over WebSocket | gRPC over HTTP/2 |
+| Contract | A C# interface; one generated proxy for calls, callbacks and streams | C# interfaces, of two kinds: unary services, and StreamingHubs with a receiver interface for the client |
+| Serialization | Pluggable: MemoryPack, MessagePack or your own | MessagePack, or your own; MemoryPack as a preview package |
+| Calls back to the client | Either peer hosts services and calls the other, with return values, many at once on one link | Receiver methods of a StreamingHub; with return values (client results) to one client at a time, 5 s timeout by default |
+| Calls in flight on one connection | Up to 960 two-way calls per link (more wait for a place), large messages interleaved | Unary calls run side by side, each an HTTP/2 stream (Kestrel allows 100 per connection by default); the calls of one StreamingHub run one after another |
+| Streaming | `IAsyncEnumerable` / `ChannelReader` of typed items in both directions, resume after a dropped link, named sessions | Server, client and duplex streaming of gRPC, typed items; no resume |
+| Reconnect | Automatic; channels, subscriptions, groups and streams restored | The HTTP/2 connection is dialed again for the next call; a StreamingHub that disconnects is reconnected by app code |
+| Groups | Local or across a mesh of servers, serialized once per send, group calls with answers | Groups of a StreamingHub, across servers through Redis or NATS |
+| Browsers | Blazor WebAssembly, all features over WebSocket | Blazor WebAssembly: unary calls over gRPC-Web, StreamingHub through GrpcWebSocketBridge |
+| Same machine, same process | Unix socket and in-memory links, both automatic | No automatic switch; gRPC for .NET can be set up for Unix sockets or named pipes |
+| Security | TLS, or its own encryption with an optional pre-shared key; per-channel auth tokens | TLS; ASP.NET Core authentication and authorization, filters |
+| Server-to-server routing | Forwarding proxies; a mesh with networks, roles and call signs | None of its own; unary calls pass HTTP/2 load balancers and proxies, request by request |
+| Durable queues | `RpcDurableQueue<T>` on any server | None |
+| Tooling | Config Designer, generated SDK reference | The gRPC and ASP.NET Core ecosystem: metrics, interceptors; JSON transcoding with Swagger for development |
+| License | Commercial, free evaluation | MIT, open source |
 
-**When to use which.** Use WebSocketLite queues when the producers and consumers are WebSocketLite peers and you want durable hand-off without another service to deploy, secure and monitor: work queues between agents, jobs from a Blazor app, outboxes. Use RabbitMQ when a queue must survive the loss of its machine (quorum queues), when you need exchange routing, or when non-.NET systems use the same broker.
+**When MagicOnion fits better:** Unity games and IL2CPP clients, clients on .NET Framework or older .NET, infrastructure built around HTTP/2 and gRPC (load balancing per request, gRPC tooling), or an open-source license. **When WebSocketLite fits better:** .NET 10 services and Blazor apps with many small calls or callbacks in flight, streams that survive a dropped link, reconnects that restore the session, durable queues, or routing between servers.
 
-### 28.1 Measured
+### 28.1 Measured on one connection
 
-`--suite queue` (part of `--suite all`) measures durable queues (section 6) in the benchmark server process against a RabbitMQ broker on the same machine: WebSocketLite with `Flush`, `Write` and `None` next to RabbitMQ persistent (a durable classic queue with persistent messages, confirmed once written to disk, like `Flush`) and transient (the same kind of queue with non-persistent messages, kept in memory; RabbitMQ 4 refuses non-durable shared queues). Per message size (64 B, 1 KB, 64 KB): confirmed publishes with 256 in flight and nobody consuming, draining a stored backlog with 1 and 4 consumers, publishing and consuming at once with 1 and 4 consumers, and one message in flight for the publish-to-delivery latency. Every producer and consumer has its own connection; consumers acknowledge each message with prefetch 128; RabbitMQ is driven by RabbitMQ.Client 7 with tracked publisher confirms. With Docker the whole suite runs in Linux containers: `rabbitmq:4` in one, the WebSocketLite benchmark server in a second, the benchmark client in a third, on one Docker network, so the client reaches both brokers the same way and both run on the same kernel and disk; nothing is installed on the machine and the containers are removed afterwards. Without Docker it runs on the machine against `WSL_RABBITMQ` or a broker on localhost:5672, or with the WebSocketLite rows only, and the report says why. The RabbitMQ broker's own CPU is not measured. A feature comparison is in section 28.
+`--suite magiconion` (part of `--suite all`) ran on the five machines of section 26 in the night of 2026-12-18: WebSocketLite 21.2.1 against MagicOnion 7.12 on gRPC for .NET 2.85, 276 cells per machine, 1 s warm-up and 3 s measured, none failed. Client and server run in separate processes on one machine, with the same .NET and GC settings, and the frameworks of one setting run back to back. Three patterns: calls (client to server, a `byte[]` each way), callbacks (the server calls the client with a `byte[]` and waits for a number back) and streaming (server to client). MagicOnion runs in both of its ways and the faster one counts, chosen per machine and cell: for calls unary or a StreamingHub, for streams a flush per item (gRPC's default) or per 32 KB, the size WebSocketLite packs small items up to. Callbacks have one way, client results of a StreamingHub. Kestrel's limit of 100 HTTP/2 streams per connection is raised to 1,024, so 128 calls in flight do not wait for each other. Each framework uses its default serializer; a `byte[]` is copied as it is by both.
 
-D and E ran the suite in Docker, so they have RabbitMQ rows, and their WebSocketLite queues ran in Linux containers too (E's in the rerun with `--cells`, merged). A, B and C have no Docker and ran the WebSocketLite rows on Windows: the benchmark server on the machine, its journal on the machine's NTFS disk. Machines D and E in Docker, the average of the two, messages per second:
+Calls or callbacks per second, streaming in MB/s; the median of the five machines (the ratios are the median of each machine's ratio):
 
-| Cell | WSL `Flush` | RabbitMQ persistent | WSL `Write` | WSL `None` | RabbitMQ transient |
-|---|--:|--:|--:|--:|--:|
-| Publish 64 B, 256 in flight | 101,786 | 55,952 | 601,157 | 639,669 | 41,818 |
-| Publish 1 KB, 256 in flight | 73,969 | 43,653 | 333,149 | 397,957 | 44,329 |
-| Publish 64 KB, 256 in flight | 6,158 | 7,221 | 11,298 | 13,790 | 9,308 |
-| Drain 64 B, 1 consumer | 357,717 | 38,041 | 402,252 | 416,995 | 36,861 |
-| Drain 64 B, 4 consumers | 1,857,631 | 90,673 | 1,807,386 | 1,513,110 | 79,331 |
-| Drain 1 KB, 4 consumers | 895,319 | 65,957 | 1,061,568 | 1,234,955 | 63,214 |
-| Drain 64 KB, 4 consumers | 18,851 | 21,097 | 22,611 | 29,180 | 22,081 |
-| Publish and consume 64 B, 1 consumer | 293,910 | 37,509 | 412,278 | 406,386 | 30,660 |
-| Publish and consume 1 KB, 4 consumers | 177,431 | 33,074 | 221,713 | 300,030 | 42,470 |
-| One 64 B message in flight (p50) | 1,874 (268) | 1,183 (450) | 3,999 (252) | 4,277 (232) | 3,594 (277) |
+| Pattern | Size | In flight | WSL | MagicOnion | WSL vs MagicOnion | WSL TLS | MagicOnion TLS | WSL vs MagicOnion, TLS |
+|---|---|--:|--:|--:|--:|--:|--:|--:|
+| Calls | 64 B | 1 | 19,968 | 16,988 | 1.11x | 17,481 | 14,091 | 1.24x |
+| Calls | 64 B | 16 | 284,187 | 120,659 | 2.07x | 242,055 | 98,067 | 2.08x |
+| Calls | 64 B | 128 | 965,846 | 311,483 | 3.12x | 842,693 | 270,154 | 3.29x |
+| Calls | 1 KB | 1 | 20,325 | 17,008 | 1.21x | 16,509 | 13,476 | 1.23x |
+| Calls | 1 KB | 16 | 221,786 | 110,926 | 1.80x | 172,477 | 89,028 | 1.69x |
+| Calls | 1 KB | 128 | 808,897 | 293,034 | 2.94x | 586,681 | 223,411 | 2.71x |
+| Calls | 16 KB | 1 | 14,368 | 12,735 | 1.17x | 11,404 | 9,408 | 1.21x |
+| Calls | 16 KB | 16 | 72,641 | 52,794 | 1.38x | 42,694 | 32,525 | 1.27x |
+| Calls | 16 KB | 128 | 79,170 | 54,760 | 1.25x | 41,863 | 27,628 | 1.38x |
+| Callbacks | 64 B | 1 | 20,640 | 16,982 | 1.29x | 17,895 | 13,669 | 1.28x |
+| Callbacks | 64 B | 16 | 280,057 | 79,277 | 2.94x | 243,923 | 71,446 | 3.01x |
+| Callbacks | 64 B | 128 | 1,054,496 | 79,614 | 12.60x | 972,893 | 70,197 | 12.64x |
+| Callbacks | 1 KB | 1 | 20,132 | 16,316 | 1.23x | 16,901 | 13,056 | 1.29x |
+| Callbacks | 1 KB | 16 | 250,414 | 77,620 | 2.80x | 202,882 | 69,287 | 2.77x |
+| Callbacks | 1 KB | 128 | 950,303 | 77,503 | 10.73x | 772,331 | 68,848 | 10.87x |
+| Callbacks | 16 KB | 1 | 16,418 | 15,713 | 1.16x | 14,804 | 12,135 | 1.22x |
+| Callbacks | 16 KB | 16 | 105,922 | 63,810 | 1.45x | 79,341 | 52,921 | 1.40x |
+| Callbacks | 16 KB | 128 | 102,038 | 65,229 | 1.41x | 69,812 | 53,853 | 1.42x |
+| Streaming, MB/s | 64 B | 1 | 251 | 193 | 1.09x | 202 | 208 | 0.94x |
+| Streaming, MB/s | 64 B | 16 | 522 | 921 | 0.66x | 487 | 932 | 0.56x |
+| Streaming, MB/s | 64 B | 128 | 531 | 928 | 0.68x | 469 | 931 | 0.59x |
+| Streaming, MB/s | 1 KB | 1 | 2,156 | 1,318 | 1.60x | 1,779 | 870 | 1.84x |
+| Streaming, MB/s | 1 KB | 16 | 1,406 | 1,527 | 1.23x | 1,182 | 1,202 | 0.99x |
+| Streaming, MB/s | 1 KB | 128 | 1,373 | 1,508 | 1.30x | 1,258 | 1,311 | 1.10x |
+| Streaming, MB/s | 16 KB | 1 | 2,174 | 1,558 | 1.35x | 1,864 | 561 | 2.54x |
+| Streaming, MB/s | 16 KB | 16 | 2,013 | 1,666 | 1.18x | 1,632 | 1,243 | 1.24x |
+| Streaming, MB/s | 16 KB | 128 | 1,948 | 1,623 | 1.16x | 1,733 | 1,217 | 1.23x |
+Over all machines, calls run at 1.05-5.66x; the one cell behind is D with 128 plain 16 KB calls in flight (0.98x). Callbacks run at 1.04-15.0x. MagicOnion reaches the same rate with 16 in flight as with 128; the likely reason is that the messages of a StreamingHub pass one by one through a single gRPC stream, while WebSocketLite packs small calls in flight into shared WebSocket messages. With 16 KB payloads copying the bytes dominates and the two come closer. One stream of 1 KB or 16 KB items moves 1.17-3.86x MagicOnion's bytes on every machine; with 64-byte items it is 0.81-1.30x.
 
-With fsync on both sides WebSocketLite confirms 1.5x RabbitMQ's publishes of 64 B and 1 KB messages on D (2.1-2.6x on E), drains 7-17x as many (13-25x on E) and, publishing and consuming at once, moves 5.2-7.2x as many (5.6-10.6x on E). At 64 KB the disk and the copies decide: on D the two are within 10% for publishing and draining and WebSocketLite leads 1.4-1.8x with both at once; on E WebSocketLite runs at 0.72x for publishing and 0.84-0.88x for draining, and its `Flush` stalls with both at once: nothing delivered with one consumer and 364 messages/s with four, against RabbitMQ's 5,859 and 3,680 (the second open item). One more cell stalled on E: draining 1 KB messages from a `Write` queue with one consumer (13,747/s, against 277,616 on D). A message in flight end to end takes 250 µs with an fsync against 422 µs on D, and 286 µs against 478 µs on E.
+With 16 or 128 streams at once WebSocketLite shares one stream link between them, and its 64-byte items fall behind: 0.22-1.06x, worst on B. 1 KB items run at 0.30-0.59x on A and B without TLS (B also with TLS) and at 0.88-1.34x on C, D and E; 16 KB items at 0.96-1.70x everywhere. This is the fourth open item of section 26.
 
-On Windows, 64-byte messages, WebSocketLite only, messages per second:
+WebSocketLite against MagicOnion on each machine, with TLS (the size, then the number in flight):
 
-| Machine | `Flush` publish | `Flush` publish and consume, 1 consumer | `Flush` one in flight, p50 | `Write` publish | `Write` drain, 4 consumers | `None` publish |
-|---|--:|--:|--:|--:|--:|--:|
-| A | 59,935 | 10,335 | 671 µs | 1,884,687 | 1,832,705 | 2,173,601 |
-| B | 18,396 | 3,746 | 1,032 µs | 1,785,165 | 6,164,810 | 2,014,090 |
-| C | 18,404 | 2,511 | 1,945 µs | 1,433,733 | 4,288,486 | 1,656,102 |
+| Machine | Calls 64 B, 16 | Calls 1 KB, 128 | Calls 16 KB, 128 | Callbacks 1 KB, 128 | 1 stream, 16 KB | 16 streams, 1 KB | 16 streams, 64 B |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| A: 9950X, 32 threads | 2.88x | 3.01x | 1.41x | 10.38x | 2.54x | 1.37x | 0.52x |
+| B: 9950X, 32 threads | 1.78x | 3.96x | 1.36x | 8.87x | 1.72x | 0.59x | 0.28x |
+| C: 7940HX, 32 threads | 2.57x | 2.71x | 1.52x | 11.22x | 3.45x | 1.32x | 0.56x |
+| D: 7940HS, 16 threads | 1.82x | 2.09x | 1.29x | 14.27x | 3.86x | 0.96x | 0.65x |
+| E: 7940HS, 16 threads | 2.08x | 2.10x | 1.38x | 10.87x | 2.17x | 0.99x | 0.75x |
+What a call or an item costs, without TLS, WebSocketLite / MagicOnion (the median of the five machines):
 
-`Write` and `None` run at 1.4-2.2 million publishes and 1.8-8.5 million deliveries per second on Windows, up to several times what the same queues reach inside Docker's VM. `Flush` on Windows is bound by FlushFileBuffers, which costs 0.7-2 ms per call on these disks against about 0.25 ms in the Linux VM, and with publishers and consumers at once it falls much further than the fsync alone explains (the second open item).
+| Pattern | Size | In flight | p50, µs | p99, µs | Server CPU, µs | Client CPU, µs | Server bytes allocated | Client bytes allocated |
+|---|---|--:|--:|--:|--:|--:|--:|--:|
+| Calls | 64 B | 1 | 47 / 58 | 91 / 74 | 78.8 / 93.8 | 66.2 / 90.4 | 400 / 234 | 528 / 2,096 |
+| Calls | 64 B | 128 | 133 / 408 | 189 / 569 | 2.7 / 32.0 | 4.8 / 29.3 | 212 / 2,951 | 339 / 6,705 |
+| Calls | 16 KB | 128 | 1,551 / 2,220 | 2,383 / 3,640 | 59.9 / 130.0 | 37.2 / 92.1 | 16,753 / 19,395 | 16,751 / 23,378 |
+| Callbacks | 64 B | 1 | 48 / 58 | 63 / 75 | 80.5 / 81.0 | 61.1 / 100.0 | 456 / 816 | 408 / 2,164 |
+| Callbacks | 64 B | 128 | 118 / 1,576 | 194 / 1,935 | 5.7 / 56.9 | 2.4 / 48.5 | 269 / 775 | 220 / 1,738 |
+| Callbacks | 16 KB | 128 | 1,178 / 1,957 | 1,621 / 2,347 | 32.9 / 76.8 | 29.4 / 65.8 | 439 / 1,518 | 16,649 / 18,096 |
+| Streaming | 1 KB | 1 | - | - | 1.5 / 2.8 | 1.5 / 2.1 | 8 / 27 | 1,049 / 1,070 |
+| Streaming | 16 KB | 1 | - | - | 23.0 / 32.0 | 20.6 / 26.1 | 155 / 468 | 16,415 / 16,810 |
+With 128 calls of 64 bytes in flight the server spends about a twelfth of the CPU per call and allocates about a fourteenth. One at a time the CPU is close, since most of it goes into waking threads. Two medians of the p99 are worse than MagicOnion's: 64-byte calls one at a time without TLS (91 µs against 74) and 16 KB callbacks with 128 in flight over TLS (11.6 ms against 2.8 ms).
 
-Draining is where the gap is largest: a WebSocketLite consumer gets batches of up to 256 messages pushed down its link, and a Flush queue confirms a publish whose messages were all acknowledged before its flush without waiting for the disk, as RabbitMQ does. One message in flight costs one fsync either way.
+### 28.2 More connections
 
-### 28.2 Queues on one link with several sockets
+HTTP/2 clients often open several connections, so with 16 and 128 in flight the suite also gives each call, callback or stream a connection of its own, on both sides. WebSocketLite appears three times against that MagicOnion: still on its one connection, on as many connections as MagicOnion, and on one connection whose link has 4 call sockets and 8 stream links (WSL scaled, section 4.3). Medians of the five machines, above 1 WebSocketLite is ahead:
 
-The rows above give every producer and consumer a connection of its own, as RabbitMQ's clients have. Between two servers the producers and consumers of a service more likely share one link, and that link can run on several sockets (section 4.3). The queue suite's last rows (all five machines) do that: every producer and consumer of a cell on one client whose link has 2 or 4 call sockets and 4 stream links, each on its own queue channel. Queues do not use the stream links; their channels spread over the call sockets. These rows compare WebSocketLite with WebSocketLite, so they stay out of the RabbitMQ comparison. The regular row and the 4-4 row in messages per second, the median of the five machines, then each machine's one-link rows against its regular ones, the median with the range:
+| Pattern | Size | In flight | WSL, one connection | the same, TLS | WSL, as many connections | the same, TLS | WSL scaled | the same, TLS |
+|---|---|--:|--:|--:|--:|--:|--:|--:|
+| Calls | 64 B | 16 | 2.14x | 2.18x | 1.38x | 1.22x | 1.90x | 1.84x |
+| Calls | 64 B | 128 | 4.16x | 4.35x | 1.21x | 1.19x | 5.35x | 5.40x |
+| Calls | 1 KB | 16 | 1.90x | 1.61x | 1.21x | 1.18x | 1.65x | 1.55x |
+| Calls | 1 KB | 128 | 3.80x | 3.11x | 1.23x | 1.13x | 4.23x | 4.06x |
+| Calls | 16 KB | 16 | 1.04x | 0.81x | 1.22x | 1.18x | 1.66x | 1.36x |
+| Calls | 16 KB | 128 | 0.85x | 0.61x | 1.34x | 1.35x | 1.58x | 1.49x |
+| Callbacks | 64 B | 16 | 2.24x | 2.11x | 1.31x | 1.23x | 1.79x | 1.79x |
+| Callbacks | 64 B | 128 | 4.83x | 4.86x | 1.25x | 1.27x | 5.31x | 5.87x |
+| Callbacks | 1 KB | 16 | 2.19x | 1.98x | 1.27x | 1.22x | 1.74x | 1.77x |
+| Callbacks | 1 KB | 128 | 4.15x | 3.99x | 1.26x | 1.18x | 4.62x | 4.50x |
+| Callbacks | 16 KB | 16 | 1.37x | 0.93x | 1.29x | 1.14x | 1.66x | 1.77x |
+| Callbacks | 16 KB | 128 | 0.80x | 0.71x | 1.46x | 1.30x | 1.82x | 1.80x |
+| Streaming | 64 B | 16 | 0.46x | 0.42x | 1.12x | 1.12x | 1.39x | 1.19x |
+| Streaming | 64 B | 128 | 0.42x | 0.37x | 1.84x | 1.55x | 2.30x | 2.30x |
+| Streaming | 1 KB | 16 | 0.38x | 0.39x | 1.12x | 1.36x | 1.06x | 1.34x |
+| Streaming | 1 KB | 128 | 0.40x | 0.40x | 0.92x | 0.94x | 1.05x | 1.06x |
+| Streaming | 16 KB | 16 | 0.38x | 0.41x | 1.05x | 1.11x | 1.02x | 1.19x |
+| Streaming | 16 KB | 128 | 0.39x | 0.47x | 0.90x | 0.90x | 1.10x | 1.14x |
+- **Small calls and callbacks:** one WebSocketLite connection beats 16 or 128 MagicOnion connections on every machine, 1.01-5.0x for calls and 1.08-5.2x for callbacks (leaving out one odd cell on E, where MagicOnion's 64-byte callbacks over TLS dropped to a third of their plain rate).
+- **16 KB calls and callbacks:** MagicOnion on many connections passes one WebSocketLite socket (0.61-1.04x for calls, 0.71-1.37x for callbacks, medians). With several sockets on the link WebSocketLite leads again, 1.4-1.8x.
+- **As many connections on both sides:** WebSocketLite leads every call and callback cell on every machine, calls 1.02-1.70x. Streams are mixed: 1.1-1.8x with 64-byte items, 0.90-1.36x with larger ones.
+- **Streams:** 16 or 128 MagicOnion connections move 2 to 3 times what one WebSocketLite stream link does. WSL scaled brings every median to 1.02x or more, and 54 of the 60 machine cells.
 
-| Cell | Durability | A connection each | One link 4-4 | One link 2-4, gain | One link 4-4, gain |
-|---|---|--:|--:|--:|--:|
-| Publish 64 B, 256 in flight | `Flush` | 59,935 | 59,725 | 1.10x (1.01-1.31) | 1.08x (0.97-1.17) |
-| Publish 1 KB, 256 in flight | `Flush` | 53,174 | 49,624 | 1.04x (0.85-1.08) | 0.98x (0.75-1.08) |
-| Drain 64 B, 4 consumers | `Flush` | 1,939,994 | 3,245,062 | 1.38x (0.79-4.77) | 1.02x (0.78-4.63) |
-| Publish and consume 64 B, 1 consumer | `Flush` | 10,335 | 53,923 | 3.12x (0.96-6.54) | 3.44x (0.99-6.90) |
-| Publish and consume 1 KB, 1 consumer | `Flush` | 12,139 | 36,066 | 3.17x (0.91-4.36) | 1.90x (0.98-5.20) |
-| Publish and consume 1 KB, 4 consumers | `Flush` | 33,209 | 37,750 | 1.01x (0.88-1.83) | 1.14x (1.08-1.81) |
-| Publish 1 KB, 256 in flight | `None` | 451,318 | 504,145 | 1.07x (0.98-1.88) | 1.06x (1.01-1.99) |
-| Drain 1 KB, 1 consumer | `None` | 691,484 | 699,336 | 1.01x (0.97-1.51) | 1.01x (0.90-1.04) |
-| Drain 1 KB, 4 consumers | `None` | 2,106,644 | 1,953,896 | 0.51x (0.42-1.01) | 0.85x (0.37-1.06) |
-| Drain 64 KB, 4 consumers | `None` | 32,517 | 32,024 | 0.61x (0.32-1.00) | 0.76x (0.52-0.98) |
-| Publish and consume 1 KB, 1 consumer | `None` | 646,245 | 543,369 | 0.65x (0.52-0.89) | 0.95x (0.69-1.02) |
-| Publish and consume 1 KB, 4 consumers | `None` | 534,668 | 435,879 | 0.97x (0.96-1.12) | 1.01x (0.82-1.24) |
-| One 64 B message in flight | `None` | 15,445 | 15,690 | 1.01x (0.89-1.27) | 1.01x (0.87-1.03) |
-
-For `None`, publishing, draining with one consumer and a message in flight run as on a connection each (1.01-1.07x), and publishing and consuming 1 KB with one consumer runs at 0.65x on 2-4 and 0.95x on 4-4. Two things change more. Four consumers draining a `None` backlog get less (0.51-0.85x the regular rows), most with 2 call sockets: on separate connections each consumer has a socket and three loops of its own, on one link they share 2 or 4. And `Flush` with a publisher and one consumer at once runs 1.9-3.4x faster: the consumer's acknowledgements and the publisher's batches reach the server on one link, and more of them share each group commit (the second open item); with four consumers it gains at most 14%. `Flush` cells swing from run to run, which is where the widest ranges come from.
+For many busy streams or large calls between servers, set `StreamLinks` and `CallLinks` (section 4.3); clients with small calls do well on the defaults. [README.html](https://websocketlite.github.io/WebSocketLite/#magiconion) has an interactive chart of every cell on every machine.
 
 ---
 
 ## 29. Compared with WCF
+
+**Summary.** Each result is WebSocketLite's divided by WCF's, the middle of five machines unless it says otherwise; above 1x WebSocketLite is ahead.
+
+WebSocketLite leads with small messages and single streams, WCF with **Many large calls** and **Many streams** at once. WebSocketLite uses one connection; WCF (.NET Framework 4.8, net.tcp) opens one per call or stream in flight. **With more sockets** shows WebSocketLite on 4 call sockets.
+
+| Scenario | Result | | Details |
+|---|--:|---|---|
+| **Small calls** | **5.5x** | WCF's calls / second | 64 B, 128 in flight; the same with TLS. One at a time 1.5x, with TLS 1.8x. 1 KB calls 4.4x. Ahead in 73 of 90 cells. |
+| **Server calls client** | **5.8x** | WCF's callbacks / second | 64 B, 128 in flight; 6.6x with TLS. One at a time 1.8x; 16 KB callbacks with 128 in flight 1.2x. Ahead in 89 of 90 cells. |
+| **One stream** | **1.1x** | WCF's MB / second | 1 KB items; 2.3x with TLS. 16 KB items 1.3x, with TLS 2.3x. With TLS ahead on all five machines. |
+| **Many large calls** | **0.83x** | **WCF leads** | 16 KB calls, 128 in flight: one connection against 128. 0.78x with TLS. One at a time: 1.6x, with TLS 2.1x. |
+| **Many streams** | **0.18x** | **WCF leads** | 16 streams of 1 KB items on one stream link against 16 connections of raw bytes. 0.36x with TLS. With 8 stream links: 0.63x, with TLS 1.2x. |
+| **With more sockets** | **1.7x** | WCF's calls / second | The same 16 KB calls, WebSocketLite with [4 call sockets](#43-several-sockets-per-link-calllinks-streamlinks). 2.1x with TLS; 16 KB callbacks 3.5x. Ahead on all five machines. |
 
 WCF is where many .NET services still run: .NET Framework 4.8 services with `[ServiceContract]` interfaces over net.tcp, named pipes or HTTP. WebSocketLite covers the same ground for .NET 10 and 11, with the contract still a C# interface, so a WCF service maps onto it method by method. The two differ in how they use a connection: WCF runs one call at a time per channel and scales by opening more channels; WebSocketLite runs every call, callback and stream of a client on one link.
 
@@ -2972,7 +3320,7 @@ WCF is where many .NET services still run: .NET Framework 4.8 services with `[Se
 | Compression | Zstd, Brotli or LZ4 per message, levels per method | GZip or Deflate on the binary encoder (custom binding) |
 | Server-to-server routing | Forwarding proxies; a mesh with networks, roles and call signs | `RoutingService`; WS-Discovery |
 | Fan-out | Groups, serialized once per send | None built in: a loop over callback channels |
-| Durable queues | `RpcQueue<T>` on any server | The MSMQ binding (Windows) |
+| Durable queues | `RpcDurableQueue<T>` on any server | The MSMQ binding (Windows) |
 | Interoperability | .NET peers only | SOAP and WSDL for clients in other languages |
 
 **When WCF fits better:** clients in other languages that speak SOAP, MSMQ, WS-* security standards, or a service that must stay on .NET Framework. **When WebSocketLite fits better:** moving off .NET Framework, Linux and containers, Blazor clients, callbacks and streams on one connection, and reconnects that restore the session.
@@ -3051,145 +3399,175 @@ The 16 KB calls WCF leads on one socket now lead on every machine, 1.31-2.72x WC
 
 ---
 
-## 30. Compared with MagicOnion
+## 30. Queues and streams compared with RabbitMQ
 
-[MagicOnion](https://github.com/Cysharp/MagicOnion) is the closest relative of WebSocketLite among the .NET RPC frameworks: the contract is a C# interface, messages are binary, and the server can call the client. It builds on gRPC and HTTP/2 where WebSocketLite has its own frames over WebSocket. Both run on Kestrel and the same .NET, so this comparison is about the frameworks and their protocols, not about their runtimes.
+**Summary.** Each result is WebSocketLite's divided by RabbitMQ's, the middle of five machines unless it says otherwise; above 1x WebSocketLite is ahead.
 
-**In short**, WebSocketLite leads except with many tiny streams on one connection. Each number is the middle result of five machines, and where MagicOnion has two ways to do the same thing (explained below), the faster one counts. Both sides use one connection; multi-link streams shows what more sockets do:
+Two comparisons, both with the brokers in Docker on all five machines (2026-12-18, version 22.0.0): durable queues against RabbitMQ queues and durable streams against RabbitMQ streams.
 
-- **Calls:** ahead in 89 of 90 cells over five machines. 64-byte calls run at 1.1x one at a time and 3.1x with 128 in flight; 16 KB calls at 1.2x to 1.4x.
-- **Callbacks** (the server calls the client): ahead in all 90 cells, 1.2x to 1.3x one at a time and 11x to 13x with 128 small ones in flight.
-- **One stream:** 1.4x to 2.5x the bytes with 1 KB and 16 KB items; level with 64-byte items.
-- **Where MagicOnion leads:** 16 or 128 streams of 64-byte items at once, where WebSocketLite runs at 0.56x to 0.68x until the link gets more stream links (30.2), and on machines A and B also 1 KB items without TLS.
-- **Multi-link streams:** with 8 stream links WebSocketLite runs the same 16 streams of 64-byte items at 1.4x MagicOnion on 16 connections (1.2x with TLS), 128 streams at 2.3x its 128 connections, and 1 KB and 16 KB items at 1.02x to 1.34x (30.2).
+**Queues.** WebSocketLite leads in every row except **Large messages**. Durable on both sides: a message is on disk before it is confirmed.
 
-MagicOnion's two ways:
+| Scenario | Result | | Details |
+|---|--:|---|---|
+| **Publishing** | **1.5x** | RabbitMQ's confirmed messages / second | 64 B, 256 in flight. 1 KB messages 1.45x. From 0.41x on B, where RabbitMQ publishes fastest, to 3.6x on A. |
+| **Consuming** | **19x** | RabbitMQ's messages / second | A stored backlog of 64 B messages, 4 consumers (18-24x). With one consumer 13x; 1 KB messages 15-18x. |
+| **Both at once** | **9.9x** | RabbitMQ's messages / second | Publishing and consuming 64 B messages together, one consumer (6.3-12x). 1 KB messages 7.5x. |
+| **Large messages** | **0.87x** | **RabbitMQ leads** | Publishing 64 KB messages (0.45-2.4x). Consuming them 1.07x; both at once 1.35-1.54x. |
+| **One message at a time** | **1.7x** | faster than RabbitMQ | From publish to delivery, 64 B: 250 µs against 424 µs (median). The same with 1 KB messages. |
 
-- **Calls: unary or StreamingHub.** A unary call is a gRPC request of its own, so many run side by side, but each carries the cost of an HTTP/2 request. A StreamingHub keeps one gRPC stream open and sends every call as a small message on it: less work per call, but the calls of one hub run one after another.
-- **Streams: a flush per item or batched.** By default gRPC sends each item as soon as it is written. Batched, the server tells gRPC to hold items back and sends them every 32 KB: more items per second, but the app has to do this itself, and on a slow stream an item waits for the next flush.
-- **Callbacks** with an answer have one way: a StreamingHub's client results.
+**Streams.** A RabbitMQ stream confirms a message once it is written, without an fsync, which is the `Write` durability of a WebSocketLite stream, so the rows compare `Write`. WebSocketLite leads with small messages and in every replay; RabbitMQ appends **large messages** faster, and no `Flush` row is here because RabbitMQ streams have no such guarantee (with an fsync per group commit WebSocketLite appends 79K 64-byte messages a second, 0.26x RabbitMQ without one).
 
-![WebSocketLite against MagicOnion on one connection](images/magiconion.svg)
+| Scenario | Result | | Details |
+|---|--:|---|---|
+| **Appending** | **1.8x** | RabbitMQ's confirmed messages / second | 64 B, 256 in flight (1.6-1.9x). 1 KB messages 1.6x. |
+| **Replay** | **22x** | RabbitMQ's messages / second | One reader reading a stored backlog of 64 B messages (18-26x). 1 KB messages 2.9x; 64 KB the same as RabbitMQ. |
+| **Appending and reading live** | **1.5x** | RabbitMQ's deliveries / second | 64 B, one reader; 1 KB 1.8x. With 4 readers 1.3x. |
+| **Large messages** | **0.40x** | **RabbitMQ leads** | Appending 64 KB messages: 12,700 against 29,400 a second. Reading them live with 4 readers 1.9x. |
+| **One message at a time** | **1.7x** | faster than RabbitMQ | From append to delivery, 64 B: 250 µs against 417 µs (median). |
+| **Service calls through a stream** | **0.56x** | RabbitMQ's confirmed messages / second | Calls of a generated proxy stored by the stream, 64 B, against plain appends to a RabbitMQ stream. Replay 10x; one call at a time 1.6x faster. |
 
-| Aspect | WebSocketLite | MagicOnion |
+WebSocketLite queues do the job of a RabbitMQ work queue for .NET services that already talk over WebSocketLite: named durable queues, publisher confirms, prefetch, acknowledgements and dead letters. There is no separate broker to run. The queue lives in a server you already have, on the links you already have.
+
+| | WebSocketLite queues | RabbitMQ |
 |---|---|---|
-| Runtime | .NET 10 and 11 on both ends, Blazor WebAssembly | Servers on .NET 8 or later; clients also on .NET Framework 4.6.1 and later, .NET Standard 2.0, and Unity 2022.3 or later with IL2CPP |
-| Protocol | Its own frames over WebSocket | gRPC over HTTP/2 |
-| Contract | A C# interface; one generated proxy for calls, callbacks and streams | C# interfaces, of two kinds: unary services, and StreamingHubs with a receiver interface for the client |
-| Serialization | Pluggable: MemoryPack, MessagePack or your own | MessagePack, or your own; MemoryPack as a preview package |
-| Calls back to the client | Either peer hosts services and calls the other, with return values, many at once on one link | Receiver methods of a StreamingHub; with return values (client results) to one client at a time, 5 s timeout by default |
-| Calls in flight on one connection | Up to 960 two-way calls per link (more wait for a place), large messages interleaved | Unary calls run side by side, each an HTTP/2 stream (Kestrel allows 100 per connection by default); the calls of one StreamingHub run one after another |
-| Streaming | `IAsyncEnumerable` / `ChannelReader` of typed items in both directions, resume after a dropped link, named sessions | Server, client and duplex streaming of gRPC, typed items; no resume |
-| Reconnect | Automatic; channels, subscriptions, groups and streams restored | The HTTP/2 connection is dialed again for the next call; a StreamingHub that disconnects is reconnected by app code |
-| Groups | Local or across a mesh of servers, serialized once per send, group calls with answers | Groups of a StreamingHub, across servers through Redis or NATS |
-| Browsers | Blazor WebAssembly, all features over WebSocket | Blazor WebAssembly: unary calls over gRPC-Web, StreamingHub through GrpcWebSocketBridge |
-| Same machine, same process | Unix socket and in-memory links, both automatic | No automatic switch; gRPC for .NET can be set up for Unix sockets or named pipes |
-| Security | TLS, or its own encryption with an optional pre-shared key; per-channel auth tokens | TLS; ASP.NET Core authentication and authorization, filters |
-| Server-to-server routing | Forwarding proxies; a mesh with networks, roles and call signs | None of its own; unary calls pass HTTP/2 load balancers and proxies, request by request |
-| Durable queues | `RpcQueue<T>` on any server | None |
-| Tooling | Config Designer, generated SDK reference | The gRPC and ASP.NET Core ecosystem: metrics, interceptors; JSON transcoding with Swagger for development |
-| License | Commercial, free evaluation | MIT, open source |
+| Where the queue runs | Inside a WebSocketLite server (any mesh agent can host queues) | A separate broker process (Erlang), clustered for availability |
+| Protocol and security | The WebSocketLite link: TLS or WSL encryption, the link's compression, auth tokens checked once per channel | AMQP 0-9-1 (also MQTT, STOMP with plugins), TLS, users and virtual hosts |
+| Who can connect | .NET peers, Blazor WebAssembly in the browser (straight over the WebSocket), any node through a gateway or mesh route (`GetQueueAsync<T>(name, "@agent")`) | Clients in many languages; browsers through the Web STOMP or Web MQTT plugin |
+| Publisher confirms | Every publish; batched automatically (`MaxInFlight` batches in flight) | Opt in per channel |
+| Durability | Per queue: `Flush` (fsync, grouped), `Write` (OS cache), `None` (memory) | Durable queues with persistent or transient messages |
+| Delivery | Round robin over consumers, prefetch per consumer, ack / nack with retry delay / reject / release, `Redelivered` flag | Round robin, prefetch (basic.qos), ack / nack / reject, redelivered flag |
+| Limits and expiry | `MaxLength`, `MaxBytes`, overflow reject or drop-head, message TTL (per queue or per publish) | Max length and bytes, overflow policies, per-queue and per-message TTL |
+| Delayed messages | Built in (`PublishAsync(message, delay: ...)`) | A plugin (delayed message exchange) |
+| Retries and dead letters | `MaxAttempts`, `RetryDelay`, dead-letter queue with the reason | Dead-letter exchanges; retry delays through TTL and a second queue; delivery limit on quorum queues |
+| A consumer goes away | Its unacknowledged messages return to the front of the queue at once (the link ended) | Requeued when the channel or connection closes |
+| Routing | By queue name; fan-out to connected peers with groups (not stored) | Exchanges (direct, topic, fanout, headers) and bindings |
+| Replication | None: a queue lives on one server | Quorum queues replicate over Raft |
+| Priorities | No | Priority queues |
+| Management | `server.Queues` API: `GetInfo` (ready, unacked, delayed, consumers, published, acked, dead-lettered), `Purge`, configuration | Management UI and HTTP API, Prometheus metrics |
 
-**When MagicOnion fits better:** Unity games and IL2CPP clients, clients on .NET Framework or older .NET, infrastructure built around HTTP/2 and gRPC (load balancing per request, gRPC tooling), or an open-source license. **When WebSocketLite fits better:** .NET 10 services and Blazor apps with many small calls or callbacks in flight, streams that survive a dropped link, reconnects that restore the session, durable queues, or routing between servers.
+**When to use which.** Use WebSocketLite queues when the producers and consumers are WebSocketLite peers and you want durable hand-off without another service to deploy, secure and monitor: work queues between agents, jobs from a Blazor app, outboxes. Use RabbitMQ when a queue must survive the loss of its machine (quorum queues), when you need exchange routing, or when non-.NET systems use the same broker.
 
-### 30.1 Measured on one connection
+### 30.1 Measured
 
-`--suite magiconion` (part of `--suite all`) ran on the five machines of section 26 in the night of 2026-12-18: WebSocketLite 21.2.1 against MagicOnion 7.12 on gRPC for .NET 2.85, 276 cells per machine, 1 s warm-up and 3 s measured, none failed. Client and server run in separate processes on one machine, with the same .NET and GC settings, and the frameworks of one setting run back to back. Three patterns: calls (client to server, a `byte[]` each way), callbacks (the server calls the client with a `byte[]` and waits for a number back) and streaming (server to client). MagicOnion runs in both of its ways and the faster one counts, chosen per machine and cell: for calls unary or a StreamingHub, for streams a flush per item (gRPC's default) or per 32 KB, the size WebSocketLite packs small items up to. Callbacks have one way, client results of a StreamingHub. Kestrel's limit of 100 HTTP/2 streams per connection is raised to 1,024, so 128 calls in flight do not wait for each other. Each framework uses its default serializer; a `byte[]` is copied as it is by both.
+`--suite queue` (part of `--suite all`) measures durable queues (section 6) in the benchmark server process against a RabbitMQ broker on the same machine: WebSocketLite with `Flush`, `Write` and `None` next to RabbitMQ persistent (a durable classic queue with persistent messages, confirmed once written to disk, like `Flush`) and transient (the same kind of queue with non-persistent messages, kept in memory; RabbitMQ 4 refuses non-durable shared queues). Per message size (64 B, 1 KB, 64 KB): confirmed publishes with 256 in flight and nobody consuming, draining a stored backlog with 1 and 4 consumers, publishing and consuming at once with 1 and 4 consumers, and one message in flight for the publish-to-delivery latency. Every producer and consumer has its own connection; consumers acknowledge each message with prefetch 128; RabbitMQ is driven by RabbitMQ.Client 7 with tracked publisher confirms. With Docker the whole suite runs in Linux containers: `rabbitmq:4` in one, the WebSocketLite benchmark server in a second, the benchmark client in a third, on one Docker network, so the client reaches both brokers the same way and both run on the same kernel and disk; nothing is installed on the machine and the containers are removed afterwards. Without Docker it runs on the machine against `WSL_RABBITMQ` or a broker on localhost:5672, or with the WebSocketLite rows only, and the report says why. The RabbitMQ broker's own CPU is not measured. A feature comparison is in section 30.
 
-Calls or callbacks per second, streaming in MB/s; the median of the five machines (the ratios are the median of each machine's ratio):
+All five machines ran the suite in Docker on 2026-12-18 with version 22.0.0, so every row below, WebSocketLite's too, ran in Linux containers. The median of the five machines, messages per second:
 
-| Pattern | Size | In flight | WSL | MagicOnion | WSL vs MagicOnion | WSL TLS | MagicOnion TLS | WSL vs MagicOnion, TLS |
-|---|---|--:|--:|--:|--:|--:|--:|--:|
-| Calls | 64 B | 1 | 19,968 | 16,988 | 1.11x | 17,481 | 14,091 | 1.24x |
-| Calls | 64 B | 16 | 284,187 | 120,659 | 2.07x | 242,055 | 98,067 | 2.08x |
-| Calls | 64 B | 128 | 965,846 | 311,483 | 3.12x | 842,693 | 270,154 | 3.29x |
-| Calls | 1 KB | 1 | 20,325 | 17,008 | 1.21x | 16,509 | 13,476 | 1.23x |
-| Calls | 1 KB | 16 | 221,786 | 110,926 | 1.80x | 172,477 | 89,028 | 1.69x |
-| Calls | 1 KB | 128 | 808,897 | 293,034 | 2.94x | 586,681 | 223,411 | 2.71x |
-| Calls | 16 KB | 1 | 14,368 | 12,735 | 1.17x | 11,404 | 9,408 | 1.21x |
-| Calls | 16 KB | 16 | 72,641 | 52,794 | 1.38x | 42,694 | 32,525 | 1.27x |
-| Calls | 16 KB | 128 | 79,170 | 54,760 | 1.25x | 41,863 | 27,628 | 1.38x |
-| Callbacks | 64 B | 1 | 20,640 | 16,982 | 1.29x | 17,895 | 13,669 | 1.28x |
-| Callbacks | 64 B | 16 | 280,057 | 79,277 | 2.94x | 243,923 | 71,446 | 3.01x |
-| Callbacks | 64 B | 128 | 1,054,496 | 79,614 | 12.60x | 972,893 | 70,197 | 12.64x |
-| Callbacks | 1 KB | 1 | 20,132 | 16,316 | 1.23x | 16,901 | 13,056 | 1.29x |
-| Callbacks | 1 KB | 16 | 250,414 | 77,620 | 2.80x | 202,882 | 69,287 | 2.77x |
-| Callbacks | 1 KB | 128 | 950,303 | 77,503 | 10.73x | 772,331 | 68,848 | 10.87x |
-| Callbacks | 16 KB | 1 | 16,418 | 15,713 | 1.16x | 14,804 | 12,135 | 1.22x |
-| Callbacks | 16 KB | 16 | 105,922 | 63,810 | 1.45x | 79,341 | 52,921 | 1.40x |
-| Callbacks | 16 KB | 128 | 102,038 | 65,229 | 1.41x | 69,812 | 53,853 | 1.42x |
-| Streaming, MB/s | 64 B | 1 | 251 | 193 | 1.09x | 202 | 208 | 0.94x |
-| Streaming, MB/s | 64 B | 16 | 522 | 921 | 0.66x | 487 | 932 | 0.56x |
-| Streaming, MB/s | 64 B | 128 | 531 | 928 | 0.68x | 469 | 931 | 0.59x |
-| Streaming, MB/s | 1 KB | 1 | 2,156 | 1,318 | 1.60x | 1,779 | 870 | 1.84x |
-| Streaming, MB/s | 1 KB | 16 | 1,406 | 1,527 | 1.23x | 1,182 | 1,202 | 0.99x |
-| Streaming, MB/s | 1 KB | 128 | 1,373 | 1,508 | 1.30x | 1,258 | 1,311 | 1.10x |
-| Streaming, MB/s | 16 KB | 1 | 2,174 | 1,558 | 1.35x | 1,864 | 561 | 2.54x |
-| Streaming, MB/s | 16 KB | 16 | 2,013 | 1,666 | 1.18x | 1,632 | 1,243 | 1.24x |
-| Streaming, MB/s | 16 KB | 128 | 1,948 | 1,623 | 1.16x | 1,733 | 1,217 | 1.23x |
-Over all machines, calls run at 1.05-5.66x; the one cell behind is D with 128 plain 16 KB calls in flight (0.98x). Callbacks run at 1.04-15.0x. MagicOnion reaches the same rate with 16 in flight as with 128; the likely reason is that the messages of a StreamingHub pass one by one through a single gRPC stream, while WebSocketLite packs small calls in flight into shared WebSocket messages. With 16 KB payloads copying the bytes dominates and the two come closer. One stream of 1 KB or 16 KB items moves 1.17-3.86x MagicOnion's bytes on every machine; with 64-byte items it is 0.81-1.30x.
+| Cell | WSL `Flush` | RabbitMQ persistent | WSL `Write` | WSL `None` | RabbitMQ transient |
+|---|--:|--:|--:|--:|--:|
+| Publish 64 B, 256 in flight | 91,862 | 40,795 | 628,720 | 673,456 | 34,671 |
+| Publish 1 KB, 256 in flight | 63,478 | 41,492 | 369,980 | 407,858 | 38,696 |
+| Publish 64 KB, 256 in flight | 5,721 | 7,009 | 13,028 | 13,448 | 5,635 |
+| Drain 64 B, 1 consumer | 381,164 | 29,380 | 426,640 | 445,059 | 29,453 |
+| Drain 64 B, 4 consumers | 1,781,682 | 88,378 | 1,415,718 | 1,598,570 | 85,679 |
+| Drain 1 KB, 4 consumers | 1,185,670 | 67,147 | 740,055 | 1,346,483 | 62,079 |
+| Drain 64 KB, 4 consumers | 26,218 | 24,172 | 25,899 | 30,015 | 24,731 |
+| Publish and consume 64 B, 1 consumer | 299,484 | 30,473 | 414,764 | 432,357 | 27,683 |
+| Publish and consume 1 KB, 4 consumers | 199,351 | 36,814 | 232,054 | 281,290 | 29,343 |
+| Publish and consume 64 KB, 4 consumers | 8,055 | 4,929 | 8,991 | 12,411 | 2,621 |
+| One 64 B message in flight (p50) | 1,992 (250) | 1,265 (424) | 4,161 (243) | 4,570 (217) | 3,796 (259) |
 
-With 16 or 128 streams at once WebSocketLite shares one stream link between them, and its 64-byte items fall behind: 0.22-1.06x, worst on B. 1 KB items run at 0.30-0.59x on A and B without TLS (B also with TLS) and at 0.88-1.34x on C, D and E; 16 KB items at 0.96-1.70x everywhere. This is the fourth open item of section 26.
+With fsync on both sides WebSocketLite drains 13-19x RabbitMQ's messages of 64 B and 1 KB (the median of each machine's ratio; 7.4-24x over the machines) and, publishing and consuming at once, moves 5.7-9.9x as many (3.6-12x). Confirmed publishes of 64 B messages run at 1.5x RabbitMQ's, with the widest spread of the suite: 3.6x on A, 2.8x on E, 1.5x on D, 1.05x on C and 0.41x on B, where RabbitMQ publishes 94,000 a second, the most of the five, and WebSocketLite's `Flush` 38,000, the least. At 64 KB the disk and the copies decide: publishing runs at 0.87x RabbitMQ (0.45-2.4x), draining at 1.07-1.14x and both at once at 1.35-1.54x. A message in flight end to end takes 250 µs with an fsync against RabbitMQ's 424 µs. No cell failed or stalled in this run.
 
-WebSocketLite against MagicOnion on each machine, with TLS (the size, then the number in flight):
+On Windows, without Docker, the WebSocketLite rows of A, B and C in the run of 2026-12-17 (version 21.2.1, the journal on the machine's NTFS disk), 64-byte messages, messages per second:
 
-| Machine | Calls 64 B, 16 | Calls 1 KB, 128 | Calls 16 KB, 128 | Callbacks 1 KB, 128 | 1 stream, 16 KB | 16 streams, 1 KB | 16 streams, 64 B |
+| Machine | `Flush` publish | `Flush` publish and consume, 1 consumer | `Flush` one in flight, p50 | `Write` publish | `Write` drain, 4 consumers | `None` publish |
+|---|--:|--:|--:|--:|--:|--:|
+| A | 59,935 | 10,335 | 671 µs | 1,884,687 | 1,832,705 | 2,173,601 |
+| B | 18,396 | 3,746 | 1,032 µs | 1,785,165 | 6,164,810 | 2,014,090 |
+| C | 18,404 | 2,511 | 1,945 µs | 1,433,733 | 4,288,486 | 1,656,102 |
+
+`Write` and `None` run at 1.4-2.2 million publishes and 1.8-6.2 million deliveries per second on Windows, several times what the same queues reach inside Docker's VM. `Flush` on Windows is bound by FlushFileBuffers, which costs 0.7-2 ms per call on these disks against about 0.25 ms in the Linux VM, and with publishers and consumers at once it falls much further than the fsync alone explains (the second open item).
+
+Draining is where the gap is largest: a WebSocketLite consumer gets batches of up to 256 messages pushed down its link, and a Flush queue confirms a publish whose messages were all acknowledged before its flush without waiting for the disk, as RabbitMQ does. One message in flight costs one fsync either way.
+
+### 30.2 Queues on one link with several sockets
+
+The rows above give every producer and consumer a connection of its own, as RabbitMQ's clients have. Between two servers the producers and consumers of a service more likely share one link, and that link can run on several sockets (section 4.3). The queue suite's last rows (all five machines) do that: every producer and consumer of a cell on one client whose link has 2 or 4 call sockets and 4 stream links, each on its own queue channel. Queues do not use the stream links; their channels spread over the call sockets. These rows compare WebSocketLite with WebSocketLite, so they stay out of the RabbitMQ comparison. The regular row and the 4-4 row in messages per second, the median of the five machines, then each machine's one-link rows against its regular ones, the median with the range:
+
+${1}| Publish 64 B, 256 in flight | `Flush` | 91,862 | 97,664 | 1.04x (1.01-1.82) | 1.06x (1.05-1.08) |
+| Publish 1 KB, 256 in flight | `Flush` | 63,478 | 64,443 | 1.02x (0.14-1.08) | 1.03x (0.62-1.08) |
+| Drain 64 B, 4 consumers | `Flush` | 1,781,682 | 1,449,597 | 1.02x (0.78-1.13) | 1.05x (0.77-1.52) |
+| Publish and consume 64 B, 1 consumer | `Flush` | 299,484 | 302,219 | 1.00x (0.90-1.36) | 1.01x (0.98-1.42) |
+| Publish and consume 1 KB, 1 consumer | `Flush` | 195,095 | 212,919 | 1.02x (0.98-1.24) | 1.14x (1.04-1.30) |
+| Publish and consume 1 KB, 4 consumers | `Flush` | 199,351 | 211,081 | 0.99x (0.89-1.04) | 1.05x (0.36-1.10) |
+| Publish 1 KB, 256 in flight | `None` | 407,858 | 419,247 | 1.10x (1.04-1.14) | 1.11x (0.98-1.15) |
+| Drain 1 KB, 1 consumer | `None` | 357,725 | 349,737 | 1.05x (1.03-1.14) | 0.99x (0.97-1.11) |
+| Drain 1 KB, 4 consumers | `None` | 1,346,483 | 583,584 | 0.41x (0.28-0.67) | 0.43x (0.40-0.54) |
+| Drain 64 KB, 4 consumers | `None` | 30,015 | 15,401 | 0.39x (0.30-0.70) | 0.57x (0.49-0.80) |
+| Publish and consume 1 KB, 1 consumer | `None` | 346,835 | 362,294 | 0.71x (0.61-2.15) | 1.00x (0.86-2.15) |
+| Publish and consume 1 KB, 4 consumers | `None` | 281,290 | 353,025 | 0.96x (0.88-2.30) | 1.24x (1.09-2.30) |
+| One 64 B message in flight | `None` | 4,570 | 3,877 | 0.93x (0.89-0.94) | 0.85x (0.81-0.93) |
+
+In Linux containers one link changes little for most cells: publishing, draining with one consumer, and publishing and consuming at once run within about 10% of a connection each for both `Flush` and `None`. Four consumers draining a backlog of 1 KB or 64 KB messages get less (0.39-0.57x for `None`), most with 2 call sockets: on separate connections each consumer has a socket and three loops of its own, on one link they share 2 or 4. A message in flight takes 7-15% longer. On Windows, in the run of 2026-12-17, `Flush` with a publisher and one consumer at once ran 1.9-3.4x faster on one link than on a connection each (the second open item); in containers, where the fsync is cheaper, that cell runs the same either way.
+
+### 30.3 Durable streams compared with RabbitMQ streams
+
+`--suite durable` (the last part of `--suite all`) measures durable streams (section 6.1) against RabbitMQ streams (the `rabbitmq_stream` plugin of `rabbitmq:4`, driven by RabbitMQ.Stream.Client 1.14 with its raw producer and consumer). Both are append-only logs that keep their records after they are read, and any number of readers read them from any position. The guarantees differ in one point: a RabbitMQ stream confirms a message once it is written to the stream's file, without an fsync per message, which is what a WebSocketLite stream does with `Write`. `Flush` (fsync before the confirm, in group commits) has no RabbitMQ counterpart, and `None` keeps the records in memory only.
+
+Rows: a stream of byte arrays over a link (`GetStreamAsync<byte[]>`) at each durability; a RabbitMQ stream; service calls through a stream (calls of a generated proxy, stored by the host and handled by the other parties; the sender also keeps what it sent); and a stream opened in the benchmark's own process, without a link. Cells per message size: confirmed appends with 256 in flight and nobody reading, replay of a stored backlog of about 64 MB by one reader, appending and reading live with 1 and 4 readers (each reader gets every message), and one message in flight for the append-to-delivery latency. Every appender and reader has a connection of its own. In the live cells appends are held while readers are more than 32 MB behind, so the cells measure a flow the readers sustain. All five machines ran it in Docker on 2026-12-18 with version 22.0.0: RabbitMQ, the benchmark server and the client in three Linux containers on one Docker network. The median of the five machines.
+
+Appends and replay, messages per second:
+
+| Row | Append 64 B | Append 1 KB | Append 64 KB | Replay 64 B | Replay 1 KB | Replay 64 KB |
+|---|--:|--:|--:|--:|--:|--:|
+| Stream over a link, `Flush` | 79,087 | 71,531 | 2,990 | 6,704,920 | 943,021 | 9,019 |
+| Stream over a link, `Write` | 641,087 | 377,932 | 12,678 | 9,383,204 | 940,546 | 9,717 |
+| Stream over a link, `None` | 677,328 | 419,574 | 12,779 | 9,606,960 | 907,950 | 10,369 |
+| **RabbitMQ stream** | 359,444 | 194,560 | 29,429 | 450,479 | 321,622 | 10,328 |
+| Service calls through a stream, `Flush` | 66,026 | 35,842 | 6,152 | 3,008,238 | 574,810 | 8,236 |
+| Service calls through a stream, `Write` | 205,422 | 118,698 | 8,939 | 4,769,145 | 606,513 | 8,321 |
+| Service calls through a stream, `None` | 480,150 | 300,667 | 10,358 | 6,522,221 | 834,611 | 9,921 |
+| Stream in process, `Flush` | 15,278 | 12,114 | 2,992 | 8,410,375 | 2,773,658 | 48,801 |
+| Stream in process, `Write` | 559,816 | 257,744 | 15,942 | 23,820,186 | 3,141,436 | 51,649 |
+| Stream in process, `None` | 6,755,162 | 2,681,527 | 54,234 | 30,269,092 | 5,894,904 | 92,510 |
+
+Appending and reading live, deliveries per second:
+
+| Row | 1 reader, 64 B | 1 reader, 1 KB | 1 reader, 64 KB | 4 readers, 64 B | 4 readers, 1 KB | 4 readers, 64 KB |
+|---|--:|--:|--:|--:|--:|--:|
+| Stream over a link, `Flush` | 97,998 | 61,955 | 2,802 | 372,862 | 221,691 | 8,465 |
+| Stream over a link, `Write` | 537,727 | 317,338 | 5,862 | 1,653,620 | 848,160 | 21,832 |
+| Stream over a link, `None` | 630,741 | 370,880 | 6,500 | 1,835,096 | 1,051,308 | 25,235 |
+| **RabbitMQ stream** | 352,534 | 159,712 | 6,618 | 1,327,567 | 630,285 | 9,733 |
+| Service calls through a stream, `Flush` | 63,772 | 35,001 | 4,740 | 253,776 | 140,938 | 17,522 |
+| Service calls through a stream, `Write` | 201,398 | 117,584 | 5,418 | 721,563 | 391,904 | 19,631 |
+| Service calls through a stream, `None` | 497,142 | 276,650 | 7,861 | 1,727,006 | 957,756 | 26,342 |
+| Stream in process, `Flush` | 15,215 | 13,596 | 2,726 | 60,396 | 54,583 | 11,518 |
+| Stream in process, `Write` | 454,439 | 206,745 | 11,793 | 1,779,589 | 807,284 | 37,449 |
+| Stream in process, `None` | 5,483,827 | 2,162,780 | 35,855 | 13,020,279 | 4,758,511 | 107,367 |
+
+One message in flight, from the append call to the delivery, p50 / p99 in µs:
+
+| Row | 64 B | 1 KB | 64 KB |
+|---|--:|--:|--:|
+| Stream over a link, `Flush` | 1,235 / 2,455 | 1,226 / 1,890 | 1,516 / 4,629 |
+| Stream over a link, `Write` | 250 / 316 | 252 / 319 | 362 / 535 |
+| Stream over a link, `None` | 241 / 310 | 242 / 308 | 333 / 474 |
+| **RabbitMQ stream** | 417 / 579 | 421 / 581 | 645 / 1,587 |
+| Service calls through a stream, `Flush` | 1,909 / 2,943 | 1,903 / 3,104 | 2,316 / 7,531 |
+| Service calls through a stream, `Write` | 269 / 341 | 270 / 344 | 451 / 756 |
+| Service calls through a stream, `None` | 247 / 315 | 250 / 315 | 372 / 515 |
+
+WebSocketLite over the RabbitMQ stream: the median of each machine's ratio with the range over the machines (above 1x WebSocketLite is ahead; the last column is latency, RabbitMQ's p50 over WebSocketLite's):
+
+| Row | Append 64 B | Append 64 KB | Replay 64 B | Replay 1 KB | Live 64 B, 1 reader | Live 1 KB, 4 readers | One in flight, 64 B |
 |---|--:|--:|--:|--:|--:|--:|--:|
-| A: 9950X, 32 threads | 2.88x | 3.01x | 1.41x | 10.38x | 2.54x | 1.37x | 0.52x |
-| B: 9950X, 32 threads | 1.78x | 3.96x | 1.36x | 8.87x | 1.72x | 0.59x | 0.28x |
-| C: 7940HX, 32 threads | 2.57x | 2.71x | 1.52x | 11.22x | 3.45x | 1.32x | 0.56x |
-| D: 7940HS, 16 threads | 1.82x | 2.09x | 1.29x | 14.27x | 3.86x | 0.96x | 0.65x |
-| E: 7940HS, 16 threads | 2.08x | 2.10x | 1.38x | 10.87x | 2.17x | 0.99x | 0.75x |
-What a call or an item costs, without TLS, WebSocketLite / MagicOnion (the median of the five machines):
+| Stream over a link, `Write` | 1.80x (1.56-1.92) | 0.40x (0.01-0.71) | 22x (18.00-26.27) | 2.9x (2.49-3.45) | 1.53x (0.96-1.71) | 1.34x (0.15-1.48) | 1.67x (1.58-2.67) |
+| Stream over a link, `None` | 1.90x (1.82-2.05) | 0.47x (0.40-0.80) | 21x (18.40-24.32) | 2.8x (2.44-3.13) | 1.79x (1.74-1.90) | 1.76x (1.58-1.80) | 1.73x (1.62-3.07) |
+| Stream over a link, `Flush` | 0.26x (0.06-0.36) | 0.13x (0.06-0.20) | 16x (10.94-18.83) | 2.9x (2.41-3.17) | 0.30x (0.09-0.36) | 0.37x (0.17-0.51) | 0.39x (0.11-0.40) |
+| Service calls through a stream, `Write` | 0.56x (0.44-0.66) | 0.32x (0.12-0.45) | 10x (8.20-11.79) | 1.80x (1.53-2.23) | 0.55x (0.42-0.62) | 0.63x (0.53-0.68) | 1.58x (1.50-2.60) |
+| Service calls through a stream, `None` | 0.93x (0.84-1.57) | 0.37x (0.30-0.53) | 14x (11.32-16.67) | 2.6x (2.19-3.03) | 0.95x (0.86-1.54) | 1.21x (1.15-1.68) | 1.69x (1.57-2.85) |
 
-| Pattern | Size | In flight | p50, µs | p99, µs | Server CPU, µs | Client CPU, µs | Server bytes allocated | Client bytes allocated |
-|---|---|--:|--:|--:|--:|--:|--:|--:|
-| Calls | 64 B | 1 | 47 / 58 | 91 / 74 | 78.8 / 93.8 | 66.2 / 90.4 | 400 / 234 | 528 / 2,096 |
-| Calls | 64 B | 128 | 133 / 408 | 189 / 569 | 2.7 / 32.0 | 4.8 / 29.3 | 212 / 2,951 | 339 / 6,705 |
-| Calls | 16 KB | 128 | 1,551 / 2,220 | 2,383 / 3,640 | 59.9 / 130.0 | 37.2 / 92.1 | 16,753 / 19,395 | 16,751 / 23,378 |
-| Callbacks | 64 B | 1 | 48 / 58 | 63 / 75 | 80.5 / 81.0 | 61.1 / 100.0 | 456 / 816 | 408 / 2,164 |
-| Callbacks | 64 B | 128 | 118 / 1,576 | 194 / 1,935 | 5.7 / 56.9 | 2.4 / 48.5 | 269 / 775 | 220 / 1,738 |
-| Callbacks | 16 KB | 128 | 1,178 / 1,957 | 1,621 / 2,347 | 32.9 / 76.8 | 29.4 / 65.8 | 439 / 1,518 | 16,649 / 18,096 |
-| Streaming | 1 KB | 1 | - | - | 1.5 / 2.8 | 1.5 / 2.1 | 8 / 27 | 1,049 / 1,070 |
-| Streaming | 16 KB | 1 | - | - | 23.0 / 32.0 | 20.6 / 26.1 | 155 / 468 | 16,415 / 16,810 |
-With 128 calls of 64 bytes in flight the server spends about a twelfth of the CPU per call and allocates about a fourteenth. One at a time the CPU is close, since most of it goes into waking threads. Two medians of the p99 are worse than MagicOnion's: 64-byte calls one at a time without TLS (91 µs against 74) and 16 KB callbacks with 128 in flight over TLS (11.6 ms against 2.8 ms).
+**Where WebSocketLite leads.** At RabbitMQ's own guarantee (`Write`) a stream over a link confirms 1.8x RabbitMQ's appends of 64 B messages and 1.6x of 1 KB ones, replays a backlog of 64 B messages at 22x (9.4 million a second against 450,000) and of 1 KB messages at 2.9x, delivers 1.5-1.8x live to one reader and 1.3x to four, and takes 250 µs for a message in flight against 417 µs. Replay is where the gap is largest: the host sends the stored bytes in blocks of 60 KB as they are on disk, and the reader takes the records out of each block.
 
-### 30.2 More connections
+**Where RabbitMQ leads.** Appending 64 KB messages: 12,700 a second against RabbitMQ's 29,400 (0.40x; 0.47x even with `None`, so the disk is not what holds it back), and a single reader of 64 KB messages gets the same from both. `Flush` pays for its fsync: 79,000 appends of 64 B messages a second with 256 in flight and 1.2 ms for one message in flight, a guarantee RabbitMQ streams do not offer. Service calls through a stream store more per message than a plain append (the call's type, its sender and number, and the sender's own copy), and with `Write` they confirm 0.56x the appends of a RabbitMQ stream; replay stays at 10x and a single call takes 269 µs against 417 µs.
 
-HTTP/2 clients often open several connections, so with 16 and 128 in flight the suite also gives each call, callback or stream a connection of its own, on both sides. WebSocketLite appears three times against that MagicOnion: still on its one connection, on as many connections as MagicOnion, and on one connection whose link has 4 call sockets and 8 stream links (WSL scaled, section 4.3). Medians of the five machines, above 1 WebSocketLite is ahead:
-
-| Pattern | Size | In flight | WSL, one connection | the same, TLS | WSL, as many connections | the same, TLS | WSL scaled | the same, TLS |
-|---|---|--:|--:|--:|--:|--:|--:|--:|
-| Calls | 64 B | 16 | 2.14x | 2.18x | 1.38x | 1.22x | 1.90x | 1.84x |
-| Calls | 64 B | 128 | 4.16x | 4.35x | 1.21x | 1.19x | 5.35x | 5.40x |
-| Calls | 1 KB | 16 | 1.90x | 1.61x | 1.21x | 1.18x | 1.65x | 1.55x |
-| Calls | 1 KB | 128 | 3.80x | 3.11x | 1.23x | 1.13x | 4.23x | 4.06x |
-| Calls | 16 KB | 16 | 1.04x | 0.81x | 1.22x | 1.18x | 1.66x | 1.36x |
-| Calls | 16 KB | 128 | 0.85x | 0.61x | 1.34x | 1.35x | 1.58x | 1.49x |
-| Callbacks | 64 B | 16 | 2.24x | 2.11x | 1.31x | 1.23x | 1.79x | 1.79x |
-| Callbacks | 64 B | 128 | 4.83x | 4.86x | 1.25x | 1.27x | 5.31x | 5.87x |
-| Callbacks | 1 KB | 16 | 2.19x | 1.98x | 1.27x | 1.22x | 1.74x | 1.77x |
-| Callbacks | 1 KB | 128 | 4.15x | 3.99x | 1.26x | 1.18x | 4.62x | 4.50x |
-| Callbacks | 16 KB | 16 | 1.37x | 0.93x | 1.29x | 1.14x | 1.66x | 1.77x |
-| Callbacks | 16 KB | 128 | 0.80x | 0.71x | 1.46x | 1.30x | 1.82x | 1.80x |
-| Streaming | 64 B | 16 | 0.46x | 0.42x | 1.12x | 1.12x | 1.39x | 1.19x |
-| Streaming | 64 B | 128 | 0.42x | 0.37x | 1.84x | 1.55x | 2.30x | 2.30x |
-| Streaming | 1 KB | 16 | 0.38x | 0.39x | 1.12x | 1.36x | 1.06x | 1.34x |
-| Streaming | 1 KB | 128 | 0.40x | 0.40x | 0.92x | 0.94x | 1.05x | 1.06x |
-| Streaming | 16 KB | 16 | 0.38x | 0.41x | 1.05x | 1.11x | 1.02x | 1.19x |
-| Streaming | 16 KB | 128 | 0.39x | 0.47x | 0.90x | 0.90x | 1.10x | 1.14x |
-- **Small calls and callbacks:** one WebSocketLite connection beats 16 or 128 MagicOnion connections on every machine, 1.01-5.0x for calls and 1.08-5.2x for callbacks (leaving out one odd cell on E, where MagicOnion's 64-byte callbacks over TLS dropped to a third of their plain rate).
-- **16 KB calls and callbacks:** MagicOnion on many connections passes one WebSocketLite socket (0.61-1.04x for calls, 0.71-1.37x for callbacks, medians). With several sockets on the link WebSocketLite leads again, 1.4-1.8x.
-- **As many connections on both sides:** WebSocketLite leads every call and callback cell on every machine, calls 1.02-1.70x. Streams are mixed: 1.1-1.8x with 64-byte items, 0.90-1.36x with larger ones.
-- **Streams:** 16 or 128 MagicOnion connections move 2 to 3 times what one WebSocketLite stream link does. WSL scaled brings every median to 1.02x or more, and 54 of the 60 machine cells.
-
-For many busy streams or large calls between servers, set `StreamLinks` and `CallLinks` (section 4.3); clients with small calls do well on the defaults. [README.html](https://websocketlite.github.io/WebSocketLite/#magiconion) has an interactive chart of every cell on every machine.
-
----
+**Odd cells.** E, the laptop, stalled with 64 KB records at `Write`: 318 appends a second over a link, three cells with no delivery at all, and one service-call cell that failed with `RpcNotDeliveredException`; its `None` and `Flush` rows and every other machine ran normally, and the medians above leave those cells out where nothing was delivered (the sixth open item). The in-process rows have no latency column: an in-process append returns before the reader has the record, so with one message in flight the reader falls behind and the number measures its backlog, not a round trip. In-process `Flush` appends (15,000 a second) run below the same stream over a link (79,000), most likely because 16 threads of one process share each group commit where 256 remote appends in flight do.
 
 ## 31. Other benchmarks
 
-WebSocketLite on its own: transports and forwarding, large payloads, serializers, and several sockets per link.
+WebSocketLite on its own: transports and forwarding, large payloads, serializers, several sockets per link, handler schedulers, and durable streams.
 
 ### 31.1 Transports and forwarding
 
@@ -3297,6 +3675,35 @@ On five machines (the benchmark's `scheduler` suite, `run-scheduler.ps1`: two Ry
 - **A die alone gains nothing** (0.92-1.05x, within noise). **Splitting the threads over two dies** gained 5-10% with 32 MB of data, which can then use both dies' caches, and cost up to 23% with 4 MB, which fits one.
 - **Light work loses 3-10% when pinned** to N CPUs: with little work per call, the hand-off and the CPUs the rest of the process needs matter more than the core.
 - **Capping the heavy work is what protects the light calls.** With the heavy load on the unlimited pool, light calls on another link took 2.9 ms at p99; with the work capped at 8, by a scheduler or a `SemaphoreSlim`, 0.10-0.11 ms.
+### 31.6 Durable streams
+
+`DurableStreamPerformanceTests.StreamsAndQueues_ByDurability` measures durable streams, plain and with the messages of a party and its server, at each durability (`None`, `Write`, `Flush`), next to a durable queue at the same durability, with 64-byte and 1 KB records, one operation at a time and 64 under way:
+
+| Row | What one operation is |
+|---|---|
+| Stream append, in process | `RpcDurableStream<T>.AppendAsync` from 1 and from 64 writers |
+| Stream read back, in process | Reading the whole stream again from its start |
+| Stream append, over a link | `AppendAsync` on a stream opened with `GetStreamAsync`, confirmed by the server |
+| Message from the server | Stored on the server until the party has it |
+| Message from a party | `SendAsync` until `Delivered`: stored at the party, sent, stored on the server, answered |
+| Queue publish, consume, ack | `PublishAsync` until a consumer has the message and acked it |
+
+Each row gives operations per second, bytes allocated and CPU per operation (client and server together, they share the process), and the time of one operation with nothing else under way (p50, p99). The `Flush` rows measure the disk as much as the library.
+
+```
+dotnet test WebSocketLite.Tests -c Release -f net10.0 --filter "FullyQualifiedName~DurableStreamPerformanceTests"
+```
+
+The run takes about three minutes and writes part 8 of `PerformanceResults/<time>-perf-run.md` and `<time>-perf-streams.csv`; `WSL_PERF_SECONDS` sets the seconds per row (default 3).
+
+Allocation per operation, measured on one laptop (.NET 10, client and server in one process, 60,000 operations one at a time):
+
+| Operation | Bytes allocated | Of that, the link's own cost per message |
+|---|---|---|
+| Message from a party (`SendAsync` until `Delivered`) | about 850 | about 780 (a request and its answer) |
+| Message from the server, read live, one at a time | about 380 | about 380 (one message) |
+| Ordinary two-way call, for comparison | about 2,500 | |
+
 ---
 
 ## 32. Recommendations
