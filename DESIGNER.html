@@ -142,7 +142,7 @@ th{font-weight:600;font-size:13px;color:var(--mute)}
 <button class="menu" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
 <nav class="sec" id="nav" aria-label="Designer">
 <a class="brand" href="#top">WebSocketLite Config</a>
-<p class="ver">Version 22.0.0 · .NET 10 / 11</p>
+<p class="ver">Version 22.1.5 · .NET 10 / 11</p>
 <a class="sdk" href="README.html">README: concepts and guide</a>
 <a class="sdk" href="SDK.html">SDK reference</a>
 <p class="grp">Getting started</p>
@@ -167,7 +167,7 @@ th{font-weight:600;font-size:13px;color:var(--mute)}
 
 <main>
 <header class="top" id="top">
-<div class="hero-kicker"><span>WebSocketLite 22.0.0</span><span>Wire protocol 22</span><span>Runs in your browser; nothing is sent anywhere</span></div>
+<div class="hero-kicker"><span>WebSocketLite 22.1.5</span><span>Wire protocol 22</span><span>Runs in your browser; nothing is sent anywhere</span></div>
 <h1>Config Designer</h1>
 <p class="lede">Draw the nodes of your system and the connections between them, set each connection (sockets, security, compression, timeouts) and each node (ports, certificates, schedulers, mesh), and copy the shared <code>appsettings.json</code> that configures all of them. Each new connection starts with the values of <a href="README.html#recommendations">Recommendations</a>.</p>
 </header>
@@ -306,8 +306,8 @@ var TYPES={
   log:{label:'Stream',base:'Streams',port:9600,log:true,color:'#0c8599'},
   server:{label:'Other',base:'Server',port:9400}
 };
-var DEF={connectTimeout:'00:00:05',reconnectInterval:'00:00:05',pingInterval:'00:00:05',requestTimeout:'00:00:30',streamResume:'00:02:00',maxMessageMb:16,interleavingKb:64,streamWindow:256};
-var ACC=['security','provider','compression','http','connectTimeout','reconnectInterval','pingInterval','requestTimeout','streamResume','maxMessageMb','interleavingKb','streamWindow'];
+var DEF={connectTimeout:'00:00:05',reconnectInterval:'00:00:05',pingInterval:'00:00:05',requestTimeout:'00:00:30',streamResume:'00:02:00',maxMessageMb:16,interleavingKb:64,streamWindow:256,interleaving:true,maxBufferKb:128,batchKb:32};
+var ACC=['security','provider','compression','http','connectTimeout','reconnectInterval','pingInterval','requestTimeout','streamResume','maxMessageMb','interleavingKb','streamWindow','interleaving','maxBufferKb','batchKb'];
 var SEC={tls:'TLS (wss)',psk:'WebSocketLite encryption + pre-shared key',wsl:'WebSocketLite encryption',none:'None'};
 var SEC_SHORT={tls:'TLS',psk:'PSK',wsl:'enc',none:'plain'};
 var W=156,H=74;
@@ -360,7 +360,7 @@ function recommended(a,b){
   var client=isClient(a);
   return {callLinks:client?1:4,streamLinks:client?1:(a.type==='worker'&&b.type==='data'?8:4),security:client?'tls':'psk',provider:'auto',compression:'off',http:client,
     connectTimeout:client?'00:00:10':DEF.connectTimeout,reconnectInterval:client?DEF.reconnectInterval:'00:00:02',pingInterval:DEF.pingInterval,
-    requestTimeout:DEF.requestTimeout,streamResume:DEF.streamResume,maxMessageMb:DEF.maxMessageMb,interleavingKb:DEF.interleavingKb,streamWindow:DEF.streamWindow};
+    requestTimeout:DEF.requestTimeout,streamResume:DEF.streamResume,maxMessageMb:DEF.maxMessageMb,interleavingKb:DEF.interleavingKb,streamWindow:DEF.streamWindow,interleaving:DEF.interleaving,maxBufferKb:DEF.maxBufferKb,batchKb:DEF.batchKb};
 }
 function newEdge(a,b){ var e=recommended(a,b); e.id=uid(); e.from=a.id; e.to=b.id; e.fa=''; e.ta=''; e.pts=[]; e.sq=false; e.via='auto'; e.arrow='end'; e.lstyle='solid'; e.lw=1.8; e.lcolor=''; e.lmode='auto'; e.ltext=''; e.lpos=0.5; e.note=false; return e; }
 
@@ -414,7 +414,9 @@ function acceptorSettings(ep,e,n,port,clientsOnly,edges,pskName){
   if(clientsOnly){ ep.MaxLinks=Math.max(2,Math.min(64,ask)); } else if(ask>16){ ep.MaxLinks=Math.min(64,ask); }
   ['connectTimeout','reconnectInterval','pingInterval','requestTimeout','streamResume'].forEach(function(k){ if(e[k]!==DEF[k]){ ep[cap(k)]=e[k]; } });
   if(+e.maxMessageMb!==DEF.maxMessageMb){ ep.MaxMessageSize=Math.round(+e.maxMessageMb*1048576); }
-  if(+e.interleavingKb!==DEF.interleavingKb){ ep.InterleavingThreshold=Math.round(+e.interleavingKb*1024); }
+  if(!e.interleaving){ ep.Interleaving=false; } else if(+e.interleavingKb!==DEF.interleavingKb){ ep.InterleavingThreshold=Math.round(+e.interleavingKb*1024); }
+  if(+e.maxBufferKb!==DEF.maxBufferKb){ ep.MaxBufferSize=Math.round(+e.maxBufferKb*1024); }
+  if(+e.batchKb!==DEF.batchKb){ ep.BatchSize=Math.round(+e.batchKb*1024); }
   if(+e.streamWindow!==DEF.streamWindow){ ep.StreamWindow=+e.streamWindow; }
 }
 function nodeSettings(ep,n,listening){
@@ -1076,7 +1078,10 @@ function renderEdge(P,e){
   field(fs,'Request timeout',e,'requestTimeout','text',{placeholder:DEF.requestTimeout});
   field(fs,'Stream resume',e,'streamResume','text',{placeholder:DEF.streamResume});
   field(fs,'Max message (MB)',e,'maxMessageMb','number',{min:1},'Raise for large Blob uploads, e.g. 256');
-  field(fs,'Interleaving (KB)',e,'interleavingKb','number',{min:16});
+  field(fs,'Interleaving',e,'interleaving','check',null,'Large messages go in chunks between other traffic. Off sends every message whole: for links that carry large messages only',true);
+  if(e.interleaving){ field(fs,'Interleaving (KB)',e,'interleavingKb','number',{min:16},'Messages up to a quarter over it still go whole'); }
+  field(fs,'Max receive buffer (KB)',e,'maxBufferKb','number',{min:4},'Raise it to hold one message when interleaving is off or its size is larger');
+  field(fs,'Batch (KB)',e,'batchKb','number',{min:1,max:1024},'Small messages queued together go out as one of up to this size');
   field(fs,'Stream window',e,'streamWindow','number',{min:1,max:32768});
   P.appendChild(fs);
   var bar=el('div',{'class':'bar'});
