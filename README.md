@@ -15,7 +15,7 @@ dotnet add package WebSocketLite
 dotnet add package WebSocketLite.CodeGen
 ```
 
-**Author:** Kirill Prokopenko (websocketlite@outlook.com) | **GitHub:** [WebSocketLite/WebSocketLite](https://github.com/WebSocketLite/WebSocketLite) | **Version:** 22.1.5 | **Target:** .NET 10 and .NET 11 | **License:** [Free for personal and educational use · 60-day commercial evaluation](#licensing)
+**Author:** Kirill Prokopenko (websocketlite@outlook.com) | **GitHub:** [WebSocketLite/WebSocketLite](https://github.com/WebSocketLite/WebSocketLite) | **Version:** 22.1.6 | **Target:** .NET 10 and .NET 11 | **License:** [Free for personal and educational use · 60-day commercial evaluation](#licensing)
 
 > **Upgrading.** Version 22 speaks wire protocol 22. A peer on another protocol version is refused in the handshake, so update servers and clients to 22 together.
 
@@ -333,9 +333,9 @@ Put the `[RpcService]` interfaces and the DTOs they use in a class library that 
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="WebSocketLite" Version="22.1.5" />
-    <PackageReference Include="WebSocketLite.CodeGen" Version="22.1.5" PrivateAssets="all" />
-    <PackageReference Include="WebSocketLite.MemoryPack" Version="22.1.5" />
+    <PackageReference Include="WebSocketLite" Version="22.1.6" />
+    <PackageReference Include="WebSocketLite.CodeGen" Version="22.1.6" PrivateAssets="all" />
+    <PackageReference Include="WebSocketLite.MemoryPack" Version="22.1.6" />
   </ItemGroup>
 </Project>
 ```
