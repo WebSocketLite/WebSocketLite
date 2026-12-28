@@ -2,7 +2,7 @@
 
 # WebSocketLite
 
-**A unified, high-performance communication framework for distributed .NET applications.**
+**A unified, high-performance communication framework for distributed .NET, Java and Python applications.**
 
 Strongly typed bidirectional RPC, real-time broadcasting, resumable streams, durable queues, transparent forwarding and secure mesh networking — all in one framework. Connect services across processes, machines and browsers using ordinary C# interfaces, with low latency, minimal resource consumption and built-in resilience.
 
@@ -15,7 +15,7 @@ dotnet add package WebSocketLite
 dotnet add package WebSocketLite.CodeGen
 ```
 
-**Author:** Kirill Prokopenko (websocketlite@outlook.com) | **GitHub:** [WebSocketLite/WebSocketLite](https://github.com/WebSocketLite/WebSocketLite) | **Version:** 22.3.0 | **Target:** .NET 10 and .NET 11 | **License:** [Free for personal and educational use · 60-day commercial evaluation](#licensing)
+**Author:** Kirill Prokopenko (websocketlite@outlook.com) | **GitHub:** [WebSocketLite/WebSocketLite](https://github.com/WebSocketLite/WebSocketLite) | **Version:** 22.3.1 | **Target:** .NET 10 and .NET 11 | **License:** [Free for personal and educational use · 60-day commercial evaluation](#licensing)
 
 > **Upgrading.** Version 22 speaks wire protocol 22. A peer on another protocol version is refused in the handshake, so update servers and clients to 22 together.
 
@@ -386,9 +386,9 @@ Put the `[RpcService]` interfaces and the DTOs they use in a class library that 
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="WebSocketLite" Version="22.3.0" />
-    <PackageReference Include="WebSocketLite.CodeGen" Version="22.3.0" PrivateAssets="all" />
-    <PackageReference Include="WebSocketLite.MemoryPack" Version="22.3.0" />
+    <PackageReference Include="WebSocketLite" Version="22.3.1" />
+    <PackageReference Include="WebSocketLite.CodeGen" Version="22.3.1" PrivateAssets="all" />
+    <PackageReference Include="WebSocketLite.MemoryPack" Version="22.3.1" />
   </ItemGroup>
 </Project>
 ```
@@ -434,7 +434,7 @@ Java 21 and Python 3.11 have clients, servers and mesh agents of their own. They
   <WslForeignOutput>$(MSBuildProjectDirectory)/obj/foreign</WslForeignOutput>   <!-- a full path: java/ and python/ are made in it -->
 </PropertyGroup>
 <ItemGroup>
-  <PackageReference Include="WebSocketLite.LitePack" Version="22.3.0" />
+  <PackageReference Include="WebSocketLite.LitePack" Version="22.3.1" />
 </ItemGroup>
 ```
 
@@ -2518,7 +2518,7 @@ The packages of the three languages. All of them can be downloaded from the [dow
 The packages are on [NuGet.org](https://www.nuget.org/profiles/WebSocketLite), and as files on the [download page](https://websocketlite.github.io/WebSocketLite/downloads/#dotnet), which is a NuGet source of its own. Both have the same files.
 
 ```powershell
-dotnet add package WebSocketLite --version 22.3.0
+dotnet add package WebSocketLite --version 22.3.1
 
 # without NuGet.org: this site as the source of the WebSocketLite packages
 dotnet nuget add source https://websocketlite.github.io/WebSocketLite/downloads/nuget/index.json --name WebSocketLite
@@ -2540,12 +2540,12 @@ A usual solution has a contract project that server and client share:
 
 ```xml
 <!-- Contracts -->
-<PackageReference Include="WebSocketLite" Version="22.3.0" />
-<PackageReference Include="WebSocketLite.CodeGen" Version="22.3.0" PrivateAssets="all" />
-<PackageReference Include="WebSocketLite.MemoryPack" Version="22.3.0" />   <!-- and LitePack for Java or Python -->
+<PackageReference Include="WebSocketLite" Version="22.3.1" />
+<PackageReference Include="WebSocketLite.CodeGen" Version="22.3.1" PrivateAssets="all" />
+<PackageReference Include="WebSocketLite.MemoryPack" Version="22.3.1" />   <!-- and LitePack for Java or Python -->
 
 <!-- Server: the contract project, and -->
-<PackageReference Include="WebSocketLite.Kestrel" Version="22.3.0" />
+<PackageReference Include="WebSocketLite.Kestrel" Version="22.3.1" />
 
 <!-- Client: the contract project alone; a Blazor app adds WebSocketLite.Blazor -->
 ```
@@ -2572,12 +2572,12 @@ repositories {
 }
 
 // shared: the Java code WebSocketLite.CodeGen wrote
-dependencies { api("io.github.websocketlite:websocketlite-contracts:22.3.0") }
+dependencies { api("io.github.websocketlite:websocketlite-contracts:22.3.1") }
 
 // client or server
 dependencies {
     implementation(project(":shared"))
-    implementation("io.github.websocketlite:websocketlite:22.3.0")
+    implementation("io.github.websocketlite:websocketlite:22.3.1")
 }
 ```
 
@@ -2606,10 +2606,10 @@ Two packages for Python 3.11 and later. The [download page](https://websocketlit
 
 ```bash
 # client or server
-pip install websocketlite==22.3.0 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/
+pip install websocketlite==22.3.1 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/
 
 # a package of generated contracts
-pip install websocketlite-contracts==22.3.0 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/
+pip install websocketlite-contracts==22.3.1 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/
 ```
 
 ```python
@@ -2619,12 +2619,12 @@ async with RpcClient("ws://localhost:5000/ws", "python-1") as client:
 ```
 
 - The proxies, service bases and records come from the C# contract project: see [Java and Python](#12-java-and-python).
-- Name the index once and leave the address out from then on. For the user: `pip config --user set global.extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/`, then `pip install websocketlite==22.3.0`. For a project: `--extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/` on a line of its own in `requirements.txt`.
+- Name the index once and leave the address out from then on. For the user: `pip config --user set global.extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/`, then `pip install websocketlite==22.3.1`. For a project: `--extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/` on a line of its own in `requirements.txt`.
 - In a `pyproject.toml` for uv, with an index that is asked for these two packages only (name both, uv looks there only for what the project itself names):
 
   ```toml
   [project]
-  dependencies = ["websocketlite==22.3.0", "websocketlite-contracts==22.3.0"]
+  dependencies = ["websocketlite==22.3.1", "websocketlite-contracts==22.3.1"]
 
   [[tool.uv.index]]
   name = "websocketlite"

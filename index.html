@@ -227,9 +227,9 @@ nav.sec .toc > li > a{font-size:14px;padding-block:5px}
 
 <header class="top" id="top">
   <div class="wide">
-    <div class="hero-kicker"><span>.NET 10 / 11</span><span>Version 22.3.0</span><span>Wire protocol 22</span></div>
+    <div class="hero-kicker"><span>.NET 10 / 11</span><span>Version 22.3.1</span><span>Wire protocol 22</span></div>
     <h1>WebSocketLite</h1>
-    <p class="sub">A unified, high-performance communication framework for distributed .NET applications.</p>
+    <p class="sub">A unified, high-performance communication framework for distributed .NET, Java and Python applications.</p>
     <p class="lede">Strongly typed bidirectional RPC, real-time broadcasting, resumable streams, durable queues, transparent forwarding and secure mesh networking — all in one framework. Connect services across processes, machines and browsers using ordinary C# interfaces, with low latency, minimal resource consumption and built-in resilience.</p>
     <ul class="tags"><li>High Throughput</li><li>Low Latency</li><li>Low Allocation</li><li>Automatic Reconnection</li><li>Durable Messaging</li><li>Service Discovery</li><li>Blazor Native</li></ul>
     <div class="hero-actions"><a class="action primary" href="#quick-start">Quick start <span aria-hidden="true">→</span></a><a class="action" href="#performance-highlights">Performance</a><a class="action" href="sdk-dotnet.html">.NET SDK</a><a class="action" href="sdk-java.html">Java SDK</a><a class="action" href="sdk-python.html">Python SDK</a></div>
@@ -243,7 +243,7 @@ nav.sec .toc > li > a{font-size:14px;padding-block:5px}
 <button class="menu" type="button" aria-controls="sections" aria-expanded="false">Menu</button>
 <nav class="sec" id="sections" aria-label="Sections">
 <a class="brand" href="#top">WebSocketLite</a>
-<p class="ver">Version 22.3.0 · .NET 10 / 11</p>
+<p class="ver">Version 22.3.1 · .NET 10 / 11</p>
 <a class="sdk" href="sdk-dotnet.html">.NET SDK</a>
 <a class="sdk" href="sdk-java.html">Java SDK</a>
 <a class="sdk" href="sdk-python.html">Python SDK</a>
@@ -1044,7 +1044,7 @@ public interface IPricing
 <section id="packages-dotnet"><div class="wrap">
 <h2><span id="packages">Packages: .NET</span></h2>
 <p>The packages are on <a href="https://www.nuget.org/profiles/WebSocketLite">NuGet.org</a>, and as files on the <a href="downloads.html#dotnet">download page</a>, which is a NuGet source of its own. Both have the same files.</p>
-<pre data-lang="PowerShell"><code>dotnet add package WebSocketLite --version 22.3.0
+<pre data-lang="PowerShell"><code>dotnet add package WebSocketLite --version 22.3.1
 
 # without NuGet.org: this site as the source of the WebSocketLite packages
 dotnet nuget add source https://websocketlite.github.io/WebSocketLite/downloads/nuget/index.json --name WebSocketLite</code></pre>
@@ -1063,12 +1063,12 @@ dotnet nuget add source https://websocketlite.github.io/WebSocketLite/downloads/
 </tbody></table></div>
 <p>A usual solution has a contract project that server and client share:</p>
 <pre data-lang="XML"><code>&lt;!-- Contracts --&gt;
-&lt;PackageReference Include="WebSocketLite" Version="22.3.0" /&gt;
-&lt;PackageReference Include="WebSocketLite.CodeGen" Version="22.3.0" PrivateAssets="all" /&gt;
-&lt;PackageReference Include="WebSocketLite.MemoryPack" Version="22.3.0" /&gt;   &lt;!-- and LitePack for Java or Python --&gt;
+&lt;PackageReference Include="WebSocketLite" Version="22.3.1" /&gt;
+&lt;PackageReference Include="WebSocketLite.CodeGen" Version="22.3.1" PrivateAssets="all" /&gt;
+&lt;PackageReference Include="WebSocketLite.MemoryPack" Version="22.3.1" /&gt;   &lt;!-- and LitePack for Java or Python --&gt;
 
 &lt;!-- Server: the contract project, and --&gt;
-&lt;PackageReference Include="WebSocketLite.Kestrel" Version="22.3.0" /&gt;
+&lt;PackageReference Include="WebSocketLite.Kestrel" Version="22.3.1" /&gt;
 
 &lt;!-- Client: the contract project alone; a Blazor app adds WebSocketLite.Blazor --&gt;</code></pre>
 <p>Use the same version of every package. Every public type is in the <a href="sdk-dotnet.html">.NET SDK reference</a>.</p>
@@ -1089,12 +1089,12 @@ dotnet nuget add source https://websocketlite.github.io/WebSocketLite/downloads/
 }
 
 // shared: the Java code WebSocketLite.CodeGen wrote
-dependencies { api("io.github.websocketlite:websocketlite-contracts:22.3.0") }
+dependencies { api("io.github.websocketlite:websocketlite-contracts:22.3.1") }
 
 // client or server
 dependencies {
     implementation(project(":shared"))
-    implementation("io.github.websocketlite:websocketlite:22.3.0")
+    implementation("io.github.websocketlite:websocketlite:22.3.1")
 }</code></pre>
 <pre data-lang="Java"><code>try (var client = new RpcClient(URI.create("ws://localhost:5000/ws"), "java-1", new RpcClient.Options()).connect()) {
     Quote quote = QuotesProxy.open(client).getQuoteAsync("MSFT").join();
@@ -1119,19 +1119,19 @@ dependencies {
 <tr><td><code>websocketlite-contracts</code></td><td>One for every system and Python from 3.11</td><td>A package that holds only the generated contracts</td><td>What the generated code needs: base classes of proxies and services, descriptions of the records, errors, the shapes of channels and streams. No dependencies</td></tr>
 </tbody></table></div>
 <pre data-lang="Shell"><code># client or server
-pip install websocketlite==22.3.0 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/
+pip install websocketlite==22.3.1 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/
 
 # a package of generated contracts
-pip install websocketlite-contracts==22.3.0 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/</code></pre>
+pip install websocketlite-contracts==22.3.1 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/</code></pre>
 <pre data-lang="Python"><code>async with RpcClient("ws://localhost:5000/ws", "python-1") as client:
     quotes = await QuotesProxy.open(client)
     quote = await quotes.get_quote_async("MSFT")</code></pre>
 <ul>
 <li>The proxies, service bases and records come from the C# contract project: see <a href="#java-and-python">Java and Python</a>.</li>
-<li>Name the index once and leave the address out from then on. For the user: <code>pip config --user set global.extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/</code>, then <code>pip install websocketlite==22.3.0</code>. For a project: <code>--extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/</code> on a line of its own in <code>requirements.txt</code>.</li>
+<li>Name the index once and leave the address out from then on. For the user: <code>pip config --user set global.extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/</code>, then <code>pip install websocketlite==22.3.1</code>. For a project: <code>--extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/</code> on a line of its own in <code>requirements.txt</code>.</li>
 <li>In a <code>pyproject.toml</code> for uv, with an index that is asked for these two packages only (name both, uv looks there only for what the project itself names):
 <pre data-lang="TOML"><code>[project]
-dependencies = ["websocketlite==22.3.0", "websocketlite-contracts==22.3.0"]
+dependencies = ["websocketlite==22.3.1", "websocketlite-contracts==22.3.1"]
 
 [[tool.uv.index]]
 name = "websocketlite"
@@ -1228,7 +1228,7 @@ public interface IOrders
   &lt;WslForeignOutput&gt;$(MSBuildProjectDirectory)/obj/foreign&lt;/WslForeignOutput&gt;
 &lt;/PropertyGroup&gt;
 &lt;ItemGroup&gt;
-  &lt;PackageReference Include="WebSocketLite.LitePack" Version="22.3.0" /&gt;
+  &lt;PackageReference Include="WebSocketLite.LitePack" Version="22.3.1" /&gt;
 &lt;/ItemGroup&gt;</code></pre>
 <pre data-lang="Java"><code>try (var client = new RpcClient(URI.create("ws://localhost:5000/ws"), "java-1", new RpcClient.Options()).connect()) {
     var quotes = QuotesProxy.open(client);
@@ -2213,9 +2213,9 @@ algo.StartOneWay(steps: 1000);</code></pre>
     &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
   &lt;/PropertyGroup&gt;
   &lt;ItemGroup&gt;
-    &lt;PackageReference Include="WebSocketLite" Version="22.3.0" /&gt;
-    &lt;PackageReference Include="WebSocketLite.CodeGen" Version="22.3.0" PrivateAssets="all" /&gt;
-    &lt;PackageReference Include="WebSocketLite.MemoryPack" Version="22.3.0" /&gt;
+    &lt;PackageReference Include="WebSocketLite" Version="22.3.1" /&gt;
+    &lt;PackageReference Include="WebSocketLite.CodeGen" Version="22.3.1" PrivateAssets="all" /&gt;
+    &lt;PackageReference Include="WebSocketLite.MemoryPack" Version="22.3.1" /&gt;
   &lt;/ItemGroup&gt;
 &lt;/Project&gt;</code></pre>
 <div class="note"><strong>Upgrading.</strong> All WebSocketLite packages of an app carry the same version. Version 22 speaks wire protocol 22. A peer on another protocol version is refused in the handshake, so update servers and clients to 22 together.</div>
@@ -3416,7 +3416,7 @@ dotnet run --project WebSocketLite.Tools -- network-key</code></pre>
 </div></section>
 
 </main>
-<footer><div class="wrap">WebSocketLite 22.3.0 · © 2026 Kirill Prokopenko (<a href="mailto:websocketlite@outlook.com">websocketlite@outlook.com</a>). All rights reserved. <a href="https://github.com/WebSocketLite/WebSocketLite">github.com/WebSocketLite/WebSocketLite</a> · <a href="#licensing">Free for personal and educational use · 60-day commercial evaluation</a>.</div></footer>
+<footer><div class="wrap">WebSocketLite 22.3.1 · © 2026 Kirill Prokopenko (<a href="mailto:websocketlite@outlook.com">websocketlite@outlook.com</a>). All rights reserved. <a href="https://github.com/WebSocketLite/WebSocketLite">github.com/WebSocketLite/WebSocketLite</a> · <a href="#licensing">Free for personal and educational use · 60-day commercial evaluation</a>.</div></footer>
 
 <script>
 {
