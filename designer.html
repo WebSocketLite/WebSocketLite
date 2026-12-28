@@ -142,9 +142,11 @@ th{font-weight:600;font-size:13px;color:var(--mute)}
 <button class="menu" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
 <nav class="sec" id="nav" aria-label="Designer">
 <a class="brand" href="#top">WebSocketLite Config</a>
-<p class="ver">Version 22.1.6 · .NET 10 / 11</p>
-<a class="sdk" href="README.html">README: concepts and guide</a>
-<a class="sdk" href="SDK.html">SDK reference</a>
+<p class="ver">Version 22.2.0 · .NET 10 / 11</p>
+<a class="sdk" href="readme.html">README: concepts and guide</a>
+<a class="sdk" href="sdk-dotnet.html">.NET SDK</a>
+<a class="sdk" href="sdk-java.html">Java SDK</a>
+<a class="sdk" href="sdk-python.html">Python SDK</a>
 <p class="grp">Getting started</p>
 <ul class="toc">
 <li><a href="#how">How it works</a></li>
@@ -167,9 +169,9 @@ th{font-weight:600;font-size:13px;color:var(--mute)}
 
 <main>
 <header class="top" id="top">
-<div class="hero-kicker"><span>WebSocketLite 22.1.6</span><span>Wire protocol 22</span><span>Runs in your browser; nothing is sent anywhere</span></div>
+<div class="hero-kicker"><span>WebSocketLite 22.2.0</span><span>Wire protocol 22</span><span>Runs in your browser; nothing is sent anywhere</span></div>
 <h1>Config Designer</h1>
-<p class="lede">Draw the nodes of your system and the connections between them, set each connection (sockets, security, compression, timeouts) and each node (ports, certificates, schedulers, mesh), and copy the shared <code>appsettings.json</code> that configures all of them. Each new connection starts with the values of <a href="README.html#recommendations">Recommendations</a>.</p>
+<p class="lede">Draw the nodes of your system and the connections between them, set each connection (sockets, security, compression, timeouts) and each node (ports, certificates, schedulers, mesh), and copy the shared <code>appsettings.json</code> that configures all of them. Each new connection starts with the values of <a href="readme.html#recommendations">Recommendations</a>.</p>
 </header>
 
 <section id="how">
@@ -1199,7 +1201,7 @@ function renderNetworks(){
 function renderGlobals(){
   var P=document.getElementById('globals'); P.innerHTML='<h3>Contracts and keys</h3>'; fid=1000;
   field(P,'Contracts',S,'contracts','textarea',null,'Contract assemblies the servers register, "Name, Size" one per line');
-  field(P,'Serializer',S,'serializer','select',{choices:[['','The only one referenced (MemoryPack first)'],['MemoryPack','MemoryPack'],['MessagePack','MessagePack']]});
+  field(P,'Serializer',S,'serializer','select',{choices:[['','The only one referenced (MemoryPack first)'],['MemoryPack','MemoryPack'],['MessagePack','MessagePack'],['LitePack','LitePack (Java, Python)']]});
   field(P,'Random pre-shared keys',S,'randomKeys','check',null,'Made in this page with crypto.getRandomValues and kept only in this browser. Off: placeholders.');
   var bar=el('div',{'class':'bar'}); button(bar,'New random keys','',function(){ S.keys={}; changed(false); }); P.appendChild(bar);
 }

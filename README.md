@@ -1,4 +1,4 @@
-**Interactive version:** [the full guide with diagrams and animations](https://websocketlite.github.io/WebSocketLite/) | **SDK reference:** [every public type and member](https://websocketlite.github.io/WebSocketLite/SDK.html) | **NuGet:** [all packages](https://www.nuget.org/profiles/WebSocketLite)
+**Interactive version:** [the full guide with diagrams and animations](https://websocketlite.github.io/WebSocketLite/) | **SDK reference:** [.NET](https://websocketlite.github.io/WebSocketLite/sdk-dotnet.html), [Java](https://websocketlite.github.io/WebSocketLite/sdk-java.html), [Python](https://websocketlite.github.io/WebSocketLite/sdk-python.html) | **NuGet:** [all packages](https://www.nuget.org/profiles/WebSocketLite)
 
 # WebSocketLite
 
@@ -8,18 +8,18 @@ Strongly typed bidirectional RPC, real-time broadcasting, resumable streams, dur
 
 `High Throughput` · `Low Latency` · `Low Allocation` · `Automatic Reconnection` · `Durable Messaging` · `Service Discovery` · `Blazor Native`
 
-**[Quick start](#18-quick-start)** · [Performance at a glance](#performance-at-a-glance) · [SDK reference](https://websocketlite.github.io/WebSocketLite/SDK.html) · [GitHub](https://github.com/WebSocketLite/WebSocketLite) · [NuGet](https://www.nuget.org/profiles/WebSocketLite)
+**[Quick start](#18-quick-start)** · [Compatibility](#compatibility-matrix) · [Performance at a glance](#performance-at-a-glance) · [.NET SDK](https://websocketlite.github.io/WebSocketLite/sdk-dotnet.html) · [Java SDK](https://websocketlite.github.io/WebSocketLite/sdk-java.html) · [Python SDK](https://websocketlite.github.io/WebSocketLite/sdk-python.html) · [Downloads](https://websocketlite.github.io/WebSocketLite/downloads/) · [GitHub](https://github.com/WebSocketLite/WebSocketLite) · [NuGet](https://www.nuget.org/profiles/WebSocketLite)
 
 ```powershell
 dotnet add package WebSocketLite
 dotnet add package WebSocketLite.CodeGen
 ```
 
-**Author:** Kirill Prokopenko (websocketlite@outlook.com) | **GitHub:** [WebSocketLite/WebSocketLite](https://github.com/WebSocketLite/WebSocketLite) | **Version:** 22.1.6 | **Target:** .NET 10 and .NET 11 | **License:** [Free for personal and educational use · 60-day commercial evaluation](#licensing)
+**Author:** Kirill Prokopenko (websocketlite@outlook.com) | **GitHub:** [WebSocketLite/WebSocketLite](https://github.com/WebSocketLite/WebSocketLite) | **Version:** 22.2.0 | **Target:** .NET 10 and .NET 11 | **License:** [Free for personal and educational use · 60-day commercial evaluation](#licensing)
 
 > **Upgrading.** Version 22 speaks wire protocol 22. A peer on another protocol version is refused in the handshake, so update servers and clients to 22 together.
 
-This file is meant to be complete: it covers every feature, how to turn it on in code and in configuration, and how to use it. You should not need to read the source to set WebSocketLite up. For every public type and member, and what each is for, see the SDK reference: [SDK.md](https://github.com/WebSocketLite/WebSocketLite/blob/main/SDK.md) (also as a page with a searchable menu, [SDK.html](https://websocketlite.github.io/WebSocketLite/SDK.html)).
+This file is meant to be complete: it covers every feature, how to turn it on in code and in configuration, and how to use it. You should not need to read the source to set WebSocketLite up. For every public type and member, and what each is for, see the SDK reference of your language: [.NET](https://websocketlite.github.io/WebSocketLite/sdk-dotnet.html), [Java](https://websocketlite.github.io/WebSocketLite/sdk-java.html) or [Python](https://websocketlite.github.io/WebSocketLite/sdk-python.html).
 
 ---
 
@@ -27,20 +27,68 @@ This file is meant to be complete: it covers every feature, how to turn it on in
 
 One programming model for service calls, events, streams and messaging, from local processes to distributed networks.
 
-- **[Strongly typed RPC](#2-defining-services).** Define services as C# interfaces. A source generator writes typed proxies, service bases and binary messages for your serializer (MemoryPack or MessagePack) at build time; contract ids need no id file.
+- **[Strongly typed RPC](#2-defining-services).** Define services as C# interfaces. A source generator writes typed proxies, service bases and binary messages for your serializer (MemoryPack, MessagePack or LitePack) at build time; contract ids need no id file.
+- **[Java and Python](#12-java-and-python).** The same contracts generate proxies and service bases for Java 21 and Python 3.11: clients and servers that talk to .NET and to each other.
 - **[Bidirectional channels](#5-calling-in-both-directions-events-auth-tokens).** Client and server are roles, not capabilities: both peers host and call services, and servers can dial clients. Many independent channels share one link; one-way calls and events keep their order per channel, two-way calls run concurrently.
 - **[Built-in resilience](#52-mesh-groups-group-calls-failover-and-queries).** Automatic reconnection, restored channels and subscriptions, and groups that follow clients when they fail over to another mesh agent. [Streams](#22-streams-iasyncenumerablet-and-channelreadert) (`IAsyncEnumerable<T>` and `ChannelReader<T>` in both directions) resume after a dropped link or a restart, on a stream WebSocket of their own that keeps bulk traffic away from latency-sensitive calls.
 - **[Durable queues](#6-durable-queues-rpcdurablequeuet).** Server-hosted queues with a journal that survives restarts: publisher confirms, competing consumers, acknowledgements, retries, delays and dead letters.
 - **[Durable streams](#61-durable-streams-rpcdurablestreamt).** Append-only, numbered records that stay after they are read: any number of readers replay the history from any position and go on live, across dropped links and restarts. A stream can also [carry the messages of services](#62-service-calls-through-a-stream-rpcdurablestream) and join its parties like a FIX session: missed messages first and then live, and what a side sends is either delivered or reported as not delivered, never sent late.
 - **[Real-time broadcasting](#51-groups-one-call-to-many-channels).** Send to groups, rooms or single users, serialized once per send. Memberships come back with their channels after a reconnect.
 - **[Flexible transports](#13-loopback-same-process).** In the same process, messages pass in memory by reference; on the same machine they go over a [Unix domain socket](#14-unix-domain-sockets-same-machine); otherwise over a WebSocket, with or without TLS.
-- **[Security and compression](#8-security-tls-encryption-pre-shared-key).** TLS, or Curve25519 + XChaCha20/AES-GCM link encryption with an optional pre-shared key; per-channel authentication; zstd, Brotli or LZ4; encryption and compression chosen per method.
+- **[Security and compression](#8-security-tls-encryption-pre-shared-key).** TLS, or Curve25519 + XChaCha20/AES-GCM link encryption with an optional pre-shared key; per-channel authentication; zstd, Brotli or your own compression; encryption and compression chosen per method.
 - **[Large binary payloads](#11-large-payloads-blobs).** Blob methods stream raw bytes with one copy per side, interleaved with small calls, and can leave the link over a plain HTTP side channel.
 - **[Transparent forwarding](#15-forwarding-proxy-nodes).** A proxy node relays channels to workers behind it by rewriting two header bytes, without deserializing anything.
 - **[Distributed mesh](#16-mesh-networks-roles-and-call-signs).** Agents find each other by network and role, with Ed25519 membership certificates, and call each other by call sign over a direct link or relays.
 - **[Blazor WebAssembly](#12-blazor-webassembly).** Browser apps use the same typed contracts as the back end, with a fast path for large uploads and downloads and file uploads straight from an input.
 
 Zero-allocation hot paths: the send, receive and dispatch loops, framing and relaying. The architecture is in [How it works](#how-it-works).
+
+---
+
+## Compatibility matrix
+
+.NET, Java and Python have clients, servers and mesh agents, all generated from the same C# contract, and speak the same wire protocol (22) to each other. Any of them can be on either end of a link.
+
+### Who connects to whom
+
+| Client ↓ · Server → | .NET | Java | Python |
+|---|---|---|---|
+| **.NET** | In memory, Unix socket, WebSocket. MemoryPack, MessagePack or LitePack | Unix socket, WebSocket. LitePack or MessagePack | Unix socket, WebSocket. LitePack or MessagePack |
+| **Java** | Unix socket, WebSocket. LitePack or MessagePack | In memory, Unix socket, WebSocket. LitePack or MessagePack | Unix socket, WebSocket. LitePack or MessagePack |
+| **Python** | Unix socket, WebSocket. LitePack or MessagePack | Unix socket, WebSocket. LitePack or MessagePack | In memory (one event loop), Unix socket, WebSocket. LitePack or MessagePack |
+| **Browser** (Blazor) | WebSocket. MemoryPack, MessagePack or LitePack | WebSocket. LitePack or MessagePack | WebSocket. LitePack or MessagePack |
+
+In memory: both ends in one process ([loopback](#13-loopback-same-process)). Unix socket: both on [one machine](#14-unix-domain-sockets-same-machine). WebSocket: everywhere, with or without TLS. The link takes the fastest one by itself.
+
+### What each language has
+
+| Feature | .NET | Java | Python | Browser (Blazor) | Details |
+|---|---|---|---|---|---|
+| Runs on | .NET 10, 11 | Java 21 and later | Python 3.11 to 3.14: Windows and Linux x64, macOS on Apple silicon | Blazor WebAssembly on .NET 10, 11 | Packages: [.NET](#171-packages-net), [Java](#172-packages-java), [Python](#173-packages-python) |
+| Client | ✓ | ✓ | ✓ | ✓ | [Services](#2-defining-services) |
+| Server | ✓ | ✓ | ✓ | – | [Java and Python](#12-java-and-python) |
+| Calls, one-way calls, events, calls back | ✓ | ✓ | ✓ | ✓ | [Calls](#5-calling-in-both-directions-events-auth-tokens) |
+| Streams in both directions, resumed after a lost link; named sessions | ✓ | ✓ | ✓ | ✓ | [Streams](#22-streams-iasyncenumerablet-and-channelreadert) |
+| Groups on a server | Hosts | Hosts | Hosts | Member | [Groups](#51-groups-one-call-to-many-channels) |
+| Durable queues | Hosts, uses | Hosts, uses | Hosts, uses | Uses | [Durable queues](#6-durable-queues-rpcdurablequeuet) |
+| Durable streams | Hosts, uses | Hosts, uses | Hosts, uses | Uses | [Durable streams](#61-durable-streams-rpcdurablestreamt) |
+| Service calls through a stream | Hosts, uses | Hosts, uses | Hosts, uses | Uses | [Through a stream](#62-service-calls-through-a-stream-rpcdurablestream) |
+| Forwarding to workers | ✓ | ✓ | ✓ | – | [Forwarding](#15-forwarding-proxy-nodes) |
+| Mesh agent, groups across the mesh | ✓ | ✓ | ✓ | Through a gateway, also as child agent | [Mesh](#16-mesh-networks-roles-and-call-signs), [mesh groups](#52-mesh-groups-group-calls-failover-and-queries), [web clients](#168-web-clients-blazor-through-a-gateway-agent) |
+| Raw `Blob` payloads, large ones over HTTP | ✓ | ✓ | ✓ | ✓ | [Blob](#111-the-blob-flag), [HTTP](#112-transparent-http-side-channel-blobport) |
+| Blob tickets: files over HTTP | Hosts, uses | Hosts, uses | Hosts, uses | Uses | [Tickets](#113-blob-tickets-streaming-files-over-http) |
+| Several sockets per link | ✓ | ✓ | ✓ | Works, no faster | [Sockets](#43-several-sockets-per-link-calllinks-streamlinks) |
+| LitePack, MessagePack | ✓ | ✓ (default LitePack) | ✓ (default LitePack) | ✓ | [Serializers](#11-serializers) |
+| MemoryPack | ✓ (default) | – | – | ✓ | [Serializers](#11-serializers) |
+| zstd | With [its package](#171-packages-net) | ✓ | ✓ | With [its package](#171-packages-net) | [Compression](#9-compression) |
+| Brotli | ✓ | ✓ | ✓ | – | [Compression](#9-compression) |
+| TLS | ✓ | ✓ | ✓ | By the browser | [Security](#8-security-tls-encryption-pre-shared-key) |
+| Link encryption, pre-shared key | AES-GCM, XChaCha20 | AES-GCM, XChaCha20 | AES-GCM, XChaCha20 | XChaCha20 | [Security](#8-security-tls-encryption-pre-shared-key) |
+| Compression and encryption per method | ✓ | ✓ | ✓ | ✓ | [Flags](#10-method-and-service-flags) |
+| Token per channel | ✓ | ✓ | ✓ | ✓ | [Auth tokens](#5-calling-in-both-directions-events-auth-tokens) |
+| Own serializers, compression, encryption | ✓ | – | – | ✓ | [Serializers](#11-serializers) |
+| Schedulers | ✓ | – | – | – | [Schedulers](#44-schedulers-heavy-services-on-threads-of-their-own-advanced) |
+| Settings | `appsettings.json` or code | Code | Code | `appsettings.json` or code | [Configuration](#20-configuration-reference) |
 
 ---
 
@@ -56,7 +104,7 @@ WebSocketLite 22.1.5 · December 20–21, 2026 standard runs (durable stream del
 | **Durable queue delivery** | **983K messages/s** (815K-1.61M) | RabbitMQ persistent queue: 69K messages/s | 1 KB messages from a durable queue (`Flush`: on disk before it is confirmed) to 4 consumers; both brokers in Linux containers |
 | **Durable stream delivery** | **321K messages/s** (253K-468K); replay 912K messages/s | RabbitMQ stream: 152K messages/s; replay 285K messages/s (3.2x) | 1 KB messages appended to a durable stream and read live by one reader (`Write`, RabbitMQ's own guarantee); replay is one reader reading a stored backlog; both in Linux containers |
 
-Client and server ran on the same machine. RabbitMQ comparisons ran in Linux containers. [Switch payload size and TLS (On, Off, Custom)](README.html#performance-highlights) · [Compare workloads](#26-performance-by-workload) · [CPU and memory charts](README.html#resource-charts) · [How we measured](#how-we-measured)
+Client and server ran on the same machine. RabbitMQ comparisons ran in Linux containers. [Switch payload size and TLS (On, Off, Custom)](readme.html#performance-highlights) · [Compare workloads](#26-performance-by-workload) · [CPU and memory charts](readme.html#resource-charts) · [How we measured](#how-we-measured)
 
 ---
 
@@ -75,7 +123,7 @@ Where WebSocketLite fits best.
 
 ## Ways to connect
 
-Five ways to talk over WebSocketLite, shown on one mesh: two Blazor apps are clients of a gateway agent; the gateway links the queue server `orders-1` directly (an agent too, also linked to the hub) and a hub that links the agents `pricer-1` and `desk-1` (the hub is the internal relay agents dial; in a small system the gateway can be the hub). The same calls work on a single link between one client and one server; only the route changes. [README.html](https://websocketlite.github.io/WebSocketLite/#connect) plays each one as an animation.
+Five ways to talk over WebSocketLite, shown on one mesh: two Blazor apps are clients of a gateway agent; the gateway links the queue server `orders-1` directly (an agent too, also linked to the hub) and a hub that links the agents `pricer-1` and `desk-1` (the hub is the internal relay agents dial; in a small system the gateway can be the hub). The same calls work on a single link between one client and one server; only the route changes. [readme.html](https://websocketlite.github.io/WebSocketLite/#connect) plays each one as an animation.
 
 ```
 ┌──────────────┐                                    ┌────────────┐
@@ -106,7 +154,7 @@ In this picture the relays (the gateway, and the hub for agents behind it) pass 
 
 ## How it works
 
-Every link carries many channels at once, in both directions. The first five points below follow frames between two peers; the last three go beyond the pair. [README.html](https://websocketlite.github.io/WebSocketLite/) shows each one as an animation.
+Every link carries many channels at once, in both directions. The first five points below follow frames between two peers; the last three go beyond the pair. [readme.html](https://websocketlite.github.io/WebSocketLite/) shows each one as an animation.
 
 - **Three loops on every link.** A proxy puts its call in the send queue, and the send loop writes it to the socket as a frame. On the other side the receive loop reads the frame and the dispatch loop runs the handler of its channel. The answer comes back the same way, and the caller's dispatch loop completes the waiting call. These three loops serve every channel of the link: there are no threads per call or per channel.
 - **Large messages do not hold up small calls.** A frame over the interleaving threshold (64 KB by default) is sent as chunks, and the send loop puts frames of other channels between them. A call on one channel does not wait for a large message on another channel to finish; the receiver joins the chunks back into one message. Frames of one channel always keep their order (section 24).
@@ -123,12 +171,12 @@ Every link carries many channels at once, in both directions. The first five poi
 
 ### Trading desk
 
-A foreign exchange dealing floor built from WebSocketLite alone: traders sign in from the browser, watch live prices, place orders that dealing desks fill in the back end, see their execution reports survive restarts, and talk to each other on a floor chat. It is the [TradingDesk](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/TradingDesk) sample of the [WebSocketLite.Samples](https://github.com/WebSocketLite/WebSocketLite.Samples) repository, and it runs on one machine with one command:
+A foreign exchange dealing floor built from WebSocketLite alone: traders sign in from the browser, watch live prices, place orders that dealing desks fill in the back end, see their execution reports survive restarts, and talk to each other on a floor chat. It is the [TradingDesk](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/DotNet/Source/TradingDesk) sample of the [WebSocketLite.Samples](https://github.com/WebSocketLite/WebSocketLite.Samples) repository, and it runs on one machine with one command:
 
 ```powershell
 dotnet dev-certs https --trust
 git clone https://github.com/WebSocketLite/WebSocketLite.Samples.git
-cd WebSocketLite.Samples/TradingDesk/WebSocketLite.Examples.TradingDesk.Launcher; dotnet run
+cd WebSocketLite.Samples/DotNet/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Launcher; dotnet run
 ```
 
 Open https://localhost:7443 in up to three browser windows and sign in as `alice` / `alice-demo`, `bob` / `bob-demo` or `carol` / `carol-demo`.
@@ -307,7 +355,7 @@ For comparison, here is how the same functionality is usually assembled from com
 14. [Unix domain sockets (same machine)](#14-unix-domain-sockets-same-machine)
 15. [Forwarding (proxy nodes)](#15-forwarding-proxy-nodes)
 16. [Mesh: networks, roles and call signs](#16-mesh-networks-roles-and-call-signs)
-17. [Packages](#17-packages)
+17. [Packages](#17-packages): [.NET](#171-packages-net), [Java](#172-packages-java), [Python](#173-packages-python)
 18. [Quick start](#18-quick-start)
 19. [Setup checklist for a new project](#19-setup-checklist-for-a-new-project)
 20. [Configuration reference](#20-configuration-reference)
@@ -333,9 +381,9 @@ Put the `[RpcService]` interfaces and the DTOs they use in a class library that 
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="WebSocketLite" Version="22.1.6" />
-    <PackageReference Include="WebSocketLite.CodeGen" Version="22.1.6" PrivateAssets="all" />
-    <PackageReference Include="WebSocketLite.MemoryPack" Version="22.1.6" />
+    <PackageReference Include="WebSocketLite" Version="22.2.0" />
+    <PackageReference Include="WebSocketLite.CodeGen" Version="22.2.0" PrivateAssets="all" />
+    <PackageReference Include="WebSocketLite.MemoryPack" Version="22.2.0" />
   </ItemGroup>
 </Project>
 ```
@@ -350,7 +398,7 @@ What the generator does:
 - It checks `[RpcInclude]` / `[RpcExclude]` and generated names at build time (WSL002 to WSL007, see [section 2.1](#21-inherited-members-inherited-rpcinclude-rpcexclude)).
 - It numbers the methods: services in full-name order, then their methods in name order, from 0. Each proxy lists its codes in a nested enum, `XxxProxy.Methods` (for example `OrdersProxy.Methods.Count`), for reference and logs. A method's request gets type id 2 * code and its response 2 * code + 1, inside the assembly's range (see [section 7](#7-contract-registration-servers)). There is no id file to keep: the same sources give the same ids on every machine. Adding, removing or renaming a method can renumber others, which is fine because both sides must be built from the same contracts anyway (the handshake compares them and refuses a mismatch).
 - It gives the generated request, response and event types the attributes of the serializers the project references, and an id table with a `Visit` method that hands each contract type to the serializer without reflection.
-- DTOs used as parameters or results must be serializable by the chosen serializer: `[MemoryPackable] partial` for MemoryPack, `[MessagePackObject]` with `[Key(n)]` for MessagePack (both on one type is fine), or types the serializer handles natively (primitives, strings, arrays, lists, dictionaries, `DateTime`, `Guid`, `decimal`, tuples...).
+- DTOs used as parameters or results must be serializable by the chosen serializer: `[MemoryPackable] partial` for MemoryPack, `[MessagePackObject]` with `[Key(n)]` for MessagePack, `[LitePackable]` for LitePack (several on one type are fine), or types the serializer handles natively (primitives, strings, arrays, lists, dictionaries, `DateTime`, `Guid`, `decimal`, tuples...).
 
 ### 1.1 Serializers
 
@@ -360,16 +408,89 @@ WebSocketLite has no serializer of its own for your types: its own messages (han
 |---|---|---|---|
 | `WebSocketLite.MemoryPack` | `MemoryPack` | 1 | .NET to .NET, the fastest; the default when several are referenced |
 | `WebSocketLite.MessagePack` | `MessagePack` | 2 | Smaller messages for lists of DTOs, version tolerance, other languages |
+| `WebSocketLite.LitePack` | `LitePack` | 3 | Java and Python peers ([section 1.2](#12-java-and-python)), version tolerance |
 
 How a link picks one:
-- The **host** decides, like the other link settings: `RpcConnectionOptions.Serializer` (`"Serializer": "MessagePack"` in a server endpoint or under `Defaults`). Empty (the default) means the only serializer the process has, or `MemoryPack` when it has several. `RpcConnectionOptions.DefaultSerializer` sets the default for the whole process.
+- The **host** decides, like the other link settings: `RpcConnectionOptions.Serializer` (`"Serializer": "MessagePack"` in a server endpoint or under `Defaults`). Empty (the default) means the only serializer the process has, or `MemoryPack` when it has several; a Java or Python client that asks for another one the host has gets that. `RpcConnectionOptions.DefaultSerializer` sets the default for the whole process.
 - The name goes to the client in the handshake. A client that lacks it refuses the link with `RpcConnectionRejectedException` ("reference WebSocketLite.MessagePack").
 - A host with no serializer at all fails at startup and says which package to reference.
 - Packages are found by assembly name, like the Kestrel listener: referencing one is enough. Every message carries its serializer's id, so a receiver (or a relay between links with different serializers) always knows how to read it.
 
-Writing your own: derive from `RpcSerializer` (`Name`, an `Id` from 3 to 15, `CreateCodec<T>()` returning an `RpcCodec<T>` with `Write(IBufferWriter<byte>, in T)` and `Read(ReadOnlySpan<byte>)`), then call `RpcSerializers.Register(new MySerializer())` at startup or put `[assembly: RpcSerializerProvider(typeof(MySerializer))]` on its assembly and call `RpcSerializers.RegisterFrom(assembly)`. Codecs are created once per type and link layout; contract ids do not change with the serializer.
+Writing your own: derive from `RpcSerializer` (`Name`, an `Id` from 4 to 15, `CreateCodec<T>()` returning an `RpcCodec<T>` with `Write(IBufferWriter<byte>, in T)` and `Read(ReadOnlySpan<byte>)`), then call `RpcSerializers.Register(new MySerializer())` at startup or put `[assembly: RpcSerializerProvider(typeof(MySerializer))]` on its assembly and call `RpcSerializers.RegisterFrom(assembly)`. Codecs are created once per type and link layout; contract ids do not change with the serializer.
 
 `RpcBlobTicket` carries no serializer attributes: both packages register a formatter for it, and the generator marks generated members of that type `[MemoryPackAllowSerialize]`. In a DTO of your own, mark an `RpcBlobTicket` member `[MemoryPackAllowSerialize]` for MemoryPack.
+
+### 1.2 Java and Python
+
+Java 21 and Python 3.11 have clients, servers and mesh agents of their own. They speak wire protocol 22 to .NET and to each other, so the three can be mixed in any way. The C# contract stays the only source: WebSocketLite.CodeGen writes the proxies, service bases and records for them.
+
+```xml
+<PropertyGroup>
+  <WslForeignOutput>$(MSBuildProjectDirectory)/obj/foreign</WslForeignOutput>   <!-- a full path: java/ and python/ are made in it -->
+</PropertyGroup>
+<ItemGroup>
+  <PackageReference Include="WebSocketLite.LitePack" Version="22.2.0" />
+</ItemGroup>
+```
+
+```csharp
+[LitePackable]
+public sealed record Quote(string Symbol, double Bid, double? Ask);
+
+[RpcService]
+public interface IQuotes
+{
+    Quote GetQuote(string symbol);
+    IAsyncEnumerable<Quote> Live(string symbol);
+}
+```
+
+```java
+try (var client = new RpcClient(URI.create("ws://localhost:5000/ws"), "java-1", new RpcClient.Options()).connect()) {
+    var quotes = QuotesProxy.open(client);
+    Quote quote = quotes.getQuoteAsync("MSFT").join();
+    for (Quote next : quotes.liveAsync("MSFT")) { System.out.println(next); }
+}
+```
+
+```python
+async with RpcClient("ws://localhost:5000/ws", "python-1") as client:
+    quotes = await QuotesProxy.open(client)
+    quote = await quotes.get_quote_async("MSFT")
+    async for quote in quotes.live_async("MSFT"):
+        print(quote)
+```
+
+How to install the libraries: [Packages: Java](#172-packages-java), [Packages: Python](#173-packages-python). The generated code needs only `websocketlite-contracts` of its language, so it can be a package of its own that clients and servers share.
+
+What they have, as client and as server unless it says otherwise:
+
+| | Java and Python |
+|---|---|
+| Serializers | LitePack (their default) and MessagePack. With `Serializer` unset, a .NET host that references WebSocketLite.LitePack uses it for them and MemoryPack for .NET clients. In a mesh that mixes .NET with Java or Python, set `"Serializer": "LitePack"` under `Defaults` of every .NET agent: a route can cross a link between two .NET agents, and what the last .NET agent writes there has to be readable for a Java or Python peer at the other end |
+| Calls | Two-way, one-way, events, calls back over the same channel, raw `Blob` payloads, errors with code and message |
+| Streams | As result and as parameters, both at once, paced by credit; they go on after a lost link, and named sessions go on in a new process |
+| Protection | TLS, or WSL encryption (`auto`, AES-GCM, XChaCha20) with the pre-shared key; flags per method |
+| Compression | zstd and Brotli. A server uses Brotli for methods with `RequireCompression` when it names no provider; with browsers behind it, name zstd (`requiredCompression("zstd")`, `required_compression="zstd"`) |
+| Sockets per link | `CallLinks` and `StreamLinks`, as in [section 4.3](#43-several-sockets-per-link-calllinks-streamlinks) |
+| Large payloads | `Blob` payloads of 1 MB and more over HTTP, when the host has a `BlobPort` |
+| Files | `RpcBlobTicket` for one upload or download over HTTP, made and used; the server needs a `BlobPort` |
+| Within a process | A client and a server of one Java or Python process are linked in memory: objects go by reference, with no socket, serializing, compression or encryption. In Python both have to run on the same event loop |
+| On one machine | A Unix socket instead of a WebSocket, between any two of the three languages |
+| Durable queues and streams | Hosted and used, with the files of .NET: publish, consume, append, read, live reads, history by date; they go on after a lost link |
+| Streams that carry services | Hosted and used: replay and live, notifications, actions given out or claimed, what is stored only, days (`DayStart`), a client's own record of what was delivered |
+| Forwarding | A server passes channels on to the workers behind it (`Forward`), and a worker dials it |
+| Groups | Named, all, user, rule, except, union and intersection; one-way calls and calls with answers; local and across a mesh |
+| Mesh | An agent with certificates, roles, metadata, routing, direct links, child agents and pings; `"@callsign"` routes for clients |
+| Contract ids | An assembly gets 100 ids, the default of `Rpc:Contracts` in .NET. When .NET agents name another size or several assemblies, give a Java or Python agent the same list (`contracts`) |
+| Tokens | A token per channel (`channel().token(...)`, `channel.token`), checked on the other side, as `AuthToken` in .NET |
+| Reconnect | The client dials again and opens its channels; proxies stay usable |
+
+Not there: MemoryPack and schedulers. A .NET host with a serializer, compression or encryption of your own refuses them. Contract types they cannot have are reported at build time (WSL010) and left out.
+
+Agents of a mesh that pass on each other's messages, and servers that forward, need the same contract list in the same order: give a Java or Python server the list of `Rpc:Contracts` with `contracts`.
+
+**LitePack.** A record is its length, the number of its fields, one bit per nullable field and then the fields in constructor order, in little endian. So null costs one bit, and fields can be appended: older readers pass over them, newer ones take the default. Do not reorder fields, change their type or make them nullable: the handshake compares names and ids, not fields. `[LitePackCompact]` on an `int`, a `long` or an array of them writes varints.
 
 ---
 
@@ -1644,7 +1765,6 @@ A malformed or short key throws at startup. A mismatched key fails the key confi
 |---|---|---|
 | Zstandard | `zstd` (default when `WebSocketLite.Zstd` is referenced) | Package `WebSocketLite.Zstd`. Managed (runs in Blazor). Levels: Low = 1, Medium = 3, High = 9 |
 | Brotli | `brotli` (default without `WebSocketLite.Zstd`) | Built in, native; **not available in Blazor WebAssembly**. Low = 1, Medium = 4, High = 5 |
-| LZ4 | type name of `Lz4RpcCompression` | Needs the `K4os.Compression.LZ4` package |
 | Custom | `"Namespace.Type, Assembly"` | Implements `IRpcCompression`; a constructor taking `RpcCompressionLevel` gets the level |
 
 The host resolves the name before sending it, so every client gets the same concrete provider (a server without WebSocketLite.Zstd sends `brotli`). A client that lacks it refuses the link and says what to reference. Blazor clients with compression: reference `WebSocketLite.Zstd` on both sides (browsers have no Brotli). Your own provider: `RpcProviders.RegisterCompression("name", level => new MyCompression(level))` on both sides, or a type name.
@@ -2379,22 +2499,136 @@ algo.StartOneWay(steps: 1000);
 
 ## 17. Packages
 
+The packages of the three languages. All of them can be downloaded from the [download page](https://websocketlite.github.io/WebSocketLite/downloads/); using them means accepting the [license](#licensing).
+
+### 17.1 Packages: .NET
+
+The packages are on [NuGet.org](https://www.nuget.org/profiles/WebSocketLite), and as files on the [download page](https://websocketlite.github.io/WebSocketLite/downloads/#dotnet), which is a NuGet source of its own. Both have the same files.
+
+```powershell
+dotnet add package WebSocketLite --version 22.2.0
+
+# without NuGet.org: this site as the source of the WebSocketLite packages
+dotnet nuget add source https://websocketlite.github.io/WebSocketLite/downloads/nuget/index.json --name WebSocketLite
+```
+
 | Package | Target | Reference it in | What it adds |
 |---|---|---|---|
-| [`WebSocketLite`](https://www.nuget.org/packages/WebSocketLite) | net10.0, net11.0 | Every project that uses RPC | Core: clients, servers, transport, configuration, encryption, compression, Blobs, HTTP blob transfers, loopback, Unix sockets, forwarding, mesh (networks, roles, call signs). `RpcServerHost` can listen with the built-in `HttpListener` |
-| [`WebSocketLite.CodeGen`](https://www.nuget.org/packages/WebSocketLite.CodeGen) | netstandard2.0 (analyzer) | The **contract project** (where the `[RpcService]` interfaces live) | Source generator: proxies, service bases, request/response types, contract ids |
-| [`WebSocketLite.MemoryPack`](https://www.nuget.org/packages/WebSocketLite.MemoryPack) | net10.0, net11.0 | The **contract project** (one serializer package is required, see [section 1.1](#11-serializers)) | MemoryPack serializer for services' requests, responses and stream items (the fastest for .NET to .NET). Brings MemoryPack and its source generator |
-| [`WebSocketLite.MessagePack`](https://www.nuget.org/packages/WebSocketLite.MessagePack) | net10.0, net11.0 | The **contract project**, instead of or next to MemoryPack | MessagePack for C# serializer (compact, version tolerant, readable from other languages). Brings MessagePack |
-| [`WebSocketLite.Zstd`](https://www.nuget.org/packages/WebSocketLite.Zstd) | net10.0, net11.0 | Server and clients that compress (the contract project is simplest) | Zstandard compression (`zstd`), then the default provider; without it the default is the built-in Brotli ([section 9](#9-compression)) |
-| [`WebSocketLite.XChaCha20`](https://www.nuget.org/packages/WebSocketLite.XChaCha20) | net10.0, net11.0 | Nothing, usually: `WebSocketLite.Blazor` brings it | Managed XChaCha20-Poly1305 for platforms whose OS has no ChaCha20-Poly1305 (browsers). Elsewhere the OS cipher is used |
-| [`WebSocketLite.Kestrel`](https://www.nuget.org/packages/WebSocketLite.Kestrel) | net10.0, net11.0 | Server apps | Kestrel listener for `RpcServerHost` (picked up automatically when referenced), and `app.UseRpcBlobs(server)` for ASP.NET apps |
+| [`WebSocketLite`](https://www.nuget.org/packages/WebSocketLite) | net10.0, net11.0 | Every project that uses RPC | Core: clients, servers, transport, configuration, encryption, Brotli compression, Blobs, queues, streams, loopback, Unix sockets, forwarding, mesh. `RpcServerHost` can listen with the built-in `HttpListener` |
+| [`WebSocketLite.CodeGen`](https://www.nuget.org/packages/WebSocketLite.CodeGen) | netstandard2.0 (analyzer) | The **contract project** (where the `[RpcService]` interfaces live) | Source generator: proxies, service bases, messages, contract ids, build-time checks; also writes the [Java and Python](#12-java-and-python) code of the contract |
+| [`WebSocketLite.MemoryPack`](https://www.nuget.org/packages/WebSocketLite.MemoryPack) | net10.0, net11.0 | The **contract project** (one serializer package is required, see [Serializers](#11-serializers)) | MemoryPack for requests, responses and stream items, the fastest for .NET to .NET; the default when several are referenced. Brings MemoryPack and its source generator |
+| [`WebSocketLite.MessagePack`](https://www.nuget.org/packages/WebSocketLite.MessagePack) | net10.0, net11.0 | The **contract project**, instead of or next to MemoryPack | MessagePack for C#: compact, version tolerant, readable from other languages. Brings MessagePack |
+| [`WebSocketLite.LitePack`](https://www.nuget.org/packages/WebSocketLite.LitePack) | net10.0, net11.0 | The **contract project** when Java or Python peers use it | LitePack, the default of Java and Python peers. No further dependency: the format is in it, usable without services too (`LiteCodec<T>`) |
+| [`WebSocketLite.Zstd`](https://www.nuget.org/packages/WebSocketLite.Zstd) | net10.0, net11.0 | Server and clients that compress (the contract project is simplest) | Zstandard compression, then the default provider; without it the default is the built-in Brotli, which browsers lack ([Compression](#9-compression)) |
+| [`WebSocketLite.XChaCha20`](https://www.nuget.org/packages/WebSocketLite.XChaCha20) | net10.0, net11.0 | Nothing, usually: `WebSocketLite.Blazor` brings it | Managed XChaCha20-Poly1305 where the OS has none (browsers). Elsewhere the OS cipher is used |
+| [`WebSocketLite.Kestrel`](https://www.nuget.org/packages/WebSocketLite.Kestrel) | net10.0, net11.0 | Server apps | Kestrel listener for `RpcServerHost` (found automatically), and `app.UseRpcBlobs(server)` for ASP.NET apps |
 | [`WebSocketLite.Blazor`](https://www.nuget.org/packages/WebSocketLite.Blazor) | net10.0, net11.0 (Razor library) | Blazor WebAssembly apps | Fast browser path for Blob payloads over HTTP, and file uploads straight from `<InputFile>` (`BrowserFiles`) |
 
-All packages are on NuGet.org: [nuget.org/profiles/WebSocketLite](https://www.nuget.org/profiles/WebSocketLite).
+A usual solution has a contract project that server and client share:
+
+```xml
+<!-- Contracts -->
+<PackageReference Include="WebSocketLite" Version="22.2.0" />
+<PackageReference Include="WebSocketLite.CodeGen" Version="22.2.0" PrivateAssets="all" />
+<PackageReference Include="WebSocketLite.MemoryPack" Version="22.2.0" />   <!-- and LitePack for Java or Python -->
+
+<!-- Server: the contract project, and -->
+<PackageReference Include="WebSocketLite.Kestrel" Version="22.2.0" />
+
+<!-- Client: the contract project alone; a Blazor app adds WebSocketLite.Blazor -->
+```
+
+Use the same version of every package. Every public type is in the [.NET SDK reference](https://websocketlite.github.io/WebSocketLite/sdk-dotnet.html).
 
 Namespaces: `WebSocketLite` (options, configuration, `RpcContracts`), `WebSocketLite.Shared` (attributes, flags, `RpcPeer`, `RpcChannel`, `IRpcBlob`), `WebSocketLite.Client` (`RpcClient`, `RpcClientFactory`), `WebSocketLite.Server` (`RpcServer`, `RpcServerHost`), `WebSocketLite.Blobs` (`RpcBlobs`, `RpcBlobTicket`, `RpcBlobException`), `WebSocketLite.Mesh` (`RpcMesh`, `RpcMeshOptions`, `RpcAgent`, `RpcNetworkKeys`), `WebSocketLite.Kestrel`, `WebSocketLite.Blazor`.
 
 The DI extension methods (`AddRpcServerHost`, `AddRpcServer`, `AddRpcClient`, `AddRpcConfiguration`, `GetRpcServerHost`, ...) live in `WebSocketLite.Client.RpcComposition` and extend `IServiceCollection` / `IServiceProvider`.
+
+### 17.2 Packages: Java
+
+Two jars for Java 21 and later, group `io.github.websocketlite`. The [download page](https://websocketlite.github.io/WebSocketLite/downloads/#java) has the files and is a Maven repository; the libraries they need come from Maven Central.
+
+| Artifact | Use it in | What it has |
+|---|---|---|
+| `websocketlite` | Clients and servers | The library: `RpcClient`, `RpcServer`, groups, durable queues and streams, mesh, encryption, zstd and Brotli. Brings `websocketlite-contracts`, `tweetnacl-java`, `zstd-jni` and `brotli4j` |
+| `websocketlite-contracts` | A project that holds only the generated contracts | What the generated code needs: base classes of proxies and services, LitePack and MessagePack for the records, errors, the interfaces of channels and streams. Brings `msgpack-core` alone |
+
+```kotlin
+repositories {
+    mavenCentral()
+    maven { url = uri("https://websocketlite.github.io/WebSocketLite/downloads/maven") }
+}
+
+// shared: the Java code WebSocketLite.CodeGen wrote
+dependencies { api("io.github.websocketlite:websocketlite-contracts:22.2.0") }
+
+// client or server
+dependencies {
+    implementation(project(":shared"))
+    implementation("io.github.websocketlite:websocketlite:22.2.0")
+}
+```
+
+```java
+try (var client = new RpcClient(URI.create("ws://localhost:5000/ws"), "java-1", new RpcClient.Options()).connect()) {
+    Quote quote = QuotesProxy.open(client).getQuoteAsync("MSFT").join();
+}
+```
+
+- The proxies, service bases and records come from the C# contract project: see [Java and Python](#12-java-and-python).
+- Both jars always have the same version, that of the .NET packages.
+- Put them on the class path, not on the module path: they share the package `io.github.websocketlite`.
+- `brotli4j` brings the native library of the machine that builds. For another system add its artifact, such as `com.aayushatharva.brotli4j:native-linux-x86_64`.
+- Without a build tool: `Java/Binaries` of the [samples](https://github.com/WebSocketLite/WebSocketLite.Samples) has both jars with everything they need.
+
+Every public type is in the [Java SDK reference](https://websocketlite.github.io/WebSocketLite/sdk-java.html).
+
+### 17.3 Packages: Python
+
+Two packages for Python 3.11 and later. The [download page](https://websocketlite.github.io/WebSocketLite/downloads/#python) has the files, and the site is a package index for pip, uv and Poetry; the libraries they need come from PyPI.
+
+| Package | Files | Use it in | What it has |
+|---|---|---|---|
+| `websocketlite` | Compiled, one per Python version (3.11 to 3.14) and system: Windows x64, Linux x64 (glibc 2.17 or later), macOS 11 or later on Apple silicon | Clients and servers | The library: `RpcClient`, `RpcServer`, groups, durable queues and streams, mesh, encryption, zstd and Brotli. Brings `websocketlite-contracts`, `websockets`, `msgpack`, `PyNaCl`, `cryptography`, `zstandard` and `brotli` |
+| `websocketlite-contracts` | One for every system and Python from 3.11 | A package that holds only the generated contracts | What the generated code needs: base classes of proxies and services, descriptions of the records, errors, the shapes of channels and streams. No dependencies |
+
+```bash
+# client or server
+pip install websocketlite==22.2.0 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/
+
+# a package of generated contracts
+pip install websocketlite-contracts==22.2.0 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/
+```
+
+```python
+async with RpcClient("ws://localhost:5000/ws", "python-1") as client:
+    quotes = await QuotesProxy.open(client)
+    quote = await quotes.get_quote_async("MSFT")
+```
+
+- The proxies, service bases and records come from the C# contract project: see [Java and Python](#12-java-and-python).
+- Name the index once and leave the address out from then on. For the user: `pip config --user set global.extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/`, then `pip install websocketlite==22.2.0`. For a project: `--extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/` on a line of its own in `requirements.txt`.
+- In a `pyproject.toml` for uv, with an index that is asked for these two packages only (name both, uv looks there only for what the project itself names):
+
+  ```toml
+  [project]
+  dependencies = ["websocketlite==22.2.0", "websocketlite-contracts==22.2.0"]
+
+  [[tool.uv.index]]
+  name = "websocketlite"
+  url = "https://websocketlite.github.io/WebSocketLite/downloads/python/simple/"
+  explicit = true
+
+  [tool.uv.sources]
+  websocketlite = { index = "websocketlite" }
+  websocketlite-contracts = { index = "websocketlite" }
+  ```
+- pip treats all its indexes alike and takes the highest version of any, so name the exact version.
+- Both packages always have the same version, that of the .NET packages.
+- With `websocketlite-contracts` alone, records can be made and compared; writing them as bytes and connecting need `websocketlite`.
+- Without a network: `Python/Binaries` of the [samples](https://github.com/WebSocketLite/WebSocketLite.Samples) has both packages with everything they need.
+
+Every public type is in the [Python SDK reference](https://websocketlite.github.io/WebSocketLite/sdk-python.html).
 
 ---
 
@@ -2486,18 +2720,18 @@ greeter.SayHelloOneWay("fire and forget");
 }
 ```
 
-**Runnable samples** are in the [WebSocketLite.Samples](https://github.com/WebSocketLite/WebSocketLite.Samples) repository (how to run each: [README.md](https://github.com/WebSocketLite/WebSocketLite.Samples#readme)); they use the NuGet packages, so they build with the .NET SDK alone:
+**Runnable samples** are in the [WebSocketLite.Samples](https://github.com/WebSocketLite/WebSocketLite.Samples) repository (how to run each: [README.md](https://github.com/WebSocketLite/WebSocketLite.Samples#readme)). Both are there in .NET, Java and Python, which can be mixed, and every library they use is in the repository: building them needs only the .NET SDK, a JDK or Python:
 
-| Folder | Shows |
+| Sample | Shows |
 |---|---|
-| [GettingStarted](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/GettingStarted) | The smallest thing to run: one service (sign-in, chat from the server to every client, three calls and a Blob upload), a console server, a console client and a Blazor client |
-| [TradingDesk](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/TradingDesk) | Everything together: Blazor traders behind an HTTPS gateway, a hub, an orders node, a SQLite db node, a market data node and three dealing desks on a mesh, started by one launcher; a login page, a floor chat, quotes, a price stream, an order queue, FIX-style execution reports replayed after restarts, mesh groups, app-to-app messages, per-method encryption and compression |
+| GettingStarted ([.NET](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/DotNet/Source/GettingStarted), [Java](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/Java/Source/GettingStarted), [Python](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/Python/Source/GettingStarted)) | The smallest thing to run: one service (sign-in, chat from the server to every client, three calls and a Blob upload), a console server, a console client and, in .NET, a Blazor client |
+| TradingDesk ([.NET](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/DotNet/Source/TradingDesk), [Java](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/Java/Source/TradingDesk), [Python](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/Python/Source/TradingDesk)) | Everything together: Blazor traders behind an HTTPS gateway, a hub, an orders node, a SQLite db node, a market data node and three dealing desks on a mesh, started by one launcher; a login page, a floor chat, quotes, a price stream, an order queue, FIX-style execution reports replayed after restarts, mesh groups, app-to-app messages, per-method encryption and compression |
 
 ---
 
 ## 19. Setup checklist for a new project
 
-1. **Contract project:** reference `WebSocketLite`, `WebSocketLite.CodeGen` (`PrivateAssets="all"`) and a serializer, `WebSocketLite.MemoryPack` or `WebSocketLite.MessagePack`. Add `WebSocketLite.Zstd` if links will compress. Write `[RpcService]` interfaces and DTOs the serializer handles (`[MemoryPackable] partial` or `[MessagePackObject]`). Build twice (WSL001 the first time). Check in the `.g.cs` files.
+1. **Contract project:** reference `WebSocketLite`, `WebSocketLite.CodeGen` (`PrivateAssets="all"`) and a serializer, `WebSocketLite.MemoryPack`, `WebSocketLite.MessagePack` or `WebSocketLite.LitePack`. Add `WebSocketLite.Zstd` if links will compress. Write `[RpcService]` interfaces and DTOs the serializer handles (`[MemoryPackable] partial` or `[MessagePackObject]`). Build twice (WSL001 the first time). Check in the `.g.cs` files.
 2. **Server app:** reference the contract project, `WebSocketLite` and `WebSocketLite.Kestrel`. Implement `XxxBase` classes. Add `Rpc` to appsettings.json with `Contracts` and an endpoint with `Listen` (plus `UseTls`/`CertificatePath` for TLS). Then `AddRpcServerHost("Name", (sp, server) => [...])`, `RpcContracts.Register(provider.GetRpcConfiguration())`, `await GetRpcServerHost("Name").StartAsync()`. Under ASP.NET instead: `AddRpcServer`, `RegisterClientAsync` in a middleware, `UseRpcBlobs`.
 3. **Link settings on the server endpoint:** `UseCompression`, `UseEncryption` (or TLS), `MaxMessageSize` (raise it for large payloads), `RequestTimeout`, `PreSharedKey` (same on clients) when encrypting without TLS.
 4. **Client app:** reference the contract project and `WebSocketLite`. Configure `Rpc:Endpoints:<Name>` with `Name`, `Dial`, `UseTls` (and `PreSharedKey` if the server has one). Then `AddRpcClient("<Name>")`, `GetRpcClient("<Name>").ConnectAsync(ConnectionMode.Wait)`, `GetProxyAsync<XxxProxy>()`.
@@ -2623,7 +2857,7 @@ These belong to the **server**. It sends them to every client in the handshake, 
 | `RequestTimeout` | `00:00:30` | An unanswered two-way call fails after this (`TimeoutException`). **Raise it if single calls carry very large payloads over slow links**. Streaming calls are exempt (section 2.2) |
 | `StreamWindow` | `256` (max `32768`) | Credit window of a stream: items a producer may send before the consumer has read them (section 2.2) |
 | `StreamResume` | `00:02:00` | How long a stream a client reads from a server waits for a dropped link to come back before it fails with `LinkLost`; zero turns it off (section 2.2) |
-| `Serializer` | empty | Serializer of services' messages and stream items: `MemoryPack`, `MessagePack` or your own; empty picks the only one the process has, MemoryPack when there are several (section 1.1). Clients must have it |
+| `Serializer` | empty | Serializer of services' messages and stream items: `MemoryPack`, `MessagePack`, `LitePack` or your own; empty picks the only one the process has, MemoryPack when there are several, and what a Java or Python client asks for (section 1.1). Clients must have it |
 
 A provider name that doesn't exist fails when the server is built, not on each connection.
 
@@ -2743,6 +2977,7 @@ var options = new RpcOptions
 dotnet build WebSocketLite.sln
 dotnet run --project WebSocketLite.Tools -- network-key                       # mesh keys and certificates (section 16.2)
 dotnet test WebSocketLite.Tests -c Release --filter "Category!=Performance"
+WebSocketLite.Interop/Verify.ps1                                             # .NET, Java and Python against each other (needs JDK 21 and Python)
 dotnet test WebSocketLite.Tests -c Release --filter Category=Performance   # writes WebSocketLite.Tests/PerformanceResults/<time>-perf-run.md
 dotnet run --project WebSocketLite.Benchmark -c Release -- --suite standard --resume
 ```
@@ -2779,9 +3014,9 @@ Building needs the .NET 11 SDK and the .NET 10 runtime: the packages target net1
 
 ## 26. Performance by workload
 
-These highlights use 1 KB payloads, default settings and TLS off. [Switch payload size, TLS (On, Off, or Custom, WebSocketLite's own encryption) and settings in the interactive comparison](README.html#performance). Select **Tuned** to see workload-specific changes. Ratios above 1× favor WebSocketLite. For latency, lower is better.
+These highlights use 1 KB payloads, default settings and TLS off. [Switch payload size, TLS (On, Off, or Custom, WebSocketLite's own encryption) and settings in the interactive comparison](readme.html#performance). Select **Tuned** to see workload-specific changes. Ratios above 1× favor WebSocketLite. For latency, lower is better.
 
-**CPU and memory charts** · [SignalR](README.html#efficiency) · [MagicOnion](README.html#magiconion-metrics) · [WCF](README.html#wcf-metrics) · [RabbitMQ Queues](README.html#queues-metrics) · [RabbitMQ Streams](README.html#streams-metrics)
+**CPU and memory charts** · [SignalR](readme.html#efficiency) · [MagicOnion](readme.html#magiconion-metrics) · [WCF](readme.html#wcf-metrics) · [RabbitMQ Queues](readme.html#queues-metrics) · [RabbitMQ Streams](readme.html#streams-metrics)
 
 ### WebSocketLite vs SignalR
 
@@ -2813,14 +3048,14 @@ At 1 KB with TLS off, WebSocketLite handled 2.80× as many calls per second with
 
 With 100 clients, WebSocketLite delivered 1.76× as many 1 KB group messages per second, but SignalR had lower p99 delivery latency (453 vs 595 µs). SignalR also led on 100 simultaneous streams and on 512 KB group broadcasts.
 
-[Explore the interactive charts](README.html#efficiency) for all five sizes, TLS on and off, client and server costs, and connection scaling. The single-call and scaling charts use Standard results.
+[Explore the interactive charts](readme.html#efficiency) for all five sizes, TLS on and off, client and server costs, and connection scaling. The single-call and scaling charts use Standard results.
 
 <details><summary>Compare features with SignalR</summary>
 
 | Aspect | WebSocketLite | SignalR |
 |---|---|---|
 | Contract | A C# interface; generated typed proxy and service base on both sides, checked at compile time | Hub classes; clients call hub methods by string name; typed `Hub<T>` for server-to-client calls |
-| Serialization | Pluggable, binary: MemoryPack, MessagePack or your own (derive from `RpcSerializer`) | JSON or MessagePack |
+| Serialization | Pluggable, binary: MemoryPack, MessagePack, LitePack or your own (derive from `RpcSerializer`) | JSON or MessagePack |
 | Direction | Either peer hosts services and calls the other; servers can dial clients | Clients call hubs; servers invoke client handlers, with return values since .NET 7 |
 | Concurrency per connection | Many channels; two-way calls run concurrently, up to 960 in flight per link (more wait for a place) | One hub invocation at a time per client by default (`MaximumParallelInvocationsPerClient`) |
 | Head-of-line blocking | Large messages are chunked and interleaved, so small calls keep flowing | Messages go whole, in order; a large one delays everything behind it |
@@ -2829,7 +3064,7 @@ With 100 clients, WebSocketLite delivered 1.76× as many 1 KB group messages per
 | Hosting | Own listener (Kestrel or HttpListener) or inside an ASP.NET Core app | ASP.NET Core |
 | Reconnect | Automatic; channels, event subscriptions and group memberships restored, calls held while reconnecting | Automatic reconnect is opt-in; groups and per-connection state are rebuilt by app code |
 | Encryption | TLS, or its own Curve25519 + AES-GCM / XChaCha20 link encryption with an optional pre-shared key; `RequireEncryption` methods stay encrypted across relays | TLS |
-| Compression | Zstd, Brotli or LZ4 per message, with per-method levels | WebSocket permessage-deflate, if enabled on the socket |
+| Compression | Zstd or Brotli per message, with per-method levels | WebSocket permessage-deflate, if enabled on the socket |
 | Large payloads | Blob streaming with one copy per side, an HTTP side channel and one-time tickets | 32 KB message limit by default; streams or a separate HTTP upload |
 | Authentication | Per-channel tokens with cached decisions, a handshake validator, a pre-shared key | ASP.NET Core authentication and `[Authorize]` |
 | Server-to-server routing | Forwarding proxies; a mesh with networks, roles and call signs | None built in |
@@ -2870,7 +3105,7 @@ Each pair shows **WebSocketLite / MagicOnion**. CPU and managed allocations incl
 
 </details>
 
-[Explore MagicOnion throughput, latency, CPU and allocations](README.html#magiconion-metrics).
+[Explore MagicOnion throughput, latency, CPU and allocations](readme.html#magiconion-metrics).
 
 <details><summary>Compare features with MagicOnion</summary>
 
@@ -2879,7 +3114,7 @@ Each pair shows **WebSocketLite / MagicOnion**. CPU and managed allocations incl
 | Runtime | .NET 10 and 11 on both ends, Blazor WebAssembly | Servers on .NET 8 or later; clients also on .NET Framework 4.6.1 and later, .NET Standard 2.0, and Unity 2022.3 or later with IL2CPP |
 | Protocol | Its own frames over WebSocket | gRPC over HTTP/2 |
 | Contract | A C# interface; one generated proxy for calls, callbacks and streams | C# interfaces, of two kinds: unary services, and StreamingHubs with a receiver interface for the client |
-| Serialization | Pluggable: MemoryPack, MessagePack or your own | MessagePack, or your own; MemoryPack as a preview package |
+| Serialization | Pluggable: MemoryPack, MessagePack, LitePack or your own | MessagePack, or your own; MemoryPack as a preview package |
 | Calls back to the client | Either peer hosts services and calls the other, with return values, many at once on one link | Receiver methods of a StreamingHub; with return values (client results) to one client at a time, 5 s timeout by default |
 | Calls in flight on one connection | Up to 960 two-way calls per link (more wait for a place), large messages interleaved | Unary calls run side by side, each an HTTP/2 stream (Kestrel allows 100 per connection by default); the calls of one StreamingHub run one after another |
 | Streaming | `IAsyncEnumerable` / `ChannelReader` of typed items in both directions, resume after a dropped link, named sessions | Server, client and duplex streaming of gRPC, typed items; no resume |
@@ -2925,7 +3160,7 @@ Each pair shows **WebSocketLite / WCF**. CPU and managed allocations include cli
 
 </details>
 
-[Explore WCF throughput, latency, CPU and allocations](README.html#wcf-metrics).
+[Explore WCF throughput, latency, CPU and allocations](readme.html#wcf-metrics).
 
 <details><summary>Compare features with WCF</summary>
 
@@ -2933,7 +3168,7 @@ Each pair shows **WebSocketLite / WCF**. CPU and managed allocations include cli
 |---|---|---|
 | Runtime | .NET 10 and 11, Windows, Linux, macOS, Blazor WebAssembly | Servers on .NET Framework 4.8 (Windows); clients also on .NET through the `System.ServiceModel` packages; CoreWCF, a community port, hosts services on .NET |
 | Contract | A C# interface; proxy and service base generated at compile time | `[ServiceContract]` interfaces; proxies from `ChannelFactory<T>` or generated with svcutil from WSDL |
-| Serialization | Pluggable, binary: MemoryPack, MessagePack or your own | `DataContractSerializer` (binary XML on net.tcp, text XML on HTTP) or `XmlSerializer` |
+| Serialization | Pluggable, binary: MemoryPack, MessagePack, LitePack or your own | `DataContractSerializer` (binary XML on net.tcp, text XML on HTTP) or `XmlSerializer` |
 | Calls back to the client | Either peer hosts services and calls the other, with return values, on the same link | Duplex callback contracts on net.tcp, named pipes and WSDualHttp |
 | Concurrency per connection | Many channels and up to 960 two-way calls in flight per link (more wait for a place), large messages interleaved | One channel per connection; parallel calls need more channels (or `ConcurrencyMode.Multiple` on a shared one) |
 | Streaming | `IAsyncEnumerable` / `ChannelReader` of typed items in both directions, flow control, resume after a dropped link; Blobs for bulk bytes | One `Stream` per message with `TransferMode.Streamed`; no typed item streams |
@@ -2941,7 +3176,7 @@ Each pair shows **WebSocketLite / WCF**. CPU and managed allocations include cli
 | Hosting | Own listener (Kestrel or HttpListener) or inside an ASP.NET Core app | IIS / WAS, a Windows service, or `ServiceHost` in any process |
 | Reconnect | Automatic; channels, subscriptions, groups and streams restored | None: a faulted channel is recreated by app code; WS-ReliableMessaging for retries within a session |
 | Security | TLS, or its own Curve25519 + AES-GCM / XChaCha20 encryption with an optional pre-shared key; per-channel auth tokens | Transport (TLS, Windows) or message security (WS-Security), Windows, certificate and user name credentials |
-| Compression | Zstd, Brotli or LZ4 per message, levels per method | GZip or Deflate on the binary encoder (custom binding) |
+| Compression | Zstd or Brotli per message, levels per method | GZip or Deflate on the binary encoder (custom binding) |
 | Server-to-server routing | Forwarding proxies; a mesh with networks, roles and call signs | `RoutingService`; WS-Discovery |
 | Fan-out | Groups, serialized once per send | None built in: a loop over callback channels |
 | Durable queues | `RpcDurableQueue<T>` on any server | The MSMQ binding (Windows) |
@@ -2979,7 +3214,7 @@ Each pair shows **WebSocketLite / RabbitMQ**. CPU includes client and broker. Re
 
 </details>
 
-[Explore RabbitMQ Queues throughput, latency, CPU and broker memory](README.html#queues-metrics).
+[Explore RabbitMQ Queues throughput, latency, CPU and broker memory](readme.html#queues-metrics).
 
 <details><summary>Compare queue features with RabbitMQ</summary>
 
@@ -3034,7 +3269,7 @@ Each pair shows **WebSocketLite / RabbitMQ**. CPU includes client and broker. Re
 
 </details>
 
-[Explore RabbitMQ Streams throughput, latency, CPU and broker memory](README.html#streams-metrics).
+[Explore RabbitMQ Streams throughput, latency, CPU and broker memory](readme.html#streams-metrics).
 
 #### Live delivery at the same load and under sustained load
 
@@ -3087,7 +3322,7 @@ Run `run-benchmark-standard.ps1` beside the 22.1.5 benchmark ZIP with Docker Des
 
 Recommended settings for the links of a typical system: browser (Blazor) and desktop (WPF) clients that reach a gateway, a hub that coordinates workers, and a data service behind them. Use these examples as a starting point and test with your application traffic.
 
-**Your own system.** The [Config Designer](DESIGNER.html) draws it: add nodes of these kinds, put any server on a mesh, connect them, adjust each connection and node (sockets, security, timeouts, schedulers, mesh networks and roles), and copy one `appsettings.json` for all of them, with placeholders for pre-shared keys, mesh certificates and network keys. New connections start with the values below.
+**Your own system.** The [Config Designer](designer.html) draws it: add nodes of these kinds, put any server on a mesh, connect them, adjust each connection and node (sockets, security, timeouts, schedulers, mesh networks and roles), and copy one `appsettings.json` for all of them, with placeholders for pre-shared keys, mesh certificates and network keys. New connections start with the values below.
 
 **Who sets what.** The dialer asks for sockets (`CallLinks`, `StreamLinks`); the acceptor grants them (`MaxLinks`) and owns the link settings (`RpcConnectionOptions`: encryption, compression, sizes, timeouts), which it sends in the handshake. So a node that accepts two kinds of peer gives each its own endpoint (`Rpc:Endpoints:<name>`, its own port), and a node that dials two kinds of peer gives each dial its own endpoint too.
 

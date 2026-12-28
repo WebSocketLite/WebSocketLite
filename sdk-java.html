@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebSocketLite Java SDK reference</title>
+<meta name="description" content="Every public type and member of WebSocketLite for Java, and what each is for.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e4eaeb);--mute:light-dark(#596168,#97a4a7);
+--rule:light-dark(#dde2e4,#22323a);--panel:light-dark(#f4f7f7,#111c20);--code:light-dark(#f2f5f5,#0a1114);
+--teal:light-dark(#0b5d63,#62c0c5);--tint:light-dark(#e6f0f0,#13282b)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--teal);text-underline-offset:2px}
+h1,h2,h3{font-family:Georgia,"Iowan Old Style",Cambria,"Times New Roman",serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,7vw,64px);letter-spacing:-.01em}
+h2{font-size:clamp(27px,3vw,36px);margin:0 0 18px}
+h3{font-size:21px;margin:0 0 8px;font-family:ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;font-weight:500;line-height:1.3}
+p{margin:0 0 14px}
+code{font:0.88em/1.5 ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;overflow-wrap:anywhere}
+p code,li code,td code{background:var(--code);padding:1px 5px;border-radius:4px}
+main{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px) 60px}
+header.top{padding:clamp(40px,5vw,66px) 0 28px;border-bottom:1px solid var(--rule)}
+.hero-kicker{display:flex;flex-wrap:wrap;gap:7px 14px;color:var(--mute);font-size:12.5px;letter-spacing:.02em;margin-bottom:13px}
+.hero-kicker span+span::before{content:"·";margin-right:14px;color:var(--mute)}
+.sub{font-size:clamp(19px,2.1vw,25px);font-weight:500;line-height:1.38;max-width:850px;margin:17px 0 0}
+.lede{font-size:clamp(16px,1.7vw,18px);color:var(--mute);max-width:780px;margin:14px 0 22px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:9px;margin:0}
+.action{display:inline-flex;align-items:center;gap:12px;padding:9px 15px;border:1px solid var(--rule);border-radius:7px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600;background:var(--bg)}
+.action.primary{color:var(--bg);background:var(--teal);border-color:var(--teal)}
+.action:hover{box-shadow:0 0 0 2px var(--tint)}
+.action:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+section{padding:clamp(32px,4vw,52px) 0 14px;border-bottom:1px solid var(--rule)}
+section:last-of-type{border-bottom:0}
+article.type{padding:24px 0 10px;border-top:1px dashed var(--rule)}
+article.type:first-of-type{border-top:0}
+.tmeta{color:var(--mute);font-size:13.5px;margin:0 0 8px}
+nav.sec{position:fixed;top:0;bottom:0;left:0;width:280px;overflow-y:auto;scrollbar-width:thin;background:var(--panel);border-inline-end:1px solid var(--rule);z-index:20;padding:17px 12px 30px}
+nav.sec .brand{display:block;font:400 22px Georgia,"Iowan Old Style",Cambria,serif;color:var(--ink);text-decoration:none;padding:0 8px;margin-bottom:2px}
+nav.sec .ver{color:var(--mute);font-size:13px;margin:0 8px 10px}
+nav.sec .sdk{display:block;font-weight:600;color:var(--teal);border:1px solid var(--rule);background:var(--bg);border-radius:7px;padding:8px 10px;margin:0 0 10px;text-decoration:none;font-size:14px}
+nav.sec input{width:100%;font:14px system-ui,"Segoe UI",sans-serif;padding:8px 10px;border:1px solid var(--rule);border-radius:7px;background:var(--bg);color:var(--ink);margin:0 0 4px}
+nav.sec ul{list-style:none;margin:0;padding:0}
+nav.sec li{margin:0}
+nav.sec .grp{margin:14px 0 4px;padding:9px 8px 0;border-top:1px solid var(--rule);font-size:11.5px;font-weight:700;letter-spacing:.075em;text-transform:uppercase;color:var(--teal)}
+nav.sec a{display:block;color:var(--ink);text-decoration:none;font-size:14px;padding:5px 8px;border-radius:6px}
+nav.sec .toc > li > a{font-size:14px;padding:5px 8px 5px 14px;border-inline-start:2px solid var(--rule);border-radius:0 6px 6px 0}
+nav.sec .toc > li > a.on{border-inline-start-color:var(--teal)}
+nav.sec ul ul{display:none;margin:0 0 6px}
+nav.sec .toc > li.open > ul,nav.sec.filtering .toc > li > ul{display:block}
+nav.sec ul ul a{overflow-wrap:anywhere;color:var(--mute);font:12.5px ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;padding:4px 8px 4px 30px;border-inline-start:2px solid var(--rule);border-radius:0 6px 6px 0}
+nav.sec a:hover,nav.sec a:focus-visible,nav.sec a.on{color:var(--ink);background:color-mix(in srgb,var(--teal) 12%,transparent)}
+nav.sec a.on{font-weight:600}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:0 0 12px;overflow-x:auto;font-size:13.5px;line-height:1.55;tab-size:4}
+pre code{font-size:inherit;white-space:pre;overflow-wrap:normal}
+pre .ck{color:light-dark(#0000ff,#569cd6)}pre .cx{color:light-dark(#8f08c4,#d8a0df)}pre .ct{color:light-dark(#2b91af,#4ec9b0)}pre .cm{color:light-dark(#74531f,#dcdcaa)}pre .cs{color:light-dark(#a31515,#d69d85)}pre .cc{color:light-dark(#008000,#57a64a)}pre .cd{color:light-dark(#808080,#608b4e)}pre .cn{color:light-dark(#098658,#b5cea8)}pre .cp{color:light-dark(#808080,#9b9b9b)}pre .cj{color:light-dark(#0451a5,#9cdcfe)}pre .ca{color:light-dark(#e50000,#9cdcfe)}pre .cg{color:light-dark(#800000,#569cd6)}
+pre.decl{border-inline-start:3px solid var(--teal)}
+.codebox{position:relative;margin:14px 0 20px}
+.codebox pre{margin:0;padding-top:36px}
+.lang{position:absolute;top:8px;right:76px;font-size:12px;color:var(--mute)}
+.copy{position:absolute;top:6px;right:8px;font:500 12.5px system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:4px 10px;min-height:28px;cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:12px 0 22px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:13.5px;color:var(--mute)}
+table.members td:first-child{width:42%}
+table.members td:first-child code{background:none;padding:0;font-size:12.5px}
+.scroll{overflow-x:auto}
+.menu{display:none}
+@media(min-width:1100px){body{padding-inline-start:280px}}
+@media(max-width:1099px){nav.sec{transform:translateX(-100%);transition:transform .2s;width:min(86vw,320px)}nav.sec.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}.menu{display:inline-block;position:fixed;top:10px;left:10px;z-index:19;font:500 14px system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:7px;padding:7px 12px;cursor:pointer}header.top{padding-top:56px}table.members td:first-child{width:auto}}
+@media(max-width:600px){table{font-size:13px}pre{font-size:12.5px;padding:14px}.codebox pre{padding-top:36px}}
+@media(prefers-reduced-motion:reduce){nav.sec{transition:none}}
+</style>
+</head>
+<body>
+<button class="menu" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
+<nav class="sec" id="nav" aria-label="Reference">
+<a class="brand" href="#top">Java SDK</a>
+<p class="ver">Version 22.2.0 · Java 21</p>
+<a class="sdk" href="readme.html">README: concepts and guide</a>
+<a class="sdk" href="sdk-dotnet.html">.NET SDK</a>
+<a class="sdk" href="sdk-python.html">Python SDK</a>
+<a class="sdk" href="designer.html">Config Designer</a>
+<input id="filter" type="search" placeholder="Filter types" aria-label="Filter types">
+<p class="grp">Getting started</p>
+<ul class="toc">
+<li><a class="ch" href="#install">Installing</a></li>
+<li><a class="ch" href="#services">Services and generated code</a><ul><li><a href="#t-rpcservice">RpcService</a></li><li><a href="#t-rpcproxy">RpcProxy</a></li></ul></li>
+</ul>
+<p class="grp">Hosting and connecting</p>
+<ul class="toc">
+<li><a class="ch" href="#hosting">Hosting a server</a><ul><li><a href="#t-rpcserver">RpcServer</a></li><li><a href="#t-rpcserver-options">RpcServer.Options</a></li><li><a href="#t-rpcconnection">RpcConnection</a></li></ul></li>
+<li><a class="ch" href="#clients">Connecting a client</a><ul><li><a href="#t-rpcclient">RpcClient</a></li><li><a href="#t-rpcclient-options">RpcClient.Options</a></li></ul></li>
+<li><a class="ch" href="#peers">Peers, channels and errors</a><ul><li><a href="#t-rpcendpoint">RpcEndpoint</a></li><li><a href="#t-rpcpeer">RpcPeer</a></li><li><a href="#t-rpcchannel">RpcChannel</a></li><li><a href="#t-rpcexception">RpcException</a></li><li><a href="#t-rpcerrorcode">RpcErrorCode</a></li></ul></li>
+<li><a class="ch" href="#contracts">Contracts</a><ul><li><a href="#t-rpccontracts">RpcContracts</a></li></ul></li>
+</ul>
+<p class="grp">Messages and data</p>
+<ul class="toc">
+<li><a class="ch" href="#serializers">LitePack</a><ul><li><a href="#t-litepack">LitePack</a></li><li><a href="#t-litepack-codec">LitePack.Codec</a></li></ul></li>
+<li><a class="ch" href="#security">Encryption and compression</a></li>
+<li><a class="ch" href="#streams">Streams</a><ul><li><a href="#t-rpcstream">RpcStream</a></li><li><a href="#t-rpcstreamsession">RpcStreamSession</a></li><li><a href="#t-rpccallsession">RpcCallSession</a></li><li><a href="#t-rpcstreamresume">RpcStreamResume</a></li><li><a href="#t-rpcstreamsessionstore">RpcStreamSessionStore</a></li><li><a href="#t-rpcstreamsessionstore-position">RpcStreamSessionStore.Position</a></li><li><a href="#t-rpcstreamsessionstore-journal">RpcStreamSessionStore.Journal</a></li><li><a href="#t-rpcfilestreamsessionstore">RpcFileStreamSessionStore</a></li><li><a href="#t-rpcmemorystreamsessionstore">RpcMemoryStreamSessionStore</a></li></ul></li>
+<li><a class="ch" href="#groups">Groups</a><ul><li><a href="#t-rpcgroups">RpcGroups</a></li><li><a href="#t-rpclocalgroups">RpcLocalGroups</a></li><li><a href="#t-rpcgroup">RpcGroup</a></li><li><a href="#t-rpcgrouptarget">RpcGroupTarget</a></li><li><a href="#t-rpcgroupreply">RpcGroupReply</a></li><li><a href="#t-rpcgroupmember">RpcGroupMember</a></li></ul></li>
+<li><a class="ch" href="#queues">Durable queues</a><ul><li><a href="#t-rpcdurablequeue">RpcDurableQueue</a></li><li><a href="#t-rpcdurablequeue-consumer">RpcDurableQueue.Consumer</a></li><li><a href="#t-rpcdurablequeue-delivery">RpcDurableQueue.Delivery</a></li><li><a href="#t-rpcdurablequeue-deadletterreason">RpcDurableQueue.DeadLetterReason</a></li><li><a href="#t-rpcdurablequeue-info">RpcDurableQueue.Info</a></li><li><a href="#t-rpcdurablequeues">RpcDurableQueues</a></li><li><a href="#t-rpcdurablequeueoptions">RpcDurableQueueOptions</a></li><li><a href="#t-rpcdurablequeueoptions-durability">RpcDurableQueueOptions.Durability</a></li><li><a href="#t-rpcdurablequeueoptions-overflow">RpcDurableQueueOptions.Overflow</a></li></ul></li>
+<li><a class="ch" href="#durable-streams">Durable streams</a><ul><li><a href="#t-rpcdurablestream">RpcDurableStream</a></li><li><a href="#t-rpcdurablestream-entry">RpcDurableStream.Entry</a></li><li><a href="#t-rpcdurablestream-page">RpcDurableStream.Page</a></li><li><a href="#t-rpcdurablestream-info">RpcDurableStream.Info</a></li><li><a href="#t-rpcdurablestream-segment">RpcDurableStream.Segment</a></li><li><a href="#t-rpcdurablestreamreader">RpcDurableStreamReader</a></li><li><a href="#t-rpcdurablestreams">RpcDurableStreams</a></li><li><a href="#t-rpcdurablestreamoptions">RpcDurableStreamOptions</a></li><li><a href="#t-rpcdurablestreamoptions-durability">RpcDurableStreamOptions.Durability</a></li><li><a href="#t-rpcdurablestreamexception">RpcDurableStreamException</a></li></ul></li>
+<li><a class="ch" href="#stream-services">Service calls through a durable stream</a><ul><li><a href="#t-rpcdurablestreamhost">RpcDurableStreamHost</a></li><li><a href="#t-rpcdurablestreamhostoptions">RpcDurableStreamHostOptions</a></li><li><a href="#t-rpcdurablestreamhostoptions-distribution">RpcDurableStreamHostOptions.Distribution</a></li><li><a href="#t-rpcdurablestreamparty">RpcDurableStreamParty</a></li><li><a href="#t-rpcdurablestreamparty-start">RpcDurableStreamParty.Start</a></li><li><a href="#t-rpcdurablestreamparty-sent">RpcDurableStreamParty.Sent</a></li><li><a href="#t-rpcdurablestreampartyoptions">RpcDurableStreamPartyOptions</a></li><li><a href="#t-rpcdurablestreammessage">RpcDurableStreamMessage</a></li><li><a href="#t-rpcdurablestreamrecord">RpcDurableStreamRecord</a></li><li><a href="#t-rpcdelivery">RpcDelivery</a></li><li><a href="#t-rpcnotdeliveredexception">RpcNotDeliveredException</a></li></ul></li>
+<li><a class="ch" href="#blobs">Large payloads and HTTP transfers</a><ul><li><a href="#t-rpcblobs">RpcBlobs</a></li><li><a href="#t-rpcblobs-upload">RpcBlobs.Upload</a></li><li><a href="#t-rpcblobs-download">RpcBlobs.Download</a></li><li><a href="#t-rpcblobticket">RpcBlobTicket</a></li><li><a href="#t-rpcblobexception">RpcBlobException</a></li></ul></li>
+</ul>
+<p class="grp">Networks</p>
+<ul class="toc">
+<li><a class="ch" href="#forwarding">Forwarding</a><ul><li><a href="#t-rpcrouterequest">RpcRouteRequest</a></li></ul></li>
+<li><a class="ch" href="#mesh">Mesh</a><ul><li><a href="#t-rpcmesh">RpcMesh</a></li><li><a href="#t-rpcmeshoptions">RpcMeshOptions</a></li><li><a href="#t-rpcagent">RpcAgent</a></li><li><a href="#t-rpcagentping">RpcAgentPing</a></li><li><a href="#t-rpcnetworkkeys">RpcNetworkKeys</a></li><li><a href="#t-rpcmembershipcertificate">RpcMembershipCertificate</a></li></ul></li>
+<li><a class="ch" href="#local">In one process, on one machine</a></li>
+</ul>
+<p class="grp">Under the hood</p>
+<ul class="toc">
+<li><a class="ch" href="#infrastructure">Infrastructure</a><ul><li><a href="#t-rpcmethod">RpcMethod</a></li><li><a href="#t-rpccall">RpcCall</a></li><li><a href="#t-rpcreply">RpcReply</a></li><li><a href="#t-rpcstreaminput">RpcStreamInput</a></li></ul></li>
+</ul>
+</nav>
+<main id="top">
+<header class="top">
+<div class="hero-kicker"><span>Java 21</span><span>Version 22.2.0</span><span>Wire protocol 22</span><span>76 public types</span><span>555 members</span></div>
+<h1>Java SDK reference</h1>
+<p class="sub">Every public type and member of WebSocketLite for Java, and what each is for.</p>
+<p class="lede">Generated from the source and its documentation comments. Filter the menu by type name.</p>
+<div class="hero-actions"><a class="action primary" href="readme.html">README <span aria-hidden="true">&rarr;</span></a><a class="action" href="downloads.html">Downloads</a><a class="action" href="https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/Java">Samples</a><a class="action" href="https://github.com/WebSocketLite/WebSocketLite">GitHub</a></div>
+</header>
+<p>This reference lists every public type of the Java library (package <code>io.github.websocketlite</code>), grouped by what you use it for, with every public member and what it is for. The <a href="readme.html">guide</a> explains the concepts and the wire in depth; this page is where you look up a type or a method.</p>
+<p>Most programs touch a small part of it: they extend the generated <code>XxxBase</code> classes and host them on an <code>RpcServer</code>, or call through the generated <code>XxxProxy</code> over an <code>RpcClient</code>. The chapters are in that order. Each begins with a short piece of code, and links to the places in the <a href="https://github.com/WebSocketLite/WebSocketLite.Samples">samples</a> that do the same in a whole program.</p>
+<p>The code uses the contract of the GettingStarted sample (<code>IDemoService</code>), and <code>IMarketData</code> of the TradingDesk sample for streams. Java, Python and .NET peers mix freely: a client in one language calls a server in another.</p>
+
+<section id="install">
+<h2>Installing</h2>
+<p>The library needs Java 21 or later. Maven and Gradle get it from the repository on the <a href="downloads.html">download page</a>, and what it needs in turn from Maven Central:</p>
+<div class="codebox"><span class="lang">kotlin</span><button class="copy" type="button">Copy</button><pre><code>repositories {
+    mavenCentral()
+    maven { url = uri(&quot;https://websocketlite.github.io/WebSocketLite/downloads/maven&quot;) }
+}
+dependencies {
+    implementation(&quot;io.github.websocketlite:websocketlite:22.2.0&quot;)
+}</code></pre></div>
+<p>A project that only holds the generated sources of your contracts needs no more than <code>websocketlite-contracts</code>, which has the types those sources use: <code>api(&quot;io.github.websocketlite:websocketlite-contracts:22.2.0&quot;)</code>. <code>websocketlite</code> brings it along. Put both on the class path, not on the module path: they share a package.</p>
+<p>The samples have every jar in the repository, so they build without a download.</p>
+<p><strong>In the samples:</strong></p>
+<ul>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/Build.java">Build.java</a>: builds both samples with nothing but a JDK, against the jars in <code>Java/Binaries</code></li>
+</ul>
+</section>
+<section id="services">
+<h2>Services and generated code</h2>
+<p>A service is a C# interface marked <code>[RpcService]</code>, in a .NET contract project that references WebSocketLite.CodeGen. The build of that project also writes the Java sources when the property <code>WslForeignOutput</code> names a folder. That needs the .NET SDK, but only where the contract changes: the sources are ordinary Java files that you keep with your program. Their package is the C# namespace in lower case.</p>
+<div class="codebox"><span class="lang">xml</span><button class="copy" type="button">Copy</button><pre><code>&lt;PropertyGroup&gt;
+  &lt;WslForeignOutput&gt;$(MSBuildProjectDirectory)/obj/foreign&lt;/WslForeignOutput&gt;
+&lt;/PropertyGroup&gt;</code></pre></div>
+<p>For an interface <code>IDemoService</code> you get the types below; <code>M</code> stands for a method such as <code>Sum</code>, <code>m</code> for its name in Java, <code>sum</code>.</p>
+<div class="scroll"><table><thead><tr><th>Generated type</th><th>What it is</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>DemoServiceProxy</code></td><td>One channel to the service on a peer</td><td>Calling it: <code>open(peer)</code>, then <code>mAsync(...)</code> for the answer, <code>mOneWay(...)</code> without one, and <code>onM(handler)</code> for the calls that come back</td></tr>
+<tr><td><code>DemoServiceBase</code></td><td>The abstract host of the service</td><td>Implementing it: extend it, and override a <code>mAsync</code> per method</td></tr>
+<tr><td><code>DemoServiceGroup</code></td><td>Calls to every member of a group</td><td>Services with <code>Groups = true</code></td></tr>
+<tr><td><code>MRequest</code>, <code>MResponse</code></td><td>A record per message</td><td>What travels on the wire; a method with several results returns its response record</td></tr>
+<tr><td>Records of the contract</td><td>Your own data types, each with a <code>CODEC</code></td><td>Parameters and results, and the items of durable queues and streams</td></tr>
+</tbody></table></div>
+<p>A method that returns <code>IAsyncEnumerable&lt;T&gt;</code> in C# gives an <code>RpcStream&lt;T&gt;</code> in the proxy, and a <code>java.util.stream.Stream&lt;T&gt;</code> in the base.</p>
+<p><strong>In the samples:</strong></p>
+<ul>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/GettingStarted/WebSocketLite.Examples.GettingStarted.Shared/websocketlite/examples/gettingstarted/shared/DemoServiceProxy.java">GettingStarted.Shared/DemoServiceProxy.java</a>: a generated proxy</li>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/GettingStarted/WebSocketLite.Examples.GettingStarted.Shared/websocketlite/examples/gettingstarted/shared/DemoServiceBase.java">GettingStarted.Shared/DemoServiceBase.java</a>: the generated base of the same service</li>
+</ul>
+<article class="type" id="t-rpcservice">
+<h3>RpcService</h3>
+<p class="tmeta">abstract class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public abstract class RpcService</code></pre>
+<p>Base of the generated service bases. Each channel gets its own instance.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>protected RpcService(String type, RpcContracts contracts)</code></td><td>Makes a service.</td></tr>
+<tr><td><code>protected RpcChannel channel()</code></td><td>The caller's channel: a proxy of it calls the caller back.</td></tr>
+<tr><td><code>protected RpcMethod&lt;?, ?&gt;[] groupMethods()</code></td><td>The methods that groups call; for generated code.</td></tr>
+<tr><td><code>protected RpcMethod&lt;?, ?&gt;[] streamMethods()</code></td><td>The methods that a durable stream can carry; for generated code.</td></tr>
+<tr><td><code>protected abstract Supplier&lt;CompletableFuture&lt;RpcReply&lt;?&gt;&gt;&gt; accept(RpcCall call)</code></td><td>Decodes a call; gives what runs it (on a virtual thread), or null for a method the service does not have.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcproxy">
+<h3>RpcProxy</h3>
+<p class="tmeta">abstract class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public abstract class RpcProxy implements AutoCloseable</code></pre>
+<p>Base of the generated proxies.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>protected RpcProxy(RpcChannel channel)</code></td><td>Calls through a channel.</td></tr>
+<tr><td><code>RpcChannel channel()</code></td><td>The channel.</td></tr>
+<tr><td><code>void close()</code></td><td>Closes the channel.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="hosting">
+<h2>Hosting a server</h2>
+<p>Extend the generated base, and give the server a supplier of it. Every channel gets its own instance, and <code>channel()</code> in it leads back to the caller. Methods run on virtual threads, so they may block. One-way calls of a channel run one after the other.</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>final class DemoService extends DemoServiceBase {
+    @Override
+    protected CompletableFuture&lt;Integer&gt; sumAsync(int a, int b, int c) {
+        return CompletableFuture.completedFuture(a + b + c);
+    }
+    // ... and the other methods
+}</code></pre></div>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>var options = new RpcServer.Options().encryption(&quot;auto&quot;).preSharedKey(key);
+try (var server = new RpcServer(&quot;server&quot;, options, DemoService::new)) {
+    int port = server.start(new InetSocketAddress(&quot;localhost&quot;, 0));      // 0: any free port
+    System.out.println(&quot;Listening on ws://localhost:&quot; + port);
+}</code></pre></div>
+<p><strong>In the samples:</strong></p>
+<ul>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/GettingStarted/WebSocketLite.Examples.GettingStarted.Server/websocketlite/examples/gettingstarted/server/DemoService.java">GettingStarted.Server/DemoService.java</a>: a whole service</li>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/GettingStarted/WebSocketLite.Examples.GettingStarted.Server/websocketlite/examples/gettingstarted/server/Program.java">GettingStarted.Server/Program.java</a>: hosts it</li>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Gateway/websocketlite/examples/tradingdesk/gateway/Program.java">TradingDesk.Gateway/Program.java</a>: a server with two services, link encryption and a mesh</li>
+</ul>
+<article class="type" id="t-rpcserver">
+<h3>RpcServer</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcServer implements AutoCloseable</code></pre>
+<p>Hosts services for clients in any language.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RpcServer(String name, Options options, Supplier&lt;? extends RpcService&gt;... services)</code></td><td>Makes a server of services: each supplier makes the instance of a channel, such as Calculator::new.</td></tr>
+<tr><td><code>int start(InetSocketAddress address)</code></td><td>Listens; returns the port, a free one for 0.</td></tr>
+<tr><td><code>RpcMesh mesh()</code></td><td>The mesh this server is an agent of; null without one.</td></tr>
+<tr><td><code>RpcClient dial(URI uri)</code></td><td>Links to another server, and keeps the link: that side can then open channels to the services of this one, and this side to its services through the client. A server that only dials need not be started.</td></tr>
+<tr><td><code>RpcClient dial(URI uri, SSLContext ssl)</code></td><td>Links to another server with what certificates to trust for wss; null: the JDK's.</td></tr>
+<tr><td><code>void forwardTarget(RpcServer value)</code></td><td>Passes on the channels that clients of this server open by a route: to the peer of that name of another server of this process, such as the internal one that workers connect to. Its messages are not read here, so both servers need the same list of contracts, see Options.contracts. Null: no longer.</td></tr>
+<tr><td><code>void forwardTo(BiFunction&lt;RpcEndpoint, RpcRouteRequest, RpcEndpoint&gt; value)</code></td><td>Picks the peer that a client's channel is passed on to, in place of the name and forwardTarget; null from it: none.</td></tr>
+<tr><td><code>void routesProvider(BiFunction&lt;RpcEndpoint, String, List&lt;String&gt;&gt; value)</code></td><td>Says what routes a client has to a service (its type; null: any), in place of the names of the peers of forwardTarget.</td></tr>
+<tr><td><code>List&lt;RpcEndpoint&gt; peers()</code></td><td>The peers that are connected: clients, and servers this one dialed.</td></tr>
+<tr><td><code>RpcGroups groups(String type)</code></td><td>The groups of a service, by its type: groups(ChatProxy.TYPE); ChatGroup.of(server) is the same.</td></tr>
+<tr><td><code>RpcBlobs blobs()</code></td><td>Files that clients send or fetch over HTTP with a ticket.</td></tr>
+<tr><td><code>RpcDurableStreams streams()</code></td><td>The durable streams of this server.</td></tr>
+<tr><td><code>static RpcServer of(RpcChannel channel)</code></td><td>The server a channel ends at, for a service that needs its server: RpcServer.of(channel()); null for a client's end.</td></tr>
+<tr><td><code>RpcDurableQueues queues()</code></td><td>The durable queues of this server.</td></tr>
+<tr><td><code>List&lt;RpcConnection&gt; connections()</code></td><td>The clients that are connected.</td></tr>
+<tr><td><code>&lt;P extends RpcProxy&gt; List&lt;P&gt; proxies(String type, Function&lt;RpcChannel, P&gt; make)</code></td><td>A proxy per channel that clients opened to a service, to call them all back: proxies(ChatProxy.TYPE, ChatProxy::new).</td></tr>
+<tr><td><code>void close()</code></td><td>Ends the links and stops listening.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcserver-options">
+<h3>RpcServer.Options</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public static final class Options</code></pre>
+<p>The settings of a server; each method gives them back.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>Options()</code></td><td>Makes one with the defaults.</td></tr>
+<tr><td><code>Options loopback(boolean value)</code></td><td>Whether clients in this process, that allow it too, get to this server without a socket: yes by default. Their messages come as the objects they are, so nobody may change what was sent.</td></tr>
+<tr><td><code>Options unixSocket(boolean value)</code></td><td>Whether clients on this machine, that allow it too, go on over a Unix socket: yes by default.</td></tr>
+<tr><td><code>Options unixSocketPath(String value)</code></td><td>The file of the Unix socket; by default wsl-&lt;port&gt;-&lt;process&gt;.sock in XDG_RUNTIME_DIR or the folder of temporary files.</td></tr>
+<tr><td><code>Options machineId(String value)</code></td><td>What tells this machine from others, for example for containers that share the folder of the Unix socket; by default the system's id.</td></tr>
+<tr><td><code>Options streamResume(Duration value)</code></td><td>How long a client's streams wait for its next link when the link drops: 2 minutes by default. With zero they end with it.</td></tr>
+<tr><td><code>Options sessionStore(RpcStreamSessionStore value)</code></td><td>Where named stream sessions are kept: RpcStreamSessionStore.defaultStore() by default.</td></tr>
+<tr><td><code>Options storage(Path value)</code></td><td>The folder of durable queues and streams, a folder of the program by default. They are in &lt;server name&gt;/queues and &lt;server name&gt;/streams there, as .NET has them.</td></tr>
+<tr><td><code>Options contracts(RpcContracts... values)</code></td><td>The assemblies whose contracts come first, when agents of a mesh pass channels of each other on: all of them need the same list, that of Rpc:Contracts in .NET. new RpcContracts(&quot;Name&quot;, 100, 0) also keeps the place of one this server does not have. Without an entry with hash 0 an assembly gets 100 ids, as in .NET, or as many as it needs.</td></tr>
+<tr><td><code>Options mesh(RpcMeshOptions value)</code></td><td>Makes the server an agent of a mesh, see RpcServer.mesh.</td></tr>
+<tr><td><code>Options maxLinks(int value)</code></td><td>The most sockets a link may have for its calls, and for its streams: 16 by default, at most 64.</td></tr>
+<tr><td><code>Options streamLinks(boolean value)</code></td><td>Whether streams get sockets of their own, so that they do not hold calls up: yes by default.</td></tr>
+<tr><td><code>Options blobPort(int value)</code></td><td>Serves raw payloads from 1 MB on, and the transfers of RpcServer.blobs, over HTTP on this port, a free one for 0. By default payloads stay on the link and there are no such transfers.</td></tr>
+<tr><td><code>Options blobOrigins(String... values)</code></td><td>The origins whose pages may use that port from a browser, such as &quot;https://example.com&quot;; any by default.</td></tr>
+<tr><td><code>Options serializer(String value)</code></td><td>LitePack or MessagePack for every client; by default what a client asks for, LitePack when it does not.</td></tr>
+<tr><td><code>Options preSharedKey(String value)</code></td><td>The clients' PreSharedKey, in base64 as in .NET.</td></tr>
+<tr><td><code>Options encryption(String value)</code></td><td>Encrypts links without TLS: auto, aesgcm or chacha20. By default only methods that require it are encrypted.</td></tr>
+<tr><td><code>Options compression(String value)</code></td><td>Compresses messages: zstd (a .NET client needs WebSocketLite.Zstd for it) or brotli. Without it only methods that require it are compressed, see requiredCompression.</td></tr>
+<tr><td><code>Options requiredCompression(String value)</code></td><td>What methods that require compression use when compression is not set: brotli (the default, every .NET client but a browser has it) or zstd, which Blazor apps need, with WebSocketLite.Zstd.</td></tr>
+<tr><td><code>Options ssl(SSLContext value)</code></td><td>Listens with TLS (wss).</td></tr>
+<tr><td><code>Options window(int value)</code></td><td>Items of a stream that may be under way: 1 to 32768, 256 by default.</td></tr>
+<tr><td><code>Options timeout(Duration value)</code></td><td>The longest a call may take: 30 seconds by default.</td></tr>
+<tr><td><code>Options connectTimeout(Duration value)</code></td><td>The longest a client may take for the handshake: 10 seconds by default.</td></tr>
+<tr><td><code>Options maxMessageSize(int value)</code></td><td>Bytes of the largest message: 16 MB by default.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcconnection">
+<h3>RpcConnection</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcConnection extends RpcEndpoint</code></pre>
+<p>A client's link, as the server has it.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>void close()</code></td><td>Ends the link.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="clients">
+<h2>Connecting a client</h2>
+<p><code>connect</code> returns once the link is up. After a loss the client dials again by itself: proxies, subscriptions, queues and streams go on, while calls that were under way fail with <code>LINK_LOST</code>.</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>var options = new RpcClient.Options().preSharedKey(key);
+try (var client = new RpcClient(URI.create(&quot;ws://localhost:8080/ws&quot;), &quot;alice&quot;, options).connect()) {
+    DemoServiceProxy demo = DemoServiceProxy.open(client);
+    demo.onMessage(message -&gt; System.out.println(message.user() + &quot;: &quot; + message.text()));
+    int sum = demo.sumAsync(1, 2, 3).join();
+    demo.sendMessageOneWay(&quot;hello&quot;);
+}</code></pre></div>
+<p><strong>In the samples:</strong></p>
+<ul>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/GettingStarted/WebSocketLite.Examples.GettingStarted.Client/websocketlite/examples/gettingstarted/client/Program.java">GettingStarted.Client/Program.java</a>: connects, signs in, calls, and shows what the server sends</li>
+</ul>
+<article class="type" id="t-rpcclient">
+<h3>RpcClient</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcClient extends RpcEndpoint</code></pre>
+<p>A link to a server. After a loss it reconnects and opens its channels again; proxies stay usable.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RpcClient(URI uri, String name, Options options)</code></td><td>Makes a client; connect starts it.</td></tr>
+<tr><td><code>RpcClient connect()</code></td><td>Connects, and waits for it. An RpcException when the first attempt fails.</td></tr>
+<tr><td><code>URI blobUri(RpcBlobTicket ticket)</code></td><td>The address of a transfer on the server, for a browser or another program.</td></tr>
+<tr><td><code>CompletableFuture&lt;Void&gt; upload(RpcBlobTicket ticket, byte[] content)</code></td><td>Uploads bytes with a ticket of the server; done once the server has all of them. An RpcBlobException when it refuses them.</td></tr>
+<tr><td><code>CompletableFuture&lt;Void&gt; upload(RpcBlobTicket ticket, Path file) throws IOException</code></td><td>Uploads a file with a ticket of the server.</td></tr>
+<tr><td><code>CompletableFuture&lt;Void&gt; upload(RpcBlobTicket ticket, InputStream content)</code></td><td>Uploads a stream with a ticket of the server, without having it whole in memory.</td></tr>
+<tr><td><code>CompletableFuture&lt;Void&gt; download(RpcBlobTicket ticket, OutputStream target)</code></td><td>Downloads with a ticket of the server into a stream, as the bytes come. An RpcBlobException when the server refuses it.</td></tr>
+<tr><td><code>void close()</code></td><td>Ends the link.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcclient-options">
+<h3>RpcClient.Options</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public static final class Options</code></pre>
+<p>The settings of a client; each method gives them back.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>Options()</code></td><td>Makes one with the defaults.</td></tr>
+<tr><td><code>Options loopback(boolean value)</code></td><td>Whether a server in this process, that allows it too, is reached without a socket: yes by default. Messages then go as the objects they are, so nobody may change what was sent.</td></tr>
+<tr><td><code>Options unixSocket(boolean value)</code></td><td>Whether the link goes on over a Unix socket when the server is on this machine and allows it too: yes by default.</td></tr>
+<tr><td><code>Options machineId(String value)</code></td><td>What tells this machine from others; it has to be the server's. By default the system's id.</td></tr>
+<tr><td><code>Options callLinks(int value)</code></td><td>The sockets that share the link's calls, as far as the host grants them: 1 by default.</td></tr>
+<tr><td><code>Options streamLinks(int value)</code></td><td>Further sockets for streams, so that they do not hold calls up: 1 by default, 0 for none.</td></tr>
+<tr><td><code>Options httpBlobs(boolean value)</code></td><td>Whether raw payloads from 1 MB on go over HTTP when the host serves them and the link does not encrypt them: yes by default.</td></tr>
+<tr><td><code>Options serializer(String value)</code></td><td>LitePack (the default) or MessagePack; a host whose settings name a serializer decides.</td></tr>
+<tr><td><code>Options preSharedKey(String value)</code></td><td>The host's PreSharedKey, in base64 as in .NET.</td></tr>
+<tr><td><code>Options timeout(Duration value)</code></td><td>The longest a call may take; the host's RequestTimeout by default.</td></tr>
+<tr><td><code>Options connectTimeout(Duration value)</code></td><td>The longest a connection and its handshake may take: 10 seconds by default.</td></tr>
+<tr><td><code>Options reconnect(boolean value)</code></td><td>Whether the client connects again after a loss: yes by default.</td></tr>
+<tr><td><code>Options ssl(SSLContext value)</code></td><td>What certificates to trust for wss; the JDK's by default.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="peers">
+<h2>Peers, channels and errors</h2>
+<p>Both ends of a link are an <code>RpcEndpoint</code>, and each can call the other. A channel belongs to one service: a proxy is a channel with the service's methods. In a service, <code>channel().peer()</code> is the caller.</p>
+<p>A failed call completes with an <code>RpcException</code>; <code>join</code> wraps it in a <code>CompletionException</code>. Its <code>code</code> says why, and its <code>type</code> names the exception the other side threw.</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>try {
+    demo.sendMessageAsync(&quot;hello&quot;).join();
+} catch (CompletionException error) {
+    if (error.getCause() instanceof RpcException refused &amp;&amp; refused.code() == RpcErrorCode.TIMEOUT) {
+        System.out.println(&quot;No answer in time.&quot;);
+    }
+}</code></pre></div>
+<p>A channel can carry a token, which goes with its calls. The service checks it once and remembers the result with <code>trust</code>:</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>demo.channel().token(token);</code></pre></div>
+<p><strong>In the samples:</strong></p>
+<ul>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Gateway/websocketlite/examples/tradingdesk/gateway/Auth.java">TradingDesk.Gateway/Auth.java</a>: checks the token of a channel once, and sets the channel's user</li>
+</ul>
+<article class="type" id="t-rpcendpoint">
+<h3>RpcEndpoint</h3>
+<p class="tmeta">abstract class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public abstract class RpcEndpoint implements RpcPeer</code></pre>
+<p>One end of a link, with the queues and streams of the other side: a client, or a client's connection on a server.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String remoteName()</code></td><td>The other side's name, or null before the first link.</td></tr>
+<tr><td><code>String serializer()</code></td><td>The link's serializer: LitePack or MessagePack.</td></tr>
+<tr><td><code>boolean isConnected()</code></td><td>Whether there is a usable link.</td></tr>
+<tr><td><code>boolean hasHttpChannel()</code></td><td>Whether large raw payloads of this link go over HTTP.</td></tr>
+<tr><td><code>boolean isLoopback()</code></td><td>Whether the link stays in the process: what goes over it is not written as bytes, and must not be changed any more.</td></tr>
+<tr><td><code>boolean isUnixSocket()</code></td><td>Whether the link is on a Unix socket, because both sides are on one machine.</td></tr>
+<tr><td><code>int callLinks()</code></td><td>How many sockets carry the link's calls; 0 without a link.</td></tr>
+<tr><td><code>int streamLinks()</code></td><td>How many further sockets carry its streams; 0: the others do.</td></tr>
+<tr><td><code>RpcChannel open(String type, RpcContracts contracts, RpcService service, String route)</code></td><td>Opens a channel to a service of the other side; the generated proxies do it with their open methods.</td></tr>
+<tr><td><code>&lt;T&gt; RpcDurableQueue&lt;T&gt; durableQueue(String queue, LitePack.Codec&lt;T&gt; codec)</code></td><td>Opens a durable queue of the host.</td></tr>
+<tr><td><code>&lt;T&gt; RpcDurableQueue&lt;T&gt; durableQueue(String queue, LitePack.Codec&lt;T&gt; codec, String route)</code></td><td>Opens a durable queue by a route, such as &quot;@worker&quot;.</td></tr>
+<tr><td><code>&lt;T&gt; RpcDurableStream&lt;T&gt; durableStream(String stream, LitePack.Codec&lt;T&gt; codec)</code></td><td>Opens a durable stream of the host. LitePack.BYTES as codec: raw records, as byte[] in .NET.</td></tr>
+<tr><td><code>RpcDurableStreamParty durableStream(String stream, RpcDurableStreamPartyOptions options)</code></td><td>Takes part in a durable stream that carries services: calls of the stream's proxies are stored in it, and everybody's come back in one order, also what was sent while this client was away.</td></tr>
+<tr><td><code>RpcDurableStreamParty durableStream(String stream, RpcDurableStreamPartyOptions options, String route)</code></td><td>Takes part in a durable stream that carries services, by a route such as &quot;@worker&quot;.</td></tr>
+<tr><td><code>&lt;T&gt; RpcDurableStream&lt;T&gt; durableStream(String stream, LitePack.Codec&lt;T&gt; codec, String route)</code></td><td>Opens a durable stream by a route, such as &quot;@worker&quot;.</td></tr>
+<tr><td><code>List&lt;String&gt; services()</code></td><td>The types of the services the other side has, and those of its queues and streams; none for a client without services.</td></tr>
+<tr><td><code>List&lt;String&gt; routes(String type)</code></td><td>The routes by which the other side leads to a service, by its type: routes(ChatProxy.TYPE); null: to any.</td></tr>
+<tr><td><code>abstract void close()</code></td><td>Ends the link.</td></tr>
+<tr><td><code>RpcServer server()</code></td><td>The server whose end this is; null for a client.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcpeer">
+<h3>RpcPeer</h3>
+<p class="tmeta">interface in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public interface RpcPeer extends AutoCloseable</code></pre>
+<p>The other side of a link: an RpcClient, or a client's RpcConnection on a server.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String remoteName()</code></td><td>The other side's name, or null before the first link.</td></tr>
+<tr><td><code>String serializer()</code></td><td>The link's serializer: LitePack or MessagePack.</td></tr>
+<tr><td><code>boolean isConnected()</code></td><td>Whether there is a usable link.</td></tr>
+<tr><td><code>RpcChannel open(String type, RpcContracts contracts, RpcService service, String route)</code></td><td>Opens a channel to a service of the other side; the generated proxies do it with their open methods.</td></tr>
+<tr><td><code>List&lt;String&gt; services()</code></td><td>The types of the services the other side has, and those of its queues and streams; none for a client without services.</td></tr>
+<tr><td><code>List&lt;String&gt; routes(String type)</code></td><td>The routes by which the other side leads to a service, by its type: routes(ChatProxy.TYPE); null: to any.</td></tr>
+<tr><td><code>void close()</code></td><td>Ends the link.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcchannel">
+<h3>RpcChannel</h3>
+<p class="tmeta">interface in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public interface RpcChannel</code></pre>
+<p>A channel of a link: calls to one service on the other side, and calls of the other side to a service of this one.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RpcPeer peer()</code></td><td>The peer on the other side; null for a durable stream.</td></tr>
+<tr><td><code>byte[] token()</code></td><td>The token that every request on this channel carries, for the authorization of the service; null: none. At the other side it is that of the latest request; the same bytes keep the same array. Not to be changed.</td></tr>
+<tr><td><code>void token(byte[] value)</code></td><td>Sets the token that every request on this channel carries from now on; null: none.</td></tr>
+<tr><td><code>void trust(byte[] checked, int level, Duration validFor)</code></td><td>Remembers what a service decided about a token of this channel, so that later calls ask trust() and do not check it again. Give the token that was checked: a decision never holds for another one.</td></tr>
+<tr><td><code>int trust()</code></td><td>The level last given to trust, or -1 when the service has to check the token (again): it is another one, or the time is over.</td></tr>
+<tr><td><code>String user()</code></td><td>Server: the user behind the channel, or null.</td></tr>
+<tr><td><code>void user(String value)</code></td><td>Server: says who is behind the channel, for groups.user(user); null: nobody.</td></tr>
+<tr><td><code>boolean isTargetLost()</code></td><td>Whether the target of the channel's route is gone: calls fail at once until the route leads to it again.</td></tr>
+<tr><td><code>void onTarget(Consumer&lt;Boolean&gt; listener)</code></td><td>Says when the target of the channel's route is gone (false) and when it is back (true); null: nobody listens.</td></tr>
+<tr><td><code>void close()</code></td><td>Closes the channel on both sides.</td></tr>
+<tr><td><code>&lt;Q, A&gt; CompletableFuture&lt;RpcReply&lt;A&gt;&gt; call(RpcMethod&lt;Q, A&gt; method, Q request, byte[] blob)</code></td><td>Calls a method; for generated code.</td></tr>
+<tr><td><code>&lt;Q, A&gt; CompletableFuture&lt;RpcReply&lt;A&gt;&gt; call(RpcMethod&lt;Q, A&gt; method, RpcStreamInput&lt;?&gt;[] inputs, BiFunction&lt;int[], byte[], Q&gt; make, RpcCallSession session)</code></td><td>Calls a method with stream parameters; make gives the request for the ids of the streams and their session. For generated code.</td></tr>
+<tr><td><code>&lt;Q, T&gt; RpcStream&lt;T&gt; stream(RpcMethod&lt;Q, ?&gt; method, RpcStreamInput&lt;?&gt;[] inputs, BiFunction&lt;int[], byte[], Q&gt; make, LitePack.Codec&lt;T&gt; codec, RpcCallSession session)</code></td><td>Calls a method that returns a stream; for generated code. Without a link the stream fails when it is read.</td></tr>
+<tr><td><code>&lt;Q&gt; void send(RpcMethod&lt;Q, ?&gt; method, Q request, byte[] blob)</code></td><td>Calls a method without waiting for an answer; for generated code.</td></tr>
+<tr><td><code>&lt;Q&gt; void subscribe(RpcMethod&lt;Q, ?&gt; method, BiConsumer&lt;Q, byte[]&gt; handler)</code></td><td>Handles the calls of a method that the other side does not wait for; null stops it. For generated code.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcexception">
+<h3>RpcException</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public class RpcException extends RuntimeException</code></pre>
+<p>A call or a link that failed.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RpcException(RpcErrorCode code, String message)</code></td><td>Makes an error.</td></tr>
+<tr><td><code>RpcErrorCode code()</code></td><td>Why.</td></tr>
+<tr><td><code>String type()</code></td><td>The type of the error on the other side, or null.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcerrorcode">
+<h3>RpcErrorCode</h3>
+<p class="tmeta">enum in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public enum RpcErrorCode</code></pre>
+<p>Why a call failed.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>NONE</code></td><td>No error.</td></tr>
+<tr><td><code>AUTHENTICATION_FAILED</code></td><td>The other side did not accept the credentials.</td></tr>
+<tr><td><code>UNKNOWN</code></td><td>The handler failed, or something without a code of its own.</td></tr>
+<tr><td><code>TIMEOUT</code></td><td>No answer in time.</td></tr>
+<tr><td><code>NOT_READY</code></td><td>The link is not usable yet; the call can be made again.</td></tr>
+<tr><td><code>LINK_LOST</code></td><td>The link ended before the answer.</td></tr>
+<tr><td><code>CANCELLED</code></td><td>The other side cancelled the stream.</td></tr>
+<tr><td><code>SESSION_BUSY</code></td><td>The named stream session is in use.</td></tr>
+<tr><td><code>QUEUE_FULL</code></td><td>The durable queue is full.</td></tr>
+<tr><td><code>QUEUE_NOT_FOUND</code></td><td>There is no durable queue of that name.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="contracts">
+<h2>Contracts</h2>
+<p><code>RpcContracts</code> names the assembly a service comes from, with the ids it takes. Generated proxies and bases have theirs in <code>CONTRACTS</code>, and the host sends its list to every client, so most programs never use it. You need it for servers that pass channels on without hosting the service themselves (forwarding and mesh): there every server gets the same assemblies in the same order.</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>var options = new RpcServer.Options().contracts(DemoServiceProxy.CONTRACTS);</code></pre></div>
+<p><strong>In the samples:</strong></p>
+<ul>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Shared/websocketlite/examples/tradingdesk/shared/infrastructure/DeskConfig.java">TradingDesk.Shared/infrastructure/DeskConfig.java</a>: the one list all nodes of the desk use</li>
+</ul>
+<article class="type" id="t-rpccontracts">
+<h3>RpcContracts</h3>
+<p class="tmeta">record in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public record RpcContracts(String assembly, int size, long hash)</code></pre>
+<p>An assembly with contracts. Both ends compare its hash when a channel is opened.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String assembly</code></td><td>its name</td></tr>
+<tr><td><code>int size</code></td><td>the ids it takes</td></tr>
+<tr><td><code>long hash</code></td><td>the hash of its contracts</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="serializers">
+<h2>LitePack</h2>
+<p>Messages are written with LitePack, which .NET, Java and Python have in common, or with MessagePack when the host's settings name it. The generated records bring their codecs. You need the codecs here for durable queues and streams of simple values, or to keep a record somewhere else:</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>byte[] data = GetPriceResponse.CODEC.encode(price, &quot;LitePack&quot;);
+GetPriceResponse same = GetPriceResponse.CODEC.decode(data, &quot;LitePack&quot;);
+LitePack.Codec&lt;List&lt;String&gt;&gt; names = LitePack.list(LitePack.TEXT);</code></pre></div>
+<p><strong>In the samples:</strong></p>
+<ul>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Orders/websocketlite/examples/tradingdesk/orders/ExecutionJournal.java">TradingDesk.Orders/ExecutionJournal.java</a>: keeps records in a file</li>
+</ul>
+<article class="type" id="t-litepack">
+<h3>LitePack</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class LitePack</code></pre>
+<p>LitePack: records and their values as bytes, the same as LitePack in .NET and Python. The generated records use the codecs here. Every codec also writes MessagePack, for hosts that use it. Damaged data is an IllegalArgumentException.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>static Codec&lt;Integer&gt; INT8</code></td><td>An sbyte.</td></tr>
+<tr><td><code>static Codec&lt;Integer&gt; UINT8</code></td><td>A byte.</td></tr>
+<tr><td><code>static Codec&lt;Integer&gt; INT16</code></td><td>A short.</td></tr>
+<tr><td><code>static Codec&lt;Integer&gt; UINT16</code></td><td>A ushort.</td></tr>
+<tr><td><code>static Codec&lt;Integer&gt; INT32</code></td><td>An int.</td></tr>
+<tr><td><code>static Codec&lt;Long&gt; UINT32</code></td><td>A uint.</td></tr>
+<tr><td><code>static Codec&lt;Long&gt; INT64</code></td><td>A long.</td></tr>
+<tr><td><code>static Codec&lt;Long&gt; UINT64</code></td><td>A ulong: values over Long.MAX_VALUE are negative here (see Long.toUnsignedString).</td></tr>
+<tr><td><code>static Codec&lt;Float&gt; FLOAT32</code></td><td>A float.</td></tr>
+<tr><td><code>static Codec&lt;Double&gt; FLOAT64</code></td><td>A double.</td></tr>
+<tr><td><code>static Codec&lt;Character&gt; CHAR</code></td><td>A char.</td></tr>
+<tr><td><code>static Codec&lt;Integer&gt; COMPACT_INT32</code></td><td>An int that takes fewer bytes the closer it is to 0.</td></tr>
+<tr><td><code>static Codec&lt;Long&gt; COMPACT_INT64</code></td><td>A long that takes fewer bytes the closer it is to 0.</td></tr>
+<tr><td><code>static Codec&lt;Boolean&gt; BOOL</code></td><td>A bool.</td></tr>
+<tr><td><code>static Codec&lt;String&gt; TEXT</code></td><td>A string.</td></tr>
+<tr><td><code>static Codec&lt;byte[]&gt; BYTES</code></td><td>A byte array.</td></tr>
+<tr><td><code>static Codec&lt;BigDecimal&gt; DECIMAL</code></td><td>A decimal: 96 bits, a scale of 0 to 28 and a sign.</td></tr>
+<tr><td><code>static Codec&lt;UUID&gt; GUID</code></td><td>A Guid.</td></tr>
+<tr><td><code>static Codec&lt;Instant&gt; DATE_TIME</code></td><td>A DateTime, taken for UTC.</td></tr>
+<tr><td><code>static Codec&lt;OffsetDateTime&gt; DATE_TIME_OFFSET</code></td><td>A DateTimeOffset.</td></tr>
+<tr><td><code>static Codec&lt;Duration&gt; TIME_SPAN</code></td><td>A TimeSpan.</td></tr>
+<tr><td><code>static Codec&lt;LocalDate&gt; DATE_ONLY</code></td><td>A DateOnly.</td></tr>
+<tr><td><code>static Codec&lt;LocalTime&gt; TIME_ONLY</code></td><td>A TimeOnly.</td></tr>
+<tr><td><code>static Codec&lt;int[]&gt; INT32_ARRAY</code></td><td>An int[] or List of int.</td></tr>
+<tr><td><code>static Codec&lt;int[]&gt; COMPACT_INT32_ARRAY</code></td><td>An int[] of varints.</td></tr>
+<tr><td><code>static Codec&lt;long[]&gt; INT64_ARRAY</code></td><td>A long[] or List of long.</td></tr>
+<tr><td><code>static Codec&lt;long[]&gt; COMPACT_INT64_ARRAY</code></td><td>A long[] of varints.</td></tr>
+<tr><td><code>static Codec&lt;float[]&gt; FLOAT32_ARRAY</code></td><td>A float[] or List of float.</td></tr>
+<tr><td><code>static Codec&lt;double[]&gt; FLOAT64_ARRAY</code></td><td>A double[] or List of double.</td></tr>
+<tr><td><code>static &lt;T&gt; Codec&lt;T&gt; nullable(Codec&lt;T&gt; codec)</code></td><td>The codec of a value that may be null: for the fields of records and the items of collections.</td></tr>
+<tr><td><code>static &lt;T&gt; Codec&lt;List&lt;T&gt;&gt; list(Codec&lt;T&gt; item)</code></td><td>The codec of a list.</td></tr>
+<tr><td><code>static &lt;K, V&gt; Codec&lt;Map&lt;K, V&gt;&gt; map(Codec&lt;K&gt; key, Codec&lt;V&gt; value)</code></td><td>The codec of a dictionary.</td></tr>
+<tr><td><code>static &lt;T&gt; Codec&lt;T&gt; record(Supplier&lt;Codec&lt;?&gt;[]&gt; fields, Function&lt;T, Object[]&gt; values, Function&lt;Object[], T&gt; make)</code></td><td>The codec of a record: the codecs of its components, how to take it apart and how to make it.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-litepack-codec">
+<h3>LitePack.Codec</h3>
+<p class="tmeta">abstract class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public abstract static class Codec&lt;T&gt;</code></pre>
+<p>Writes and reads the values of one type.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>byte[] encode(T value, String serializer)</code></td><td>The bytes of a value, by &quot;LitePack&quot; or &quot;MessagePack&quot;.</td></tr>
+<tr><td><code>T decode(byte[] data, String serializer)</code></td><td>The value of some bytes.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="security">
+<h2>Encryption and compression</h2>
+<p>The server decides both, and tells the client. <code>encryption(&quot;auto&quot;)</code> encrypts links without TLS; with a <code>preSharedKey</code> on both sides nobody in between can take part. <code>ssl</code> makes it <code>wss</code>. Methods marked <code>RequireEncryption</code> or <code>RequireCompression</code> in the contract get it on any link.</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>var secure = new RpcServer.Options()
+    .encryption(&quot;auto&quot;)
+    .preSharedKey(key)              // 32 random bytes as base64, the same on both sides
+    .compression(&quot;zstd&quot;);</code></pre></div>
+<p>For TLS, give <code>RpcServer.Options.ssl</code> an <code>SSLContext</code> with the server's certificate. A client trusts what the JDK trusts, or what its own <code>ssl</code> option says.</p>
+<p><strong>In the samples:</strong></p>
+<ul>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Shared/websocketlite/examples/tradingdesk/shared/infrastructure/DeskConfig.java">TradingDesk.Shared/infrastructure/DeskConfig.java</a>: plain links inside, compression only where a method requires it</li>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Gateway/websocketlite/examples/tradingdesk/gateway/Program.java">TradingDesk.Gateway/Program.java</a>: encrypts the links of the apps</li>
+</ul>
+</section>
+<section id="streams">
+<h2>Streams</h2>
+<p>Read a stream with a <code>for</code> loop, <code>read()</code>, or as a <code>java.util.stream.Stream</code>. Reading blocks, which costs nothing on a virtual thread; the producer waits when the reader is slow. Close the stream when you stop early.</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>MarketDataProxy market = MarketDataProxy.open(client);
+try (RpcStream&lt;PriceTick&gt; ticks = market.ticksAsync(List.of(&quot;MSFT&quot;, &quot;AAPL&quot;))) {
+    for (PriceTick tick : ticks) {
+        System.out.println(tick.symbol() + &quot; &quot; + tick.bid() + &quot; / &quot; + tick.ask());
+    }
+}</code></pre></div>
+<p>A stream goes on by itself after a short loss of the link. With a named session it also goes on in a new process, behind the last item that was done:</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>var session = new RpcStreamSession(&quot;prices&quot;).autoCommit(false);
+try (RpcStream&lt;PriceTick&gt; ticks = market.ticksAsync(List.of(&quot;MSFT&quot;), session)) {
+    PriceTick tick = ticks.read();
+    ticks.commit();                 // done: the next start begins behind it
+}</code></pre></div>
+<p>In the service, <code>RpcStreamResume.current()</code> tells a method where such a session goes on.</p>
+<p><strong>In the samples:</strong></p>
+<ul>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.MarketData/websocketlite/examples/tradingdesk/marketdata/MarketDataService.java">TradingDesk.MarketData/MarketDataService.java</a>: a method that returns a live stream</li>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Gateway/websocketlite/examples/tradingdesk/gateway/DeskService.java">TradingDesk.Gateway/DeskService.java</a>: reads a stream of one node and passes it on to an app</li>
+</ul>
+<article class="type" id="t-rpcstream">
+<h3>RpcStream</h3>
+<p class="tmeta">interface in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public interface RpcStream&lt;T&gt; extends Iterable&lt;T&gt;, AutoCloseable</code></pre>
+<p>The items of a stream, read once by blocking calls. Reading to the end closes it; close it to stop earlier.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>T read()</code></td><td>The next item, or null behind the last one. An RpcException when the stream failed or the link did not come back.</td></tr>
+<tr><td><code>Stream&lt;T&gt; stream()</code></td><td>The items as a Java stream; closing that closes this.</td></tr>
+<tr><td><code>Iterator&lt;T&gt; iterator()</code></td><td>Reads the items one after the other, each when it comes; also with a for loop.</td></tr>
+<tr><td><code>boolean isInterrupted()</code></td><td>Whether the stream waits for the next link: it goes on without a gap, or fails when the time the host's StreamResume says is over.</td></tr>
+<tr><td><code>long sequence()</code></td><td>The index of the last item that was read, in a session counted over all its calls; -1 before the first.</td></tr>
+<tr><td><code>long committed()</code></td><td>Items of the session that are done.</td></tr>
+<tr><td><code>void commit()</code></td><td>All items that were read are done: a later call of the session starts behind them.</td></tr>
+<tr><td><code>void commit(long sequence)</code></td><td>The items up to an index are done.</td></tr>
+<tr><td><code>void close()</code></td><td>Stops the stream; the producer is told.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcstreamsession">
+<h3>RpcStreamSession</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcStreamSession implements RpcCallSession</code></pre>
+<p>A named stream session, given to a streaming call. The same name in a later call, also of another process, goes on where this one ended.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RpcStreamSession(String name)</code></td><td>Makes a session.</td></tr>
+<tr><td><code>RpcStreamSession autoCommit(boolean value)</code></td><td>Whether an item counts as done when the next one is asked for, as by default; else RpcStream.commit says so.</td></tr>
+<tr><td><code>RpcStreamSession store(RpcStreamSessionStore value)</code></td><td>Where the position is kept: RpcStreamSessionStore.defaultStore() by default.</td></tr>
+<tr><td><code>String name()</code></td><td>The name.</td></tr>
+<tr><td><code>long position(int input)</code></td><td>Items of a stream parameter that are kept or done: what the parameter's source is to start with.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpccallsession">
+<h3>RpcCallSession</h3>
+<p class="tmeta">interface in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public interface RpcCallSession</code></pre>
+<p>A named stream session, given to a streaming call: an RpcStreamSession.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String name()</code></td><td>The name.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcstreamresume">
+<h3>RpcStreamResume</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcStreamResume</code></pre>
+<p>What a service method needs to know of the named session it is called with: where to go on.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>static RpcStreamResume current()</code></td><td>The session of the call the current thread handles; null without one.</td></tr>
+<tr><td><code>UUID sessionId()</code></td><td>The id of the result's stream, or of the first stream parameter's.</td></tr>
+<tr><td><code>long position()</code></td><td>The index of the first item the method is to return: the earlier ones are with the client, or go to it from the journal.</td></tr>
+<tr><td><code>long inputPosition(int index)</code></td><td>The index of the first item that a stream parameter gives: the earlier ones were read by an earlier call.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcstreamsessionstore">
+<h3>RpcStreamSessionStore</h3>
+<p class="tmeta">interface in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public interface RpcStreamSessionStore</code></pre>
+<p>Keeps the positions of named stream sessions, and the items of them that the other side did not commit yet.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>Position open(String name)</code></td><td>The position of a name, made when there is none. One at a time: an IllegalStateException when it is open already.</td></tr>
+<tr><td><code>void delete(String name)</code></td><td>Forgets a name and its journal.</td></tr>
+<tr><td><code>Journal openJournal(UUID stream)</code></td><td>The journal of a stream, one at a time as well.</td></tr>
+<tr><td><code>static RpcStreamSessionStore defaultStore()</code></td><td>The store of sessions that name none: a folder of this program, unless setDefaultStore gave another.</td></tr>
+<tr><td><code>static void setDefaultStore(RpcStreamSessionStore store)</code></td><td>Sets the store of sessions that name none.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcstreamsessionstore-position">
+<h3>RpcStreamSessionStore.Position</h3>
+<p class="tmeta">interface in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public interface Position extends AutoCloseable</code></pre>
+<p>How far a session got.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>UUID sessionId()</code></td><td>The id of its stream.</td></tr>
+<tr><td><code>long committed()</code></td><td>Items that are done.</td></tr>
+<tr><td><code>void commit(long count)</code></td><td>The items below an index are done.</td></tr>
+<tr><td><code>void close()</code></td><td>Lets go of it.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcstreamsessionstore-journal">
+<h3>RpcStreamSessionStore.Journal</h3>
+<p class="tmeta">interface in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public interface Journal extends AutoCloseable</code></pre>
+<p>The items of a stream that the other side did not commit yet.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>long base()</code></td><td>The index of the first item it has.</td></tr>
+<tr><td><code>long end()</code></td><td>The index behind the last one.</td></tr>
+<tr><td><code>void append(byte[] item)</code></td><td>Adds an item.</td></tr>
+<tr><td><code>void trim(long committed)</code></td><td>Forgets the items below an index.</td></tr>
+<tr><td><code>List&lt;byte[]&gt; readFrom(long index)</code></td><td>The items from an index on.</td></tr>
+<tr><td><code>void reset(long position)</code></td><td>Starts over, empty, at an index.</td></tr>
+<tr><td><code>void discard()</code></td><td>Forgets everything: the stream is with the other side.</td></tr>
+<tr><td><code>void close()</code></td><td>Lets go of it; the items stay.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcfilestreamsessionstore">
+<h3>RpcFileStreamSessionStore</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcFileStreamSessionStore implements RpcStreamSessionStore, AutoCloseable</code></pre>
+<p>Keeps stream sessions in a folder: one mapped file with a slot for each and a file per journal, laid out as .NET does it. One process at a time. Sessions that were not used for some time are removed when the store is opened.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RpcFileStreamSessionStore(Path folder)</code></td><td>Makes a store in a folder, which keeps sessions for three days.</td></tr>
+<tr><td><code>RpcFileStreamSessionStore(Path folder, Duration timeout)</code></td><td>Makes a store in a folder; it keeps sessions that are not used for some time, or for ever with zero.</td></tr>
+<tr><td><code>Position open(String name)</code></td><td>The position of a name, made when there is none. One at a time: an IllegalStateException when it is open already.</td></tr>
+<tr><td><code>void delete(String name)</code></td><td>Forgets a name and its journal.</td></tr>
+<tr><td><code>Journal openJournal(UUID stream)</code></td><td>The journal of a stream, one at a time as well.</td></tr>
+<tr><td><code>void close()</code></td><td>Closes the file.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcmemorystreamsessionstore">
+<h3>RpcMemoryStreamSessionStore</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcMemoryStreamSessionStore implements RpcStreamSessionStore</code></pre>
+<p>Keeps stream sessions as long as the process runs.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RpcMemoryStreamSessionStore()</code></td><td>Makes a store.</td></tr>
+<tr><td><code>Position open(String name)</code></td><td>The position of a name, made when there is none. One at a time: an IllegalStateException when it is open already.</td></tr>
+<tr><td><code>void delete(String name)</code></td><td>Forgets a name and its journal.</td></tr>
+<tr><td><code>Journal openJournal(UUID stream)</code></td><td>The journal of a stream, one at a time as well.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="groups">
+<h2>Groups</h2>
+<p>A service marked <code>[RpcService(Groups = true)]</code> has groups of its channels: named ones, all channels, those of a user, or those that meet a condition. A message to a group is serialized once for all of its members.</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>// In the service
+channel().user(&quot;alice&quot;);
+RpcGroups.of(channel()).named(&quot;floor&quot;).add(channel());
+
+// Anywhere in the server
+RpcGroups groups = server.groups(DemoServiceProxy.TYPE);
+new DemoServiceGroup(groups.named(&quot;floor&quot;)).messageOneWay(&quot;server&quot;, &quot;Welcome.&quot;);
+new DemoServiceGroup(groups.user(&quot;alice&quot;)).messageOneWay(&quot;server&quot;, &quot;Only for you.&quot;);</code></pre></div>
+<p>The <code>mAsync</code> methods of a group ask every member, and give an <code>RpcGroupReply</code> for each. On a mesh the groups span all agents of the network; <code>local()</code> stays on this server.</p>
+<p><strong>In the samples:</strong></p>
+<ul>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/GettingStarted/WebSocketLite.Examples.GettingStarted.Server/websocketlite/examples/gettingstarted/server/DemoService.java">GettingStarted.Server/DemoService.java</a>: sends a chat line to every client</li>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Gateway/websocketlite/examples/tradingdesk/gateway/Floor.java">TradingDesk.Gateway/Floor.java</a>: members, users, and who came and went</li>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Orders/websocketlite/examples/tradingdesk/orders/FloorFeed.java">TradingDesk.Orders/FloorFeed.java</a>: sends to a group whose members are on another node</li>
+</ul>
+<article class="type" id="t-rpcgroups">
+<h3>RpcGroups</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcGroups</code></pre>
+<p>The groups of one service of a server: one message or call for all members. The generated XxxGroup classes call them. The groups of an agent of a mesh span it, see local for others.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>static RpcGroups of(RpcChannel channel)</code></td><td>The groups of a channel's service, for the service itself: RpcGroups.of(channel()). Only a server has groups.</td></tr>
+<tr><td><code>RpcLocalGroups local()</code></td><td>The groups that stay on this server; without a mesh the same ones.</td></tr>
+<tr><td><code>RpcGroup agents(List&lt;String&gt; roles, List&lt;String&gt; callSigns)</code></td><td>Every channel of the service at the agents that have one of the roles and one of the call signs; none: any.</td></tr>
+<tr><td><code>RpcGroup agent(String callSign)</code></td><td>Every channel of the service at one agent.</td></tr>
+<tr><td><code>void network(String value)</code></td><td>The network of the groups that span the mesh, the first of the agent by default: set it before the service has channels.</td></tr>
+<tr><td><code>String network()</code></td><td>The network of the groups that span the mesh, or null.</td></tr>
+<tr><td><code>void senderRoles(String... values)</code></td><td>The roles of the agents whose messages and calls the members here get; none: any member of the network.</td></tr>
+<tr><td><code>void preferDirect(boolean value)</code></td><td>Whether agents with members that are several links away are dialed: no by default.</td></tr>
+<tr><td><code>RpcGroup all()</code></td><td>Every channel of the service.</td></tr>
+<tr><td><code>RpcGroup named(String name)</code></td><td>The group of this name.</td></tr>
+<tr><td><code>RpcGroup named(long number)</code></td><td>The group of this number.</td></tr>
+<tr><td><code>RpcGroup user(String user)</code></td><td>The channels of a user: those whose user was set with channel.user(user).</td></tr>
+<tr><td><code>RpcGroup where(Predicate&lt;RpcChannel&gt; condition)</code></td><td>The channels for which the condition holds at the time of a call.</td></tr>
+<tr><td><code>void leaveAll(RpcChannel channel)</code></td><td>Removes a channel from all named groups.</td></tr>
+<tr><td><code>void grace(Duration value)</code></td><td>How long a client has to come back after a lost link and be in its groups as before: 2 minutes by default.</td></tr>
+<tr><td><code>void callTimeout(Duration value)</code></td><td>How long a call of a group waits for its members; null: half a second less than the server's timeout.</td></tr>
+<tr><td><code>void followClients(boolean value)</code></td><td>Whether clients learn their groups, and name them to another server they go to: true by default.</td></tr>
+<tr><td><code>void restoreFilter(BiPredicate&lt;RpcChannel, RpcGroup&gt; value)</code></td><td>Decides whether a channel may enter a group that its client names; null: always.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpclocalgroups">
+<h3>RpcLocalGroups</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcLocalGroups</code></pre>
+<p>The groups of a service that stay on one server of a mesh: groups.local().</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RpcGroup all()</code></td><td>Every channel of the service on this server.</td></tr>
+<tr><td><code>RpcGroup named(String name)</code></td><td>The group of this name.</td></tr>
+<tr><td><code>RpcGroup named(long number)</code></td><td>The group of this number.</td></tr>
+<tr><td><code>RpcGroup user(String user)</code></td><td>The channels of a user on this server.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcgroup">
+<h3>RpcGroup</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcGroup implements RpcGroupTarget</code></pre>
+<p>Members of a service: a set of its own (groups.named), or one that follows from the channels (all, user, where, except, union, intersect). The groups of an agent of a mesh span it, but for those of groups.local, where, and what is made of two groups: a call reaches the members at all agents. members, contains and onChanged are about the channels of this server only.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String name()</code></td><td>The name of a named group, else null.</td></tr>
+<tr><td><code>List&lt;RpcChannel&gt; members()</code></td><td>The channels in the group now.</td></tr>
+<tr><td><code>boolean contains(RpcChannel channel)</code></td><td>Whether a channel is in the group.</td></tr>
+<tr><td><code>boolean add(RpcChannel channel)</code></td><td>Adds a channel of the service; false when it is in, or closed. A client that comes back after a lost link is in its groups again.</td></tr>
+<tr><td><code>boolean remove(RpcChannel channel)</code></td><td>Removes a channel; false when it is not in.</td></tr>
+<tr><td><code>void clear()</code></td><td>Removes all channels.</td></tr>
+<tr><td><code>void onChanged(BiConsumer&lt;RpcChannel, Boolean&gt; handler)</code></td><td>Calls the handler when a channel joins (true) or leaves (false): a named group or groups.all().</td></tr>
+<tr><td><code>RpcGroup except(RpcChannel... channels)</code></td><td>The members but for these channels.</td></tr>
+<tr><td><code>RpcGroup except(RpcGroup other)</code></td><td>The members that are not in another group.</td></tr>
+<tr><td><code>RpcGroup intersect(RpcGroup other)</code></td><td>The members of both groups.</td></tr>
+<tr><td><code>RpcGroup union(RpcGroup other)</code></td><td>The members of either group.</td></tr>
+<tr><td><code>&lt;Q&gt; void send(RpcMethod&lt;Q, ?&gt; method, Q request)</code></td><td>Sends a call nobody answers to every member; for generated code.</td></tr>
+<tr><td><code>&lt;Q, A, T&gt; CompletableFuture&lt;List&lt;RpcGroupReply&lt;T&gt;&gt;&gt; call(RpcMethod&lt;Q, A&gt; method, Q request, Function&lt;A, T&gt; take)</code></td><td>Calls every member, and gives one reply for each: its result, or why there is none; for generated code.</td></tr>
+<tr><td><code>CompletableFuture&lt;List&lt;RpcGroupMember&gt;&gt; list()</code></td><td>The members with their names.</td></tr>
+<tr><td><code>CompletableFuture&lt;Integer&gt; count()</code></td><td>How many members there are.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcgrouptarget">
+<h3>RpcGroupTarget</h3>
+<p class="tmeta">interface in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public interface RpcGroupTarget</code></pre>
+<p>Members of a service that are called together: an RpcGroup of a server.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>&lt;Q&gt; void send(RpcMethod&lt;Q, ?&gt; method, Q request)</code></td><td>Sends a call nobody answers to every member; for generated code.</td></tr>
+<tr><td><code>&lt;Q, A, T&gt; CompletableFuture&lt;List&lt;RpcGroupReply&lt;T&gt;&gt;&gt; call(RpcMethod&lt;Q, A&gt; method, Q request, Function&lt;A, T&gt; take)</code></td><td>Calls every member, and gives one reply for each: its result, or why there is none; for generated code.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcgroupreply">
+<h3>RpcGroupReply</h3>
+<p class="tmeta">record in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public record RpcGroupReply&lt;T&gt;(String agent, String peer, String user, RpcChannel channel, T value, Throwable error)</code></pre>
+<p>What one member answered to a call of its group.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String agent</code></td><td>the mesh agent the member is connected to; empty without a mesh</td></tr>
+<tr><td><code>String peer</code></td><td>the member's name</td></tr>
+<tr><td><code>String user</code></td><td>its user, or null</td></tr>
+<tr><td><code>RpcChannel channel</code></td><td>its channel; null for a member of another agent</td></tr>
+<tr><td><code>T value</code></td><td>the result; null when the call failed</td></tr>
+<tr><td><code>Throwable error</code></td><td>why it failed, or null</td></tr>
+<tr><td><code>boolean isSuccess()</code></td><td>Whether the member answered.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcgroupmember">
+<h3>RpcGroupMember</h3>
+<p class="tmeta">record in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public record RpcGroupMember(String agent, String peer, String user)</code></pre>
+<p>A member of a group.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String agent</code></td><td>the mesh agent it is connected to; empty without a mesh</td></tr>
+<tr><td><code>String peer</code></td><td>its name</td></tr>
+<tr><td><code>String user</code></td><td>its user, or null</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="queues">
+<h2>Durable queues</h2>
+<p>A server keeps durable queues on its disk. A publish completes once the message is stored. Each message goes to one consumer, which settles it: <code>ack</code> when it is done, <code>nack</code> to have it again, <code>reject</code> for the dead letters.</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>server.queues().declare(&quot;jobs&quot;, new RpcDurableQueueOptions()
+    .maxAttempts(3).retryDelay(Duration.ofSeconds(1)).deadLetter(&quot;jobs.dead&quot;));
+server.queues().declare(&quot;jobs.dead&quot;);</code></pre></div>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>RpcDurableQueue&lt;String&gt; jobs = client.durableQueue(&quot;jobs&quot;, LitePack.TEXT);
+jobs.publish(&quot;build&quot;).join();
+try (var consumer = jobs.consume(32)) {
+    RpcDurableQueue&lt;String&gt;.Delivery delivery = consumer.take();
+    System.out.println(delivery.value());
+    delivery.ack();
+}</code></pre></div>
+<p><strong>In the samples:</strong></p>
+<ul>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Orders/websocketlite/examples/tradingdesk/orders/Program.java">TradingDesk.Orders/Program.java</a>: declares a queue with retries and dead letters, and reads the dead letters</li>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Gateway/websocketlite/examples/tradingdesk/gateway/DeskService.java">TradingDesk.Gateway/DeskService.java</a>: publishes orders that expire</li>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Desk/websocketlite/examples/tradingdesk/desk/OrderWorker.java">TradingDesk.Desk/OrderWorker.java</a>: competing workers, two messages at a time</li>
+</ul>
+<article class="type" id="t-rpcdurablequeue">
+<h3>RpcDurableQueue</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcDurableQueue&lt;T&gt; implements AutoCloseable</code></pre>
+<p>A durable queue of the host. Made by RpcClient.durableQueue, or by RpcDurableQueues.open in the host's process.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String name()</code></td><td>The queue's name.</td></tr>
+<tr><td><code>void close()</code></td><td>Closes the handle; the queue stays.</td></tr>
+<tr><td><code>CompletableFuture&lt;Info&gt; info()</code></td><td>The queue's counters.</td></tr>
+<tr><td><code>CompletableFuture&lt;Void&gt; publish(T value)</code></td><td>Publishes a message; completes once the queue stored it.</td></tr>
+<tr><td><code>CompletableFuture&lt;Void&gt; publish(T value, Duration timeToLive, Duration delay)</code></td><td>Publishes a message that expires, or that is delivered later; null for neither.</td></tr>
+<tr><td><code>CompletableFuture&lt;Void&gt; publishAll(Collection&lt;T&gt; values, Duration timeToLive, Duration delay)</code></td><td>Publishes messages in one batch; completes once the queue stored them. A batch whose answer was lost with the link goes again and is stored once.</td></tr>
+<tr><td><code>Consumer consume(int messages)</code></td><td>Consumes the queue; prefetch: messages that may be here without being settled.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablequeue-consumer">
+<h3>RpcDurableQueue.Consumer</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class Consumer implements AutoCloseable</code></pre>
+<p>Consumes the queue; closing it gives the messages not handed out back.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>Delivery take() throws InterruptedException</code></td><td>The next message; waits for it. Null once the consumer is closed.</td></tr>
+<tr><td><code>Delivery poll(Duration timeout) throws InterruptedException</code></td><td>The next message, or null when none comes in time or the consumer is closed.</td></tr>
+<tr><td><code>void close()</code></td><td>Stops consuming.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablequeue-delivery">
+<h3>RpcDurableQueue.Delivery</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class Delivery</code></pre>
+<p>A message that was handed out. Settle it with ack, nack, reject or release; else the queue delivers it again once the link ends.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>T value()</code></td><td>The message.</td></tr>
+<tr><td><code>long sequence()</code></td><td>Its number in the queue.</td></tr>
+<tr><td><code>Instant enqueued()</code></td><td>When it was published.</td></tr>
+<tr><td><code>int attempt()</code></td><td>Which attempt this is, from 1 on.</td></tr>
+<tr><td><code>boolean isRedelivered()</code></td><td>Whether it was delivered before.</td></tr>
+<tr><td><code>DeadLetterReason deadLetterReason()</code></td><td>In a queue of dead letters: why the message is there.</td></tr>
+<tr><td><code>void ack()</code></td><td>Done: the queue removes the message.</td></tr>
+<tr><td><code>void nack()</code></td><td>Not done: the queue delivers it again at once.</td></tr>
+<tr><td><code>void nack(Duration delay)</code></td><td>Not done: the queue delivers it again after a delay.</td></tr>
+<tr><td><code>void reject()</code></td><td>Never: the queue moves it to the dead letters.</td></tr>
+<tr><td><code>void release()</code></td><td>Not looked at: back to the head of the queue, not counted as an attempt.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablequeue-deadletterreason">
+<h3>RpcDurableQueue.DeadLetterReason</h3>
+<p class="tmeta">enum in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public enum DeadLetterReason</code></pre>
+<p>Why a message is in a queue of dead letters.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>NONE</code></td><td>It is no dead letter.</td></tr>
+<tr><td><code>REJECTED</code></td><td>A consumer rejected it, or it was delivered maxAttempts times without an ack.</td></tr>
+<tr><td><code>EXPIRED</code></td><td>It was not delivered within its time to live.</td></tr>
+<tr><td><code>OVERFLOW</code></td><td>The queue was full, and drops its oldest messages.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablequeue-info">
+<h3>RpcDurableQueue.Info</h3>
+<p class="tmeta">record in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public record Info(String name, long ready, long unacked, long delayed, long consumers, long published, long acked, long deadLettered)</code></pre>
+<p>The counters of a queue.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String name</code></td><td>its name</td></tr>
+<tr><td><code>long ready</code></td><td>messages that wait for a consumer</td></tr>
+<tr><td><code>long unacked</code></td><td>messages that consumers hold</td></tr>
+<tr><td><code>long delayed</code></td><td>messages that wait for their time</td></tr>
+<tr><td><code>long consumers</code></td><td>the consumers</td></tr>
+<tr><td><code>long published</code></td><td>messages that were ever published</td></tr>
+<tr><td><code>long acked</code></td><td>messages that were acknowledged</td></tr>
+<tr><td><code>long deadLettered</code></td><td>messages that were moved to the dead letters</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablequeues">
+<h3>RpcDurableQueues</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcDurableQueues</code></pre>
+<p>The durable queues of a server, RpcServer.queues(). Clients open them by name; the server itself does with open.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>void autoCreate(RpcDurableQueueOptions options)</code></td><td>A client that opens a queue that is not there makes it with these settings; null: it does not, as by default.</td></tr>
+<tr><td><code>void declare(String name, RpcDurableQueueOptions options)</code></td><td>Makes a queue (letters, digits, '.', '-', '_'), or opens what an earlier process left of it. One that is there stays as it is.</td></tr>
+<tr><td><code>void declare(String name)</code></td><td>Makes a queue with default settings, or opens it.</td></tr>
+<tr><td><code>List&lt;String&gt; names()</code></td><td>The queues that are there.</td></tr>
+<tr><td><code>RpcDurableQueue.Info info(String name)</code></td><td>A queue's counters.</td></tr>
+<tr><td><code>long purge(String name)</code></td><td>Removes the messages of a queue that wait; returns how many.</td></tr>
+<tr><td><code>&lt;T&gt; RpcDurableQueue&lt;T&gt; open(String name, LitePack.Codec&lt;T&gt; codec)</code></td><td>A handle to a queue in this process.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablequeueoptions">
+<h3>RpcDurableQueueOptions</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcDurableQueueOptions</code></pre>
+<p>The settings of a queue that a server hosts; each method gives them back.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RpcDurableQueueOptions()</code></td><td>Makes the default settings.</td></tr>
+<tr><td><code>RpcDurableQueueOptions durability(Durability value)</code></td><td>When a publish is confirmed: once it is on the disk by default.</td></tr>
+<tr><td><code>RpcDurableQueueOptions overflow(Overflow value)</code></td><td>What a full queue does: it refuses the publish by default.</td></tr>
+<tr><td><code>RpcDurableQueueOptions maxLength(long value)</code></td><td>The most messages that wait; 0 by default: no limit.</td></tr>
+<tr><td><code>RpcDurableQueueOptions maxBytes(long value)</code></td><td>The most bytes of messages that wait; 0 by default: no limit.</td></tr>
+<tr><td><code>RpcDurableQueueOptions messageTtl(Duration value)</code></td><td>Messages not delivered in time go to the dead letters; zero by default: no limit.</td></tr>
+<tr><td><code>RpcDurableQueueOptions maxAttempts(int value)</code></td><td>So many deliveries without an ack, and a message goes to the dead letters: up to 255; 0 by default: no limit.</td></tr>
+<tr><td><code>RpcDurableQueueOptions retryDelay(Duration value)</code></td><td>How long a message waits after a nack; not at all by default.</td></tr>
+<tr><td><code>RpcDurableQueueOptions deadLetter(String value)</code></td><td>The queue of this server for dead letters; by default they are dropped.</td></tr>
+<tr><td><code>RpcDurableQueueOptions memoryLimit(long value)</code></td><td>Bytes of messages in memory, 32 MB by default; further ones of a queue on the disk are read when it is their turn.</td></tr>
+<tr><td><code>RpcDurableQueueOptions segmentSize(long value)</code></td><td>Bytes of a file, 64 MB by default; it is deleted once all its messages are acknowledged.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablequeueoptions-durability">
+<h3>RpcDurableQueueOptions.Durability</h3>
+<p class="tmeta">enum in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public enum Durability</code></pre>
+<p>When a publish is confirmed.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>FLUSH</code></td><td>The messages are on the disk.</td></tr>
+<tr><td><code>WRITE</code></td><td>They are in the system's cache, which survives the process.</td></tr>
+<tr><td><code>NONE</code></td><td>They are in memory, and end with the process.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablequeueoptions-overflow">
+<h3>RpcDurableQueueOptions.Overflow</h3>
+<p class="tmeta">enum in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public enum Overflow</code></pre>
+<p>What a full queue does.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>REJECT_PUBLISH</code></td><td>It refuses the publish.</td></tr>
+<tr><td><code>DROP_HEAD</code></td><td>It moves the oldest messages to the dead letters.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="durable-streams">
+<h2>Durable streams</h2>
+<p>A durable stream is an append-only log on the server's disk. Any number of readers read it, each from where it wants: a number, a time, or only what is new. Reading does not take anything away.</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>server.streams().declare(&quot;prices&quot;, new RpcDurableStreamOptions().allowRemoteAppend(true).maxAge(Duration.ofDays(30)));</code></pre></div>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>RpcDurableStream&lt;String&gt; prices = client.durableStream(&quot;prices&quot;, LitePack.TEXT);
+long number = prices.append(&quot;MSFT 512.40&quot;).join();
+try (var reader = prices.read(0, true)) {              // from the first record, then live
+    RpcDurableStream.Entry&lt;String&gt; entry = reader.read();
+    System.out.println(entry.sequence() + &quot; &quot; + entry.time() + &quot; &quot; + entry.value());
+}</code></pre></div>
+<article class="type" id="t-rpcdurablestream">
+<h3>RpcDurableStream</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcDurableStream&lt;T&gt; implements AutoCloseable</code></pre>
+<p>A durable stream of the host. Made by RpcClient.durableStream.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String name()</code></td><td>The stream's name.</td></tr>
+<tr><td><code>void close()</code></td><td>Closes the handle and its readers; the stream stays.</td></tr>
+<tr><td><code>CompletableFuture&lt;Info&gt; info()</code></td><td>What the stream holds.</td></tr>
+<tr><td><code>CompletableFuture&lt;List&lt;Segment&gt;&gt; segments()</code></td><td>The stream's files, oldest first.</td></tr>
+<tr><td><code>CompletableFuture&lt;Long&gt; count(Instant from, Instant to, int... kinds)</code></td><td>How many records, of some kinds, were stored from a time on and before another one.</td></tr>
+<tr><td><code>Page&lt;T&gt; page(Instant from, Instant to, int index, int size, boolean newestFirst, int... kinds) throws InterruptedException</code></td><td>A page of the records that were stored from a time on and before another one; the first page is 0. Waits for the host.</td></tr>
+<tr><td><code>CompletableFuture&lt;Long&gt; append(T value)</code></td><td>Appends a record; gives its number once it is stored. The host's stream must allow it (AllowRemoteAppend).</td></tr>
+<tr><td><code>CompletableFuture&lt;Long&gt; append(T value, int kind)</code></td><td>Appends a record of a kind.</td></tr>
+<tr><td><code>CompletableFuture&lt;Long&gt; appendAll(Collection&lt;T&gt; values, int kind)</code></td><td>Appends records behind each other, stored together; gives the first one's number. A batch whose answer was lost with the link goes again and is stored once; when the host opened the stream anew meanwhile, that is not known and the error is RpcDurableStreamException.APPEND_IN_DOUBT.</td></tr>
+<tr><td><code>RpcDurableStreamReader&lt;T&gt; read(long after, boolean follow, int... kinds)</code></td><td>Reads the records behind a number, 0 for all. follow: goes on with new records as they are stored; else ends at the last one.</td></tr>
+<tr><td><code>RpcDurableStreamReader&lt;T&gt; read(Instant from, boolean follow, int... kinds)</code></td><td>Reads the records from a time on.</td></tr>
+<tr><td><code>RpcDurableStreamReader&lt;T&gt; readNew(int... kinds)</code></td><td>Reads new records only, as they are stored.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestream-entry">
+<h3>RpcDurableStream.Entry</h3>
+<p class="tmeta">record in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public record Entry&lt;T&gt;(long sequence, Instant time, int kind, T value)</code></pre>
+<p>A record.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>long sequence</code></td><td>its number</td></tr>
+<tr><td><code>Instant time</code></td><td>when it was stored</td></tr>
+<tr><td><code>int kind</code></td><td>its kind</td></tr>
+<tr><td><code>T value</code></td><td>its value</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestream-page">
+<h3>RpcDurableStream.Page</h3>
+<p class="tmeta">record in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public record Page&lt;T&gt;(List&lt;Entry&lt;T&gt;&gt; items, long total)</code></pre>
+<p>A page of the records of a time range.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>List&lt;Entry&lt;T&gt;&gt; items</code></td><td>the records</td></tr>
+<tr><td><code>long total</code></td><td>how many the range has</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestream-info">
+<h3>RpcDurableStream.Info</h3>
+<p class="tmeta">record in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public record Info(String name, UUID id, long first, long last, long segments, long size, boolean allowsAppend)</code></pre>
+<p>What a stream holds.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String name</code></td><td>its name</td></tr>
+<tr><td><code>UUID id</code></td><td>its id</td></tr>
+<tr><td><code>long first</code></td><td>the number of its first record</td></tr>
+<tr><td><code>long last</code></td><td>the number of its last record</td></tr>
+<tr><td><code>long segments</code></td><td>its files</td></tr>
+<tr><td><code>long size</code></td><td>their bytes</td></tr>
+<tr><td><code>boolean allowsAppend</code></td><td>whether clients may append</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestream-segment">
+<h3>RpcDurableStream.Segment</h3>
+<p class="tmeta">record in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public record Segment(String label, long first, long last, Instant started, Instant lastAppended, long size, boolean isCurrent)</code></pre>
+<p>A file of a stream.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String label</code></td><td>its label, or null: a stream with days has their dates</td></tr>
+<tr><td><code>long first</code></td><td>the number of its first record</td></tr>
+<tr><td><code>long last</code></td><td>the number of its last record</td></tr>
+<tr><td><code>Instant started</code></td><td>when it was made</td></tr>
+<tr><td><code>Instant lastAppended</code></td><td>when its last record was stored</td></tr>
+<tr><td><code>long size</code></td><td>the bytes of its records</td></tr>
+<tr><td><code>boolean isCurrent</code></td><td>whether new records go there</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamreader">
+<h3>RpcDurableStreamReader</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcDurableStreamReader&lt;T&gt; implements AutoCloseable</code></pre>
+<p>The records of a durable stream, read once by blocking calls. It goes on behind the last one after a lost link. Reading to the end closes it; close it to stop earlier.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>long head()</code></td><td>The stream's last number when the reader was opened: records up to it are history.</td></tr>
+<tr><td><code>RpcDurableStream.Entry&lt;T&gt; read() throws InterruptedException</code></td><td>The next record; waits for it. Null behind the last one, or once the reader is closed.</td></tr>
+<tr><td><code>void close()</code></td><td>Stops the reader; the host is told.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreams">
+<h3>RpcDurableStreams</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcDurableStreams</code></pre>
+<p>The durable streams of a server, RpcServer.streams(). Clients open them by name; the server itself does with open.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>void autoCreate(RpcDurableStreamOptions options)</code></td><td>A client that opens a stream that is not there makes it with these settings; null: it does not, as by default.</td></tr>
+<tr><td><code>void declare(String name, RpcDurableStreamOptions options)</code></td><td>Makes a stream (letters, digits, '.', '-', '_' and spaces inside), or opens what an earlier process left of it. One that is there stays as it is.</td></tr>
+<tr><td><code>RpcDurableStreamHost declare(String name, RpcDurableStreamHostOptions options, RpcService... services)</code></td><td>Makes a stream that carries services, or opens what an earlier process left of it: calls of the server's proxies and of the clients are stored in it, and these services handle them. The services are called for one message after another; what they need to know of it is RpcDurableStreamMessage.current(), and proxies that write into the stream come from there. Declare it before the server starts: a link that is there already does not know the contracts of new services.</td></tr>
+<tr><td><code>void declareAny(RpcDurableStreamHostOptions options, RpcService... services)</code></td><td>Lets clients make streams that carry services by opening them, as far as options.names allows; those that an earlier process had are opened now. onDeclared hears of each.</td></tr>
+<tr><td><code>void onDeclared(Consumer&lt;RpcDurableStreamHost&gt; listener)</code></td><td>Hears of each stream that carries services once it is there, before clients can use it; null: nobody.</td></tr>
+<tr><td><code>RpcDurableStreamHost host(String name)</code></td><td>A stream that carries services, or null.</td></tr>
+<tr><td><code>void declare(String name)</code></td><td>Makes a stream with default settings, or opens it.</td></tr>
+<tr><td><code>List&lt;String&gt; names()</code></td><td>The streams that are there.</td></tr>
+<tr><td><code>RpcDurableStream.Info info(String name)</code></td><td>What a stream holds.</td></tr>
+<tr><td><code>&lt;T&gt; RpcDurableStream&lt;T&gt; open(String name, LitePack.Codec&lt;T&gt; codec)</code></td><td>A handle to a stream in this process; it may append whatever allowRemoteAppend says.</td></tr>
+<tr><td><code>void close(String name)</code></td><td>Closes a stream; its files stay. After a failed write, declare opens it again.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamoptions">
+<h3>RpcDurableStreamOptions</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcDurableStreamOptions</code></pre>
+<p>The settings of a durable stream.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RpcDurableStreamOptions()</code></td><td>Makes the default settings.</td></tr>
+<tr><td><code>RpcDurableStreamOptions durability(Durability value)</code></td><td>When an append is confirmed: once it is on the disk by default.</td></tr>
+<tr><td><code>RpcDurableStreamOptions allowRemoteAppend(boolean value)</code></td><td>Whether clients may append; by default only the server's process does.</td></tr>
+<tr><td><code>RpcDurableStreamOptions segmentSize(long value)</code></td><td>Bytes of a file, 64 MB by default; the next one begins behind it.</td></tr>
+<tr><td><code>RpcDurableStreamOptions segmentAge(Duration value)</code></td><td>The longest time a file takes records; zero by default: a day at most when there is a maxAge.</td></tr>
+<tr><td><code>RpcDurableStreamOptions maxAge(Duration value)</code></td><td>Files whose last record is older are deleted; zero by default: no limit.</td></tr>
+<tr><td><code>RpcDurableStreamOptions maxBytes(long value)</code></td><td>Beyond so many bytes the oldest files are deleted; 0 by default: no limit.</td></tr>
+<tr><td><code>RpcDurableStreamOptions maxSegments(int value)</code></td><td>Beyond so many files the oldest ones are deleted; 0 by default: no limit.</td></tr>
+<tr><td><code>RpcDurableStreamOptions memoryLimit(long value)</code></td><td>Bytes of a stream that is in memory only, 32 MB by default; its oldest records go beyond it.</td></tr>
+<tr><td><code>RpcDurableStreamOptions dayStart(String value)</code></td><td>When a day begins, such as &quot;17:00 America/New_York&quot;, &quot;00:00 UTC&quot;, or &quot;17:00&quot; in the machine's time zone: each day has files of its own, labelled with the date it began on. Null by default: no days.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamoptions-durability">
+<h3>RpcDurableStreamOptions.Durability</h3>
+<p class="tmeta">enum in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public enum Durability</code></pre>
+<p>When an append is confirmed.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>FLUSH</code></td><td>Once it is on the disk: it survives a power failure.</td></tr>
+<tr><td><code>WRITE</code></td><td>Once the system has it: it survives the process.</td></tr>
+<tr><td><code>NONE</code></td><td>At once; the stream is in memory only.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamexception">
+<h3>RpcDurableStreamException</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcDurableStreamException extends RpcException</code></pre>
+<p>A durable stream refused something, or cannot say what became of it.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>static int APPEND_IN_DOUBT</code></td><td>The host opened the stream again before it confirmed an append: whether it was stored is not known.</td></tr>
+<tr><td><code>static int CLIENT_REPLACED</code></td><td>Another process opened a stream that carries services under the same client name.</td></tr>
+<tr><td><code>int error()</code></td><td>The number of RpcDurableStreamError in .NET.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="stream-services">
+<h2>Service calls through a durable stream</h2>
+<p>The calls of a service can go through a durable stream. They are stored, everybody gets them in one order, and a client that was away first gets what it missed. A method marked <code>[RpcMethod(Kind = RpcDurableStreamKind.Action)]</code> is done by one client only, and by another one when that fails.</p>
+<p>A service in a stream extends the same generated base. It has no <code>channel()</code>, since the call comes out of the stream: <code>RpcDurableStreamMessage.current()</code> is the message under way, with its number, its sender, whether it is a replay, and <code>proxy(...)</code> to answer through the stream.</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>final class Room extends DemoServiceBase {
+    @Override
+    protected CompletableFuture&lt;Void&gt; sendMessageAsync(String text) {
+        RpcDurableStreamMessage message = RpcDurableStreamMessage.current();
+        System.out.println(message.number + &quot; &quot; + message.client + &quot;: &quot; + text);
+        return CompletableFuture.completedFuture(null);
+    }
+    // ... and the other methods
+}</code></pre></div>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>// The server
+RpcDurableStreamHost room = server.streams().declare(&quot;room&quot;, new RpcDurableStreamHostOptions(), new Room());
+room.proxy(DemoServiceProxy::new).messageAsync(&quot;server&quot;, &quot;The room is open.&quot;).join();</code></pre></div>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>// A client: its name keeps its place over restarts
+RpcDurableStreamParty party = client.durableStream(&quot;room&quot;, new RpcDurableStreamPartyOptions());
+party.handle(RpcDurableStreamParty.Start.RESUME, new Room());
+party.caughtUp().join();
+party.proxy(DemoServiceProxy::new).sendMessageAsync(&quot;hello&quot;).join();     // done once the server has stored it</code></pre></div>
+<p>A call that could not be stored fails with an <code>RpcNotDeliveredException</code>.</p>
+<article class="type" id="t-rpcdurablestreamhost">
+<h3>RpcDurableStreamHost</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcDurableStreamHost</code></pre>
+<p>A durable stream that carries services, on its server: what the server's proxies and the clients send is stored in one stream, and the server's services handle all of it, one message after another, each at least once, also after a restart. Made by RpcDurableStreams.declare.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String name()</code></td><td>The stream's name.</td></tr>
+<tr><td><code>RpcDurableStream&lt;RpcDurableStreamRecord&gt; records()</code></td><td>All records of the stream, to be read.</td></tr>
+<tr><td><code>boolean isConnected(String client)</code></td><td>Whether a client is there.</td></tr>
+<tr><td><code>&lt;P extends RpcProxy&gt; P proxy(Function&lt;RpcChannel, P&gt; make)</code></td><td>A proxy whose calls go to all clients of the stream, such as proxy(OrdersProxy::new). An Async call completes once the message is stored; methods that return something cannot be called.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamhostoptions">
+<h3>RpcDurableStreamHostOptions</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcDurableStreamHostOptions</code></pre>
+<p>The settings of a durable stream that carries services, on its host.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RpcDurableStreamHostOptions()</code></td><td>Makes one with the defaults.</td></tr>
+<tr><td><code>RpcDurableStreamHostOptions stream(RpcDurableStreamOptions value)</code></td><td>The settings of the stream: by default WRITE durability, days from 00:00 UTC on, kept for 30 days.</td></tr>
+<tr><td><code>RpcDurableStreamHostOptions durability(RpcDurableStreamOptions.Durability value)</code></td><td>When a message is stored: once the system has it by default.</td></tr>
+<tr><td><code>RpcDurableStreamHostOptions authorize(BiPredicate&lt;RpcChannel, String&gt; value)</code></td><td>Decides whether a client may take part, by its channel and the name it gives; all may by default.</td></tr>
+<tr><td><code>RpcDurableStreamHostOptions names(Predicate&lt;String&gt; value)</code></td><td>For declareAny: the names of the streams that clients may make; all by default.</td></tr>
+<tr><td><code>RpcDurableStreamHostOptions distribution(Distribution value)</code></td><td>How actions find the client that does them: the server gives them out by default.</td></tr>
+<tr><td><code>RpcDurableStreamHostOptions claimTimeout(Duration value)</code></td><td>How long a client may have an action before it is free again: 5 minutes by default, zero for no limit.</td></tr>
+<tr><td><code>RpcDurableStreamHostOptions claimGrace(Duration value)</code></td><td>How long a client that is gone keeps its actions: 30 seconds by default.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamhostoptions-distribution">
+<h3>RpcDurableStreamHostOptions.Distribution</h3>
+<p class="tmeta">enum in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public enum Distribution</code></pre>
+<p>How actions find the client that does them.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>ASSIGN</code></td><td>The server gives each action to one client, as many at a time as that client takes.</td></tr>
+<tr><td><code>CLAIM</code></td><td>Every client's method runs for every action, and the client whose claim comes first has it.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamparty">
+<h3>RpcDurableStreamParty</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcDurableStreamParty implements AutoCloseable</code></pre>
+<p>A client's part in a durable stream that carries services, made by RpcEndpoint.durableStream. Calls of its proxies are stored in the stream; handle hands everybody's messages to services, in one order, from where the client was when it ended.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String name()</code></td><td>The stream's name.</td></tr>
+<tr><td><code>String client()</code></td><td>The client's name.</td></tr>
+<tr><td><code>RpcDurableStream&lt;RpcDurableStreamRecord&gt; records()</code></td><td>All records of the stream, to be read.</td></tr>
+<tr><td><code>boolean isReady()</code></td><td>Whether messages can be sent now: the host is there, and what it stored so far was handled.</td></tr>
+<tr><td><code>CompletableFuture&lt;Void&gt; caughtUp()</code></td><td>Completes once handle has handed over everything that was stored before.</td></tr>
+<tr><td><code>&lt;P extends RpcProxy&gt; P proxy(Function&lt;RpcChannel, P&gt; make)</code></td><td>A proxy whose calls are stored in the stream, such as proxy(OrdersProxy::new). An Async call completes once the server stored the message, else it fails with RpcNotDeliveredException; a OneWay call does not say so. Methods that return something cannot be called.</td></tr>
+<tr><td><code>void sent(long after, Consumer&lt;Sent&gt; each) throws InterruptedException</code></td><td>Hands over the messages this client sent behind a number, 0 for all, with what became of each. Blocks.</td></tr>
+<tr><td><code>CompletableFuture&lt;Void&gt; handle(Start start, RpcService... services)</code></td><td>Hands the stream's messages to services, one after another; actions, which are for one client each, next to them. Can be called once. What the services need to know of a message is RpcDurableStreamMessage.current(). Completes when the stream is closed, or fails when it cannot be read any more.</td></tr>
+<tr><td><code>CompletableFuture&lt;Void&gt; handle(long after, RpcService... services)</code></td><td>Hands over the messages behind a number, 0 for all.</td></tr>
+<tr><td><code>CompletableFuture&lt;Void&gt; handle(Instant from, RpcService... services)</code></td><td>Hands over the messages from a time on.</td></tr>
+<tr><td><code>void confirm(long number)</code></td><td>Everything up to a message was handled: the next start with RESUME goes on behind it. Only needed without autoConfirm.</td></tr>
+<tr><td><code>long confirmed()</code></td><td>The last message that was confirmed.</td></tr>
+<tr><td><code>void close()</code></td><td>Ends this client's part; waits up to 5 seconds for the answers to what was sent. The next start goes on where this one ended.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamparty-start">
+<h3>RpcDurableStreamParty.Start</h3>
+<p class="tmeta">enum in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public enum Start</code></pre>
+<p>Where the reading begins.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RESUME</code></td><td>Behind the last message that was confirmed; the first time with new ones.</td></tr>
+<tr><td><code>NEW_ONLY</code></td><td>With new messages.</td></tr>
+<tr><td><code>REPLAY</code></td><td>With the first message of the day.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamparty-sent">
+<h3>RpcDurableStreamParty.Sent</h3>
+<p class="tmeta">record in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public record Sent(long number, Instant time, RpcDelivery delivery, RpcDurableStreamRecord record)</code></pre>
+<p>A message that the client sent.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>long number</code></td><td>its number, by which others see it as clientNumber</td></tr>
+<tr><td><code>Instant time</code></td><td>when it was stored here</td></tr>
+<tr><td><code>RpcDelivery delivery</code></td><td>what became of it</td></tr>
+<tr><td><code>RpcDurableStreamRecord record</code></td><td>the message</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreampartyoptions">
+<h3>RpcDurableStreamPartyOptions</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcDurableStreamPartyOptions</code></pre>
+<p>The settings of a client's part in a durable stream that carries services.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RpcDurableStreamPartyOptions()</code></td><td>Makes one with the defaults.</td></tr>
+<tr><td><code>RpcDurableStreamPartyOptions client(String value)</code></td><td>The client's name in the stream; its peer's by default. One process at a time takes part under a name: the newest one.</td></tr>
+<tr><td><code>RpcDurableStreamPartyOptions directory(Path value)</code></td><td>The folder of what the client sent and how far it read; by default &lt;peer&gt;/streams/&lt;stream&gt;/sent/&lt;client&gt; in the program's folder for application data.</td></tr>
+<tr><td><code>RpcDurableStreamPartyOptions sent(RpcDurableStreamOptions value)</code></td><td>The settings of the files of what was sent: by default WRITE durability, kept for 30 days.</td></tr>
+<tr><td><code>RpcDurableStreamPartyOptions durability(RpcDurableStreamOptions.Durability value)</code></td><td>When what is sent is stored here: once the system has it by default. NONE keeps nothing on the disk.</td></tr>
+<tr><td><code>RpcDurableStreamPartyOptions autoConfirm(boolean value)</code></td><td>Whether a message is confirmed once it was handled, so that the next start goes on behind it: yes by default; else confirm does it.</td></tr>
+<tr><td><code>RpcDurableStreamPartyOptions take(int value)</code></td><td>How many actions the client does at a time: 1 by default, 0 for none that it does not claim itself.</td></tr>
+<tr><td><code>RpcDurableStreamPartyOptions autoComplete(boolean value)</code></td><td>Whether an action is done when its method returns, and for others when it fails: yes by default; else the message's complete says so.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreammessage">
+<h3>RpcDurableStreamMessage</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcDurableStreamMessage</code></pre>
+<p>What a service method needs to know of the durable stream its call came from.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String stream</code></td><td>The stream's name.</td></tr>
+<tr><td><code>String client</code></td><td>The client that sent the message; empty for the server.</td></tr>
+<tr><td><code>long number</code></td><td>Its number in the stream.</td></tr>
+<tr><td><code>int kind</code></td><td>What it is: a constant of RpcDurableStreamRecord. An action's result is a notification.</td></tr>
+<tr><td><code>long action</code></td><td>The number of the action it is, or is the result of; else 0.</td></tr>
+<tr><td><code>long clientNumber</code></td><td>The number the client gave it; 0 for the server's.</td></tr>
+<tr><td><code>Instant storedAt</code></td><td>When it was stored.</td></tr>
+<tr><td><code>boolean isRecovered</code></td><td>Server: it was stored before the server opened the stream, and may have been handled in part then.</td></tr>
+<tr><td><code>boolean isReplay</code></td><td>Client: it was stored before the client began to read.</td></tr>
+<tr><td><code>static RpcDurableStreamMessage current()</code></td><td>The message whose method runs on the current thread; null for an ordinary call. Ask before the method goes on elsewhere.</td></tr>
+<tr><td><code>&lt;P extends RpcProxy&gt; P proxy(Function&lt;RpcChannel, P&gt; make)</code></td><td>A proxy whose calls go into the same stream, such as proxy(OrdersProxy::new).</td></tr>
+<tr><td><code>boolean isClaimed()</code></td><td>Whether this side has the action.</td></tr>
+<tr><td><code>CompletableFuture&lt;Boolean&gt; claim()</code></td><td>Client: wants the action, where clients claim them; gives whether it has it now. Others may be first.</td></tr>
+<tr><td><code>CompletableFuture&lt;Boolean&gt; complete()</code></td><td>Client: the action is done; gives false when it went to another client meanwhile. Only needed without autoComplete, or to be sooner.</td></tr>
+<tr><td><code>&lt;P extends RpcProxy&gt; CompletableFuture&lt;Boolean&gt; complete(Function&lt;RpcChannel, P&gt; make, Consumer&lt;P&gt; result)</code></td><td>Client: the action is done, with a result for all: the call that result makes, as in complete(OrdersProxy::new, orders -&gt; orders.shippedOneWay(7)).</td></tr>
+<tr><td><code>CompletableFuture&lt;Boolean&gt; release()</code></td><td>Client: gives the action back, for others.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamrecord">
+<h3>RpcDurableStreamRecord</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcDurableStreamRecord</code></pre>
+<p>A record of a durable stream that carries services: a message, or what became of an action.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>static int NOTIFICATION</code></td><td>Kinds of records: a notification.</td></tr>
+<tr><td><code>static int ACTION</code></td><td>Kinds of records: an action.</td></tr>
+<tr><td><code>static int STORED</code></td><td>Kinds of records: a message that is stored, and not handled by clients.</td></tr>
+<tr><td><code>static int CLAIMED</code></td><td>Kinds of records: a client has an action.</td></tr>
+<tr><td><code>static int RELEASED</code></td><td>Kinds of records: an action is free again.</td></tr>
+<tr><td><code>static int DONE</code></td><td>Kinds of records: an action is done; the record may have a message, its result.</td></tr>
+<tr><td><code>int kind</code></td><td>What the record is: one of the constants.</td></tr>
+<tr><td><code>String client</code></td><td>The client that sent the message, or has the action; empty for the server.</td></tr>
+<tr><td><code>long clientNumber</code></td><td>The number the client gave its message; 0 for the server's.</td></tr>
+<tr><td><code>long action</code></td><td>The action the record is about: its own number for an action, 0 for a message that is none.</td></tr>
+<tr><td><code>&lt;Q&gt; Q message(String type, LitePack.Codec&lt;Q&gt; codec)</code></td><td>The message, when it has a type, such as &quot;Shop.OrderRequest&quot; (its full name in .NET) with OrderRequest.CODEC; else null.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdelivery">
+<h3>RpcDelivery</h3>
+<p class="tmeta">enum in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public enum RpcDelivery</code></pre>
+<p>What became of a message that a client sent into a durable stream.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>NOT_DELIVERED</code></td><td>The server does not have it, and will not get it any more.</td></tr>
+<tr><td><code>DELIVERED</code></td><td>The server stored it.</td></tr>
+<tr><td><code>UNKNOWN</code></td><td>The answer did not come, and whether the server has it could not be found out.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcnotdeliveredexception">
+<h3>RpcNotDeliveredException</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcNotDeliveredException extends RpcException</code></pre>
+<p>A message that a client sent into a durable stream was not delivered, as far as is known.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RpcDelivery delivery()</code></td><td>NOT_DELIVERED or UNKNOWN.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="blobs">
+<h2>Large payloads and HTTP transfers</h2>
+<p>A method marked <code>Blob</code> in the contract takes or returns raw bytes, which skip the serializer. For files of any size a server with a <code>blobPort</code> makes tickets. A method returns the ticket (<code>RpcBlobTicket</code> in the contract), and the client sends or fetches the bytes over HTTP with it, once.</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>// In a method of the service: the ticket is for its caller
+RpcBlobTicket ticket = server.blobs().createUpload(channel().peer(), (content, length) -&gt; Files.copy(content, target), 1L &lt;&lt; 30);</code></pre></div>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>// In the client
+client.upload(ticket, Path.of(&quot;report.pdf&quot;)).join();</code></pre></div>
+<p><strong>In the samples:</strong></p>
+<ul>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/GettingStarted/WebSocketLite.Examples.GettingStarted.Client/websocketlite/examples/gettingstarted/client/Program.java">GettingStarted.Client/Program.java</a>: sends a file as the raw payload of a call</li>
+</ul>
+<article class="type" id="t-rpcblobs">
+<h3>RpcBlobs</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcBlobs</code></pre>
+<p>The transfers of a server over HTTP: files of any size, beside the link and never whole in memory. A method makes a ticket for the peer that calls and returns it. They are served on the port of RpcServer.Options.blobPort, which has to be set.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>static Duration LIFETIME</code></td><td>How long a ticket is good when nothing else is said.</td></tr>
+<tr><td><code>int pending()</code></td><td>How many tickets wait to be used.</td></tr>
+<tr><td><code>RpcBlobTicket createUpload(RpcPeer peer, Upload handler, long maxLength)</code></td><td>Lets a peer upload up to some bytes, within five minutes.</td></tr>
+<tr><td><code>RpcBlobTicket createUpload(RpcPeer peer, Upload handler, long maxLength, Duration lifetime)</code></td><td>Lets a peer upload up to some bytes, once.</td></tr>
+<tr><td><code>RpcBlobTicket createDownload(RpcPeer peer, Download handler, long length)</code></td><td>Lets a peer download what the handler writes, within five minutes; length: how many bytes, or -1 when that is not known.</td></tr>
+<tr><td><code>RpcBlobTicket createDownload(RpcPeer peer, Download handler, long length, String contentType, Duration lifetime)</code></td><td>Lets a peer download what the handler writes, once.</td></tr>
+<tr><td><code>boolean revoke(RpcBlobTicket ticket)</code></td><td>Takes a ticket back; false when it was used or is too old.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcblobs-upload">
+<h3>RpcBlobs.Upload</h3>
+<p class="tmeta">interface in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public interface Upload</code></pre>
+<p>Takes an upload; the client has its answer once this returns. On a virtual thread.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>void take(InputStream content, long length) throws Exception</code></td><td>Reads the bytes to their end; length: how many the client says there are, or -1.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcblobs-download">
+<h3>RpcBlobs.Download</h3>
+<p class="tmeta">interface in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public interface Download</code></pre>
+<p>Writes a download. On a virtual thread.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>void give(OutputStream output) throws Exception</code></td><td>Writes the bytes.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcblobticket">
+<h3>RpcBlobTicket</h3>
+<p class="tmeta">record in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public record RpcBlobTicket(String id, String path, int port, boolean isUpload, long length, Instant expiresUtc)</code></pre>
+<p>Permission for one transfer over HTTP: a method of a server makes it with RpcServer.blobs and returns it, and the client sends or fetches the bytes with RpcClient.upload and download, or a browser does at RpcClient.blobUri. The ticket is the only thing the request needs. It is random, works once, for a short time, and only while the link it was made for is there.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String id</code></td><td>its random name</td></tr>
+<tr><td><code>String path</code></td><td>the path of the transfer on the server</td></tr>
+<tr><td><code>int port</code></td><td>the port, or 0 for that of the link</td></tr>
+<tr><td><code>boolean isUpload</code></td><td>an upload (POST or PUT), else a download (GET)</td></tr>
+<tr><td><code>long length</code></td><td>upload: the most bytes the server takes; download: the bytes, or -1 when it is not known</td></tr>
+<tr><td><code>Instant expiresUtc</code></td><td>when it ends unless it was used</td></tr>
+<tr><td><code>static LitePack.Codec&lt;RpcBlobTicket&gt; CODEC</code></td><td>Writes and reads the ticket.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcblobexception">
+<h3>RpcBlobException</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcBlobException extends RuntimeException</code></pre>
+<p>The server refused a transfer over HTTP: 404 for a ticket that is unknown, used or too old, 413 for more bytes than it allows, 500 when the server's part failed.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>int status()</code></td><td>The HTTP status of the answer.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="forwarding">
+<h2>Forwarding</h2>
+<p>A server can pass the channels of its clients on to workers, which dial another server of the same process. It reads none of the messages.</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>outer.forwardTarget(inner);                                          // clients connect to outer, workers to inner
+worker.dial(URI.create(&quot;ws://localhost:5001/ws&quot;));                   // in the worker: a server that dials inner
+DemoServiceProxy demo = DemoServiceProxy.open(client, &quot;worker&quot;);     // in the client: the worker's name</code></pre></div>
+<p><code>forwardTo</code> picks the worker for each channel instead. The forwarding server needs the workers' contracts in its options.</p>
+<article class="type" id="t-rpcrouterequest">
+<h3>RpcRouteRequest</h3>
+<p class="tmeta">record in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public record RpcRouteRequest(String route, String type)</code></pre>
+<p>What a client asks a server for that passes channels on.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String route</code></td><td>the name of the route</td></tr>
+<tr><td><code>String type</code></td><td>the type of the service, such as ChatProxy.TYPE</td></tr>
+<tr><td><code>boolean isHostedBy(RpcPeer peer)</code></td><td>Whether a peer has the service.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="mesh">
+<h2>Mesh</h2>
+<p>Agents that link to each other form a mesh. Each has a call sign and roles, finds the others by them, and calls their services and queues by call sign, over a direct link or through the agents in between. Networks decide who sees whom: open ones, or ones that need a certificate of their owner.</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>var mesh = new RpcMeshOptions(&quot;worker-1&quot;).roles(&quot;worker&quot;).openNetwork(&quot;backend&quot;).seeds(URI.create(&quot;ws://localhost:9300/ws&quot;));
+var server = new RpcServer(&quot;worker-1&quot;, new RpcServer.Options().mesh(mesh), DemoService::new);
+server.start(new InetSocketAddress(&quot;localhost&quot;, 9301));
+
+RpcAgent hub = server.mesh().waitFor(&quot;backend&quot;, &quot;hub&quot;, 1).join().get(0);
+DemoServiceProxy demo = server.mesh().proxy(hub.callSign(), DemoServiceProxy::open);</code></pre></div>
+<p>A network with certificates has keys, and an agent joins it with what its owner issued:</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>RpcNetworkKeys keys = RpcNetworkKeys.create();
+String certificate = RpcNetworkKeys.issue(keys.privateKey(), &quot;trading&quot;, &quot;worker-1&quot;, List.of(&quot;worker&quot;), Instant.now().plus(Duration.ofDays(365)));
+var member = new RpcMeshOptions(&quot;worker-1&quot;).roles(&quot;worker&quot;).network(&quot;trading&quot;, keys.publicKey(), certificate);</code></pre></div>
+<p><strong>In the samples:</strong></p>
+<ul>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Shared/websocketlite/examples/tradingdesk/shared/infrastructure/DeskConfig.java">TradingDesk.Shared/infrastructure/DeskConfig.java</a>: the agents of the desk and their networks</li>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Hub/websocketlite/examples/tradingdesk/hub/Program.java">TradingDesk.Hub/Program.java</a>: an agent without services that links the others</li>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Desk/websocketlite/examples/tradingdesk/desk/OrderWorker.java">TradingDesk.Desk/OrderWorker.java</a>: waits for agents, then opens their services and queue</li>
+</ul>
+<article class="type" id="t-rpcmesh">
+<h3>RpcMesh</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcMesh</code></pre>
+<p>The mesh as one of its agents sees it: RpcServer.mesh.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String callSign()</code></td><td>This agent's name in the mesh.</td></tr>
+<tr><td><code>List&lt;String&gt; networks()</code></td><td>The networks this agent belongs to.</td></tr>
+<tr><td><code>RpcAgent self()</code></td><td>This agent as others see it.</td></tr>
+<tr><td><code>List&lt;RpcAgent&gt; agents()</code></td><td>The agents of this agent's networks, and their children.</td></tr>
+<tr><td><code>boolean isJoined()</code></td><td>Whether a neighbour has told of the mesh.</td></tr>
+<tr><td><code>CompletableFuture&lt;Void&gt; join()</code></td><td>Completes when a neighbour has told of the mesh.</td></tr>
+<tr><td><code>List&lt;RpcAgent&gt; find(String network, String role)</code></td><td>The agents in a network, with a role that they may have there; null: any.</td></tr>
+<tr><td><code>RpcAgent get(String callSign)</code></td><td>An agent, or null when it is not there.</td></tr>
+<tr><td><code>CompletableFuture&lt;List&lt;RpcAgent&gt;&gt; waitFor(String network, String role, int count)</code></td><td>Completes when find gives at least count agents.</td></tr>
+<tr><td><code>CompletableFuture&lt;RpcAgent&gt; waitForAgent(String callSign)</code></td><td>Completes when an agent is there.</td></tr>
+<tr><td><code>void onJoined(Consumer&lt;RpcAgent&gt; handler)</code></td><td>Calls the handler for each agent that comes.</td></tr>
+<tr><td><code>void onUpdated(Consumer&lt;RpcAgent&gt; handler)</code></td><td>Calls the handler when an agent, or the way to it, changes.</td></tr>
+<tr><td><code>void onLeft(Consumer&lt;String&gt; handler)</code></td><td>Calls the handler with the call sign of each agent that goes.</td></tr>
+<tr><td><code>&lt;P&gt; P proxy(String callSign, BiFunction&lt;RpcPeer, String, P&gt; open)</code></td><td>Opens a channel to a service of an agent, over a link to it when it can be dialed, else through the mesh: proxy(&quot;worker&quot;, ChatProxy::open).</td></tr>
+<tr><td><code>&lt;T&gt; RpcDurableQueue&lt;T&gt; durableQueue(String callSign, String queue, LitePack.Codec&lt;T&gt; codec)</code></td><td>Opens a durable queue of an agent.</td></tr>
+<tr><td><code>&lt;T&gt; RpcDurableStream&lt;T&gt; durableStream(String callSign, String stream, LitePack.Codec&lt;T&gt; codec)</code></td><td>Opens a durable stream of an agent. LitePack.BYTES as codec: raw records, as byte[] in .NET.</td></tr>
+<tr><td><code>CompletableFuture&lt;RpcAgentPing&gt; ping(String callSign)</code></td><td>Asks an agent for a sign of life along its route.</td></tr>
+<tr><td><code>CompletableFuture&lt;List&lt;RpcAgentPing&gt;&gt; pingAll()</code></td><td>Pings every agent.</td></tr>
+<tr><td><code>void dial()</code></td><td>Links to the seeds, and keeps the links. A server that starts does it on its own; call it for an agent that does not listen.</td></tr>
+<tr><td><code>void update(List&lt;String&gt; roles, Map&lt;String, String&gt; metadata, String description)</code></td><td>Changes what others see of this agent; null: as it is.</td></tr>
+<tr><td><code>String addChild(String name, List&lt;String&gt; roles, String description, Map&lt;String, String&gt; metadata)</code></td><td>Lists the client of this name as an agent while it is connected, though it is none itself; gives its call sign. A description may be null.</td></tr>
+<tr><td><code>void removeChild(String name)</code></td><td>Lists a client no longer.</td></tr>
+<tr><td><code>List&lt;String&gt; children()</code></td><td>The call signs of this agent's children that are connected.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcmeshoptions">
+<h3>RpcMeshOptions</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcMeshOptions</code></pre>
+<p>Who a server is in a mesh, and which networks it belongs to; each method gives the options back. Addresses are like ws://host:5000/ws.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RpcMeshOptions(String callSign)</code></td><td>Options of an agent. Its call sign is unique in its networks: 1 to 255 bytes, without a slash.</td></tr>
+<tr><td><code>RpcMeshOptions roles(String... values)</code></td><td>What the agent does. In each network others see the roles that its certificate allows.</td></tr>
+<tr><td><code>RpcMeshOptions network(String name, String publicKey, String certificate)</code></td><td>The agent belongs to a network: with the network's public key and the agent's certificate, both from RpcNetworkKeys.</td></tr>
+<tr><td><code>RpcMeshOptions openNetwork(String name)</code></td><td>The agent belongs to a network without certificates, which any agent may join.</td></tr>
+<tr><td><code>RpcMeshOptions transit(String name, String publicKey)</code></td><td>The agent passes a network on without belonging to it.</td></tr>
+<tr><td><code>RpcMeshOptions metadata(Map&lt;String, String&gt; values)</code></td><td>Values that others see.</td></tr>
+<tr><td><code>RpcMeshOptions description(String value)</code></td><td>A text that others see.</td></tr>
+<tr><td><code>RpcMeshOptions advertise(URI... values)</code></td><td>The addresses at which others can dial it; by default where it listens.</td></tr>
+<tr><td><code>RpcMeshOptions seeds(URI... values)</code></td><td>The agents it links to, and dials again when a link drops. Its own address is passed over, so all agents can have the same list.</td></tr>
+<tr><td><code>RpcMeshOptions clientNetworks(String... values)</code></td><td>Networks whose members clients outside the mesh may reach through this agent, by routes such as &quot;@worker&quot;.</td></tr>
+<tr><td><code>RpcMeshOptions maxHops(int value)</code></td><td>The longest route: 16 links by default.</td></tr>
+<tr><td><code>RpcMeshOptions directLinks(boolean value)</code></td><td>Whether an agent that is several links away is dialed when it is called: yes by default.</td></tr>
+<tr><td><code>RpcMeshOptions ssl(SSLContext value)</code></td><td>What certificates to trust at the wss addresses it dials; the JDK's by default.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcagent">
+<h3>RpcAgent</h3>
+<p class="tmeta">record in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public record RpcAgent(String callSign, String name, List&lt;String&gt; roles, List&lt;String&gt; networks, Map&lt;String, String&gt; metadata, String description, int processId, List&lt;String&gt; endpoints, List&lt;String&gt; services, String libraryVersion, int hops, String via, long version)</code></pre>
+<p>An agent of a mesh, or a child of one.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String callSign</code></td><td>its unique name</td></tr>
+<tr><td><code>String name</code></td><td>the name of its server</td></tr>
+<tr><td><code>List&lt;String&gt; roles</code></td><td>what it does</td></tr>
+<tr><td><code>List&lt;String&gt; networks</code></td><td>the networks it shares with this agent</td></tr>
+<tr><td><code>Map&lt;String, String&gt; metadata</code></td><td>values it gives with itself</td></tr>
+<tr><td><code>String description</code></td><td>a text about it, or null</td></tr>
+<tr><td><code>int processId</code></td><td>its process</td></tr>
+<tr><td><code>List&lt;String&gt; endpoints</code></td><td>the addresses at which it can be dialed</td></tr>
+<tr><td><code>List&lt;String&gt; services</code></td><td>the types of the services it has</td></tr>
+<tr><td><code>String libraryVersion</code></td><td>its version of WebSocketLite, or null</td></tr>
+<tr><td><code>int hops</code></td><td>how many links away it is; 0 for this agent</td></tr>
+<tr><td><code>String via</code></td><td>the neighbour on the way to it; null for a neighbour</td></tr>
+<tr><td><code>long version</code></td><td>grows with each change of the agent</td></tr>
+<tr><td><code>boolean hosts(String type)</code></td><td>Whether it has a service, by its type: hosts(ChatProxy.TYPE).</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcagentping">
+<h3>RpcAgentPing</h3>
+<p class="tmeta">record in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public record RpcAgentPing(String callSign, Duration latency, int hops)</code></pre>
+<p>What a ping of an agent found.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String callSign</code></td><td>the agent</td></tr>
+<tr><td><code>Duration latency</code></td><td>there and back; null when it did not answer</td></tr>
+<tr><td><code>int hops</code></td><td>how many links away it is</td></tr>
+<tr><td><code>boolean isReached()</code></td><td>Whether the agent answered.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcnetworkkeys">
+<h3>RpcNetworkKeys</h3>
+<p class="tmeta">record in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public record RpcNetworkKeys(String publicKey, String privateKey)</code></pre>
+<p>The keys of a mesh network, as base64 text. The network's owner keeps the private key and gives each member a certificate; the wsl-tools do the same.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String publicKey</code></td><td>for all agents</td></tr>
+<tr><td><code>String privateKey</code></td><td>for the owner only</td></tr>
+<tr><td><code>static String OPEN</code></td><td>In place of a public key: a network without certificates, which any agent may join.</td></tr>
+<tr><td><code>static RpcNetworkKeys create()</code></td><td>The keys of a new network.</td></tr>
+<tr><td><code>static String publicKey(String privateKey)</code></td><td>The public key of a private one.</td></tr>
+<tr><td><code>static String issue(String privateKey, String network, String callSign, List&lt;String&gt; roles, Instant expires)</code></td><td>A member's certificate, as base64 text. Roles: those it may have, null for any.</td></tr>
+<tr><td><code>static RpcMembershipCertificate verify(String publicKey, String certificate)</code></td><td>Reads a certificate; an IllegalArgumentException when the network's owner did not sign it, or it has expired.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcmembershipcertificate">
+<h3>RpcMembershipCertificate</h3>
+<p class="tmeta">class in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public final class RpcMembershipCertificate</code></pre>
+<p>Says that an agent belongs to a network, with some roles: signed by the network's owner. See RpcNetworkKeys.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>static RpcMembershipCertificate parse(String certificate)</code></td><td>Reads a certificate from base64 text. It is not checked: see RpcNetworkKeys.verify.</td></tr>
+<tr><td><code>String network()</code></td><td>The network.</td></tr>
+<tr><td><code>String callSign()</code></td><td>The agent.</td></tr>
+<tr><td><code>List&lt;String&gt; roles()</code></td><td>The roles the agent may have; null: any.</td></tr>
+<tr><td><code>Instant expires()</code></td><td>When it ends.</td></tr>
+<tr><td><code>boolean allows(String role)</code></td><td>Whether the agent may have a role.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="local">
+<h2>In one process, on one machine</h2>
+<p>A client that dials a server of its own process gets a link in memory: objects are handed over as they are, with no socket and no serializing. <strong>Do not change an object after you sent it, nor one you received</strong>: both sides hold the same one. Between processes of one machine the link moves to a Unix socket by itself. <code>isLoopback()</code> and <code>isUnixSocket()</code> say which way a link goes, and both can be turned off on either side:</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>var options = new RpcClient.Options().loopback(false).unixSocket(false);</code></pre></div>
+<p><strong>In the samples:</strong></p>
+<ul>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Shared/websocketlite/examples/tradingdesk/shared/infrastructure/DeskConfig.java">TradingDesk.Shared/infrastructure/DeskConfig.java</a>: turns Unix sockets off, so that all hops are WebSockets</li>
+</ul>
+</section>
+<section id="infrastructure">
+<h2>Infrastructure</h2>
+<p>Types that the generated code uses. You see them in its signatures, and need them only to write such code yourself.</p>
+<article class="type" id="t-rpcmethod">
+<h3>RpcMethod</h3>
+<p class="tmeta">record in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public record RpcMethod&lt;Q, A&gt;(String name, int id, int flags, int hash, int kind, LitePack.Codec&lt;Q&gt; request, LitePack.Codec&lt;A&gt; response)</code></pre>
+<p>A method of a service, for generated code.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>String name</code></td><td>its name in .NET without Async</td></tr>
+<tr><td><code>int id</code></td><td>the id of its request in the assembly; the response has the next one</td></tr>
+<tr><td><code>int flags</code></td><td>RpcMethodFlags of .NET</td></tr>
+<tr><td><code>int hash</code></td><td>names its request in a durable stream: the FNV-1a hash of the type's full name in .NET</td></tr>
+<tr><td><code>int kind</code></td><td>what a call is in a durable stream: an RpcDurableStreamKind by its number</td></tr>
+<tr><td><code>LitePack.Codec&lt;Q&gt; request</code></td><td>writes and reads its request</td></tr>
+<tr><td><code>LitePack.Codec&lt;A&gt; response</code></td><td>writes and reads its response</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpccall">
+<h3>RpcCall</h3>
+<p class="tmeta">interface in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public interface RpcCall</code></pre>
+<p>A call that arrived, for generated code.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>int method()</code></td><td>The id of the request in its assembly.</td></tr>
+<tr><td><code>byte[] blob()</code></td><td>The raw payload; empty without one.</td></tr>
+<tr><td><code>&lt;Q&gt; Q request(RpcMethod&lt;Q, ?&gt; descriptor)</code></td><td>The parameters.</td></tr>
+<tr><td><code>void begin(byte[] named, int parameters)</code></td><td>Looks at the call's named session, before its streams: some stream parameters, then perhaps a result.</td></tr>
+<tr><td><code>&lt;T&gt; Stream&lt;T&gt; input(int stream, LitePack.Codec&lt;T&gt; codec)</code></td><td>A stream parameter; null when an earlier call of the session goes on, which has it.</td></tr>
+<tr><td><code>&lt;T&gt; Supplier&lt;CompletableFuture&lt;RpcReply&lt;?&gt;&gt;&gt; result(int stream, LitePack.Codec&lt;T&gt; codec, Supplier&lt;Stream&lt;T&gt;&gt; make, RpcReply&lt;?&gt; reply)</code></td><td>The stream the method returns: make calls the method, once the call runs. Gives what runs it, with the call's answer.</td></tr>
+<tr><td><code>&lt;A&gt; RpcReply&lt;A&gt; reply(RpcMethod&lt;?, A&gt; descriptor, A response, byte[] raw)</code></td><td>The answer.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcreply">
+<h3>RpcReply</h3>
+<p class="tmeta">record in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public record RpcReply&lt;A&gt;(RpcMethod&lt;?, A&gt; method, A response, byte[] blob)</code></pre>
+<p>An answer, for generated code.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>RpcMethod&lt;?, A&gt; method</code></td><td>the method</td></tr>
+<tr><td><code>A response</code></td><td>the response</td></tr>
+<tr><td><code>byte[] blob</code></td><td>the raw payload; empty without one</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcstreaminput">
+<h3>RpcStreamInput</h3>
+<p class="tmeta">record in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public record RpcStreamInput&lt;T&gt;(LitePack.Codec&lt;T&gt; codec, Stream&lt;T&gt; items)</code></pre>
+<p>A stream parameter of a call, for generated code.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>LitePack.Codec&lt;T&gt; codec</code></td><td>writes the items</td></tr>
+<tr><td><code>Stream&lt;T&gt; items</code></td><td>the items; read on a virtual thread, and closed at the end</td></tr>
+</tbody></table></div>
+</article>
+</section>
+
+</main>
+<script>
+(function(){
+  var filter=document.getElementById('filter'),aside=document.getElementById('nav');var chapters=aside.querySelectorAll('.toc > li');
+  filter.addEventListener('input',function(){
+    var q=filter.value.trim().toLowerCase();
+    aside.classList.toggle('filtering',q.length>0);
+    chapters.forEach(function(ch){
+      var any=false;
+      ch.querySelectorAll('li').forEach(function(li){
+        var hit=!q||li.textContent.toLowerCase().indexOf(q)>=0;
+        li.style.display=hit?'':'none'; if(hit){any=true;}
+      });
+      var title=ch.querySelector('a.ch').textContent.toLowerCase();
+      ch.style.display=(!q||any||title.indexOf(q)>=0)?'':'none';
+    });
+    aside.querySelectorAll('.grp').forEach(function(g){var ul=g.nextElementSibling,shown=false;ul.querySelectorAll(':scope > li').forEach(function(li){if(li.style.display!=='none'){shown=true;}});g.style.display=ul.style.display=shown?'':'none';});
+  });
+  var menu=document.querySelector('.menu');
+  menu.addEventListener('click',function(){var o=aside.classList.toggle('open');menu.setAttribute('aria-expanded',o);});
+  aside.addEventListener('click',function(e){if(e.target.tagName==='A'){aside.classList.remove('open');menu.setAttribute('aria-expanded','false');}});
+  document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){
+    navigator.clipboard.writeText(b.parentNode.querySelector('code').textContent).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1200);});
+  });});
+  var links={};aside.querySelectorAll('.toc a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+  var current=null;
+  function openChapter(a){var li=a.closest('.toc > li');aside.querySelectorAll('.toc > li.open').forEach(function(o){if(o!==li){o.classList.remove('open');}});if(li){li.classList.add('open');}}
+  var io=new IntersectionObserver(function(entries){entries.forEach(function(en){
+    if(en.isIntersecting){var a=links[en.target.id];if(a){if(current){current.classList.remove('on');}a.classList.add('on');current=a;openChapter(a);}}
+  });},{rootMargin:'0px 0px -80% 0px'});
+  document.querySelectorAll('section[id],article[id]').forEach(function(el){io.observe(el);});
+})();
+</script>
+<script>
+// Syntax colors in the style of Visual Studio (light and dark): C#, JSON, XML, shell. Runs once over every pre; the text stays as it was.
+(function(){
+  var SHARP=new Set('abstract as base bool byte char checked class const decimal default delegate double enum event explicit extern false fixed float implicit in int interface internal is lock long namespace new null object operator out override params private protected public readonly ref sbyte sealed short sizeof stackalloc static string struct this true typeof uint ulong unchecked unsafe ushort using virtual void volatile var dynamic nameof record init required scoped file global managed unmanaged notnull get set add remove value where partial async with and or not when let from select orderby group into join on equals by ascending descending args'.split(' '));
+  var JKW=new Set('abstract assert boolean byte char class default double enum extends final float implements import instanceof int interface long native new non-sealed null package permits private protected public record sealed short static strictfp super synchronized this throws transient true false var void volatile'.split(' '));
+  var PKW=new Set('and as async class def del False from global import in is lambda None nonlocal not or True with match case'.split(' '));
+  var PCTL=new Set('assert await break continue elif else except finally for if pass raise return try while yield'.split(' '));
+  var CTL=new Set('break case catch continue do else finally for foreach goto if return switch throw try while yield await'.split(' '));
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function span(c,s){return '<span class="'+c+'">'+esc(s)+'</span>';}
+  function java(src){return cs(src,JKW);}
+  function python(src){
+    return src.replace(/(#[^\n]*)|((?:\b[fbr]{1,2})?(?:"""[\s\S]*?"""|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'))|(@[\w.]+)|(\b\d[\d_]*(?:\.\d+)?\b)|([A-Za-z_]\w*)(?=(\s*\()?)|([&<>])/g,function(x,c,s,d,n,w,call,e){
+      if(c){return span('cc',c);}if(s){return span('cs',s);}if(d){return span('cp',d);}if(n){return span('cn',n);}if(e){return esc(e);}
+      return PCTL.has(w)?span('cx',w):PKW.has(w)||w==='self'?span('ck',w):/^[A-Z]\w*[a-z]/.test(w)?span('ct',w):call?span('cm',w):w;});
+  }
+  function cs(src,words){
+    var KW=words||SHARP;
+    var re=/(\/\/\/[^\n]*)|(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(\$?@"(?:[^"]|"")*"|\$?"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)+')|(\b0x[0-9a-fA-F_]+\b|\b\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?[fFdDmMuUlL]*\b)|(#[a-z]+\b[^\n]*)|([A-Za-z_]\w*)|([\s\S])/g;
+    var out='',m,prev='',prevWord='',ns=false;
+    while((m=re.exec(src))){
+      if(m[1]){out+=span('cd','///')+m[1].slice(3).replace(/(<[^>]*>)|([^<]+)/g,function(x,t,tx){return t?span('cd',t):span('cc',tx);});}
+      else if(m[2]){out+=span('cc',m[2]);}
+      else if(m[3]){out+=span('cs',m[3]);}
+      else if(m[4]){out+=span('cn',m[4]);}
+      else if(m[5]){out+=span('cp',m[5]);}
+      else if(m[6]){
+        var w=m[6],rest=src.slice(re.lastIndex,re.lastIndex+200),cls=null;
+        if((prevWord==='using'||prevWord==='namespace')&&/^[\w.]*\s*[;{\n]/.test(rest)){ns=true;}
+        if(ns){out+=esc(w);if(!/^\./.test(rest)){ns=false;}prevWord=w;prev='';continue;}
+        if(CTL.has(w)){cls='cx';}
+        else if(KW.has(w)&&!(prev==='.'&&!/^(base|this)$/.test(w))){cls='ck';}
+        else if(/^\s*(<[\w\s,.<>?\[\]]*>)?\s*\(/.test(rest)&&!/^(class|interface|struct|record|enum|new)$/.test(prevWord)){cls=/^[A-Z]/.test(w)&&(prev==='['||prevWord==='new')?'ct':'cm';}
+        else if(/^[A-Z]/.test(w)&&(prev!=='.'||/^(class|interface|struct|record|enum)$/.test(prevWord))&&(
+          /^(class|interface|struct|record|enum|new|typeof|is|as|params|readonly|static|const|where)$/.test(prevWord)||prev==='<'||prev===','&&/<[^>]*$/.test(src.slice(Math.max(0,m.index-80),m.index))||prev==='['||prev===':'||prev==='('&&/^\s*\)\s*[\w(]/.test(rest)||
+          /^\s*(<|\[\]|\?\s|\?\[|\?>|\?,|\?\))/.test(rest)||/^\s*>/.test(rest)&&/<[^>]*$/.test(src.slice(Math.max(0,m.index-80),m.index))||/^\s+@?[a-z_]\w*\s*([=;,)(:{]|=>|$)/.test(rest)||/^\.[A-Z]/.test(rest)||/^I[A-Z]/.test(w))){cls='ct';}
+        out+=cls?span(cls,w):esc(w);
+        prevWord=w;prev='';continue;
+      }
+      else{out+=esc(m[7]);if(!/\s/.test(m[7])){prev=m[7];prevWord='';}continue;}
+      prev='';prevWord='';
+    }
+    return out;
+  }
+  function json(src){
+    return src.replace(/(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")(\s*:)?|(\b-?\d+(?:\.\d+)?\b)|\b(true|false|null)\b|([&<>])/g,function(x,c,s,colon,n,k,e){
+      if(c){return span('cc',c);}if(s){return colon?span('cj',s)+colon:span('cs',s);}if(n){return span('cn',n);}if(k){return span('ck',k);}return esc(e);});
+  }
+  function xml(src){
+    return src.replace(/(<!--[\s\S]*?-->)|(<\/?)([\w.:-]+)([^>]*?)(\/?>)|([&<>])/g,function(x,c,open,name,attrs,close,e){
+      if(c){return span('cc',c);}if(e){return esc(e);}
+      return span('ck',open)+span('cg',name)+attrs.replace(/([\w.:-]+)(=)("[^"]*")|([^]+?)/g,function(y,an,eq,av,o){return an?span('ca',an)+esc(eq)+span('ck',av):esc(o);})+span('ck',close);});
+  }
+  function shell(src){
+    return src.replace(/(#[^\n]*|(?<!:)\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")|([&<>])/g,function(x,c,s,e){if(c){return span('cc',c);}if(s){return span('cs',s);}return esc(e);});
+  }
+  document.querySelectorAll('pre').forEach(function(pre){
+    var code=pre.querySelector('code')||pre,lang=(pre.getAttribute('data-lang')||(pre.parentNode.querySelector('.lang')||{}).textContent||(pre.classList.contains('decl')?'C#':'')).toLowerCase();
+    var f=lang==='c#'||lang==='csharp'||lang==='razor'?cs:lang==='java'?java:lang==='python'?python:lang==='json'?json:lang==='xml'?xml:lang==='shell'||lang==='bash'||lang==='powershell'?shell:null;
+    if(f){code.innerHTML=f(code.textContent);}
+  });
+})();
+</script>
+</body>
+</html>

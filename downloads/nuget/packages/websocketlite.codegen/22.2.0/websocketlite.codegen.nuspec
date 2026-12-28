@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2011/08/nuspec.xsd">
+  <metadata>
+    <id>WebSocketLite.CodeGen</id>
+    <version>22.2.0</version>
+    <title>WebSocketLite.CodeGen</title>
+    <authors>Kirill Prokopenko</authors>
+    <developmentDependency>true</developmentDependency>
+    <requireLicenseAcceptance>true</requireLicenseAcceptance>
+    <license type="file">LICENSE.txt</license>
+    <licenseUrl>https://aka.ms/deprecateLicenseUrl</licenseUrl>
+    <readme>README.md</readme>
+    <projectUrl>https://github.com/WebSocketLite/WebSocketLite</projectUrl>
+    <description>Code generator for WebSocketLite.</description>
+    <copyright>Copyright (c) 2026 Kirill Prokopenko (websocketlite@outlook.com). All rights reserved.</copyright>
+    <tags>web socket rpc api net call duplex remote stream mesh</tags>
+    <repository type="git" url="https://github.com/WebSocketLite/WebSocketLite" commit="d490dcad4c66633671508bb999a9e32442c5d27b" />
+  </metadata>
+</package>

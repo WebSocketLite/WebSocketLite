@@ -20,6 +20,22 @@ Zstandard (ported by ZstdSharp)               WebSocketLite.Zstd                
 NaCl.Core                                     WebSocketLite.XChaCha20,             MIT
                                                 WebSocketLite.Blazor
 
+The Java library (websocketlite.jar) and the Python library (websocketlite.whl) contain no third-party code. The build tool
+or package installer of the app that uses them fetches these from their own publishers, each with its license:
+
+Component                                     Used by                             License
+--------------------------------------------  ----------------------------------  -----------------------------
+msgpack-core                                  WebSocketLite for Java              Apache 2.0
+tweetnacl-java                                WebSocketLite for Java              MIT
+zstd-jni                                      WebSocketLite for Java              BSD 2-Clause
+brotli4j                                      WebSocketLite for Java              Apache 2.0
+websockets                                    WebSocketLite for Python            BSD 3-Clause
+msgpack                                       WebSocketLite for Python            Apache 2.0
+PyNaCl                                        WebSocketLite for Python            Apache 2.0
+cryptography                                  WebSocketLite for Python            Apache 2.0 or BSD 3-Clause
+zstandard                                     WebSocketLite for Python            BSD 3-Clause
+brotli                                        WebSocketLite for Python            MIT
+
 
 -------------------------------------------------------------------------------------------------------------------------
 .NET libraries
@@ -238,3 +254,13 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+-------------------------------------------------------------------------------------------------------------------------
+Cython, mingw-w64
+https://github.com/cython/cython, https://github.com/mingw-w64/mingw-w64
+-------------------------------------------------------------------------------------------------------------------------
+
+The compiled Python packages (websocketlite-*.whl with a system in their name) are translated by Cython and contain its
+runtime code: Apache License 2.0, https://github.com/cython/cython/blob/master/LICENSE.txt. Those for Windows also contain
+start-up code of mingw-w64: Zope Public License 2.1, https://github.com/mingw-w64/mingw-w64/blob/master/COPYING.MinGW-w64-runtime/COPYING.MinGW-w64-runtime.txt.

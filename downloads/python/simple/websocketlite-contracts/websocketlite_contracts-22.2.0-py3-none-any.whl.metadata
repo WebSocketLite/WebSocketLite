@@ -1,0 +1,36 @@
+Metadata-Version: 2.4
+Name: websocketlite-contracts
+Version: 22.2.0
+Summary: What the Python code that WebSocketLite.CodeGen generates needs: records, proxies and service bases of a WebSocketLite contract can be shared without the library itself.
+Author-email: Kirill Prokopenko <websocketlite@outlook.com>
+License-File: LICENSE.txt
+License-File: THIRD-PARTY-NOTICES.txt
+Project-URL: Homepage, https://github.com/WebSocketLite/WebSocketLite
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+
+# WebSocketLite contracts for Python
+
+What the Python code that WebSocketLite.CodeGen generates from a C# contract needs, and nothing more: base classes of proxies and services, descriptions of the records, the errors, and the shapes (`Protocol`) of channels, calls and streams. Python 3.11 or later, one package for every system, no dependencies and no native code.
+
+Put the generated records, proxies and service bases into a package of their own that depends on `websocketlite-contracts` alone. Clients and servers share that package, and add `websocketlite`, which connects and brings this one along:
+
+```toml
+# shared: the generated modules
+dependencies = ["websocketlite-contracts==22.2.0"]
+
+# client or server
+dependencies = ["my-contracts", "websocketlite==22.2.0"]
+```
+
+With this package alone a program can make, compare and pass on records, and test a proxy or a service with a channel of its own. Writing records as bytes (`Quote.CODEC.encode`) and connecting need `websocketlite`: without it `encode` raises a `RuntimeError` that says so. Both packages have the same version, always.
+
+pip finds both on the download page:
+
+```
+pip install websocketlite-contracts==22.2.0 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/
+```
+
+The [guide](https://websocketlite.github.io/WebSocketLite/readme.html#packages-python) says more about the packages, the [Python SDK reference](https://websocketlite.github.io/WebSocketLite/sdk-python.html) lists every type.
+
+**License:** Free for personal and educational use. Free licenses for independent open-source projects are available upon request. Commercial evaluation is free for 60 days in development and test environments. Commercial production use and redistribution require a signed license. See LICENSE.txt in the package. Contact Kirill Prokopenko at websocketlite@outlook.com.

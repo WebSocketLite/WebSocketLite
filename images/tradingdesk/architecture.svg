@@ -152,7 +152,7 @@
     <rect x="760" y="320" width="320" height="250" rx="8" class="box"/>
     <text x="775" y="344" class="title">Orders  <tspan class="mono">:9301</tspan></text>
     <text x="775" y="364" class="sub">Mesh agent "orders", role orders, network: backend</text>
-    <text x="775" y="388" class="title" font-size="13">Durable queues (RpcQueues, on disk)</text>
+    <text x="775" y="388" class="title" font-size="13">Durable queues (RpcDurableQueues, on disk)</text>
     <text x="775" y="406" class="sub">"orders": 3 attempts, 1 s apart, TTL 10 min</text>
     <text x="775" y="424" class="sub">"orders.dead": read in process, becomes</text>
     <text x="775" y="442" class="sub">a Rejected report + a notice</text>
