@@ -227,7 +227,7 @@ nav.sec .toc > li > a{font-size:14px;padding-block:5px}
 
 <header class="top" id="top">
   <div class="wide">
-    <div class="hero-kicker"><span>.NET 10 / 11</span><span>Version 22.2.0</span><span>Wire protocol 22</span></div>
+    <div class="hero-kicker"><span>.NET 10 / 11</span><span>Version 22.3.0</span><span>Wire protocol 22</span></div>
     <h1>WebSocketLite</h1>
     <p class="sub">A unified, high-performance communication framework for distributed .NET applications.</p>
     <p class="lede">Strongly typed bidirectional RPC, real-time broadcasting, resumable streams, durable queues, transparent forwarding and secure mesh networking — all in one framework. Connect services across processes, machines and browsers using ordinary C# interfaces, with low latency, minimal resource consumption and built-in resilience.</p>
@@ -243,7 +243,7 @@ nav.sec .toc > li > a{font-size:14px;padding-block:5px}
 <button class="menu" type="button" aria-controls="sections" aria-expanded="false">Menu</button>
 <nav class="sec" id="sections" aria-label="Sections">
 <a class="brand" href="#top">WebSocketLite</a>
-<p class="ver">Version 22.2.0 · .NET 10 / 11</p>
+<p class="ver">Version 22.3.0 · .NET 10 / 11</p>
 <a class="sdk" href="sdk-dotnet.html">.NET SDK</a>
 <a class="sdk" href="sdk-java.html">Java SDK</a>
 <a class="sdk" href="sdk-python.html">Python SDK</a>
@@ -345,6 +345,12 @@ nav.sec .toc > li > a{font-size:14px;padding-block:5px}
 <tr><td>Client</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td><a href="#defining-a-service">Services</a></td></tr>
 <tr><td>Server</td><td>✓</td><td>✓</td><td>✓</td><td>–</td><td><a href="#java-and-python">Java and Python</a></td></tr>
 <tr><td>Calls, one-way calls, events, calls back</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td><a href="#calls">Calls</a></td></tr>
+<tr><td>Several server addresses, connection modes, connection events with the reason</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td><a href="#connect">Client</a></td></tr>
+<tr><td>Reconnects by itself; calls made meanwhile wait for the next link</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td><a href="#connect">Client</a></td></tr>
+<tr><td>Services on a client, which the server calls</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td><a href="#calls">Calls</a></td></tr>
+<tr><td>A client that listens, so that a server dials it</td><td>✓</td><td>✓</td><td>✓</td><td>–</td><td><a href="#config">Configuration</a></td></tr>
+<tr><td>Refuses a client with a reason, drops silent clients</td><td>✓</td><td>✓</td><td>✓</td><td>–</td><td><a href="#hosting-choices">Server</a></td></tr>
+<tr><td>Message log at the level of each method</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td><a href="#descriptive-parameters-in-logs">Logs</a></td></tr>
 <tr><td>Streams in both directions, resumed after a lost link; named sessions</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td><a href="#streams">Streams</a></td></tr>
 <tr><td>Groups on a server</td><td>Hosts</td><td>Hosts</td><td>Hosts</td><td>Member</td><td><a href="#groups">Groups</a></td></tr>
 <tr><td>Durable queues</td><td>Hosts, uses</td><td>Hosts, uses</td><td>Hosts, uses</td><td>Uses</td><td><a href="#queues">Durable queues</a></td></tr>
@@ -684,10 +690,9 @@ await work.ConsumeAsync(async (delivery, ct) =&gt;
 <section id="case-studies"><div class="wrap">
 <h2>Case studies: Trading desk</h2>
 <p>A foreign exchange dealing floor built from WebSocketLite alone: traders sign in from the browser, watch live prices, place orders that dealing desks fill in the back end, see their execution reports survive restarts, and talk to each other on a floor chat. It is the <a href="https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/DotNet/Source/TradingDesk">TradingDesk</a> sample of the <a href="https://github.com/WebSocketLite/WebSocketLite.Samples">WebSocketLite.Samples</a> repository, and it runs on one machine with one command:</p>
-<pre data-lang="shell"><code>dotnet dev-certs https --trust
-git clone https://github.com/WebSocketLite/WebSocketLite.Samples.git
+<pre data-lang="shell"><code>git clone https://github.com/WebSocketLite/WebSocketLite.Samples.git
 cd WebSocketLite.Samples/DotNet/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Launcher; dotnet run</code></pre>
-<p>Open <code>https://localhost:7443</code> in up to three browser windows and sign in as <code>alice</code> / <code>alice-demo</code>, <code>bob</code> / <code>bob-demo</code> or <code>carol</code> / <code>carol-demo</code>.</p>
+<p>The first start makes a certificate for localhost and prints the command that lets your system trust it. Run that once, then open <code>https://localhost:7443</code> in up to three browser windows and sign in as <code>alice</code> / <code>alice-demo</code>, <code>bob</code> / <code>bob-demo</code> or <code>carol</code> / <code>carol-demo</code>.</p>
 <h3 id="cs-architecture">Architecture</h3>
 <figure><a href="images/tradingdesk/architecture.svg"><img src="images/tradingdesk/architecture.svg" alt="Trading desk: nodes, roles and links"></a><figcaption>Trading desk: nodes, roles and links</figcaption></figure>
 <p>Three zones, two boundaries. Browsers are untrusted and reach only the gateway, over TLS. Behind the gateway, every node is a mesh agent on a trusted network, linked by plain WebSockets: no TLS, no link encryption and no compression on those hops, except for the methods that ask for them. Arrows point from the side that dials to the side that listens.</p>
@@ -695,7 +700,7 @@ cd WebSocketLite.Samples/DotNet/Source/TradingDesk/WebSocketLite.Examples.Tradin
 <thead><tr><th>Node</th><th>Process, port</th><th>Mesh role and networks</th><th>What it does</th></tr></thead>
 <tbody>
 <tr><td>Trader app</td><td>Blazor WebAssembly, one per tab</td><td>Child agent <code>gateway/&lt;account&gt;</code></td><td>Login, desk and account pages; the floor chat docked on every page. One <code>RpcClient</code> per tab, made at sign-in. Hosts <code>ITrader</code>, so other traders can send it private messages.</td></tr>
-<tr><td>Gateway</td><td>ASP.NET, https 7443</td><td><code>gateway</code>; backend + market; <code>ClientNetworks: market</code>; DirectLinks off</td><td>Serves the app and takes its WebSocket (<code>RegisterClientAsync</code>). Hosts <code>DeskService</code> (sign-in, tokens, orders onto the queue, report streams) and <code>FloorService</code> (the mesh group <code>floor</code>, presence per trader, chat, notices). Checks each channel's token once.</td></tr>
+<tr><td>Gateway</td><td>ASP.NET, https 7443 (page), wss 7444 (links)</td><td><code>gateway</code>; backend + market; <code>ClientNetworks: market</code>; DirectLinks off</td><td>Serves the app and takes its WebSocket (<code>RegisterClientAsync</code>). Hosts <code>DeskService</code> (sign-in, tokens, orders onto the queue, report streams) and <code>FloorService</code> (the mesh group <code>floor</code>, presence per trader, chat, notices). Checks each channel's token once.</td></tr>
 <tr><td>Hub</td><td>9300</td><td><code>hub</code>; backend + market</td><td>Hosts nothing. Every agent dials it; it relays routed channels and the mesh gossip.</td></tr>
 <tr><td>Orders</td><td>9301</td><td><code>orders</code>; backend</td><td>The durable queues <code>orders</code> (3 attempts, 1 s apart, TTL 10 minutes) and <code>orders.dead</code>, and the execution journal: FIX-style reports with a sequence number per account, fsynced, replayed from any number. Puts every fill on the tape.</td></tr>
 <tr><td>MarketData</td><td>9302</td><td><code>marketdata</code>; backend + market</td><td>A simulated market: 12 instruments, a tick every 250 ms, quotes that widen with size. Browsers reach it as <code>@marketdata</code> through the gateway and the hub; desks dial it directly.</td></tr>
@@ -1039,7 +1044,7 @@ public interface IPricing
 <section id="packages-dotnet"><div class="wrap">
 <h2><span id="packages">Packages: .NET</span></h2>
 <p>The packages are on <a href="https://www.nuget.org/profiles/WebSocketLite">NuGet.org</a>, and as files on the <a href="downloads.html#dotnet">download page</a>, which is a NuGet source of its own. Both have the same files.</p>
-<pre data-lang="PowerShell"><code>dotnet add package WebSocketLite --version 22.2.0
+<pre data-lang="PowerShell"><code>dotnet add package WebSocketLite --version 22.3.0
 
 # without NuGet.org: this site as the source of the WebSocketLite packages
 dotnet nuget add source https://websocketlite.github.io/WebSocketLite/downloads/nuget/index.json --name WebSocketLite</code></pre>
@@ -1058,12 +1063,12 @@ dotnet nuget add source https://websocketlite.github.io/WebSocketLite/downloads/
 </tbody></table></div>
 <p>A usual solution has a contract project that server and client share:</p>
 <pre data-lang="XML"><code>&lt;!-- Contracts --&gt;
-&lt;PackageReference Include="WebSocketLite" Version="22.2.0" /&gt;
-&lt;PackageReference Include="WebSocketLite.CodeGen" Version="22.2.0" PrivateAssets="all" /&gt;
-&lt;PackageReference Include="WebSocketLite.MemoryPack" Version="22.2.0" /&gt;   &lt;!-- and LitePack for Java or Python --&gt;
+&lt;PackageReference Include="WebSocketLite" Version="22.3.0" /&gt;
+&lt;PackageReference Include="WebSocketLite.CodeGen" Version="22.3.0" PrivateAssets="all" /&gt;
+&lt;PackageReference Include="WebSocketLite.MemoryPack" Version="22.3.0" /&gt;   &lt;!-- and LitePack for Java or Python --&gt;
 
 &lt;!-- Server: the contract project, and --&gt;
-&lt;PackageReference Include="WebSocketLite.Kestrel" Version="22.2.0" /&gt;
+&lt;PackageReference Include="WebSocketLite.Kestrel" Version="22.3.0" /&gt;
 
 &lt;!-- Client: the contract project alone; a Blazor app adds WebSocketLite.Blazor --&gt;</code></pre>
 <p>Use the same version of every package. Every public type is in the <a href="sdk-dotnet.html">.NET SDK reference</a>.</p>
@@ -1084,12 +1089,12 @@ dotnet nuget add source https://websocketlite.github.io/WebSocketLite/downloads/
 }
 
 // shared: the Java code WebSocketLite.CodeGen wrote
-dependencies { api("io.github.websocketlite:websocketlite-contracts:22.2.0") }
+dependencies { api("io.github.websocketlite:websocketlite-contracts:22.3.0") }
 
 // client or server
 dependencies {
     implementation(project(":shared"))
-    implementation("io.github.websocketlite:websocketlite:22.2.0")
+    implementation("io.github.websocketlite:websocketlite:22.3.0")
 }</code></pre>
 <pre data-lang="Java"><code>try (var client = new RpcClient(URI.create("ws://localhost:5000/ws"), "java-1", new RpcClient.Options()).connect()) {
     Quote quote = QuotesProxy.open(client).getQuoteAsync("MSFT").join();
@@ -1114,19 +1119,19 @@ dependencies {
 <tr><td><code>websocketlite-contracts</code></td><td>One for every system and Python from 3.11</td><td>A package that holds only the generated contracts</td><td>What the generated code needs: base classes of proxies and services, descriptions of the records, errors, the shapes of channels and streams. No dependencies</td></tr>
 </tbody></table></div>
 <pre data-lang="Shell"><code># client or server
-pip install websocketlite==22.2.0 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/
+pip install websocketlite==22.3.0 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/
 
 # a package of generated contracts
-pip install websocketlite-contracts==22.2.0 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/</code></pre>
+pip install websocketlite-contracts==22.3.0 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/</code></pre>
 <pre data-lang="Python"><code>async with RpcClient("ws://localhost:5000/ws", "python-1") as client:
     quotes = await QuotesProxy.open(client)
     quote = await quotes.get_quote_async("MSFT")</code></pre>
 <ul>
 <li>The proxies, service bases and records come from the C# contract project: see <a href="#java-and-python">Java and Python</a>.</li>
-<li>Name the index once and leave the address out from then on. For the user: <code>pip config --user set global.extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/</code>, then <code>pip install websocketlite==22.2.0</code>. For a project: <code>--extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/</code> on a line of its own in <code>requirements.txt</code>.</li>
+<li>Name the index once and leave the address out from then on. For the user: <code>pip config --user set global.extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/</code>, then <code>pip install websocketlite==22.3.0</code>. For a project: <code>--extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/</code> on a line of its own in <code>requirements.txt</code>.</li>
 <li>In a <code>pyproject.toml</code> for uv, with an index that is asked for these two packages only (name both, uv looks there only for what the project itself names):
 <pre data-lang="TOML"><code>[project]
-dependencies = ["websocketlite==22.2.0", "websocketlite-contracts==22.2.0"]
+dependencies = ["websocketlite==22.3.0", "websocketlite-contracts==22.3.0"]
 
 [[tool.uv.index]]
 name = "websocketlite"
@@ -1223,7 +1228,7 @@ public interface IOrders
   &lt;WslForeignOutput&gt;$(MSBuildProjectDirectory)/obj/foreign&lt;/WslForeignOutput&gt;
 &lt;/PropertyGroup&gt;
 &lt;ItemGroup&gt;
-  &lt;PackageReference Include="WebSocketLite.LitePack" Version="22.2.0" /&gt;
+  &lt;PackageReference Include="WebSocketLite.LitePack" Version="22.3.0" /&gt;
 &lt;/ItemGroup&gt;</code></pre>
 <pre data-lang="Java"><code>try (var client = new RpcClient(URI.create("ws://localhost:5000/ws"), "java-1", new RpcClient.Options()).connect()) {
     var quotes = QuotesProxy.open(client);
@@ -1236,10 +1241,13 @@ public interface IOrders
     async for quote in quotes.live_async("MSFT"):
         print(quote)</code></pre>
 <p>Both languages have, as client and as server: two-way and one-way calls, events, calls back over the same channel, streams in both directions that go on after a lost link, named stream sessions, raw Blob payloads (large ones over HTTP), several sockets per link, TLS or WSL encryption with a pre-shared key, zstd or Brotli compression, and LitePack (their default) or MessagePack. Servers host groups, durable queues and durable streams with the files of .NET, also streams that carry services, forward channels to workers behind them, and can be agents of a mesh: certificates, roles, routing, direct links, child agents and groups across agents. Clients reconnect by themselves and open routes such as <code>"@worker"</code>.</p>
-<p>A client and a server in one Java or Python process are linked in memory: objects go by reference, with no socket, serializing, compression or encryption (in Python both have to run on the same event loop). On one machine any two of the three languages use a Unix socket instead of a WebSocket. A server with a <code>BlobPort</code> also makes an <code>RpcBlobTicket</code> for one upload or download over HTTP.</p>
-<p>Agents of a mesh that pass on each other's messages, and servers that forward, need the same contract list in the same order. An assembly gets 100 ids, the default of <code>Rpc:Contracts</code> in .NET; when .NET agents name another size or several assemblies, give a Java or Python server the same list with <code>contracts</code>.</p>
+<p>A client and a server in one Java or Python process are linked in memory: objects go by reference, with no socket, serializing, compression or encryption (in Python both have to run on the same event loop). On one machine any two of the three languages use a Unix socket instead of a WebSocket. A server also makes an <code>RpcBlobTicket</code> for one upload or download over HTTP, on its own port or its <code>BlobPort</code>.</p>
+<p>Clients behave as in .NET too: one server address or several, waiting for a server that is not there yet, events for connected, reconnected and disconnected with the reason, calls that wait for the next link while there is none. A client can have services that the server calls, be an agent of a mesh, and listen, so that a server dials it. A server can refuse a client with a reason, hears of clients that come and go, and has the link settings of .NET in code.</p>
+<p>The JDK gives a client's connection on Windows a small send buffer. For a high rate over a long way, start a Java client with <code>-Djdk.httpclient.sendbufsize=4194304</code>, which is what .NET and Python use. That client also tries only the first address of a host name, where .NET and Python try the others too.</p>
+<p>Agents of a mesh that pass on each other's messages, servers that forward, and servers that dial each other need the same contract list in the same order. An assembly gets 100 ids, the default of <code>Rpc:Contracts</code> in .NET; when .NET agents name another size or several assemblies, give a Java or Python server the same list with <code>contracts</code>.</p>
 <p>In a mesh that mixes .NET with Java or Python, set <code>"Serializer": "LitePack"</code> under <code>Defaults</code> of every .NET agent: a route can cross a link between two .NET agents, and what the last .NET agent writes there has to be readable for a Java or Python peer at the other end.</p>
 <p>A Java or Python server uses Brotli for methods with <code>RequireCompression</code> when it names no provider. With browsers behind it, name zstd: <code>requiredCompression("zstd")</code> in Java, <code>required_compression="zstd"</code> in Python. Both have a token per channel, checked on the other side, as <code>AuthToken</code> in .NET.</p>
+<p>On the link they behave as .NET does: large messages go in pieces between small ones, streams are paced by credit and by bytes, messages of 1,024 bytes and more are compressed with the level of the host, and publishes, appends and acknowledgements made close together share a message.</p>
 <p>Not there: MemoryPack and schedulers. A .NET host with a serializer, compression or encryption of your own refuses them. Contract types they cannot have are reported at build time and left out.</p>
 <p><strong>LitePack</strong> writes a record as its length, the number of its fields, one bit per nullable field and then the fields in constructor order. Null costs one bit, and fields can be appended: older readers pass over them, newer ones take the default. Do not reorder fields, change their type or make them nullable: the handshake compares names and ids, not fields.</p>
 
@@ -2205,9 +2213,9 @@ algo.StartOneWay(steps: 1000);</code></pre>
     &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
   &lt;/PropertyGroup&gt;
   &lt;ItemGroup&gt;
-    &lt;PackageReference Include="WebSocketLite" Version="22.2.0" /&gt;
-    &lt;PackageReference Include="WebSocketLite.CodeGen" Version="22.2.0" PrivateAssets="all" /&gt;
-    &lt;PackageReference Include="WebSocketLite.MemoryPack" Version="22.2.0" /&gt;
+    &lt;PackageReference Include="WebSocketLite" Version="22.3.0" /&gt;
+    &lt;PackageReference Include="WebSocketLite.CodeGen" Version="22.3.0" PrivateAssets="all" /&gt;
+    &lt;PackageReference Include="WebSocketLite.MemoryPack" Version="22.3.0" /&gt;
   &lt;/ItemGroup&gt;
 &lt;/Project&gt;</code></pre>
 <div class="note"><strong>Upgrading.</strong> All WebSocketLite packages of an app carry the same version. Version 22 speaks wire protocol 22. A peer on another protocol version is refused in the handshake, so update servers and clients to 22 together.</div>
@@ -2835,14 +2843,14 @@ room.TargetLost += _ =&gt; ShowOffline();                               // rebin
 <tr><td><code>CompressionProvider</code>, <code>CompressionLevel</code></td><td>zstd (with WebSocketLite.Zstd, else brotli), Low</td><td>zstd, brotli, a registered name or a type name; Low, Medium, High</td></tr>
 <tr><td><code>UseEncryption</code></td><td>false</td><td>Encrypt unless flags say otherwise; skipped over TLS</td></tr>
 <tr><td><code>EncryptionProvider</code></td><td>auto</td><td>auto, chacha20, aesgcm or a type name</td></tr>
-<tr><td><code>MaxMessageSize</code></td><td>16 MB</td><td>Largest message, Blob payloads included</td></tr>
+<tr><td><code>MaxMessageSize</code></td><td>16 MB</td><td>Largest message, Blob payloads included. A larger call, answer or stream item is not sent and fails alone; the link goes on</td></tr>
 <tr><td><code>InterleavingThreshold</code></td><td>64&nbsp;KB</td><td>Larger messages go as interleaved chunks (minimum 16 KB). A message up to a quarter over it still goes whole, so 64 KB of user data is not cut into a chunk and a few bytes</td></tr>
 <tr><td><code>Interleaving</code></td><td>true</td><td>false sends every message whole, whatever its size: a large message then holds up what is queued behind it on the link, and costs no copy for cutting and putting together. For links that carry large messages only, with a <code>MaxBufferSize</code> that holds one. Blob payloads are sent in pieces either way</td></tr>
 <tr><td><code>BufferSize</code></td><td>4096</td><td>Initial receive buffer of a link; grows to fit the messages received, up to <code>MaxBufferSize</code></td></tr>
 <tr><td><code>MaxBufferSize</code></td><td>128&nbsp;KB</td><td>Largest receive buffer of a link. A message that fits arrives in one receive; a larger one is put together from pieces, which costs a copy. Raise it to hold one message when <code>Interleaving</code> is off or the threshold is larger. A link keeps its buffer while it lives</td></tr>
 <tr><td><code>BatchSize</code></td><td>32&nbsp;KB</td><td>Small messages queued behind each other go out as one WebSocket message of up to this many bytes; a message over a quarter of it goes on its own. Between 1 KB and 1 MB</td></tr>
-<tr><td><code>ConnectTimeout</code>, <code>ReconnectInterval</code></td><td>5 s, 5 s</td><td>One attempt with handshake / delay between attempts</td></tr>
-<tr><td><code>PingInterval</code></td><td>5 s</td><td>Client heartbeat; zero disables it</td></tr>
+<tr><td><code>ConnectTimeout</code>, <code>ReconnectInterval</code></td><td>5 s, 5 s</td><td>One attempt with handshake / longest pause between attempts (the first is 100 ms, each next one twice as long)</td></tr>
+<tr><td><code>PingInterval</code></td><td>5 s</td><td>Client heartbeat; zero disables it. A server asks a client that was silent for 30 s for a sign of life, and ends its link after 30 s more</td></tr>
 <tr><td><code>RequestTimeout</code></td><td>30 s</td><td>An unanswered two-way call fails after this</td></tr>
 <tr><td><code>StreamResume</code></td><td>2 min</td><td>How long a stream a client reads from a server waits for a dropped link; zero turns it off</td></tr>
 <tr><td><code>Serializer</code></td><td>empty</td><td>MemoryPack, MessagePack, LitePack or your own; empty picks the only one referenced, MemoryPack when there are several. Clients must have it too</td></tr>
@@ -2890,7 +2898,7 @@ rpc.EnableUnixSocket(port);</code></pre>
 <tbody>
 <tr><td><code>RpcResponseException</code></td><td>The remote handler threw or refused the call; <code>NotReady</code> (retryable) before the handshake was accepted; <code>LinkLost</code> for a stream whose link ended (or did not come back within <code>StreamResume</code>)</td></tr>
 <tr><td><code>TimeoutException</code></td><td>No answer within <code>RequestTimeout</code>, or 960 calls stayed in flight on the link for the whole <code>RequestTimeout</code> so the call never went out</td></tr>
-<tr><td><code>InvalidOperationException</code></td><td>The link is down (the client reconnects by itself)</td></tr>
+<tr><td><code>InvalidOperationException</code></td><td>The link broke under a call in flight, or there is no link and none is coming. While a client reconnects, two-way calls wait for the next link, for at most <code>RequestTimeout</code></td></tr>
 <tr><td><code>RpcTargetLostException</code></td><td>A routed channel's target went away</td></tr>
 <tr><td><code>RpcMeshException</code></td><td>A call sign is not visible or has no route</td></tr>
 <tr><td><code>RpcConnectionRejectedException</code></td><td>Refused in the handshake: validator, duplicate link, key confirmation, contract mismatch</td></tr>
@@ -3408,7 +3416,7 @@ dotnet run --project WebSocketLite.Tools -- network-key</code></pre>
 </div></section>
 
 </main>
-<footer><div class="wrap">WebSocketLite 22.2.0 · © 2026 Kirill Prokopenko (<a href="mailto:websocketlite@outlook.com">websocketlite@outlook.com</a>). All rights reserved. <a href="https://github.com/WebSocketLite/WebSocketLite">github.com/WebSocketLite/WebSocketLite</a> · <a href="#licensing">Free for personal and educational use · 60-day commercial evaluation</a>.</div></footer>
+<footer><div class="wrap">WebSocketLite 22.3.0 · © 2026 Kirill Prokopenko (<a href="mailto:websocketlite@outlook.com">websocketlite@outlook.com</a>). All rights reserved. <a href="https://github.com/WebSocketLite/WebSocketLite">github.com/WebSocketLite/WebSocketLite</a> · <a href="#licensing">Free for personal and educational use · 60-day commercial evaluation</a>.</div></footer>
 
 <script>
 {

@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>WebSocketLite.Zstd</id>
+    <version>22.3.0</version>
+    <title>WebSocketLite.Zstd</title>
+    <authors>Kirill Prokopenko</authors>
+    <requireLicenseAcceptance>true</requireLicenseAcceptance>
+    <license type="file">LICENSE.txt</license>
+    <licenseUrl>https://aka.ms/deprecateLicenseUrl</licenseUrl>
+    <readme>README.md</readme>
+    <projectUrl>https://github.com/WebSocketLite/WebSocketLite</projectUrl>
+    <description>Zstandard compression for WebSocketLite (managed, runs in Blazor): reference it and "zstd" becomes available and the default compression provider.</description>
+    <copyright>Copyright (c) 2026 Kirill Prokopenko (websocketlite@outlook.com). All rights reserved.</copyright>
+    <tags>web socket rpc api net call duplex remote stream mesh</tags>
+    <repository type="git" url="https://github.com/WebSocketLite/WebSocketLite" commit="6c3e85e982ff6d439957a8ab57986bdd1096fe2a" />
+    <dependencies>
+      <group targetFramework="net10.0">
+        <dependency id="WebSocketLite" version="22.3.0" exclude="Build,Analyzers" />
+        <dependency id="ZstdSharp.Port" version="0.9.1" exclude="Build,Analyzers" />
+      </group>
+      <group targetFramework="net11.0">
+        <dependency id="WebSocketLite" version="22.3.0" exclude="Build,Analyzers" />
+        <dependency id="ZstdSharp.Port" version="0.9.1" exclude="Build,Analyzers" />
+      </group>
+    </dependencies>
+  </metadata>
+</package>

@@ -15,7 +15,7 @@ dotnet add package WebSocketLite
 dotnet add package WebSocketLite.CodeGen
 ```
 
-**Author:** Kirill Prokopenko (websocketlite@outlook.com) | **GitHub:** [WebSocketLite/WebSocketLite](https://github.com/WebSocketLite/WebSocketLite) | **Version:** 22.2.0 | **Target:** .NET 10 and .NET 11 | **License:** [Free for personal and educational use · 60-day commercial evaluation](#licensing)
+**Author:** Kirill Prokopenko (websocketlite@outlook.com) | **GitHub:** [WebSocketLite/WebSocketLite](https://github.com/WebSocketLite/WebSocketLite) | **Version:** 22.3.0 | **Target:** .NET 10 and .NET 11 | **License:** [Free for personal and educational use · 60-day commercial evaluation](#licensing)
 
 > **Upgrading.** Version 22 speaks wire protocol 22. A peer on another protocol version is refused in the handshake, so update servers and clients to 22 together.
 
@@ -68,6 +68,12 @@ In memory: both ends in one process ([loopback](#13-loopback-same-process)). Uni
 | Client | ✓ | ✓ | ✓ | ✓ | [Services](#2-defining-services) |
 | Server | ✓ | ✓ | ✓ | – | [Java and Python](#12-java-and-python) |
 | Calls, one-way calls, events, calls back | ✓ | ✓ | ✓ | ✓ | [Calls](#5-calling-in-both-directions-events-auth-tokens) |
+| Several server addresses, connection modes, connection events with the reason | ✓ | ✓ | ✓ | ✓ | [Client](#41-creating-and-connecting) |
+| Reconnects by itself; calls made meanwhile wait for the next link | ✓ | ✓ | ✓ | ✓ | [Client](#41-creating-and-connecting) |
+| Services on a client, which the server calls | ✓ | ✓ | ✓ | ✓ | [Calls](#5-calling-in-both-directions-events-auth-tokens) |
+| A client that listens, so that a server dials it | ✓ | ✓ | ✓ | – | [Configuration](#20-configuration-reference) |
+| Refuses a client with a reason, drops silent clients | ✓ | ✓ | ✓ | – | [Server](#34-server-api) |
+| Message log at the level of each method | ✓ | ✓ | ✓ | ✓ | [Logs](#23-descriptive-parameters-in-rpc-logs) |
 | Streams in both directions, resumed after a lost link; named sessions | ✓ | ✓ | ✓ | ✓ | [Streams](#22-streams-iasyncenumerablet-and-channelreadert) |
 | Groups on a server | Hosts | Hosts | Hosts | Member | [Groups](#51-groups-one-call-to-many-channels) |
 | Durable queues | Hosts, uses | Hosts, uses | Hosts, uses | Uses | [Durable queues](#6-durable-queues-rpcdurablequeuet) |
@@ -174,12 +180,11 @@ Every link carries many channels at once, in both directions. The first five poi
 A foreign exchange dealing floor built from WebSocketLite alone: traders sign in from the browser, watch live prices, place orders that dealing desks fill in the back end, see their execution reports survive restarts, and talk to each other on a floor chat. It is the [TradingDesk](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/DotNet/Source/TradingDesk) sample of the [WebSocketLite.Samples](https://github.com/WebSocketLite/WebSocketLite.Samples) repository, and it runs on one machine with one command:
 
 ```powershell
-dotnet dev-certs https --trust
 git clone https://github.com/WebSocketLite/WebSocketLite.Samples.git
 cd WebSocketLite.Samples/DotNet/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Launcher; dotnet run
 ```
 
-Open https://localhost:7443 in up to three browser windows and sign in as `alice` / `alice-demo`, `bob` / `bob-demo` or `carol` / `carol-demo`.
+The first start makes a certificate for localhost and prints the command that lets your system trust it. Run that once, then open https://localhost:7443 in up to three browser windows and sign in as `alice` / `alice-demo`, `bob` / `bob-demo` or `carol` / `carol-demo`.
 
 #### Architecture
 
@@ -190,7 +195,7 @@ Three zones, two boundaries. Browsers are untrusted and reach only the gateway, 
 | Node | Process, port | Mesh role and networks | What it does |
 |---|---|---|---|
 | Trader app | Blazor WebAssembly, one per tab | Child agent `gateway/<account>` | Login, desk and account pages; the floor chat docked on every page. One `RpcClient` per tab, made at sign-in. Hosts `ITrader`, so other traders can send it private messages. |
-| Gateway | ASP.NET, https 7443 | `gateway`; backend + market; `ClientNetworks: market`; DirectLinks off | Serves the app and takes its WebSocket (`RegisterClientAsync`). Hosts `DeskService` (sign-in, tokens, orders onto the queue, report streams) and `FloorService` (the mesh group `floor`, presence per trader, chat, notices). Checks each channel's token once. |
+| Gateway | ASP.NET, https 7443 (page), wss 7444 (links) | `gateway`; backend + market; `ClientNetworks: market`; DirectLinks off | Serves the app and takes its WebSocket (`RegisterClientAsync`). Hosts `DeskService` (sign-in, tokens, orders onto the queue, report streams) and `FloorService` (the mesh group `floor`, presence per trader, chat, notices). Checks each channel's token once. |
 | Hub | 9300 | `hub`; backend + market | Hosts nothing. Every agent dials it; it relays routed channels and the mesh gossip. |
 | Orders | 9301 | `orders`; backend | The durable queues `orders` (3 attempts, 1 s apart, TTL 10 minutes) and `orders.dead`, and the execution journal: FIX-style reports with a sequence number per account, fsynced, replayed from any number. Puts every fill on the tape. |
 | MarketData | 9302 | `marketdata`; backend + market | A simulated market: 12 instruments, a tick every 250 ms, quotes that widen with size. Browsers reach it as `@marketdata` through the gateway and the hub; desks dial it directly. |
@@ -381,9 +386,9 @@ Put the `[RpcService]` interfaces and the DTOs they use in a class library that 
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="WebSocketLite" Version="22.2.0" />
-    <PackageReference Include="WebSocketLite.CodeGen" Version="22.2.0" PrivateAssets="all" />
-    <PackageReference Include="WebSocketLite.MemoryPack" Version="22.2.0" />
+    <PackageReference Include="WebSocketLite" Version="22.3.0" />
+    <PackageReference Include="WebSocketLite.CodeGen" Version="22.3.0" PrivateAssets="all" />
+    <PackageReference Include="WebSocketLite.MemoryPack" Version="22.3.0" />
   </ItemGroup>
 </Project>
 ```
@@ -429,7 +434,7 @@ Java 21 and Python 3.11 have clients, servers and mesh agents of their own. They
   <WslForeignOutput>$(MSBuildProjectDirectory)/obj/foreign</WslForeignOutput>   <!-- a full path: java/ and python/ are made in it -->
 </PropertyGroup>
 <ItemGroup>
-  <PackageReference Include="WebSocketLite.LitePack" Version="22.2.0" />
+  <PackageReference Include="WebSocketLite.LitePack" Version="22.3.0" />
 </ItemGroup>
 ```
 
@@ -469,26 +474,33 @@ What they have, as client and as server unless it says otherwise:
 |---|---|
 | Serializers | LitePack (their default) and MessagePack. With `Serializer` unset, a .NET host that references WebSocketLite.LitePack uses it for them and MemoryPack for .NET clients. In a mesh that mixes .NET with Java or Python, set `"Serializer": "LitePack"` under `Defaults` of every .NET agent: a route can cross a link between two .NET agents, and what the last .NET agent writes there has to be readable for a Java or Python peer at the other end |
 | Calls | Two-way, one-way, events, calls back over the same channel, raw `Blob` payloads, errors with code and message |
-| Streams | As result and as parameters, both at once, paced by credit; they go on after a lost link, and named sessions go on in a new process |
+| Streams | As result and as parameters, both at once, paced by credit and by bytes as in .NET (large items: about half a megabyte unread); they go on after a lost link, and named sessions go on in a new process |
 | Protection | TLS, or WSL encryption (`auto`, AES-GCM, XChaCha20) with the pre-shared key; flags per method |
-| Compression | zstd and Brotli. A server uses Brotli for methods with `RequireCompression` when it names no provider; with browsers behind it, name zstd (`requiredCompression("zstd")`, `required_compression="zstd"`) |
+| Compression | zstd and Brotli, from 1,024 bytes on, with the level of the host. A server uses Brotli for methods with `RequireCompression` when it names no provider; with browsers behind it, name zstd (`requiredCompression("zstd")`, `required_compression="zstd"`) |
 | Sockets per link | `CallLinks` and `StreamLinks`, as in [section 4.3](#43-several-sockets-per-link-calllinks-streamlinks) |
+| Large messages | Sent in pieces between the small ones of other channels, by the `InterleavingThreshold` of the host |
 | Large payloads | `Blob` payloads of 1 MB and more over HTTP, when the host has a `BlobPort` |
-| Files | `RpcBlobTicket` for one upload or download over HTTP, made and used; the server needs a `BlobPort` |
+| Files | `RpcBlobTicket` for one upload or download over HTTP, made and used, on the server's own port or its `BlobPort` |
 | Within a process | A client and a server of one Java or Python process are linked in memory: objects go by reference, with no socket, serializing, compression or encryption. In Python both have to run on the same event loop |
 | On one machine | A Unix socket instead of a WebSocket, between any two of the three languages |
-| Durable queues and streams | Hosted and used, with the files of .NET: publish, consume, append, read, live reads, history by date; they go on after a lost link |
+| Durable queues and streams | Hosted and used, with the files of .NET. Publishes, appends and acknowledgements made close together go in one message: publish, consume, append, read, live reads, history by date; they go on after a lost link |
 | Streams that carry services | Hosted and used: replay and live, notifications, actions given out or claimed, what is stored only, days (`DayStart`), a client's own record of what was delivered |
 | Forwarding | A server passes channels on to the workers behind it (`Forward`), and a worker dials it |
 | Groups | Named, all, user, rule, except, union and intersection; one-way calls and calls with answers; local and across a mesh |
 | Mesh | An agent with certificates, roles, metadata, routing, direct links, child agents and pings; `"@callsign"` routes for clients |
 | Contract ids | An assembly gets 100 ids, the default of `Rpc:Contracts` in .NET. When .NET agents name another size or several assemblies, give a Java or Python agent the same list (`contracts`) |
 | Tokens | A token per channel (`channel().token(...)`, `channel.token`), checked on the other side, as `AuthToken` in .NET |
-| Reconnect | The client dials again and opens its channels; proxies stay usable |
+| Connecting | One address or several, with the modes of `ConnectionMode` (one attempt, wait for the server, go on in the background), and events for connected, reconnected and disconnected with the reason |
+| Reconnect | As in .NET: the client dials again after 100 ms at first, opens its channels, and calls made meanwhile wait for the link; proxies stay usable. It checks the link at the `PingInterval` of the host, and one that gives no answer ends after the `RequestTimeout` |
+| Clients with services | A client can have services that the server calls, be an agent of a mesh, and listen, so that a server dials it |
+| Server | `handshakeValidator` / `handshake_validator` refuses a client with a reason; events for clients that come and go; the link settings of [section 20](#20-configuration-reference) (compression level, interleaving, batch size, ping and reconnect interval and the others), in code |
+| Message log | Each message with its times at the level of its method (`LogLevel`): the loggers `io.github.websocketlite.messages` and `websocketlite.messages` |
 
 Not there: MemoryPack and schedulers. A .NET host with a serializer, compression or encryption of your own refuses them. Contract types they cannot have are reported at build time (WSL010) and left out.
 
-Agents of a mesh that pass on each other's messages, and servers that forward, need the same contract list in the same order: give a Java or Python server the list of `Rpc:Contracts` with `contracts`.
+Agents of a mesh that pass on each other's messages, servers that forward, and servers that dial each other need the same contract list in the same order: give a Java or Python server the list of `Rpc:Contracts` with `contracts`.
+
+One setting is outside the library: the JDK gives a client's connection on Windows a small send buffer. For a high rate over a long way, start a Java client with `-Djdk.httpclient.sendbufsize=4194304`, which is what .NET and Python use. That client also tries only the first address of a host name, where .NET and Python try the others too.
 
 **LitePack.** A record is its length, the number of its fields, one bit per nullable field and then the fields in constructor order, in little endian. So null costs one bit, and fields can be appended: older readers pass over them, newer ones take the default. Do not reorder fields, change their type or make them nullable: the handshake compares names and ids, not fields. `[LitePackCompact]` on an `int`, a `long` or an array of them writes varints.
 
@@ -978,12 +990,12 @@ var client = new RpcClient(new RpcOptions
 | `ConnectionMode` | Behaviour |
 |---|---|
 | `Connect` (default) | One attempt; throws on failure, returns `true` on success |
-| `Monitor` | One attempt now (returns `true`/`false`, never throws), then keeps retrying in the background every `ReconnectInterval`; `Connected` fires when a link comes up |
-| `Wait` | Doesn't return until a link is up (dialed by this client, or dialed in by its server when the client also `Listen`s); retries every `ReconnectInterval` |
+| `Monitor` | One attempt now (returns `true`/`false`, never throws), then keeps retrying in the background, after 100 ms at first and at most `ReconnectInterval`; `Connected` fires when a link comes up |
+| `Wait` | Doesn't return until a link is up (dialed by this client, or dialed in by its server when the client also `Listen`s) and the `Connected` handlers ran; retries after 100 ms at first and at most `ReconnectInterval` |
 
-After the first link, the client **reconnects by itself** after any drop. Channels it opened are restored on the new link, event subscriptions included, and the same proxy objects stay valid. Calls in flight when the link drops fail (`InvalidOperationException` "transport disconnected", or a timeout). `DisconnectAsync()` closes the link and stops reconnecting; `DisposeAsync()` too.
+After the first link, the client **reconnects by itself** after any drop. Channels it opened are restored on the new link, event subscriptions included, and the same proxy objects stay valid. Calls in flight when the link drops fail (`InvalidOperationException` "transport disconnected"), since the server may have run them. Two-way calls and `GetProxyAsync` made while there is no link wait for the next one, in their order, and fail with a `TimeoutException` after `RequestTimeout`; one that timed out never runs later. One-way calls made then fail or, sent by a generated `OneWay` method, are dropped. The first attempt comes 100 ms after the loss, and each pause is twice the one before, up to `ReconnectInterval`. `DisconnectAsync()` closes the link and stops reconnecting; `DisposeAsync()` too.
 
-**Connecting, then Connected.** A link is `ConnectionState.Connecting` from the moment its socket opens until its handshake was accepted and the client's channels were restored; only then is it `Connected` (`StateChanged(Connected)`, before `Connected` / `Reconnected`). So `Connected` always means usable. Calls, one-way requests and `GetProxyAsync` made while a link is `Connecting` are held, in the order they were made, and go out once it is usable, behind the handshake and the restored channels. That includes a link the server moves to its Unix socket (section 14): what was held goes out on the socket link. If the link fails before it is usable, the held calls fail with `InvalidOperationException` and can be retried. A server accepts nothing but the handshake on a link it has not accepted yet: any other request gets `RpcResponseException` with `ErrorCode = NotReady` (`ex.IsRetryable`) and is not acted on. On the server, an accepted link is `Connected` once its handshake is accepted.
+**Connecting, then Connected.** A link is `ConnectionState.Connecting` from the moment its socket opens until its handshake was accepted and the client's channels were restored; only then is it `Connected` (`StateChanged(Connected)`, before `Connected` / `Reconnected`). So `Connected` always means usable. Calls, one-way requests and `GetProxyAsync` made while a link is `Connecting` are held, in the order they were made, and go out once it is usable, behind the handshake and the restored channels. That includes a link the server moves to its Unix socket (section 14): what was held goes out on the socket link. If the link fails before it is usable, the held two-way calls of a client that reconnects wait for the next link; all others fail with `InvalidOperationException` and can be retried. A server accepts nothing but the handshake on a link it has not accepted yet: any other request gets `RpcResponseException` with `ErrorCode = NotReady` (`ex.IsRetryable`) and is not acted on. On the server, an accepted link is `Connected` once its handshake is accepted.
 
 With several `Dial` addresses, a client tries them in turn (failover).
 
@@ -2506,7 +2518,7 @@ The packages of the three languages. All of them can be downloaded from the [dow
 The packages are on [NuGet.org](https://www.nuget.org/profiles/WebSocketLite), and as files on the [download page](https://websocketlite.github.io/WebSocketLite/downloads/#dotnet), which is a NuGet source of its own. Both have the same files.
 
 ```powershell
-dotnet add package WebSocketLite --version 22.2.0
+dotnet add package WebSocketLite --version 22.3.0
 
 # without NuGet.org: this site as the source of the WebSocketLite packages
 dotnet nuget add source https://websocketlite.github.io/WebSocketLite/downloads/nuget/index.json --name WebSocketLite
@@ -2528,12 +2540,12 @@ A usual solution has a contract project that server and client share:
 
 ```xml
 <!-- Contracts -->
-<PackageReference Include="WebSocketLite" Version="22.2.0" />
-<PackageReference Include="WebSocketLite.CodeGen" Version="22.2.0" PrivateAssets="all" />
-<PackageReference Include="WebSocketLite.MemoryPack" Version="22.2.0" />   <!-- and LitePack for Java or Python -->
+<PackageReference Include="WebSocketLite" Version="22.3.0" />
+<PackageReference Include="WebSocketLite.CodeGen" Version="22.3.0" PrivateAssets="all" />
+<PackageReference Include="WebSocketLite.MemoryPack" Version="22.3.0" />   <!-- and LitePack for Java or Python -->
 
 <!-- Server: the contract project, and -->
-<PackageReference Include="WebSocketLite.Kestrel" Version="22.2.0" />
+<PackageReference Include="WebSocketLite.Kestrel" Version="22.3.0" />
 
 <!-- Client: the contract project alone; a Blazor app adds WebSocketLite.Blazor -->
 ```
@@ -2560,12 +2572,12 @@ repositories {
 }
 
 // shared: the Java code WebSocketLite.CodeGen wrote
-dependencies { api("io.github.websocketlite:websocketlite-contracts:22.2.0") }
+dependencies { api("io.github.websocketlite:websocketlite-contracts:22.3.0") }
 
 // client or server
 dependencies {
     implementation(project(":shared"))
-    implementation("io.github.websocketlite:websocketlite:22.2.0")
+    implementation("io.github.websocketlite:websocketlite:22.3.0")
 }
 ```
 
@@ -2594,10 +2606,10 @@ Two packages for Python 3.11 and later. The [download page](https://websocketlit
 
 ```bash
 # client or server
-pip install websocketlite==22.2.0 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/
+pip install websocketlite==22.3.0 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/
 
 # a package of generated contracts
-pip install websocketlite-contracts==22.2.0 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/
+pip install websocketlite-contracts==22.3.0 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/
 ```
 
 ```python
@@ -2607,12 +2619,12 @@ async with RpcClient("ws://localhost:5000/ws", "python-1") as client:
 ```
 
 - The proxies, service bases and records come from the C# contract project: see [Java and Python](#12-java-and-python).
-- Name the index once and leave the address out from then on. For the user: `pip config --user set global.extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/`, then `pip install websocketlite==22.2.0`. For a project: `--extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/` on a line of its own in `requirements.txt`.
+- Name the index once and leave the address out from then on. For the user: `pip config --user set global.extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/`, then `pip install websocketlite==22.3.0`. For a project: `--extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/` on a line of its own in `requirements.txt`.
 - In a `pyproject.toml` for uv, with an index that is asked for these two packages only (name both, uv looks there only for what the project itself names):
 
   ```toml
   [project]
-  dependencies = ["websocketlite==22.2.0", "websocketlite-contracts==22.2.0"]
+  dependencies = ["websocketlite==22.3.0", "websocketlite-contracts==22.3.0"]
 
   [[tool.uv.index]]
   name = "websocketlite"
@@ -2848,12 +2860,12 @@ These belong to the **server**. It sends them to every client in the handshake, 
 | `BufferSize` | `4096` | Initial receive buffer of a link; it grows to fit the messages received, up to `MaxBufferSize` |
 | `MaxBufferSize` | `0` (128 KB) | Largest receive buffer of a link. A message that fits arrives in one receive; a larger one is put together from pieces, which costs a copy. The default holds a message or a chunk at the default `InterleavingThreshold`; raise it to hold one message when `Interleaving` is off or the threshold is larger. A link keeps its buffer while it lives |
 | `BatchSize` | `0` (32 KB) | Small messages queued behind each other go out as one WebSocket message of up to this many bytes; a message over a quarter of it goes on its own. Between 1 KB and 1 MB |
-| `MaxMessageSize` | `16777216` (16 MB) | Largest message accepted; a peer that sends more is disconnected. Includes Blob payloads: **raise it for large uploads** (e.g. `268435456`). 0 or negative disables the limit |
+| `MaxMessageSize` | `16777216` (16 MB) | Largest message, as it goes over the link (compressed when it is). A larger call, answer or stream item is not sent: that call or stream fails, the link goes on. A peer that sends one all the same is disconnected. Includes Blob payloads: **raise it for large uploads** (e.g. `268435456`). 0 or negative disables the limit |
 | `InterleavingThreshold` | `65536` (min `16384`) | Messages larger than this are sent in chunks interleaved with other traffic (section 24). A message up to a quarter over it still goes whole, so 64 KB of user data is not cut into a chunk and a few bytes |
 | `Interleaving` | `true` | `false` sends every message whole, whatever its size: a large message then holds up what is queued behind it on the link, and costs no copy for cutting and putting together. For links that carry large messages only, with a `MaxBufferSize` that holds one. Blob payloads are sent in pieces either way |
 | `ConnectTimeout` | `00:00:05` | One connection attempt, handshake included |
-| `ReconnectInterval` | `00:00:05` | Delay between attempts while disconnected |
-| `PingInterval` | `00:00:05` | Client heartbeat; `00:00:00` disables it |
+| `ReconnectInterval` | `00:00:05` | Longest pause between attempts while disconnected: the first is 100 ms, each next one twice as long |
+| `PingInterval` | `00:00:05` | Client heartbeat; `00:00:00` disables it. A server asks a client that was silent for 30 s for a sign of life, and ends its link after 30 s more |
 | `RequestTimeout` | `00:00:30` | An unanswered two-way call fails after this (`TimeoutException`). **Raise it if single calls carry very large payloads over slow links**. Streaming calls are exempt (section 2.2) |
 | `StreamWindow` | `256` (max `32768`) | Credit window of a stream: items a producer may send before the consumer has read them (section 2.2) |
 | `StreamResume` | `00:02:00` | How long a stream a client reads from a server waits for a dropped link to come back before it fails with `LinkLost`; zero turns it off (section 2.2) |
@@ -2928,7 +2940,7 @@ var options = new RpcOptions
 
 ## 21. Events reference
 
-**`RpcClient`:** `Connected` (first link up), `Reconnected` (link restored, channels rebound), `Disconnected(DisconnectReason)` (`Graceful`, `Error`, `RemoteClosed`, `Timeout`) are `Func<Task>`-style and awaited; `PeerConnected(RpcPeer)`, `PeerDisconnected(RpcPeer, DisconnectReason)`, `ChannelReserved(RpcChannel)`, `ChannelReleased(RpcChannel)`, `StateChanged(ConnectionState)` (`Connecting` when a link starts, `Connected` once it is usable: handshake accepted, channels restored; section 4.1).
+**`RpcClient`:** `Connected` (first link up), `Reconnected` (link restored, channels rebound), `Disconnected(DisconnectReason)` (`Graceful`: this side closed it, `RemoteClosed`: the other side did, `Error`: the link broke, `Timeout`: no answer to a ping) are `Func<Task>`-style and awaited; `PeerConnected(RpcPeer)`, `PeerDisconnected(RpcPeer, DisconnectReason)`, `ChannelReserved(RpcChannel)`, `ChannelReleased(RpcChannel)`, `StateChanged(ConnectionState)` (`Connecting` when a link starts, `Connected` once it is usable: handshake accepted, channels restored; section 4.1).
 
 **`RpcServer`:** `ClientConnected(RpcConnection)`, `ClientDisconnected(RpcConnection, DisconnectReason)`, `ClientStateChanged(RpcConnection)`, `PeerConnected(RpcPeer)`, `PeerDisconnected(RpcPeer, DisconnectReason)`. `PeerConnected` is raised before the peer can send anything, so services can subscribe to its channel events without missing any.
 
@@ -2947,8 +2959,8 @@ var options = new RpcOptions
 | Exception | When |
 |---|---|
 | `RpcResponseException` | The remote handler threw, or refused the call (`ex.Response.ErrorMessage`, `ErrorCode`). A stream (section 2.2) ends with it when its producer throws, and with `ErrorCode = LinkLost` when the link ends (for a stream a client reads from a server, when the link does not come back within `StreamResume`). Also "Method X requires encryption." for a `RequireEncryption` call that arrived unencrypted, `ErrorCode = NotReady` (`ex.IsRetryable`) for a request that reached the peer before the link's handshake was accepted, and `ErrorCode = SessionBusy` (`ex.IsRetryable`) for a named stream session whose producer still runs on another link. A handler that throws `RpcResponseException` with an error code of its own keeps that code and message |
-| `TimeoutException` ("RPC request timed out.") | No answer within `RequestTimeout`, or 960 calls stayed in flight on the link for the whole `RequestTimeout` so the call never went out |
-| `InvalidOperationException` | The link is down (the call must be retried; the client reconnects by itself) |
+| `TimeoutException` ("RPC request timed out.") | No answer within `RequestTimeout`, no link for as long, or 960 calls stayed in flight on the link for the whole `RequestTimeout` so the call never went out |
+| `InvalidOperationException` | The link broke under a call in flight, or there is no link and none is coming (a client that was disconnected, a server's client that left). A client that reconnects holds two-way calls for the next link instead (section 4.1) |
 | `RpcTargetLostException` | A routed channel's worker went away (section 15), or a mesh route broke (section 16) |
 | `RpcMeshException` | `RpcMesh.GetProxyAsync` / `ConnectAsync`: the call sign is not visible or has no route (section 16) |
 | `RpcConnectionRejectedException` | The server refused the connection in the handshake (validator, duplicate link, key confirmation failure / PreSharedKey mismatch, contract mismatch) |

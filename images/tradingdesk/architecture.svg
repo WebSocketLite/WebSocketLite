@@ -115,7 +115,7 @@
   <g>
     <rect x="405" y="200" width="290" height="420" rx="8" class="box" stroke="#ea580c" stroke-width="2"/>
     <text x="420" y="226" class="title">Gateway</text>
-    <text x="420" y="246" class="sub">ASP.NET (Kestrel), https://localhost:7443</text>
+    <text x="420" y="246" class="sub">ASP.NET (Kestrel): https 7443, wss 7444</text>
     <text x="420" y="264" class="sub">Serves the Blazor app (static files) and its</text>
     <text x="420" y="282" class="sub">WebSocket: RegisterClientAsync (TLS link)</text>
     <text x="420" y="306" class="sub">Mesh agent</text>

@@ -79,7 +79,7 @@ table.members td:first-child code{background:none;padding:0;font-size:12.5px}
 <button class="menu" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
 <nav class="sec" id="nav" aria-label="Reference">
 <a class="brand" href="#top">Java SDK</a>
-<p class="ver">Version 22.2.0 · Java 21</p>
+<p class="ver">Version 22.3.0 · Java 21</p>
 <a class="sdk" href="readme.html">README: concepts and guide</a>
 <a class="sdk" href="sdk-dotnet.html">.NET SDK</a>
 <a class="sdk" href="sdk-python.html">Python SDK</a>
@@ -92,8 +92,8 @@ table.members td:first-child code{background:none;padding:0;font-size:12.5px}
 </ul>
 <p class="grp">Hosting and connecting</p>
 <ul class="toc">
-<li><a class="ch" href="#hosting">Hosting a server</a><ul><li><a href="#t-rpcserver">RpcServer</a></li><li><a href="#t-rpcserver-options">RpcServer.Options</a></li><li><a href="#t-rpcconnection">RpcConnection</a></li></ul></li>
-<li><a class="ch" href="#clients">Connecting a client</a><ul><li><a href="#t-rpcclient">RpcClient</a></li><li><a href="#t-rpcclient-options">RpcClient.Options</a></li></ul></li>
+<li><a class="ch" href="#hosting">Hosting a server</a><ul><li><a href="#t-rpcserver">RpcServer</a></li><li><a href="#t-rpcserver-options">RpcServer.Options</a></li><li><a href="#t-rpcconnection">RpcConnection</a></li><li><a href="#t-rpccompressionlevel">RpcCompressionLevel</a></li></ul></li>
+<li><a class="ch" href="#clients">Connecting a client</a><ul><li><a href="#t-rpcclient">RpcClient</a></li><li><a href="#t-rpcclient-options">RpcClient.Options</a></li><li><a href="#t-rpcconnectionmode">RpcConnectionMode</a></li><li><a href="#t-rpcdisconnectreason">RpcDisconnectReason</a></li></ul></li>
 <li><a class="ch" href="#peers">Peers, channels and errors</a><ul><li><a href="#t-rpcendpoint">RpcEndpoint</a></li><li><a href="#t-rpcpeer">RpcPeer</a></li><li><a href="#t-rpcchannel">RpcChannel</a></li><li><a href="#t-rpcexception">RpcException</a></li><li><a href="#t-rpcerrorcode">RpcErrorCode</a></li></ul></li>
 <li><a class="ch" href="#contracts">Contracts</a><ul><li><a href="#t-rpccontracts">RpcContracts</a></li></ul></li>
 </ul>
@@ -103,7 +103,7 @@ table.members td:first-child code{background:none;padding:0;font-size:12.5px}
 <li><a class="ch" href="#security">Encryption and compression</a></li>
 <li><a class="ch" href="#streams">Streams</a><ul><li><a href="#t-rpcstream">RpcStream</a></li><li><a href="#t-rpcstreamsession">RpcStreamSession</a></li><li><a href="#t-rpccallsession">RpcCallSession</a></li><li><a href="#t-rpcstreamresume">RpcStreamResume</a></li><li><a href="#t-rpcstreamsessionstore">RpcStreamSessionStore</a></li><li><a href="#t-rpcstreamsessionstore-position">RpcStreamSessionStore.Position</a></li><li><a href="#t-rpcstreamsessionstore-journal">RpcStreamSessionStore.Journal</a></li><li><a href="#t-rpcfilestreamsessionstore">RpcFileStreamSessionStore</a></li><li><a href="#t-rpcmemorystreamsessionstore">RpcMemoryStreamSessionStore</a></li></ul></li>
 <li><a class="ch" href="#groups">Groups</a><ul><li><a href="#t-rpcgroups">RpcGroups</a></li><li><a href="#t-rpclocalgroups">RpcLocalGroups</a></li><li><a href="#t-rpcgroup">RpcGroup</a></li><li><a href="#t-rpcgrouptarget">RpcGroupTarget</a></li><li><a href="#t-rpcgroupreply">RpcGroupReply</a></li><li><a href="#t-rpcgroupmember">RpcGroupMember</a></li></ul></li>
-<li><a class="ch" href="#queues">Durable queues</a><ul><li><a href="#t-rpcdurablequeue">RpcDurableQueue</a></li><li><a href="#t-rpcdurablequeue-consumer">RpcDurableQueue.Consumer</a></li><li><a href="#t-rpcdurablequeue-delivery">RpcDurableQueue.Delivery</a></li><li><a href="#t-rpcdurablequeue-deadletterreason">RpcDurableQueue.DeadLetterReason</a></li><li><a href="#t-rpcdurablequeue-info">RpcDurableQueue.Info</a></li><li><a href="#t-rpcdurablequeues">RpcDurableQueues</a></li><li><a href="#t-rpcdurablequeueoptions">RpcDurableQueueOptions</a></li><li><a href="#t-rpcdurablequeueoptions-durability">RpcDurableQueueOptions.Durability</a></li><li><a href="#t-rpcdurablequeueoptions-overflow">RpcDurableQueueOptions.Overflow</a></li></ul></li>
+<li><a class="ch" href="#queues">Durable queues</a><ul><li><a href="#t-rpcdurablequeue">RpcDurableQueue</a></li><li><a href="#t-rpcdurablequeue-consumer">RpcDurableQueue.Consumer</a></li><li><a href="#t-rpcdurablequeue-handler">RpcDurableQueue.Handler</a></li><li><a href="#t-rpcdurablequeue-delivery">RpcDurableQueue.Delivery</a></li><li><a href="#t-rpcdurablequeue-deadletterreason">RpcDurableQueue.DeadLetterReason</a></li><li><a href="#t-rpcdurablequeue-info">RpcDurableQueue.Info</a></li><li><a href="#t-rpcdurablequeues">RpcDurableQueues</a></li><li><a href="#t-rpcdurablequeueoptions">RpcDurableQueueOptions</a></li><li><a href="#t-rpcdurablequeueoptions-durability">RpcDurableQueueOptions.Durability</a></li><li><a href="#t-rpcdurablequeueoptions-overflow">RpcDurableQueueOptions.Overflow</a></li></ul></li>
 <li><a class="ch" href="#durable-streams">Durable streams</a><ul><li><a href="#t-rpcdurablestream">RpcDurableStream</a></li><li><a href="#t-rpcdurablestream-entry">RpcDurableStream.Entry</a></li><li><a href="#t-rpcdurablestream-page">RpcDurableStream.Page</a></li><li><a href="#t-rpcdurablestream-info">RpcDurableStream.Info</a></li><li><a href="#t-rpcdurablestream-segment">RpcDurableStream.Segment</a></li><li><a href="#t-rpcdurablestreamreader">RpcDurableStreamReader</a></li><li><a href="#t-rpcdurablestreams">RpcDurableStreams</a></li><li><a href="#t-rpcdurablestreamoptions">RpcDurableStreamOptions</a></li><li><a href="#t-rpcdurablestreamoptions-durability">RpcDurableStreamOptions.Durability</a></li><li><a href="#t-rpcdurablestreamexception">RpcDurableStreamException</a></li></ul></li>
 <li><a class="ch" href="#stream-services">Service calls through a durable stream</a><ul><li><a href="#t-rpcdurablestreamhost">RpcDurableStreamHost</a></li><li><a href="#t-rpcdurablestreamhostoptions">RpcDurableStreamHostOptions</a></li><li><a href="#t-rpcdurablestreamhostoptions-distribution">RpcDurableStreamHostOptions.Distribution</a></li><li><a href="#t-rpcdurablestreamparty">RpcDurableStreamParty</a></li><li><a href="#t-rpcdurablestreamparty-start">RpcDurableStreamParty.Start</a></li><li><a href="#t-rpcdurablestreamparty-sent">RpcDurableStreamParty.Sent</a></li><li><a href="#t-rpcdurablestreampartyoptions">RpcDurableStreamPartyOptions</a></li><li><a href="#t-rpcdurablestreammessage">RpcDurableStreamMessage</a></li><li><a href="#t-rpcdurablestreamrecord">RpcDurableStreamRecord</a></li><li><a href="#t-rpcdelivery">RpcDelivery</a></li><li><a href="#t-rpcnotdeliveredexception">RpcNotDeliveredException</a></li></ul></li>
 <li><a class="ch" href="#blobs">Large payloads and HTTP transfers</a><ul><li><a href="#t-rpcblobs">RpcBlobs</a></li><li><a href="#t-rpcblobs-upload">RpcBlobs.Upload</a></li><li><a href="#t-rpcblobs-download">RpcBlobs.Download</a></li><li><a href="#t-rpcblobticket">RpcBlobTicket</a></li><li><a href="#t-rpcblobexception">RpcBlobException</a></li></ul></li>
@@ -112,7 +112,7 @@ table.members td:first-child code{background:none;padding:0;font-size:12.5px}
 <ul class="toc">
 <li><a class="ch" href="#forwarding">Forwarding</a><ul><li><a href="#t-rpcrouterequest">RpcRouteRequest</a></li></ul></li>
 <li><a class="ch" href="#mesh">Mesh</a><ul><li><a href="#t-rpcmesh">RpcMesh</a></li><li><a href="#t-rpcmeshoptions">RpcMeshOptions</a></li><li><a href="#t-rpcagent">RpcAgent</a></li><li><a href="#t-rpcagentping">RpcAgentPing</a></li><li><a href="#t-rpcnetworkkeys">RpcNetworkKeys</a></li><li><a href="#t-rpcmembershipcertificate">RpcMembershipCertificate</a></li></ul></li>
-<li><a class="ch" href="#local">In one process, on one machine</a></li>
+<li><a class="ch" href="#local">In one process, on one machine</a><ul><li><a href="#t-loopbackdetection">LoopbackDetection</a></li></ul></li>
 </ul>
 <p class="grp">Under the hood</p>
 <ul class="toc">
@@ -121,7 +121,7 @@ table.members td:first-child code{background:none;padding:0;font-size:12.5px}
 </nav>
 <main id="top">
 <header class="top">
-<div class="hero-kicker"><span>Java 21</span><span>Version 22.2.0</span><span>Wire protocol 22</span><span>76 public types</span><span>555 members</span></div>
+<div class="hero-kicker"><span>Java 21</span><span>Version 22.3.0</span><span>Wire protocol 22</span><span>81 public types</span><span>612 members</span></div>
 <h1>Java SDK reference</h1>
 <p class="sub">Every public type and member of WebSocketLite for Java, and what each is for.</p>
 <p class="lede">Generated from the source and its documentation comments. Filter the menu by type name.</p>
@@ -139,9 +139,9 @@ table.members td:first-child code{background:none;padding:0;font-size:12.5px}
     maven { url = uri(&quot;https://websocketlite.github.io/WebSocketLite/downloads/maven&quot;) }
 }
 dependencies {
-    implementation(&quot;io.github.websocketlite:websocketlite:22.2.0&quot;)
+    implementation(&quot;io.github.websocketlite:websocketlite:22.3.0&quot;)
 }</code></pre></div>
-<p>A project that only holds the generated sources of your contracts needs no more than <code>websocketlite-contracts</code>, which has the types those sources use: <code>api(&quot;io.github.websocketlite:websocketlite-contracts:22.2.0&quot;)</code>. <code>websocketlite</code> brings it along. Put both on the class path, not on the module path: they share a package.</p>
+<p>A project that only holds the generated sources of your contracts needs no more than <code>websocketlite-contracts</code>, which has the types those sources use: <code>api(&quot;io.github.websocketlite:websocketlite-contracts:22.3.0&quot;)</code>. <code>websocketlite</code> brings it along. Put both on the class path, not on the module path: they share a package.</p>
 <p>The samples have every jar in the repository, so they build without a download.</p>
 <p><strong>In the samples:</strong></p>
 <ul>
@@ -208,6 +208,10 @@ try (var server = new RpcServer(&quot;server&quot;, options, DemoService::new)) 
     int port = server.start(new InetSocketAddress(&quot;localhost&quot;, 0));      // 0: any free port
     System.out.println(&quot;Listening on ws://localhost:&quot; + port);
 }</code></pre></div>
+<p><code>handshakeValidator</code> refuses a client with a reason, which its <code>connect</code> fails with. The events tell of clients that come and go:</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>server.handshakeValidator(client -&gt; client.remoteName().equals(&quot;alice&quot;) ? null : &quot;Only alice may connect&quot;);
+server.onClientConnected(client -&gt; System.out.println(client.remoteName() + &quot; is there&quot;));
+server.onClientDisconnected((client, reason) -&gt; System.out.println(client.remoteName() + &quot; left: &quot; + reason));</code></pre></div>
 <p><strong>In the samples:</strong></p>
 <ul>
 <li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/GettingStarted/WebSocketLite.Examples.GettingStarted.Server/websocketlite/examples/gettingstarted/server/DemoService.java">GettingStarted.Server/DemoService.java</a>: a whole service</li>
@@ -225,6 +229,12 @@ try (var server = new RpcServer(&quot;server&quot;, options, DemoService::new)) 
 <tr><td><code>RpcMesh mesh()</code></td><td>The mesh this server is an agent of; null without one.</td></tr>
 <tr><td><code>RpcClient dial(URI uri)</code></td><td>Links to another server, and keeps the link: that side can then open channels to the services of this one, and this side to its services through the client. A server that only dials need not be started.</td></tr>
 <tr><td><code>RpcClient dial(URI uri, SSLContext ssl)</code></td><td>Links to another server with what certificates to trust for wss; null: the JDK's.</td></tr>
+<tr><td><code>RpcClient dial(URI uri, RpcClient.Options link)</code></td><td>Links to another server with settings for this link, such as RpcClient.Options.callLinks. A pre-shared key and an id of the machine that they do not set are those of this server.</td></tr>
+<tr><td><code>void handshakeValidator(Function&lt;RpcConnection, String&gt; value)</code></td><td>Decides about each client during its handshake: null accepts it, a text refuses it, and its connect fails with that text. The connection has the client's name, id and services then, but calls nothing yet. Runs on the thread that reads the connection.</td></tr>
+<tr><td><code>void onClientConnected(Consumer&lt;RpcConnection&gt; handler)</code></td><td>Calls the handler for each client that is accepted, once it can be called.</td></tr>
+<tr><td><code>void onClientDisconnected(BiConsumer&lt;RpcConnection, RpcDisconnectReason&gt; handler)</code></td><td>Calls the handler when the link of an accepted client ended: GRACEFUL when one side closed it, else ERROR.</td></tr>
+<tr><td><code>void onPeerConnected(Consumer&lt;RpcEndpoint&gt; handler)</code></td><td>Calls the handler for each peer that is there: a client, or a server this one dialed.</td></tr>
+<tr><td><code>void onPeerDisconnected(BiConsumer&lt;RpcEndpoint, RpcDisconnectReason&gt; handler)</code></td><td>Calls the handler when the link of a peer ended.</td></tr>
 <tr><td><code>void forwardTarget(RpcServer value)</code></td><td>Passes on the channels that clients of this server open by a route: to the peer of that name of another server of this process, such as the internal one that workers connect to. Its messages are not read here, so both servers need the same list of contracts, see Options.contracts. Null: no longer.</td></tr>
 <tr><td><code>void forwardTo(BiFunction&lt;RpcEndpoint, RpcRouteRequest, RpcEndpoint&gt; value)</code></td><td>Picks the peer that a client's channel is passed on to, in place of the name and forwardTarget; null from it: none.</td></tr>
 <tr><td><code>void routesProvider(BiFunction&lt;RpcEndpoint, String, List&lt;String&gt;&gt; value)</code></td><td>Says what routes a client has to a service (its type; null: any), in place of the names of the peers of forwardTarget.</td></tr>
@@ -232,7 +242,7 @@ try (var server = new RpcServer(&quot;server&quot;, options, DemoService::new)) 
 <tr><td><code>RpcGroups groups(String type)</code></td><td>The groups of a service, by its type: groups(ChatProxy.TYPE); ChatGroup.of(server) is the same.</td></tr>
 <tr><td><code>RpcBlobs blobs()</code></td><td>Files that clients send or fetch over HTTP with a ticket.</td></tr>
 <tr><td><code>RpcDurableStreams streams()</code></td><td>The durable streams of this server.</td></tr>
-<tr><td><code>static RpcServer of(RpcChannel channel)</code></td><td>The server a channel ends at, for a service that needs its server: RpcServer.of(channel()); null for a client's end.</td></tr>
+<tr><td><code>static RpcServer of(RpcChannel channel)</code></td><td>The server a channel ends at, for a service that needs its server: RpcServer.of(channel()). For a service of a client it is one that has the groups of the client's services and its mesh, but does not start; null for a client without services.</td></tr>
 <tr><td><code>RpcDurableQueues queues()</code></td><td>The durable queues of this server.</td></tr>
 <tr><td><code>List&lt;RpcConnection&gt; connections()</code></td><td>The clients that are connected.</td></tr>
 <tr><td><code>&lt;P extends RpcProxy&gt; List&lt;P&gt; proxies(String type, Function&lt;RpcChannel, P&gt; make)</code></td><td>A proxy per channel that clients opened to a service, to call them all back: proxies(ChatProxy.TYPE, ChatProxy::new).</td></tr>
@@ -249,6 +259,13 @@ try (var server = new RpcServer(&quot;server&quot;, options, DemoService::new)) 
 <tr><td><code>Options loopback(boolean value)</code></td><td>Whether clients in this process, that allow it too, get to this server without a socket: yes by default. Their messages come as the objects they are, so nobody may change what was sent.</td></tr>
 <tr><td><code>Options unixSocket(boolean value)</code></td><td>Whether clients on this machine, that allow it too, go on over a Unix socket: yes by default.</td></tr>
 <tr><td><code>Options unixSocketPath(String value)</code></td><td>The file of the Unix socket; by default wsl-&lt;port&gt;-&lt;process&gt;.sock in XDG_RUNTIME_DIR or the folder of temporary files.</td></tr>
+<tr><td><code>Options compressionLevel(RpcCompressionLevel value)</code></td><td>How much time compression may take: LOW, the fastest, by default.</td></tr>
+<tr><td><code>Options interleaving(boolean value)</code></td><td>Whether large messages go in pieces, with messages of other channels between them: yes by default.</td></tr>
+<tr><td><code>Options interleavingThreshold(int value)</code></td><td>Bytes from which on a message goes in pieces, and of a piece: 64 KB by default, at least 16 KB.</td></tr>
+<tr><td><code>Options batchSize(int value)</code></td><td>Bytes of a packet that several small messages share: 32 KB by default, 1 KB to 1 MB.</td></tr>
+<tr><td><code>Options socketSendBufferSize(int value)</code></td><td>Bytes of the send buffer of a client's connection on Windows: 4 MB by default, which one connection needs for a high rate over a long way; 0 keeps the system's. Other systems size it on their own.</td></tr>
+<tr><td><code>Options pingInterval(Duration value)</code></td><td>How often a client asks for a sign of life: every 5 seconds by default, never with zero.</td></tr>
+<tr><td><code>Options reconnectInterval(Duration value)</code></td><td>The longest pause between two attempts of a client to connect again, and to open a channel whose route broke: 5 seconds by default. The first attempt comes after 100 ms, and each pause is twice the one before.</td></tr>
 <tr><td><code>Options machineId(String value)</code></td><td>What tells this machine from others, for example for containers that share the folder of the Unix socket; by default the system's id.</td></tr>
 <tr><td><code>Options streamResume(Duration value)</code></td><td>How long a client's streams wait for its next link when the link drops: 2 minutes by default. With zero they end with it.</td></tr>
 <tr><td><code>Options sessionStore(RpcStreamSessionStore value)</code></td><td>Where named stream sessions are kept: RpcStreamSessionStore.defaultStore() by default.</td></tr>
@@ -257,7 +274,7 @@ try (var server = new RpcServer(&quot;server&quot;, options, DemoService::new)) 
 <tr><td><code>Options mesh(RpcMeshOptions value)</code></td><td>Makes the server an agent of a mesh, see RpcServer.mesh.</td></tr>
 <tr><td><code>Options maxLinks(int value)</code></td><td>The most sockets a link may have for its calls, and for its streams: 16 by default, at most 64.</td></tr>
 <tr><td><code>Options streamLinks(boolean value)</code></td><td>Whether streams get sockets of their own, so that they do not hold calls up: yes by default.</td></tr>
-<tr><td><code>Options blobPort(int value)</code></td><td>Serves raw payloads from 1 MB on, and the transfers of RpcServer.blobs, over HTTP on this port, a free one for 0. By default payloads stay on the link and there are no such transfers.</td></tr>
+<tr><td><code>Options blobPort(int value)</code></td><td>Serves raw payloads from 1 MB on, and the transfers of RpcServer.blobs, over HTTP on this port, a free one for 0; it may be that of the links. By default payloads stay on the link and the transfers use its port.</td></tr>
 <tr><td><code>Options blobOrigins(String... values)</code></td><td>The origins whose pages may use that port from a browser, such as &quot;https://example.com&quot;; any by default.</td></tr>
 <tr><td><code>Options serializer(String value)</code></td><td>LitePack or MessagePack for every client; by default what a client asks for, LitePack when it does not.</td></tr>
 <tr><td><code>Options preSharedKey(String value)</code></td><td>The clients' PreSharedKey, in base64 as in .NET.</td></tr>
@@ -267,7 +284,7 @@ try (var server = new RpcServer(&quot;server&quot;, options, DemoService::new)) 
 <tr><td><code>Options ssl(SSLContext value)</code></td><td>Listens with TLS (wss).</td></tr>
 <tr><td><code>Options window(int value)</code></td><td>Items of a stream that may be under way: 1 to 32768, 256 by default.</td></tr>
 <tr><td><code>Options timeout(Duration value)</code></td><td>The longest a call may take: 30 seconds by default.</td></tr>
-<tr><td><code>Options connectTimeout(Duration value)</code></td><td>The longest a client may take for the handshake: 10 seconds by default.</td></tr>
+<tr><td><code>Options connectTimeout(Duration value)</code></td><td>The longest a client may take for the handshake: 5 seconds by default.</td></tr>
 <tr><td><code>Options maxMessageSize(int value)</code></td><td>Bytes of the largest message: 16 MB by default.</td></tr>
 </tbody></table></div>
 </article>
@@ -280,10 +297,21 @@ try (var server = new RpcServer(&quot;server&quot;, options, DemoService::new)) 
 <tr><td><code>void close()</code></td><td>Ends the link.</td></tr>
 </tbody></table></div>
 </article>
+<article class="type" id="t-rpccompressionlevel">
+<h3>RpcCompressionLevel</h3>
+<p class="tmeta">enum in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public enum RpcCompressionLevel</code></pre>
+<p>How much time a compression takes for smaller messages.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>LOW</code></td><td>The fastest.</td></tr>
+<tr><td><code>MEDIUM</code></td><td>In between.</td></tr>
+<tr><td><code>HIGH</code></td><td>The smallest messages.</td></tr>
+</tbody></table></div>
+</article>
 </section>
 <section id="clients">
 <h2>Connecting a client</h2>
-<p><code>connect</code> returns once the link is up. After a loss the client dials again by itself: proxies, subscriptions, queues and streams go on, while calls that were under way fail with <code>LINK_LOST</code>.</p>
+<p><code>connect</code> returns once the link is up. After a loss the client dials again by itself: proxies, subscriptions, queues and streams go on. Calls that were under way fail with <code>LINK_LOST</code>; calls made while there is no link wait for the next one, for at most the time a call may take, and one-way calls made then are dropped.</p>
 <div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>var options = new RpcClient.Options().preSharedKey(key);
 try (var client = new RpcClient(URI.create(&quot;ws://localhost:8080/ws&quot;), &quot;alice&quot;, options).connect()) {
     DemoServiceProxy demo = DemoServiceProxy.open(client);
@@ -291,6 +319,23 @@ try (var client = new RpcClient(URI.create(&quot;ws://localhost:8080/ws&quot;), 
     int sum = demo.sumAsync(1, 2, 3).join();
     demo.sendMessageOneWay(&quot;hello&quot;);
 }</code></pre></div>
+<p>A client can have several addresses of its server and tries them in turn. With <code>RpcConnectionMode.WAIT</code>, <code>connect</code> returns once a server is there; with <code>MONITOR</code> it goes on trying in the background:</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>var options = new RpcClient.Options().preSharedKey(key);
+var servers = List.of(URI.create(&quot;ws://localhost:8080/ws&quot;), URI.create(&quot;ws://localhost:8081/ws&quot;));
+try (var client = new RpcClient(servers, &quot;alice&quot;, options)) {
+    client.onReconnected(() -&gt; System.out.println(&quot;Back again.&quot;));
+    client.onDisconnected(reason -&gt; System.out.println(&quot;The link ended: &quot; + reason));
+    client.connect(RpcConnectionMode.WAIT);
+}</code></pre></div>
+<p>A client can have services that the server calls, be an agent of a mesh (<code>Options.mesh</code>), and listen, so that the server dials it. The host of a link says which contracts there are, so a server that does not host the client's services lists them:</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>var options = new RpcClient.Options().services(DemoService::new).listen(new InetSocketAddress(&quot;localhost&quot;, 7000));
+try (var client = new RpcClient(&quot;worker&quot;, options)) {
+    client.connect(RpcConnectionMode.MONITOR);          // listens
+    // On the server: new RpcServer(&quot;server&quot;, new RpcServer.Options().contracts(DemoServiceProxy.CONTRACTS))
+    RpcClient worker = server.dial(URI.create(&quot;ws://localhost:7000/ws&quot;));
+    System.out.println(DemoServiceProxy.open(worker).sumAsync(1, 2, 3).join());
+}</code></pre></div>
+<p>On Windows the JDK gives a client's connection a small send buffer. For a high rate over a long way start the program with <code>-Djdk.httpclient.sendbufsize=4194304</code>.</p>
 <p><strong>In the samples:</strong></p>
 <ul>
 <li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/GettingStarted/WebSocketLite.Examples.GettingStarted.Client/websocketlite/examples/gettingstarted/client/Program.java">GettingStarted.Client/Program.java</a>: connects, signs in, calls, and shows what the server sends</li>
@@ -299,16 +344,27 @@ try (var client = new RpcClient(URI.create(&quot;ws://localhost:8080/ws&quot;), 
 <h3>RpcClient</h3>
 <p class="tmeta">class in <code>io.github.websocketlite</code></p>
 <pre class="decl" data-lang="java"><code>public final class RpcClient extends RpcEndpoint</code></pre>
-<p>A link to a server. After a loss it reconnects and opens its channels again; proxies stay usable.</p>
+<p>A link to a server. After a loss it reconnects and opens its channels again; proxies stay usable. A client can have services that the server calls, be an agent of a mesh, and listen, so that the server dials it.</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
 <tr><td><code>RpcClient(URI uri, String name, Options options)</code></td><td>Makes a client; connect starts it.</td></tr>
+<tr><td><code>RpcClient(List&lt;URI&gt; uris, String name, Options options)</code></td><td>Makes a client of a server with several addresses: after an attempt that failed it tries the next one, and stays with the one that answered.</td></tr>
+<tr><td><code>RpcClient(String name, Options options)</code></td><td>Makes a client that dials nobody: it listens (Options.listen), and a server dials it.</td></tr>
+<tr><td><code>RpcMesh mesh()</code></td><td>The mesh this client is an agent of; null without one.</td></tr>
+<tr><td><code>RpcGroups groups(String type)</code></td><td>The groups of a service of this client, by its type.</td></tr>
+<tr><td><code>int port()</code></td><td>The port the client listens on, once connect was called; 0 when it does not listen.</td></tr>
 <tr><td><code>RpcClient connect()</code></td><td>Connects, and waits for it. An RpcException when the first attempt fails.</td></tr>
+<tr><td><code>boolean connect(RpcConnectionMode mode)</code></td><td>Connects, with CONNECT in one attempt that may fail with an RpcException, with WAIT in as many as it takes, and with MONITOR in one, behind which others go on in the background: gives whether there is a link now. Between attempts it waits 100 ms, then twice as long each time, up to the host's reconnect interval (5 seconds until one is known). A client that listens does it from here on; without an address of a server it dials nobody, and only WAIT waits for the server's link.</td></tr>
+<tr><td><code>void onConnected(Runnable handler)</code></td><td>Calls the handler once there is the first link, before connect returns.</td></tr>
+<tr><td><code>void onReconnected(Runnable handler)</code></td><td>Calls the handler for each later link. The channels are open again then.</td></tr>
+<tr><td><code>void onDisconnected(Consumer&lt;RpcDisconnectReason&gt; handler)</code></td><td>Calls the handler when a link ended: GRACEFUL after close, TIMEOUT when the host did not answer a ping.</td></tr>
+<tr><td><code>Instant lastPing()</code></td><td>When the host answered a ping last, or null without a link. The first ping goes with each new link.</td></tr>
+<tr><td><code>Duration lastPingLatency()</code></td><td>How long that ping took, or null without a link.</td></tr>
 <tr><td><code>URI blobUri(RpcBlobTicket ticket)</code></td><td>The address of a transfer on the server, for a browser or another program.</td></tr>
 <tr><td><code>CompletableFuture&lt;Void&gt; upload(RpcBlobTicket ticket, byte[] content)</code></td><td>Uploads bytes with a ticket of the server; done once the server has all of them. An RpcBlobException when it refuses them.</td></tr>
 <tr><td><code>CompletableFuture&lt;Void&gt; upload(RpcBlobTicket ticket, Path file) throws IOException</code></td><td>Uploads a file with a ticket of the server.</td></tr>
 <tr><td><code>CompletableFuture&lt;Void&gt; upload(RpcBlobTicket ticket, InputStream content)</code></td><td>Uploads a stream with a ticket of the server, without having it whole in memory.</td></tr>
 <tr><td><code>CompletableFuture&lt;Void&gt; download(RpcBlobTicket ticket, OutputStream target)</code></td><td>Downloads with a ticket of the server into a stream, as the bytes come. An RpcBlobException when the server refuses it.</td></tr>
-<tr><td><code>void close()</code></td><td>Ends the link.</td></tr>
+<tr><td><code>void close()</code></td><td>Sends what is queued and ends the link; waits a moment for the server to answer that.</td></tr>
 </tbody></table></div>
 </article>
 <article class="type" id="t-rpcclient-options">
@@ -318,6 +374,11 @@ try (var client = new RpcClient(URI.create(&quot;ws://localhost:8080/ws&quot;), 
 <p>The settings of a client; each method gives them back.</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
 <tr><td><code>Options()</code></td><td>Makes one with the defaults.</td></tr>
+<tr><td><code>Options services(Supplier&lt;? extends RpcService&gt;... values)</code></td><td>The services of this client, for the server to call: each supplier makes the instance of a channel, such as Alerts::new.</td></tr>
+<tr><td><code>Options mesh(RpcMeshOptions value)</code></td><td>Makes the client an agent of a mesh, see RpcClient.mesh. It tells others no address of its own, unless RpcMeshOptions.advertise does.</td></tr>
+<tr><td><code>Options listen(InetSocketAddress value)</code></td><td>Also listens, from connect on, for a server that dials this client: its connection becomes the client's link when there is none. A client that has no address of a server only waits for one that dials. The server needs a serializer that this client has.</td></tr>
+<tr><td><code>Options listenSsl(SSLContext value)</code></td><td>Listens with TLS (wss).</td></tr>
+<tr><td><code>Options unixSocketPath(String value)</code></td><td>The file of the Unix socket of a client that listens; by default wsl-&lt;port&gt;-&lt;process&gt;.sock in XDG_RUNTIME_DIR or the folder of temporary files.</td></tr>
 <tr><td><code>Options loopback(boolean value)</code></td><td>Whether a server in this process, that allows it too, is reached without a socket: yes by default. Messages then go as the objects they are, so nobody may change what was sent.</td></tr>
 <tr><td><code>Options unixSocket(boolean value)</code></td><td>Whether the link goes on over a Unix socket when the server is on this machine and allows it too: yes by default.</td></tr>
 <tr><td><code>Options machineId(String value)</code></td><td>What tells this machine from others; it has to be the server's. By default the system's id.</td></tr>
@@ -327,9 +388,33 @@ try (var client = new RpcClient(URI.create(&quot;ws://localhost:8080/ws&quot;), 
 <tr><td><code>Options serializer(String value)</code></td><td>LitePack (the default) or MessagePack; a host whose settings name a serializer decides.</td></tr>
 <tr><td><code>Options preSharedKey(String value)</code></td><td>The host's PreSharedKey, in base64 as in .NET.</td></tr>
 <tr><td><code>Options timeout(Duration value)</code></td><td>The longest a call may take; the host's RequestTimeout by default.</td></tr>
-<tr><td><code>Options connectTimeout(Duration value)</code></td><td>The longest a connection and its handshake may take: 10 seconds by default.</td></tr>
+<tr><td><code>Options connectTimeout(Duration value)</code></td><td>The longest a connection and its handshake may take: 5 seconds by default, and what the host says once it is known.</td></tr>
 <tr><td><code>Options reconnect(boolean value)</code></td><td>Whether the client connects again after a loss: yes by default.</td></tr>
 <tr><td><code>Options ssl(SSLContext value)</code></td><td>What certificates to trust for wss; the JDK's by default.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcconnectionmode">
+<h3>RpcConnectionMode</h3>
+<p class="tmeta">enum in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public enum RpcConnectionMode</code></pre>
+<p>What RpcClient.connect does when there is no link at once.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>CONNECT</code></td><td>One attempt; an RpcException when it fails.</td></tr>
+<tr><td><code>MONITOR</code></td><td>One attempt, then further ones in the background until there is a link.</td></tr>
+<tr><td><code>WAIT</code></td><td>Attempts until there is a link.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdisconnectreason">
+<h3>RpcDisconnectReason</h3>
+<p class="tmeta">enum in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public enum RpcDisconnectReason</code></pre>
+<p>Why a link ended.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>NONE</code></td><td>It did not end.</td></tr>
+<tr><td><code>GRACEFUL</code></td><td>This side closed it; at a server also the other one, in an orderly way.</td></tr>
+<tr><td><code>ERROR</code></td><td>It broke.</td></tr>
+<tr><td><code>REMOTE_CLOSED</code></td><td>The other side closed it.</td></tr>
+<tr><td><code>TIMEOUT</code></td><td>The other side did not answer a ping in time.</td></tr>
 </tbody></table></div>
 </article>
 </section>
@@ -346,6 +431,7 @@ try (var client = new RpcClient(URI.create(&quot;ws://localhost:8080/ws&quot;), 
 }</code></pre></div>
 <p>A channel can carry a token, which goes with its calls. The service checks it once and remembers the result with <code>trust</code>:</p>
 <div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>demo.channel().token(token);</code></pre></div>
+<p><code>DemoServiceProxy.shared(peer)</code> gives the one proxy that all callers of a link share. The logger <code>io.github.websocketlite.messages</code> names each message with its times, at the level of its method (<code>LogLevel</code> in C#).</p>
 <p><strong>In the samples:</strong></p>
 <ul>
 <li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Gateway/websocketlite/examples/tradingdesk/gateway/Auth.java">TradingDesk.Gateway/Auth.java</a>: checks the token of a channel once, and sets the channel's user</li>
@@ -357,6 +443,7 @@ try (var client = new RpcClient(URI.create(&quot;ws://localhost:8080/ws&quot;), 
 <p>One end of a link, with the queues and streams of the other side: a client, or a client's connection on a server.</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
 <tr><td><code>String remoteName()</code></td><td>The other side's name, or null before the first link.</td></tr>
+<tr><td><code>long remoteNodeId()</code></td><td>Names the other side as long as it runs; 0 before the first link.</td></tr>
 <tr><td><code>String serializer()</code></td><td>The link's serializer: LitePack or MessagePack.</td></tr>
 <tr><td><code>boolean isConnected()</code></td><td>Whether there is a usable link.</td></tr>
 <tr><td><code>boolean hasHttpChannel()</code></td><td>Whether large raw payloads of this link go over HTTP.</td></tr>
@@ -365,6 +452,8 @@ try (var client = new RpcClient(URI.create(&quot;ws://localhost:8080/ws&quot;), 
 <tr><td><code>int callLinks()</code></td><td>How many sockets carry the link's calls; 0 without a link.</td></tr>
 <tr><td><code>int streamLinks()</code></td><td>How many further sockets carry its streams; 0: the others do.</td></tr>
 <tr><td><code>RpcChannel open(String type, RpcContracts contracts, RpcService service, String route)</code></td><td>Opens a channel to a service of the other side; the generated proxies do it with their open methods.</td></tr>
+<tr><td><code>RpcChannel open(String type, RpcContracts contracts, RpcService service, String route, LoopbackDetection loopback)</code></td><td>Opens a channel to a service of the other side; the generated proxies do it with their open methods.</td></tr>
+<tr><td><code>&lt;T extends RpcProxy&gt; T shared(String type, LoopbackDetection loopback, Supplier&lt;T&gt; open)</code></td><td>The one proxy of a type that all callers of this peer share, made by the first; the generated proxies do it with their shared methods. There is one for each value of loopback. Once it is closed, the next call opens another.</td></tr>
 <tr><td><code>&lt;T&gt; RpcDurableQueue&lt;T&gt; durableQueue(String queue, LitePack.Codec&lt;T&gt; codec)</code></td><td>Opens a durable queue of the host.</td></tr>
 <tr><td><code>&lt;T&gt; RpcDurableQueue&lt;T&gt; durableQueue(String queue, LitePack.Codec&lt;T&gt; codec, String route)</code></td><td>Opens a durable queue by a route, such as &quot;@worker&quot;.</td></tr>
 <tr><td><code>&lt;T&gt; RpcDurableStream&lt;T&gt; durableStream(String stream, LitePack.Codec&lt;T&gt; codec)</code></td><td>Opens a durable stream of the host. LitePack.BYTES as codec: raw records, as byte[] in .NET.</td></tr>
@@ -387,6 +476,8 @@ try (var client = new RpcClient(URI.create(&quot;ws://localhost:8080/ws&quot;), 
 <tr><td><code>String serializer()</code></td><td>The link's serializer: LitePack or MessagePack.</td></tr>
 <tr><td><code>boolean isConnected()</code></td><td>Whether there is a usable link.</td></tr>
 <tr><td><code>RpcChannel open(String type, RpcContracts contracts, RpcService service, String route)</code></td><td>Opens a channel to a service of the other side; the generated proxies do it with their open methods.</td></tr>
+<tr><td><code>RpcChannel open(String type, RpcContracts contracts, RpcService service, String route, LoopbackDetection loopback)</code></td><td>Opens a channel to a service of the other side; loopback says whether it passes objects when the other side is in this process.</td></tr>
+<tr><td><code>&lt;T extends RpcProxy&gt; T shared(String type, LoopbackDetection loopback, java.util.function.Supplier&lt;T&gt; open)</code></td><td>The one proxy of a type that all callers of this peer share, made by the first; the generated proxies do it with their shared methods. There is one for each value of loopback. Once it is closed, the next call opens another.</td></tr>
 <tr><td><code>List&lt;String&gt; services()</code></td><td>The types of the services the other side has, and those of its queues and streams; none for a client without services.</td></tr>
 <tr><td><code>List&lt;String&gt; routes(String type)</code></td><td>The routes by which the other side leads to a service, by its type: routes(ChatProxy.TYPE); null: to any.</td></tr>
 <tr><td><code>void close()</code></td><td>Ends the link.</td></tr>
@@ -399,6 +490,7 @@ try (var client = new RpcClient(URI.create(&quot;ws://localhost:8080/ws&quot;), 
 <p>A channel of a link: calls to one service on the other side, and calls of the other side to a service of this one.</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
 <tr><td><code>RpcPeer peer()</code></td><td>The peer on the other side; null for a durable stream.</td></tr>
+<tr><td><code>LoopbackDetection loopbackDetection()</code></td><td>Whether the channel passes objects when the other side is in this process.</td></tr>
 <tr><td><code>byte[] token()</code></td><td>The token that every request on this channel carries, for the authorization of the service; null: none. At the other side it is that of the latest request; the same bytes keep the same array. Not to be changed.</td></tr>
 <tr><td><code>void token(byte[] value)</code></td><td>Sets the token that every request on this channel carries from now on; null: none.</td></tr>
 <tr><td><code>void trust(byte[] checked, int level, Duration validFor)</code></td><td>Remembers what a service decided about a token of this channel, so that later calls ask trust() and do not check it again. Give the token that was checked: a decision never holds for another one.</td></tr>
@@ -719,7 +811,7 @@ new DemoServiceGroup(groups.user(&quot;alice&quot;)).messageOneWay(&quot;server&
 <tr><td><code>RpcGroup user(String user)</code></td><td>The channels of a user: those whose user was set with channel.user(user).</td></tr>
 <tr><td><code>RpcGroup where(Predicate&lt;RpcChannel&gt; condition)</code></td><td>The channels for which the condition holds at the time of a call.</td></tr>
 <tr><td><code>void leaveAll(RpcChannel channel)</code></td><td>Removes a channel from all named groups.</td></tr>
-<tr><td><code>void grace(Duration value)</code></td><td>How long a client has to come back after a lost link and be in its groups as before: 2 minutes by default.</td></tr>
+<tr><td><code>void grace(Duration value)</code></td><td>How long a client has to come back after a lost link and be in its groups as before: 2 minutes by default, and at least four times the server's reconnect interval.</td></tr>
 <tr><td><code>void callTimeout(Duration value)</code></td><td>How long a call of a group waits for its members; null: half a second less than the server's timeout.</td></tr>
 <tr><td><code>void followClients(boolean value)</code></td><td>Whether clients learn their groups, and name them to another server they go to: true by default.</td></tr>
 <tr><td><code>void restoreFilter(BiPredicate&lt;RpcChannel, RpcGroup&gt; value)</code></td><td>Decides whether a channel may enter a group that its client names; null: always.</td></tr>
@@ -810,6 +902,10 @@ try (var consumer = jobs.consume(32)) {
     System.out.println(delivery.value());
     delivery.ack();
 }</code></pre></div>
+<p>With a handler the queue settles by itself: a message is acknowledged when the handler returns, and comes again when it throws. Here two run at the same time:</p>
+<div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>try (var consumer = jobs.consume(delivery -&gt; System.out.println(delivery.value()), 64, 2)) {
+    Thread.sleep(Duration.ofSeconds(1));
+}</code></pre></div>
 <p><strong>In the samples:</strong></p>
 <ul>
 <li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Orders/websocketlite/examples/tradingdesk/orders/Program.java">TradingDesk.Orders/Program.java</a>: declares a queue with retries and dead letters, and reads the dead letters</li>
@@ -825,9 +921,12 @@ try (var consumer = jobs.consume(32)) {
 <tr><td><code>String name()</code></td><td>The queue's name.</td></tr>
 <tr><td><code>void close()</code></td><td>Closes the handle; the queue stays.</td></tr>
 <tr><td><code>CompletableFuture&lt;Info&gt; info()</code></td><td>The queue's counters.</td></tr>
-<tr><td><code>CompletableFuture&lt;Void&gt; publish(T value)</code></td><td>Publishes a message; completes once the queue stored it.</td></tr>
+<tr><td><code>CompletableFuture&lt;Void&gt; publish(T value)</code></td><td>Publishes a message; completes once the queue stored it. Messages published while others wait for their answer go together.</td></tr>
 <tr><td><code>CompletableFuture&lt;Void&gt; publish(T value, Duration timeToLive, Duration delay)</code></td><td>Publishes a message that expires, or that is delivered later; null for neither.</td></tr>
 <tr><td><code>CompletableFuture&lt;Void&gt; publishAll(Collection&lt;T&gt; values, Duration timeToLive, Duration delay)</code></td><td>Publishes messages in one batch; completes once the queue stored them. A batch whose answer was lost with the link goes again and is stored once.</td></tr>
+<tr><td><code>Consumer consume()</code></td><td>Consumes the queue, with up to 64 messages here that are not settled.</td></tr>
+<tr><td><code>Consumer consume(Handler&lt;T&gt; handler)</code></td><td>Gives the queue's messages to a handler, one after another, until the consumer is closed.</td></tr>
+<tr><td><code>Consumer consume(Handler&lt;T&gt; handler, int messages, int concurrency)</code></td><td>Gives the queue's messages to a handler until the consumer is closed. A message is acknowledged when the handler returns, and goes back with nack when it throws, unless the handler settled it.</td></tr>
 <tr><td><code>Consumer consume(int messages)</code></td><td>Consumes the queue; prefetch: messages that may be here without being settled.</td></tr>
 </tbody></table></div>
 </article>
@@ -837,9 +936,19 @@ try (var consumer = jobs.consume(32)) {
 <pre class="decl" data-lang="java"><code>public final class Consumer implements AutoCloseable</code></pre>
 <p>Consumes the queue; closing it gives the messages not handed out back.</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>CompletableFuture&lt;Void&gt; done()</code></td><td>With a handler: completes once the consumer is closed and no handler runs any more, or with what ended it.</td></tr>
 <tr><td><code>Delivery take() throws InterruptedException</code></td><td>The next message; waits for it. Null once the consumer is closed.</td></tr>
 <tr><td><code>Delivery poll(Duration timeout) throws InterruptedException</code></td><td>The next message, or null when none comes in time or the consumer is closed.</td></tr>
-<tr><td><code>void close()</code></td><td>Stops consuming.</td></tr>
+<tr><td><code>void close()</code></td><td>Stops consuming. Handlers that run are interrupted and waited for; the message of one that fails then goes back as it was.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablequeue-handler">
+<h3>RpcDurableQueue.Handler</h3>
+<p class="tmeta">interface in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public interface Handler&lt;T&gt;</code></pre>
+<p>What is done with a message.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>void handle(RpcDurableQueue&lt;T&gt;.Delivery delivery) throws Exception</code></td><td>Handles a message, on a virtual thread, so it may wait.</td></tr>
 </tbody></table></div>
 </article>
 <article class="type" id="t-rpcdurablequeue-delivery">
@@ -898,6 +1007,7 @@ try (var consumer = jobs.consume(32)) {
 <tr><td><code>void autoCreate(RpcDurableQueueOptions options)</code></td><td>A client that opens a queue that is not there makes it with these settings; null: it does not, as by default.</td></tr>
 <tr><td><code>void declare(String name, RpcDurableQueueOptions options)</code></td><td>Makes a queue (letters, digits, '.', '-', '_'), or opens what an earlier process left of it. One that is there stays as it is.</td></tr>
 <tr><td><code>void declare(String name)</code></td><td>Makes a queue with default settings, or opens it.</td></tr>
+<tr><td><code>boolean exists(String name)</code></td><td>Whether a queue is there.</td></tr>
 <tr><td><code>List&lt;String&gt; names()</code></td><td>The queues that are there.</td></tr>
 <tr><td><code>RpcDurableQueue.Info info(String name)</code></td><td>A queue's counters.</td></tr>
 <tr><td><code>long purge(String name)</code></td><td>Removes the messages of a queue that wait; returns how many.</td></tr>
@@ -969,7 +1079,7 @@ try (var reader = prices.read(0, true)) {              // from the first record,
 <tr><td><code>Page&lt;T&gt; page(Instant from, Instant to, int index, int size, boolean newestFirst, int... kinds) throws InterruptedException</code></td><td>A page of the records that were stored from a time on and before another one; the first page is 0. Waits for the host.</td></tr>
 <tr><td><code>CompletableFuture&lt;Long&gt; append(T value)</code></td><td>Appends a record; gives its number once it is stored. The host's stream must allow it (AllowRemoteAppend).</td></tr>
 <tr><td><code>CompletableFuture&lt;Long&gt; append(T value, int kind)</code></td><td>Appends a record of a kind.</td></tr>
-<tr><td><code>CompletableFuture&lt;Long&gt; appendAll(Collection&lt;T&gt; values, int kind)</code></td><td>Appends records behind each other, stored together; gives the first one's number. A batch whose answer was lost with the link goes again and is stored once; when the host opened the stream anew meanwhile, that is not known and the error is RpcDurableStreamException.APPEND_IN_DOUBT.</td></tr>
+<tr><td><code>CompletableFuture&lt;Long&gt; appendAll(Collection&lt;T&gt; values, int kind)</code></td><td>Appends records behind each other, stored together; gives the first one's number. Appends made while others wait for their answer go together. A batch whose answer was lost with the link goes again and is stored once; when the host opened the stream anew meanwhile, that is not known and the error is RpcDurableStreamException.APPEND_IN_DOUBT.</td></tr>
 <tr><td><code>RpcDurableStreamReader&lt;T&gt; read(long after, boolean follow, int... kinds)</code></td><td>Reads the records behind a number, 0 for all. follow: goes on with new records as they are stored; else ends at the last one.</td></tr>
 <tr><td><code>RpcDurableStreamReader&lt;T&gt; read(Instant from, boolean follow, int... kinds)</code></td><td>Reads the records from a time on.</td></tr>
 <tr><td><code>RpcDurableStreamReader&lt;T&gt; readNew(int... kinds)</code></td><td>Reads new records only, as they are stored.</td></tr>
@@ -1051,6 +1161,7 @@ try (var reader = prices.read(0, true)) {              // from the first record,
 <tr><td><code>void onDeclared(Consumer&lt;RpcDurableStreamHost&gt; listener)</code></td><td>Hears of each stream that carries services once it is there, before clients can use it; null: nobody.</td></tr>
 <tr><td><code>RpcDurableStreamHost host(String name)</code></td><td>A stream that carries services, or null.</td></tr>
 <tr><td><code>void declare(String name)</code></td><td>Makes a stream with default settings, or opens it.</td></tr>
+<tr><td><code>boolean exists(String name)</code></td><td>Whether a stream is there.</td></tr>
 <tr><td><code>List&lt;String&gt; names()</code></td><td>The streams that are there.</td></tr>
 <tr><td><code>RpcDurableStream.Info info(String name)</code></td><td>What a stream holds.</td></tr>
 <tr><td><code>&lt;T&gt; RpcDurableStream&lt;T&gt; open(String name, LitePack.Codec&lt;T&gt; codec)</code></td><td>A handle to a stream in this process; it may append whatever allowRemoteAppend says.</td></tr>
@@ -1284,7 +1395,7 @@ party.proxy(DemoServiceProxy::new).sendMessageAsync(&quot;hello&quot;).join();  
 </section>
 <section id="blobs">
 <h2>Large payloads and HTTP transfers</h2>
-<p>A method marked <code>Blob</code> in the contract takes or returns raw bytes, which skip the serializer. For files of any size a server with a <code>blobPort</code> makes tickets. A method returns the ticket (<code>RpcBlobTicket</code> in the contract), and the client sends or fetches the bytes over HTTP with it, once.</p>
+<p>A method marked <code>Blob</code> in the contract takes or returns raw bytes, which skip the serializer. For files of any size a server makes tickets; their transfers use the port of the links, or the <code>blobPort</code>. A method returns the ticket (<code>RpcBlobTicket</code> in the contract), and the client sends or fetches the bytes over HTTP with it, once.</p>
 <div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>// In a method of the service: the ticket is for its caller
 RpcBlobTicket ticket = server.blobs().createUpload(channel().peer(), (content, length) -&gt; Files.copy(content, target), 1L &lt;&lt; 30);</code></pre></div>
 <div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>// In the client
@@ -1509,10 +1620,21 @@ var member = new RpcMeshOptions(&quot;worker-1&quot;).roles(&quot;worker&quot;).
 <h2>In one process, on one machine</h2>
 <p>A client that dials a server of its own process gets a link in memory: objects are handed over as they are, with no socket and no serializing. <strong>Do not change an object after you sent it, nor one you received</strong>: both sides hold the same one. Between processes of one machine the link moves to a Unix socket by itself. <code>isLoopback()</code> and <code>isUnixSocket()</code> say which way a link goes, and both can be turned off on either side:</p>
 <div class="codebox"><span class="lang">java</span><button class="copy" type="button">Copy</button><pre><code>var options = new RpcClient.Options().loopback(false).unixSocket(false);</code></pre></div>
+<p>A single channel can do without passing objects, for example when the caller changes what it sent: <code>DemoServiceProxy.open(peer, null, null, LoopbackDetection.DISABLED)</code> writes and reads each message, in the same order.</p>
 <p><strong>In the samples:</strong></p>
 <ul>
 <li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Java/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Shared/websocketlite/examples/tradingdesk/shared/infrastructure/DeskConfig.java">TradingDesk.Shared/infrastructure/DeskConfig.java</a>: turns Unix sockets off, so that all hops are WebSockets</li>
 </ul>
+<article class="type" id="t-loopbackdetection">
+<h3>LoopbackDetection</h3>
+<p class="tmeta">enum in <code>io.github.websocketlite</code></p>
+<pre class="decl" data-lang="java"><code>public enum LoopbackDetection</code></pre>
+<p>What a channel does on a link within the process.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>AUTO</code></td><td>Requests and answers arrive as the objects that were sent.</td></tr>
+<tr><td><code>DISABLED</code></td><td>They are written and read as on a socket, so neither side shares objects with the other. The order stays the same.</td></tr>
+</tbody></table></div>
+</article>
 </section>
 <section id="infrastructure">
 <h2>Infrastructure</h2>
@@ -1520,7 +1642,7 @@ var member = new RpcMeshOptions(&quot;worker-1&quot;).roles(&quot;worker&quot;).
 <article class="type" id="t-rpcmethod">
 <h3>RpcMethod</h3>
 <p class="tmeta">record in <code>io.github.websocketlite</code></p>
-<pre class="decl" data-lang="java"><code>public record RpcMethod&lt;Q, A&gt;(String name, int id, int flags, int hash, int kind, LitePack.Codec&lt;Q&gt; request, LitePack.Codec&lt;A&gt; response)</code></pre>
+<pre class="decl" data-lang="java"><code>public record RpcMethod&lt;Q, A&gt;(String name, int id, int flags, int hash, int kind, LitePack.Codec&lt;Q&gt; request, LitePack.Codec&lt;A&gt; response, int level)</code></pre>
 <p>A method of a service, for generated code.</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
 <tr><td><code>String name</code></td><td>its name in .NET without Async</td></tr>
@@ -1530,6 +1652,8 @@ var member = new RpcMeshOptions(&quot;worker-1&quot;).roles(&quot;worker&quot;).
 <tr><td><code>int kind</code></td><td>what a call is in a durable stream: an RpcDurableStreamKind by its number</td></tr>
 <tr><td><code>LitePack.Codec&lt;Q&gt; request</code></td><td>writes and reads its request</td></tr>
 <tr><td><code>LitePack.Codec&lt;A&gt; response</code></td><td>writes and reads its response</td></tr>
+<tr><td><code>int level</code></td><td>the level its messages are logged at: a LogLevel of .NET by its number, 0 Trace to 5 Critical, 6 not at all</td></tr>
+<tr><td><code>RpcMethod(String name, int id, int flags, int hash, int kind, LitePack.Codec&lt;Q&gt; request, LitePack.Codec&lt;A&gt; response)</code></td><td>A method whose messages are logged at the level Debug, as they are without another choice.</td></tr>
 </tbody></table></div>
 </article>
 <article class="type" id="t-rpccall">

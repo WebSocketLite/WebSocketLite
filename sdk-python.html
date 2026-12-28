@@ -79,7 +79,7 @@ table.members td:first-child code{background:none;padding:0;font-size:12.5px}
 <button class="menu" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
 <nav class="sec" id="nav" aria-label="Reference">
 <a class="brand" href="#top">Python SDK</a>
-<p class="ver">Version 22.2.0 · Python 3.11+</p>
+<p class="ver">Version 22.3.0 · Python 3.11+</p>
 <a class="sdk" href="readme.html">README: concepts and guide</a>
 <a class="sdk" href="sdk-dotnet.html">.NET SDK</a>
 <a class="sdk" href="sdk-java.html">Java SDK</a>
@@ -93,7 +93,7 @@ table.members td:first-child code{background:none;padding:0;font-size:12.5px}
 <p class="grp">Hosting and connecting</p>
 <ul class="toc">
 <li><a class="ch" href="#hosting">Hosting a server</a><ul><li><a href="#t-rpcserver">RpcServer</a></li><li><a href="#t-rpcconnection">RpcConnection</a></li></ul></li>
-<li><a class="ch" href="#clients">Connecting a client</a><ul><li><a href="#t-rpcclient">RpcClient</a></li><li><a href="#t-rpcrejectederror">RpcRejectedError</a></li></ul></li>
+<li><a class="ch" href="#clients">Connecting a client</a><ul><li><a href="#t-rpcclient">RpcClient</a></li><li><a href="#t-rpcconnectionmode">RpcConnectionMode</a></li><li><a href="#t-rpcdisconnectreason">RpcDisconnectReason</a></li><li><a href="#t-rpcrejectederror">RpcRejectedError</a></li></ul></li>
 <li><a class="ch" href="#peers">Peers, channels and errors</a><ul><li><a href="#t-rpcpeer">RpcPeer</a></li><li><a href="#t-rpcchannel">RpcChannel</a></li><li><a href="#t-rpcerror">RpcError</a></li><li><a href="#t-rpcerrorcode">RpcErrorCode</a></li></ul></li>
 <li><a class="ch" href="#contracts">Contracts</a><ul><li><a href="#t-rpccontracts">RpcContracts</a></li></ul></li>
 </ul>
@@ -112,7 +112,7 @@ table.members td:first-child code{background:none;padding:0;font-size:12.5px}
 <ul class="toc">
 <li><a class="ch" href="#forwarding">Forwarding</a><ul><li><a href="#t-rpcrouterequest">RpcRouteRequest</a></li></ul></li>
 <li><a class="ch" href="#mesh">Mesh</a><ul><li><a href="#t-rpcmesh">RpcMesh</a></li><li><a href="#t-rpcmeshoptions">RpcMeshOptions</a></li><li><a href="#t-rpcagent">RpcAgent</a></li><li><a href="#t-rpcagentping">RpcAgentPing</a></li><li><a href="#t-rpcnetworkkeys">RpcNetworkKeys</a></li><li><a href="#t-rpcmembershipcertificate">RpcMembershipCertificate</a></li></ul></li>
-<li><a class="ch" href="#local">In one process, on one machine</a></li>
+<li><a class="ch" href="#local">In one process, on one machine</a><ul><li><a href="#t-loopbackdetection">LoopbackDetection</a></li></ul></li>
 </ul>
 <p class="grp">Under the hood</p>
 <ul class="toc">
@@ -121,7 +121,7 @@ table.members td:first-child code{background:none;padding:0;font-size:12.5px}
 </nav>
 <main id="top">
 <header class="top">
-<div class="hero-kicker"><span>Python 3.11+</span><span>Version 22.2.0</span><span>Wire protocol 22</span><span>62 public types</span><span>479 members</span></div>
+<div class="hero-kicker"><span>Python 3.11+</span><span>Version 22.3.0</span><span>Wire protocol 22</span><span>65 public types</span><span>525 members</span></div>
 <h1>Python SDK reference</h1>
 <p class="sub">Every public type and member of WebSocketLite for Python, and what each is for.</p>
 <p class="lede">Generated from the source and its documentation comments. Filter the menu by type name.</p>
@@ -134,8 +134,8 @@ table.members td:first-child code{background:none;padding:0;font-size:12.5px}
 <section id="install">
 <h2>Installing</h2>
 <p>The library needs Python 3.11 or later. The package is compiled for each Python version and system; the <a href="downloads.html">download page</a> lists them all, and pip takes yours from there:</p>
-<div class="codebox"><span class="lang">powershell</span><button class="copy" type="button">Copy</button><pre><code>pip install websocketlite==22.2.0 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/</code></pre></div>
-<p><code>pip config --user set global.extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/</code> names the index once; <code>pip install websocketlite==22.2.0</code> is enough from then on.</p>
+<div class="codebox"><span class="lang">powershell</span><button class="copy" type="button">Copy</button><pre><code>pip install websocketlite==22.3.0 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/</code></pre></div>
+<p><code>pip config --user set global.extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/</code> names the index once; <code>pip install websocketlite==22.3.0</code> is enough from then on.</p>
 <p>A package that only holds the generated modules of your contracts needs no more than <code>websocketlite-contracts</code>, which has the types those modules use and no dependencies. <code>websocketlite</code> brings it along.</p>
 <p>The samples have every package in the repository, so they install without a download.</p>
 <p><strong>In the samples:</strong></p>
@@ -186,7 +186,8 @@ table.members td:first-child code{background:none;padding:0;font-size:12.5px}
 <tr><td><code>CONTRACTS: RpcContracts</code></td><td>The contracts of the assembly that has the service.</td></tr>
 <tr><td><code>RpcProxy(channel: RpcChannel)</code></td><td>Makes one.</td></tr>
 <tr><td><code>channel</code></td><td>The channel.</td></tr>
-<tr><td><code>async RpcProxy.open(client, service: RpcService | None = None, route: str | None = None)</code></td><td>Opens a channel to the service: with a service of this side for the calls that come back, and by a route such as &quot;@worker&quot;.</td></tr>
+<tr><td><code>async RpcProxy.open(client, service: RpcService | None = None, route: str | None = None, loopback: LoopbackDetection = LoopbackDetection.AUTO)</code></td><td>Opens a channel to the service: with a service of this side for the calls that come back, and by a route such as &quot;@worker&quot;. loopback says whether it passes objects when the other side is in this process.</td></tr>
+<tr><td><code>async RpcProxy.shared(client, loopback: LoopbackDetection = LoopbackDetection.AUTO)</code></td><td>The one proxy that all callers with this client share: the first call opens its channel. There is one for each value of loopback. Once it is closed, the next call opens another.</td></tr>
 <tr><td><code>async close() -&gt; None</code></td><td>Closes the channel.</td></tr>
 </tbody></table></div>
 </article>
@@ -214,6 +215,10 @@ table.members td:first-child code{background:none;padding:0;font-size:12.5px}
 port = await server.start(&quot;localhost&quot;, 0)          # 0: any free port
 async with server:                                 # closes it at the end
     print(f&quot;Listening on ws://localhost:{port}&quot;)</code></pre></div>
+<p><code>handshake_validator</code> refuses a client with a reason, which its <code>connect</code> fails with. The events tell of clients that come and go:</p>
+<div class="codebox"><span class="lang">python</span><button class="copy" type="button">Copy</button><pre><code>server.handshake_validator = lambda client: None if client.remote_name == &quot;alice&quot; else &quot;Only alice may connect&quot;
+server.on_client_connected(lambda client: print(f&quot;{client.remote_name} is there&quot;))
+server.on_client_disconnected(lambda client, reason: print(f&quot;{client.remote_name} left: {reason.name}&quot;))</code></pre></div>
 <p><strong>In the samples:</strong></p>
 <ul>
 <li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Python/Source/GettingStarted/WebSocketLite.Examples.GettingStarted.Server/demo_service.py">GettingStarted.Server/demo_service.py</a>: a whole service</li>
@@ -226,18 +231,24 @@ async with server:                                 # closes it at the end
 <pre class="decl" data-lang="python"><code>class RpcServer</code></pre>
 <p>Hosts services for clients in any language.</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
-<tr><td><code>RpcServer(name: str, services: Services = (), *, serializer: str | None = None, pre_shared_key: bytes | str | None = None, encryption: str | None = None, compression: str | None = None, window: int = 256, timeout: float = 30, max_message_size: int = 16 &lt;&lt; 20, connect_timeout: float = 10, max_links: int = 16, stream_links: bool = True, stream_resume: float = 120, session_store=None, blob_port: int | None = None, blob_origins: Iterable[str] = (), storage: str | os.PathLike | None = None, contracts: Iterable[RpcContracts] = (), mesh: RpcMeshOptions | None = None, loopback: bool = True, unix_socket: bool = True, unix_socket_path: str | None = None, machine_id: str | None = None, required_compression: str = &quot;brotli&quot;)</code></td><td>Makes one.</td></tr>
+<tr><td><code>RpcServer(name: str, services: Services = (), *, serializer: str | None = None, pre_shared_key: bytes | str | None = None, encryption: str | None = None, compression: str | None = None, window: int = 256, timeout: float = 30, max_message_size: int = 16 &lt;&lt; 20, connect_timeout: float = 5, max_links: int = 16, stream_links: bool = True, stream_resume: float = 120, session_store=None, blob_port: int | None = None, blob_origins: Iterable[str] = (), storage: str | os.PathLike | None = None, contracts: Iterable[RpcContracts] = (), mesh: RpcMeshOptions | None = None, loopback: bool = True, unix_socket: bool = True, unix_socket_path: str | None = None, machine_id: str | None = None, required_compression: str = &quot;brotli&quot;, compression_level: str = &quot;low&quot;, interleaving: bool = True, interleaving_threshold: int = 0, batch_size: int = 0, ping_interval: float = 5, reconnect_interval: float = 5, socket_send_buffer_size: int = 4 &lt;&lt; 20)</code></td><td>Makes one.</td></tr>
 <tr><td><code>services: Services = ()</code></td><td>The classes (or functions without parameters) that make a service; each channel gets its own.</td></tr>
 <tr><td><code>serializer: str | None = None</code></td><td>&quot;LitePack&quot; or &quot;MessagePack&quot; for every client; None: what a client asks for, LitePack by default.</td></tr>
 <tr><td><code>pre_shared_key: bytes | str | None = None</code></td><td>As bytes or .NET's base64 text.</td></tr>
 <tr><td><code>encryption: str | None = None</code></td><td>&quot;auto&quot;, &quot;aesgcm&quot; or &quot;chacha20&quot; to encrypt links without TLS; None only for methods that require it.</td></tr>
 <tr><td><code>compression: str | None = None</code></td><td>&quot;zstd&quot; (a .NET client needs WebSocketLite.Zstd for it) or &quot;brotli&quot;; None compresses only methods that require it.</td></tr>
 <tr><td><code>required_compression: str = &quot;brotli&quot;</code></td><td>What those use then: &quot;brotli&quot; (every .NET client but a browser has it) or &quot;zstd&quot;, which Blazor apps need, with WebSocketLite.Zstd.</td></tr>
+<tr><td><code>compression_level: str = &quot;low&quot;</code></td><td>How much time compression may take: &quot;low&quot; (the fastest), &quot;medium&quot; or &quot;high&quot;.</td></tr>
+<tr><td><code>interleaving: bool = True</code></td><td>Whether large messages go in pieces, with messages of other channels between them.</td></tr>
+<tr><td><code>interleaving_threshold: int = 0</code></td><td>Bytes from which on a message goes in pieces, and of a piece; 0: 64 KB, at least 16 KB.</td></tr>
+<tr><td><code>batch_size: int = 0</code></td><td>Bytes of a packet that several small messages share, 1 KB to 1 MB; 0: 32 KB.</td></tr>
+<tr><td><code>ping_interval: float = 5</code></td><td>Seconds after which a client asks for a sign of life; 0: never.</td></tr>
+<tr><td><code>reconnect_interval: float = 5</code></td><td>The longest pause in seconds between two attempts of a client to connect again, and to open a channel whose route broke. The first attempt comes after 0.1 seconds, and each pause is twice the one before.</td></tr>
 <tr><td><code>max_links: int = 16</code></td><td>The most sockets a link may have for its calls, and for its streams.</td></tr>
 <tr><td><code>stream_links: bool = True</code></td><td>Whether streams get sockets of their own.</td></tr>
 <tr><td><code>stream_resume: float = 120</code></td><td>Seconds that a client's streams wait for its next link when the link drops; 0: they end with it.</td></tr>
 <tr><td><code>session_store=None</code></td><td>Where named stream sessions are kept, sessions.default_store() when None.</td></tr>
-<tr><td><code>blob_port: int | None = None</code></td><td>Serves raw payloads from 1 MB on, and the transfers of server.blobs, over HTTP on this port, a free one for 0; None: payloads stay on the link and there are no such transfers.</td></tr>
+<tr><td><code>blob_port: int | None = None</code></td><td>Serves raw payloads from 1 MB on, and the transfers of server.blobs, over HTTP on this port, a free one for 0; it may be the server's own. None: payloads stay on the link and the transfers use its port.</td></tr>
 <tr><td><code>blob_origins: Iterable[str] = ()</code></td><td>The origins whose pages may use that port from a browser, such as &quot;https://example.com&quot;; any when empty.</td></tr>
 <tr><td><code>contracts: Iterable[RpcContracts] = ()</code></td><td>The assemblies whose contracts come first, when agents of a mesh pass channels of each other on: all of them need the same list, that of Rpc:Contracts in .NET. RpcContracts(&quot;Name&quot;, 100, 0) also keeps the place of one this server does not have. Without an entry with hash 0 an assembly gets 100 ids, as in .NET, or as many as it needs.</td></tr>
 <tr><td><code>mesh: RpcMeshOptions | None = None</code></td><td>Makes the server an agent of a mesh, see server.mesh.</td></tr>
@@ -245,8 +256,10 @@ async with server:                                 # closes it at the end
 <tr><td><code>unix_socket: bool = True</code></td><td>Clients of this machine, that allow it too, go on over a Unix socket.</td></tr>
 <tr><td><code>unix_socket_path: str | None = None</code></td><td>Its file; None: wsl-&lt;port&gt;-&lt;process&gt;.sock in XDG_RUNTIME_DIR or the folder for temporary files.</td></tr>
 <tr><td><code>machine_id: str | None = None</code></td><td>Tells this machine from others and has to be the clients'; the system's id when None.</td></tr>
+<tr><td><code>socket_send_buffer_size: int = 4 &lt;&lt; 20</code></td><td>Bytes of the send buffer of a client's connection on Windows, 0 for the system's. Other systems size it on their own.</td></tr>
 <tr><td><code>storage: str | os.PathLike | None = None</code></td><td>The folder of durable queues and streams, sessions.data_folder() when None. They are in &lt;server name&gt;/queues and &lt;server name&gt;/streams there, as .NET has them.</td></tr>
 <tr><td><code>name</code></td><td>The server's name, which clients see as remote_name.</td></tr>
+<tr><td><code>handshake_validator: Callable[[RpcConnection], str | None] | None</code></td><td>Decides about each client during its handshake: None accepts it, a text refuses it, and its connect fails with that text. The connection has the client's name, id and services then, but calls nothing yet.</td></tr>
 <tr><td><code>queues</code></td><td>The durable queues of this server.</td></tr>
 <tr><td><code>blobs</code></td><td>Files that clients send or fetch over HTTP with a ticket.</td></tr>
 <tr><td><code>streams</code></td><td>The durable streams of this server.</td></tr>
@@ -261,7 +274,11 @@ async with server:                                 # closes it at the end
 <tr><td><code>async close() -&gt; None</code></td><td>Ends the links and stops listening.</td></tr>
 <tr><td><code>async with RpcServer</code></td><td>Starts the server unless it runs, and closes it at the end of the block.</td></tr>
 <tr><td><code>proxies(proxy: type[P]) -&gt; list[P]</code></td><td>A proxy per channel that clients opened to a service: to call them all back.</td></tr>
-<tr><td><code>dial(uri: str, ssl=None) -&gt; RpcPeer</code></td><td>Links to another server, and keeps the link: that side can then open channels to the services of this one, and this side to its services through the peer. A server that only dials need not be started. ssl: an ssl.SSLContext for wss.</td></tr>
+<tr><td><code>dial(uri: str, ssl=None, **options) -&gt; RpcPeer</code></td><td>Links to another server, and keeps the link: that side can then open channels to the services of this one, and this side to its services through the peer. A server that only dials need not be started. ssl: an ssl.SSLContext for wss. options: arguments of RpcClient for this link, such as call_links, in place of what this server has.</td></tr>
+<tr><td><code>on_client_connected(handler: Callable[[RpcConnection], object]) -&gt; None</code></td><td>Calls the handler, a function or a coroutine function, for each client that is accepted, once it can be called.</td></tr>
+<tr><td><code>on_client_disconnected(handler: Callable[[RpcConnection, RpcDisconnectReason], object]) -&gt; None</code></td><td>Calls the handler when the link of an accepted client ended: GRACEFUL when one side closed it, else ERROR.</td></tr>
+<tr><td><code>on_peer_connected(handler: Callable[[RpcPeer], object]) -&gt; None</code></td><td>Calls the handler for each peer that is there: a client, or a server this one dialed.</td></tr>
+<tr><td><code>on_peer_disconnected(handler: Callable[[RpcPeer, RpcDisconnectReason], object]) -&gt; None</code></td><td>Calls the handler when the link of a peer ended.</td></tr>
 <tr><td><code>peers: list[RpcPeer]</code></td><td>The peers that are connected: clients, and servers this one dialed.</td></tr>
 <tr><td><code>groups(service: type[RpcProxy] | type[RpcGroupProxy] | type[RpcService] | str) -&gt; RpcGroups</code></td><td>The groups of a service, by its proxy or base class.</td></tr>
 </tbody></table></div>
@@ -280,12 +297,23 @@ async with server:                                 # closes it at the end
 </section>
 <section id="clients">
 <h2>Connecting a client</h2>
-<p><code>async with</code> connects, and ends the link at the end of the block; <code>connect</code> and <code>close</code> do the same one by one. After a loss the client dials again by itself: proxies, subscriptions, queues and streams go on, while calls that were under way fail with <code>LINK_LOST</code>.</p>
+<p><code>async with</code> connects, and ends the link at the end of the block; <code>connect</code> and <code>close</code> do the same one by one. After a loss the client dials again by itself: proxies, subscriptions, queues and streams go on. Calls that were under way fail with <code>LINK_LOST</code>; calls made while there is no link wait for the next one, for at most the time a call may take, and one-way calls made then are dropped.</p>
 <div class="codebox"><span class="lang">python</span><button class="copy" type="button">Copy</button><pre><code>async with RpcClient(&quot;ws://localhost:8080/ws&quot;, &quot;alice&quot;, pre_shared_key=key) as client:
     demo = await DemoServiceProxy.open(client)
     demo.on_message(lambda message: print(f&quot;{message.user}: {message.text}&quot;))
     total = await demo.sum_async(1, 2, 3)
     demo.send_message_one_way(&quot;hello&quot;)</code></pre></div>
+<p>A client can have several addresses of its server and tries them in turn. With <code>RpcConnectionMode.WAIT</code>, <code>connect</code> returns once a server is there; with <code>MONITOR</code> it goes on trying in the background:</p>
+<div class="codebox"><span class="lang">python</span><button class="copy" type="button">Copy</button><pre><code>client = RpcClient([&quot;ws://localhost:8080/ws&quot;, &quot;ws://localhost:8081/ws&quot;], &quot;alice&quot;, pre_shared_key=key)
+client.on_reconnected(lambda: print(&quot;Back again.&quot;))
+client.on_disconnected(lambda reason: print(f&quot;The link ended: {reason.name}&quot;))
+await client.connect(RpcConnectionMode.WAIT)</code></pre></div>
+<p>A client can have services that the server calls, be an agent of a mesh (<code>mesh</code>), and listen, so that the server dials it. The host of a link says which contracts there are, so a server that does not host the client's services lists them:</p>
+<div class="codebox"><span class="lang">python</span><button class="copy" type="button">Copy</button><pre><code>client = RpcClient(None, &quot;worker&quot;, services=[DemoService], listen=(&quot;localhost&quot;, 7000))
+await client.connect(RpcConnectionMode.MONITOR)     # listens
+# On the server: RpcServer(&quot;server&quot;, contracts=[DemoServiceProxy.CONTRACTS])
+worker = await DemoServiceProxy.open(server.dial(&quot;ws://localhost:7000/ws&quot;))
+print(await worker.sum_async(1, 2, 3))</code></pre></div>
 <p><strong>In the samples:</strong></p>
 <ul>
 <li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Python/Source/GettingStarted/WebSocketLite.Examples.GettingStarted.Client/program.py">GettingStarted.Client/program.py</a>: connects, signs in, calls, and shows what the server sends</li>
@@ -294,25 +322,65 @@ async with server:                                 # closes it at the end
 <h3>RpcClient</h3>
 <p class="tmeta">class in <code>websocketlite</code></p>
 <pre class="decl" data-lang="python"><code>class RpcClient(RpcPeer)</code></pre>
-<p>A link to a server. After a loss it reconnects and opens its channels again; proxies stay usable.</p>
+<p>A link to a server. After a loss it reconnects and opens its channels again; proxies stay usable. A client can have services that the server calls, be an agent of a mesh, and listen, so that the server dials it.</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
-<tr><td><code>RpcClient(uri: str, name: str, *, serializer: str = &quot;LitePack&quot;, pre_shared_key: bytes | str | None = None, timeout: float | None = None, connect_timeout: float = 10, reconnect: bool = True, ssl=None, call_links: int = 1, stream_links: int = 1, http_blobs: bool = True, loopback: bool = True, unix_socket: bool = True, machine_id: str | None = None)</code></td><td>Makes one.</td></tr>
+<tr><td><code>mesh: RpcMesh | None = None</code></td><td>The mesh this client is an agent of.</td></tr>
+<tr><td><code>port = 0</code></td><td>The port the client listens on, once connect was called; 0 when it does not listen.</td></tr>
+<tr><td><code>RpcClient(uri: str | Iterable[str] | None, name: str, *, serializer: str = &quot;LitePack&quot;, pre_shared_key: bytes | str | None = None, timeout: float | None = None, connect_timeout: float | None = None, reconnect: bool = True, ssl=None, call_links: int = 1, stream_links: int = 1, http_blobs: bool = True, loopback: bool = True, unix_socket: bool = True, machine_id: str | None = None, socket_send_buffer_size: int = 4 &lt;&lt; 20, services: Services = (), mesh: RpcMeshOptions | None = None, listen: tuple[str, int] | None = None, listen_ssl=None, unix_socket_path: str | None = None)</code></td><td>Makes one.</td></tr>
+<tr><td><code>uri: str | Iterable[str] | None</code></td><td>The address of the server, or several: after an attempt that failed the next one is tried, and the one that answered is kept. None: the client dials nobody, it only listens.</td></tr>
 <tr><td><code>serializer: str = &quot;LitePack&quot;</code></td><td>&quot;LitePack&quot; or &quot;MessagePack&quot;; a host whose settings name one decides.</td></tr>
 <tr><td><code>pre_shared_key: bytes | str | None = None</code></td><td>The host's PreSharedKey, as bytes or .NET's base64 text.</td></tr>
 <tr><td><code>timeout: float | None = None</code></td><td>Seconds for a call, the host's RequestTimeout when None.</td></tr>
+<tr><td><code>connect_timeout: float | None = None</code></td><td>Seconds for a connection and its handshake; None: 5, and what the host says once it is known.</td></tr>
 <tr><td><code>call_links: int = 1</code></td><td>The sockets that share the link's calls, as far as the host grants them.</td></tr>
 <tr><td><code>stream_links: int = 1</code></td><td>Further sockets for streams, so that they do not hold calls up; 0 for none.</td></tr>
 <tr><td><code>http_blobs: bool = True</code></td><td>Raw payloads from 1 MB on go over HTTP when the host serves them and the link does not encrypt them.</td></tr>
 <tr><td><code>loopback: bool = True</code></td><td>A server of this process and event loop, that allows it too, is reached without a socket. Messages then go as the objects they are, so nobody may change what was sent.</td></tr>
 <tr><td><code>unix_socket: bool = True</code></td><td>The link goes on over a Unix socket when the server is on this machine and allows it too.</td></tr>
 <tr><td><code>machine_id: str | None = None</code></td><td>Tells this machine from others and has to be the server's; the system's id when None.</td></tr>
-<tr><td><code>uri</code></td><td>The address of the server.</td></tr>
+<tr><td><code>socket_send_buffer_size: int = 4 &lt;&lt; 20</code></td><td>Bytes of the send buffer of its connections on Windows, 0 for the system's. Other systems size it on their own.</td></tr>
+<tr><td><code>services: Services = ()</code></td><td>The classes (or functions without parameters) that make a service of this client, for the server to call; each channel gets its own.</td></tr>
+<tr><td><code>mesh: RpcMeshOptions | None = None</code></td><td>Makes the client an agent of a mesh, see client.mesh. It tells others no address of its own, unless RpcMeshOptions.advertise does.</td></tr>
+<tr><td><code>listen: tuple[str, int] | None = None</code></td><td>The host and the port, 0 for a free one, where the client also listens, from connect on, for a server that dials it: that connection becomes the client's link when there is none. The server needs a serializer that this client has.</td></tr>
+<tr><td><code>listen_ssl=None</code></td><td>An ssl.SSLContext to listen with TLS (wss).</td></tr>
+<tr><td><code>unix_socket_path: str | None = None</code></td><td>The file of the Unix socket of a client that listens; None: wsl-&lt;port&gt;-&lt;process&gt;.sock in XDG_RUNTIME_DIR or the folder for temporary files.</td></tr>
+<tr><td><code>uri</code></td><td>The address of the link, or of the next attempt.</td></tr>
+<tr><td><code>last_ping: datetime | None</code></td><td>When the host answered a ping last; None without a link. The first ping goes with each new link.</td></tr>
+<tr><td><code>last_ping_latency: timedelta | None</code></td><td>How long that ping took; None without a link.</td></tr>
 <tr><td><code>async with RpcClient</code></td><td>Connects, and ends the link at the end of the block.</td></tr>
-<tr><td><code>async connect() -&gt; None</code></td><td>Connects; fails when the first attempt does.</td></tr>
+<tr><td><code>async connect(mode: RpcConnectionMode = RpcConnectionMode.CONNECT) -&gt; bool</code></td><td>Connects: with CONNECT in one attempt that may fail, with WAIT in as many as it takes, and with MONITOR in one, behind which others go on in the background. Returns whether there is a link now. Between attempts it waits 0.1 seconds, then twice as long each time, up to the host's reconnect interval (5 seconds until one is known). A client that listens does it from here on; without an address of a server it dials nobody, and only WAIT waits for the server's link.</td></tr>
+<tr><td><code>groups(service) -&gt; RpcGroups</code></td><td>The groups of a service of this client, by its proxy or base class.</td></tr>
+<tr><td><code>on_connected(handler: Callable[[], object]) -&gt; None</code></td><td>Calls the handler, a function or a coroutine function, once there is the first link, before connect returns.</td></tr>
+<tr><td><code>on_reconnected(handler: Callable[[], object]) -&gt; None</code></td><td>Calls the handler for each later link. The channels are open again then.</td></tr>
+<tr><td><code>on_disconnected(handler: Callable[[RpcDisconnectReason], object]) -&gt; None</code></td><td>Calls the handler when a link ended: GRACEFUL after close, TIMEOUT when the host did not answer a ping.</td></tr>
 <tr><td><code>async close() -&gt; None</code></td><td>Ends the link.</td></tr>
 <tr><td><code>blob_uri(ticket: RpcBlobTicket) -&gt; str</code></td><td>The address of a transfer on the server, for a browser or another program.</td></tr>
 <tr><td><code>async upload(ticket: RpcBlobTicket, content) -&gt; None</code></td><td>Uploads with a ticket of the server: bytes, or blocks of bytes from an ordinary or async iterable, such as a file's. Returns once the server has all of them; an RpcBlobError when it refuses them.</td></tr>
 <tr><td><code>async download(ticket: RpcBlobTicket) -&gt; AsyncIterator[bytes]</code></td><td>Downloads with a ticket of the server: async for gives the bytes in blocks as they come. An RpcBlobError when the server refuses it, an EOFError when the bytes end early.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcconnectionmode">
+<h3>RpcConnectionMode</h3>
+<p class="tmeta">enum in <code>websocketlite</code></p>
+<pre class="decl" data-lang="python"><code>class RpcConnectionMode(enum.IntEnum)</code></pre>
+<p>What RpcClient.connect does when there is no link at once.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>CONNECT = 0</code></td><td>One attempt, which may fail with an exception.</td></tr>
+<tr><td><code>MONITOR = 1</code></td><td>One attempt, then further ones in the background until there is a link.</td></tr>
+<tr><td><code>WAIT = 2</code></td><td>Attempts until there is a link.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdisconnectreason">
+<h3>RpcDisconnectReason</h3>
+<p class="tmeta">enum in <code>websocketlite</code></p>
+<pre class="decl" data-lang="python"><code>class RpcDisconnectReason(enum.IntEnum)</code></pre>
+<p>Why a link ended.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>NONE = 0</code></td><td>It did not end.</td></tr>
+<tr><td><code>GRACEFUL = 1</code></td><td>This side closed it; at a server also the other one, in an orderly way.</td></tr>
+<tr><td><code>ERROR = 2</code></td><td>It broke.</td></tr>
+<tr><td><code>REMOTE_CLOSED = 3</code></td><td>The other side closed it.</td></tr>
+<tr><td><code>TIMEOUT = 4</code></td><td>The other side did not answer a ping in time.</td></tr>
 </tbody></table></div>
 </article>
 <article class="type" id="t-rpcrejectederror">
@@ -336,6 +404,7 @@ except RpcError as error:
         print(&quot;No answer in time.&quot;)</code></pre></div>
 <p>A channel can carry a token, which goes with its calls. The service checks it once and remembers the result with <code>set_trust</code>:</p>
 <div class="codebox"><span class="lang">python</span><button class="copy" type="button">Copy</button><pre><code>demo.channel.token = token</code></pre></div>
+<p><code>await DemoServiceProxy.shared(peer)</code> gives the one proxy that all callers of a link share. The logger <code>websocketlite.messages</code> names each message with its times, at the level of its method (<code>LogLevel</code> in C#).</p>
 <p><strong>In the samples:</strong></p>
 <ul>
 <li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Python/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Gateway/auth.py">TradingDesk.Gateway/auth.py</a>: checks the token of a channel once, and sets the channel's user</li>
@@ -347,6 +416,7 @@ except RpcError as error:
 <p>One end of a link.</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
 <tr><td><code>name</code></td><td>The name of this end.</td></tr>
+<tr><td><code>remote_node_id</code></td><td>Names the other side as long as it runs; 0 before the first link.</td></tr>
 <tr><td><code>remote_name: str | None</code></td><td>The name of the other end.</td></tr>
 <tr><td><code>serializer</code></td><td>The serializer of the link: LitePack or MessagePack.</td></tr>
 <tr><td><code>timeout</code></td><td>Seconds that a call waits for its answer.</td></tr>
@@ -357,7 +427,8 @@ except RpcError as error:
 <tr><td><code>is_unix_socket: bool</code></td><td>Whether the link goes over a Unix socket of this machine.</td></tr>
 <tr><td><code>call_links: int</code></td><td>How many sockets carry the link's calls.</td></tr>
 <tr><td><code>stream_links: int</code></td><td>How many further sockets carry its streams; 0: the others do.</td></tr>
-<tr><td><code>async open(type_name: str, contracts: RpcContracts | None, service: RpcService | None = None, route: str | None = None) -&gt; RpcChannel</code></td><td>Opens a channel; the generated proxies do it with their open method.</td></tr>
+<tr><td><code>async open(type_name: str, contracts: RpcContracts | None, service: RpcService | None = None, route: str | None = None, loopback: LoopbackDetection = LoopbackDetection.AUTO) -&gt; RpcChannel</code></td><td>Opens a channel; the generated proxies do it with their open method.</td></tr>
+<tr><td><code>async shared(proxy: type[RpcProxy], loopback: LoopbackDetection = LoopbackDetection.AUTO) -&gt; RpcProxy</code></td><td>The one proxy of a type that all callers with this peer share, see RpcProxy.shared.</td></tr>
 <tr><td><code>async durable_queue(name: str, codec: Codec, route: str | None = None) -&gt; RpcDurableQueue</code></td><td>Opens a durable queue of the other side. litepack.BYTES as codec: messages of LitePack byte arrays.</td></tr>
 <tr><td><code>async durable_stream(name: str, codec: Codec | RpcDurableStreamPartyOptions, route: str | None = None) -&gt; RpcDurableStream | RpcDurableStreamParty</code></td><td>Opens a durable stream of the other side. litepack.BYTES as codec: raw records, as byte[] in .NET. With RpcDurableStreamPartyOptions in place of a codec the stream carries services, and this side takes part in it: calls of the stream's proxies are stored in it, and everybody's come back in one order, also what was sent while this client was away.</td></tr>
 <tr><td><code>async routes(proxy: type[RpcProxy] | None = None) -&gt; list[str]</code></td><td>The routes the other side offers to a service, or to any: each opens a channel.</td></tr>
@@ -373,6 +444,7 @@ except RpcError as error:
 <tr><td><code>type</code></td><td>The type of the service it was opened for, such as ChatProxy.TYPE.</td></tr>
 <tr><td><code>route</code></td><td>The route it was opened by, or None.</td></tr>
 <tr><td><code>serializer</code></td><td>The link's serializer, or IN_MEMORY.</td></tr>
+<tr><td><code>loopback_detection</code></td><td>Whether it passes objects when the other side is in this process.</td></tr>
 <tr><td><code>service</code></td><td>The service of this side that takes the calls that come in, or None.</td></tr>
 <tr><td><code>is_open</code></td><td>Whether it is open on the current link.</td></tr>
 <tr><td><code>token: bytes | None</code></td><td>What every request on the channel carries for the authorization of the service; at the other side that of the latest request.</td></tr>
@@ -386,7 +458,7 @@ except RpcError as error:
 <tr><td><code>async call(method: RpcMethod, request, blob: bytes | None = None)</code></td><td>Calls a method; the response and its raw payload.</td></tr>
 <tr><td><code>async call_with(method: RpcMethod, inputs: list, make: Callable[[list[int], bytes | None], Any], session: RpcStreamSession | str | None = None)</code></td><td>Calls a method with stream parameters: inputs are pairs of codec and items, make gives the request for the streams' ids and sessions.</td></tr>
 <tr><td><code>stream(method: RpcMethod, inputs: list, make: Callable[[list[int], bytes | None], Any], codec: Codec, session: RpcStreamSession | str | None = None) -&gt; RpcStream</code></td><td>Calls a method that returns a stream.</td></tr>
-<tr><td><code>send(method: RpcMethod, request, blob: bytes | None = None) -&gt; None</code></td><td>Calls a method without waiting for an answer.</td></tr>
+<tr><td><code>send(method: RpcMethod, request, blob: bytes | None = None) -&gt; None</code></td><td>Calls a method without waiting for an answer. Without a link the call is lost.</td></tr>
 <tr><td><code>subscribe(method: RpcMethod, handler: Callable | None) -&gt; None</code></td><td>Handles the calls of a method that the other side does not wait for.</td></tr>
 <tr><td><code>async close() -&gt; None</code></td><td>Closes the channel on both sides.</td></tr>
 </tbody></table></div>
@@ -622,7 +694,7 @@ DemoServiceGroup(groups.user(&quot;alice&quot;)).message_one_way(&quot;server&qu
 <tr><td><code>network: str | None</code></td><td>The network of the groups that span the mesh: set it before the service has channels.</td></tr>
 <tr><td><code>sender_roles: tuple[str, ...]</code></td><td>The roles of the agents whose messages and calls the members here get; none: any member of the network.</td></tr>
 <tr><td><code>prefer_direct</code></td><td>Whether agents with members that are several links away are dialed.</td></tr>
-<tr><td><code>grace: float</code></td><td>Seconds a client has to come back after a lost link and be in its groups as before.</td></tr>
+<tr><td><code>grace: float</code></td><td>Seconds a client has to come back after a lost link and be in its groups as before; at least four times the server's reconnect interval.</td></tr>
 <tr><td><code>call_timeout: float | None</code></td><td>Seconds a call of a group waits for its members; None: half a second less than the server's timeout.</td></tr>
 <tr><td><code>follow_clients</code></td><td>Whether clients learn their groups, and name them to another server they go to.</td></tr>
 <tr><td><code>restore_filter: Callable[[Any, RpcGroup], bool] | None</code></td><td>Decides whether a channel may enter a group that its client names.</td></tr>
@@ -695,6 +767,11 @@ async with jobs.consume(32) as deliveries:
     async for delivery in deliveries:
         print(delivery.value)
         delivery.ack()</code></pre></div>
+<p>With a handler the queue settles by itself: a message is acknowledged when the handler returns, and comes again when it raises. Here two run at the same time, until the task is cancelled:</p>
+<div class="codebox"><span class="lang">python</span><button class="copy" type="button">Copy</button><pre><code>async def build(delivery):
+    print(delivery.value)
+
+builds = asyncio.create_task(jobs.consume_async(build, concurrency=2))</code></pre></div>
 <p><strong>In the samples:</strong></p>
 <ul>
 <li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Python/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Orders/program.py">TradingDesk.Orders/program.py</a>: declares a queue with retries and dead letters, and reads the dead letters</li>
@@ -710,9 +787,10 @@ async with jobs.consume(32) as deliveries:
 <tr><td><code>name</code></td><td>The queue's name.</td></tr>
 <tr><td><code>async close() -&gt; None</code></td><td>Closes the handle; the queue stays.</td></tr>
 <tr><td><code>async info() -&gt; RpcDurableQueueInfo</code></td><td>The queue's counters.</td></tr>
-<tr><td><code>async publish(value: T, ttl: datetime.timedelta | None = None, delay: datetime.timedelta | None = None) -&gt; None</code></td><td>Publishes a message; returns once the queue stored it.</td></tr>
+<tr><td><code>async publish(value: T, ttl: datetime.timedelta | None = None, delay: datetime.timedelta | None = None) -&gt; None</code></td><td>Publishes a message; returns once the queue stored it. Messages published while others wait for their answer go together.</td></tr>
 <tr><td><code>async publish_many(values: Iterable[T], ttl: datetime.timedelta | None = None, delay: datetime.timedelta | None = None) -&gt; None</code></td><td>Publishes messages in one batch; returns once the queue stored them. A batch whose answer was lost with the link goes again and is stored once.</td></tr>
-<tr><td><code>consume(prefetch: int = 32) -&gt; RpcDurableQueueConsumer[T]</code></td><td>Consumes the queue; prefetch: messages that may be here without being settled.</td></tr>
+<tr><td><code>consume(prefetch: int = 64) -&gt; RpcDurableQueueConsumer[T]</code></td><td>Consumes the queue; prefetch: messages that may be here without being settled.</td></tr>
+<tr><td><code>async consume_async(handler: Callable[[RpcDurableQueueDelivery[T]], object], prefetch: int = 64, concurrency: int = 1) -&gt; None</code></td><td>Gives the queue's messages to a handler, a function or a coroutine function, until the task that runs this is cancelled or the queue is closed. A message is acknowledged when the handler returns, and goes back with nack when it raises, unless the handler settled it. concurrency: handlers that may run at the same time; with 1 the messages come one after another, in their order.</td></tr>
 </tbody></table></div>
 </article>
 <article class="type" id="t-rpcdurablequeueconsumer">
@@ -780,6 +858,7 @@ async with jobs.consume(32) as deliveries:
 <tr><td><code>auto_create</code></td><td>Whether a client that opens a queue that is not there makes it, with defaults.</td></tr>
 <tr><td><code>defaults</code></td><td>The settings of queues that are declared without any.</td></tr>
 <tr><td><code>names: list[str]</code></td><td>The queues that are there.</td></tr>
+<tr><td><code>exists(name: str) -&gt; bool</code></td><td>Whether a queue is there.</td></tr>
 <tr><td><code>declare(name: str, options: RpcDurableQueueOptions | None = None) -&gt; None</code></td><td>Makes a queue (letters, digits, '.', '-', '_'), or opens what an earlier process left of it. One that is there stays as it is.</td></tr>
 <tr><td><code>info(name: str) -&gt; RpcDurableQueueInfo</code></td><td>A queue's counters.</td></tr>
 <tr><td><code>purge(name: str) -&gt; int</code></td><td>Removes the messages of a queue that wait; returns how many.</td></tr>
@@ -827,7 +906,7 @@ async with prices.read(0, follow=True) as records:         # from the first reco
 <tr><td><code>async count(start: datetime.datetime, end: datetime.datetime, kinds: Iterable[int] | None = None) -&gt; int</code></td><td>How many records, of some kinds, were stored from a time on and before another one.</td></tr>
 <tr><td><code>async page(start: datetime.datetime, end: datetime.datetime, index: int, size: int, kinds: Iterable[int] | None = None, newest_first: bool = False) -&gt; RpcDurableStreamPage[T]</code></td><td>A page of the records that were stored from a time on and before another one; the first page is 0.</td></tr>
 <tr><td><code>async append(value: T, kind: int = 0) -&gt; int</code></td><td>Appends a record; returns its number once it is stored. The host's stream must allow it (AllowRemoteAppend).</td></tr>
-<tr><td><code>async append_many(values: Iterable[T], kind: int = 0) -&gt; int</code></td><td>Appends records behind each other, stored together; returns the first one's number. A batch whose answer was lost with the link goes again and is stored once; when the host opened the stream anew meanwhile, that is not known and an error says so.</td></tr>
+<tr><td><code>async append_many(values: Iterable[T], kind: int = 0) -&gt; int</code></td><td>Appends records behind each other, stored together; returns the first one's number. Appends made while others wait for their answer go together. A batch whose answer was lost with the link goes again and is stored once; when the host opened the stream anew meanwhile, that is not known and an error says so.</td></tr>
 <tr><td><code>read(after: int | datetime.datetime | None = 0, follow: bool = False, kinds: Iterable[int] | None = None) -&gt; RpcDurableStreamReader[T]</code></td><td>Reads the records behind a number (0: from the first), from a time on, or only new ones (None). follow: go on with new records as they are stored; else the reader ends at the last one.</td></tr>
 </tbody></table></div>
 </article>
@@ -905,6 +984,7 @@ async with prices.read(0, follow=True) as records:         # from the first reco
 <tr><td><code>defaults</code></td><td>The settings of streams that are declared without any.</td></tr>
 <tr><td><code>on_declared: Callable[[RpcDurableStreamHost], None] | None</code></td><td>Hears of each stream that carries services once it is there, before clients can use it.</td></tr>
 <tr><td><code>names: list[str]</code></td><td>The streams that are there.</td></tr>
+<tr><td><code>exists(name: str) -&gt; bool</code></td><td>Whether a stream is there.</td></tr>
 <tr><td><code>declare(name: str, options: RpcDurableStreamOptions | RpcDurableStreamHostOptions | None = None, *services: RpcService) -&gt; RpcDurableStreamHost | None</code></td><td>Makes a stream (letters, digits, '.', '-', '_' and spaces inside), or opens what an earlier process left of it. One that is there stays as it is. Inside the server's event loop. With RpcDurableStreamHostOptions or services it carries services, and is returned: calls of the server's proxies and of the clients are stored in it, and these services handle them, one message after another. What they need to know of a message is RpcDurableStreamMessage.current(), and proxies that write into the stream come from there. Declare it before the server starts: a link that is there already does not know the contracts of new services.</td></tr>
 <tr><td><code>declare_any(options: RpcDurableStreamHostOptions | None = None, *services: RpcService) -&gt; None</code></td><td>Lets clients make streams that carry services by opening them, as far as options.names allows; those that an earlier process had are opened now.</td></tr>
 <tr><td><code>host(name: str) -&gt; RpcDurableStreamHost | None</code></td><td>A stream that carries services.</td></tr>
@@ -1107,7 +1187,7 @@ async with await client.durable_stream(&quot;room&quot;, RpcDurableStreamPartyOp
 </section>
 <section id="blobs">
 <h2>Large payloads and HTTP transfers</h2>
-<p>A method marked <code>Blob</code> in the contract takes or returns raw bytes, which skip the serializer. For files of any size a server with a <code>blob_port</code> makes tickets. A method returns the ticket (<code>RpcBlobTicket</code> in the contract), and the client sends or fetches the bytes over HTTP with it, once.</p>
+<p>A method marked <code>Blob</code> in the contract takes or returns raw bytes, which skip the serializer. For files of any size a server makes tickets; their transfers use the port of the links, or the <code>blob_port</code>. A method returns the ticket (<code>RpcBlobTicket</code> in the contract), and the client sends or fetches the bytes over HTTP with it, once.</p>
 <div class="codebox"><span class="lang">python</span><button class="copy" type="button">Copy</button><pre><code># In a method of the service: the ticket is for its caller
 async def save(content):
     async for block in content:
@@ -1124,7 +1204,7 @@ await client.upload(ticket, data)</code></pre></div>
 <h3>RpcBlobs</h3>
 <p class="tmeta">class in <code>websocketlite</code></p>
 <pre class="decl" data-lang="python"><code>class RpcBlobs</code></pre>
-<p>The transfers of a server over HTTP. They are served on the port of RpcServer's blob_port, which has to be set.</p>
+<p>The transfers of a server over HTTP. They are served on the server's port, or with a blob_port on that one.</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
 <tr><td><code>pending: int</code></td><td>How many tickets wait to be used.</td></tr>
 <tr><td><code>create_upload(peer, handler: Callable[[RpcBlobContent], Awaitable[None]], max_length: int, lifetime: float = LIFETIME) -&gt; RpcBlobTicket</code></td><td>Lets a peer upload up to max_length bytes, once, within lifetime seconds. The client has its answer once the handler returns.</td></tr>
@@ -1329,10 +1409,21 @@ member = RpcMeshOptions(&quot;worker-1&quot;, roles=[&quot;worker&quot;], networ
 <h2>In one process, on one machine</h2>
 <p>A client that dials a server on its own event loop gets a link in memory: objects are handed over as they are, with no socket and no serializing. <strong>Do not change an object after you sent it, nor one you received</strong>: both sides hold the same one. Between processes of one machine the link moves to a Unix socket by itself, on Windows too. <code>is_loopback</code> and <code>is_unix_socket</code> say which way a link goes, and both can be turned off on either side:</p>
 <div class="codebox"><span class="lang">python</span><button class="copy" type="button">Copy</button><pre><code>client = RpcClient(&quot;ws://localhost:8080/ws&quot;, &quot;alice&quot;, loopback=False, unix_socket=False)</code></pre></div>
+<p>A single channel can do without passing objects, for example when the caller changes what it sent: <code>await DemoServiceProxy.open(peer, loopback=LoopbackDetection.DISABLED)</code> writes and reads each message, in the same order.</p>
 <p><strong>In the samples:</strong></p>
 <ul>
 <li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/Python/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Shared/websocketlite/examples/tradingdesk/shared/infrastructure/desk_config.py">TradingDesk.Shared/infrastructure/desk_config.py</a>: turns Unix sockets off, so that all hops are WebSockets</li>
 </ul>
+<article class="type" id="t-loopbackdetection">
+<h3>LoopbackDetection</h3>
+<p class="tmeta">enum in <code>websocketlite</code></p>
+<pre class="decl" data-lang="python"><code>class LoopbackDetection(enum.IntEnum)</code></pre>
+<p>What a channel does on a link within the process.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>AUTO = 0</code></td><td>Requests and answers arrive as the objects that were sent.</td></tr>
+<tr><td><code>DISABLED = 1</code></td><td>They are written and read as on a socket, so neither side shares objects with the other. The order stays the same.</td></tr>
+</tbody></table></div>
+</article>
 </section>
 <section id="infrastructure">
 <h2>Infrastructure</h2>
@@ -1350,6 +1441,7 @@ member = RpcMeshOptions(&quot;worker-1&quot;, roles=[&quot;worker&quot;], networ
 <tr><td><code>kind: int</code></td><td>What a call is in a durable stream: an RpcDurableStreamKind.</td></tr>
 <tr><td><code>request: Codec</code></td><td>Writes and reads its request.</td></tr>
 <tr><td><code>response: Codec</code></td><td>Writes and reads its response.</td></tr>
+<tr><td><code>level: int = 1</code></td><td>The level its messages are logged at: a LogLevel of .NET by its number, 0 Trace to 5 Critical, 6 not at all.</td></tr>
 </tbody></table></div>
 </article>
 <article class="type" id="t-rpccall">

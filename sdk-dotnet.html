@@ -79,7 +79,7 @@ table.members td:first-child code{background:none;padding:0;font-size:12.5px}
 <button class="menu" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
 <nav class="sec" id="nav" aria-label="Reference">
 <a class="brand" href="#top">.NET SDK</a>
-<p class="ver">Version 22.2.0 · .NET 10 / 11</p>
+<p class="ver">Version 22.3.0 · .NET 10 / 11</p>
 <a class="sdk" href="readme.html">README: concepts and guide</a>
 <a class="sdk" href="sdk-java.html">Java SDK</a>
 <a class="sdk" href="sdk-python.html">Python SDK</a>
@@ -119,7 +119,7 @@ table.members td:first-child code{background:none;padding:0;font-size:12.5px}
 </nav>
 <main id="top">
 <header class="top">
-<div class="hero-kicker"><span>.NET 10 / 11</span><span>Version 22.2.0</span><span>Wire protocol 22</span><span>171 public types</span><span>970 members</span></div>
+<div class="hero-kicker"><span>.NET 10 / 11</span><span>Version 22.3.0</span><span>Wire protocol 22</span><span>171 public types</span><span>971 members</span></div>
 <h1>.NET SDK reference</h1>
 <p class="sub">Every public type and member of WebSocketLite and its packages, and what each is for.</p>
 <p class="lede">Generated from the source and its documentation comments. Filter the menu by type name.</p>
@@ -485,7 +485,7 @@ await host.StartAsync();</code></pre></div>
 <pre class="decl" data-lang="csharp"><code>public sealed class RpcServer : IRpcEndpoint</code></pre>
 <p>Host side. Runs whether or not anyone is connected and registers each connection as it appears. Implements <code>IRpcEndpoint</code>, so generated services (<code>XxxBase</code>) can be hosted here or on a client.</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
-<tr><td><code>RpcConnection[] Clients</code></td><td>Connections clients dialed in.</td></tr>
+<tr><td><code>RpcConnection[] Clients</code></td><td>The clients that dialed in, each from its accepted handshake on.</td></tr>
 <tr><td><code>RpcPeer[] Peers</code></td><td>Every connected peer, dialed in or dialed out.</td></tr>
 <tr><td><code>IRpcRequestHandler[] Services</code></td><td>The services this server hosts, one handler per service (the generated <code>XxxBase</code> classes the handlers factory returned).</td></tr>
 <tr><td><code>RpcOptions Options</code></td><td>The options the server was created with.</td></tr>
@@ -599,7 +599,7 @@ RoomInfo[] rooms = await chat.ListRoomsAsync();</code></pre></div>
 <tr><td><code>RpcClient(RpcOptions options, ChannelFactoryRegistry? channelFactory = null, ILoggerFactory? loggerFactory = null, Func&lt;RpcClient, IRpcRequestHandler[]?&gt;? handlersFactory = null)</code></td><td>Creates a client from <code>options</code> (Dial says where to connect). <code>channelFactory</code> maps proxy types the server opens (null: found by name), <code>handlersFactory</code> returns the services this client hosts for the server to call. Nothing connects until <code>ConnectAsync</code>.</td></tr>
 <tr><td><code>Task&lt;WebSocketLite.DurableStreams.RpcDurableStream&gt; GetStreamAsync(string name, WebSocketLite.DurableStreams.RpcDurableStreamPartyOptions? options = null, string? route = null, byte[]? authToken = null)</code></td><td>Joins durable stream <code>name</code> for the messages of any services (see <code>RpcDurableStreams.Declare(...)</code>): proxies from <code>RpcDurableStream.GetProxy</code> send through it, and service classes handle what the server publishes, over lost links and restarts of both sides. With <code>route</code> the stream is on the agent or peer behind the server that the route names. Fails with <code>DurableStreams.RpcDurableStreamException</code> when the server did not declare the stream or refuses the client name.</td></tr>
 <tr><td><code>Task&lt;bool&gt; ConnectAsync(ConnectionMode mode = ConnectionMode.Connect, CancellationToken cancellationToken = default)</code></td><td>Connects to the server. <code>ConnectionMode.Connect</code> — single attempt; throws on failure. <code>ConnectionMode.Monitor</code> — starts a supervisor that retries forever in the background. Returns <code>true</code> if the first attempt succeeds within <code>RpcConnectionOptions.ConnectTimeout</code>, <code>false</code> otherwise. Subscribe to <code>Connected</code> for deferred notification.</td></tr>
-<tr><td><code>Task DisconnectAsync()</code></td><td>Closes the link gracefully and stops reconnecting. Channels and proxies stay valid objects; calls on them fail until the client connects again.</td></tr>
+<tr><td><code>Task DisconnectAsync()</code></td><td>Closes the link gracefully and stops reconnecting. Channels and proxies stay valid objects; calls on them, also those that wait for a link, fail until the client connects again.</td></tr>
 <tr><td><code>ValueTask DisposeAsync()</code></td><td>Disconnects (see <code>DisconnectAsync</code>), stops the heartbeat and releases the client's resources.</td></tr>
 <tr><td><code>static Task&lt;TimeSpan?&gt; PingAsync(RpcAddress address, TimeSpan timeout = default, CancellationToken cancellationToken = default)</code></td><td>Measures the TCP-level round-trip time to the server's host/port without establishing a WebSocket session. Returns the elapsed connect time, or <code>null</code> if the server is unreachable or the timeout elapses. Lighter than a session-level ping — no handshake, encryption, or RPC overhead. Use as a liveness check before <code>ConnectAsync</code> to avoid waiting on the OS-level TCP connect timeout. Always <code>null</code> in a browser (WASM has no raw sockets).</td></tr>
 </tbody></table></div>
@@ -629,7 +629,7 @@ RoomInfo[] rooms = await chat.ListRoomsAsync();</code></pre></div>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
 <tr><td><code>Connect = 0</code></td><td>Single attempt; throws if the connection fails. Returns <code>true</code> on success.</td></tr>
 <tr><td><code>Monitor = 1</code></td><td>Tries once with the configured timeout, then keeps retrying in the background indefinitely. Returns <code>true</code> if the first attempt succeeds, <code>false</code> otherwise. Subscribe to <code>RpcClient.Connected</code> for deferred connection notification.</td></tr>
-<tr><td><code>Wait = 2</code></td><td>Client mode: does not return until a link is up, whether this client dialed it or its server dialed in (see <code>RpcOptions.Listen</code>). Retries every <code>RpcConnectionOptions.ReconnectInterval</code> and keeps reconnecting in the background afterwards. Ends early only through the cancellation token.</td></tr>
+<tr><td><code>Wait = 2</code></td><td>Client mode: does not return until a link is up, whether this client dialed it or its server dialed in (see <code>RpcOptions.Listen</code>). Retries after 100 ms at first and at most <code>RpcConnectionOptions.ReconnectInterval</code> and keeps reconnecting in the background afterwards. Ends early only through the cancellation token.</td></tr>
 </tbody></table></div>
 </article>
 <article class="type" id="t-connectionstate">
@@ -960,9 +960,9 @@ RoomInfo[] rooms = await chat.ListRoomsAsync();</code></pre></div>
 <tr><td><code>int BufferSize</code></td><td>Initial receive buffer of each link, default 4096 bytes. A link grows its buffer to fit the messages it receives, up to <code>MaxBufferSize</code>, so larger messages arrive in one receive instead of being assembled from pieces.</td></tr>
 <tr><td><code>int MaxBufferSize</code></td><td>Largest receive buffer of a link, in bytes. A link starts with <code>BufferSize</code> and grows its buffer to fit the messages it receives, up to this; it keeps the buffer while it lives. A message that fits arrives in one receive, a larger one is assembled from pieces, which costs a copy of it. 0 (default) means 128 KB, which holds a message or a chunk at the default <code>InterleavingThreshold</code>. A link whose messages are all larger (with <code>Interleaving</code> off, or a larger threshold) is faster with a buffer that holds one.</td></tr>
 <tr><td><code>int BatchSize</code></td><td>Small messages queued behind each other are packed into one WebSocket message until it holds this many bytes, so a burst of small calls costs one write. Messages over a quarter of it are sent on their own. A message with nothing queued behind it never waits. 0 (default) means 32 KB; other values are kept between 1 KB and 1 MB.</td></tr>
-<tr><td><code>int MaxMessageSize</code></td><td>Maximum size in bytes of a single inbound WebSocket message (all frames combined). A peer that sends more is disconnected. Set to 0 or negative to disable the limit. Default 16 MB.</td></tr>
+<tr><td><code>int MaxMessageSize</code></td><td>Maximum size in bytes of a single inbound WebSocket message (all frames combined). A larger call, answer or stream item fails where it is sent; a peer that sends one all the same is disconnected. Set to 0 or negative to disable the limit. Default 16 MB.</td></tr>
 <tr><td><code>TimeSpan ConnectTimeout</code></td><td>Maximum time for one connection attempt (TCP probe, WebSocket upgrade and handshake). Default 5 seconds.</td></tr>
-<tr><td><code>TimeSpan ReconnectInterval</code></td><td>Delay between connection attempts while disconnected. Default 5 seconds.</td></tr>
+<tr><td><code>TimeSpan ReconnectInterval</code></td><td>Longest pause between connection attempts while disconnected: the first is 100 ms, each next one twice as long. Default 5 seconds.</td></tr>
 <tr><td><code>TimeSpan PingInterval</code></td><td>Heartbeat ping interval on dialed links. Zero disables the ping. Default 5 seconds.</td></tr>
 <tr><td><code>TimeSpan RequestTimeout</code></td><td>Time after which an unanswered two-way call fails. Default 30 seconds.</td></tr>
 <tr><td><code>int InterleavingThreshold</code></td><td>Messages larger than this many bytes (after compression and encryption) are sent in chunks of this size, interleaved with the other channels' messages, so one large message doesn't hold up the small calls queued behind it on the same connection. Messages on the message's own channel still wait for it, which keeps each channel in order. A message up to a quarter over it still goes whole, so user data of exactly this size is not cut into a chunk and a few bytes. 0 (default) means 64 KB; anything between 1 byte and 16 KB means 16 KB.</td></tr>
@@ -1858,6 +1858,7 @@ PostOneWay(room.Except(sender), roomId, text);</code></pre></div>
 <tr><td><code>void Ack()</code></td><td>Handled: the queue removes the message.</td></tr>
 <tr><td><code>void Nack(TimeSpan delay = default)</code></td><td>Not handled: delivered again after <code>delay</code> (default: the queue's RetryDelay, else at once); dead-lettered after the queue's MaxAttempts.</td></tr>
 <tr><td><code>void Reject()</code></td><td>Never to be handled: dead-lettered now (reason Rejected).</td></tr>
+<tr><td><code>void Release()</code></td><td>Not looked at: back to the head of the queue without counting a delivery attempt.</td></tr>
 </tbody></table></div>
 </article>
 <article class="type" id="t-rpcdurablequeues">
