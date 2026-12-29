@@ -10,7 +10,7 @@
 (function(){
   var path=location.pathname,at=path.lastIndexOf('/')+1,file=path.slice(at),name=file.toLowerCase();
   if(name==='sdk.html'){name='sdk-dotnet.html';}
-  if(name!==file&&/^(readme|designer|sdk-(dotnet|java|python))\.html$/.test(name)){location.replace(path.slice(0,at)+name+location.search+location.hash);}
+  if(name!==file&&/^(readme|designer|sdk-(dotnet|java|python|javascript))\.html$/.test(name)){location.replace(path.slice(0,at)+name+location.search+location.hash);}
 })();
 </script>
 <style>body{font:16px/1.6 system-ui,sans-serif;max-width:640px;margin:15vh auto;padding:0 16px}</style>

@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebSocketLite JavaScript SDK reference</title>
+<meta name="description" content="Every public type and member of WebSocketLite for JavaScript and TypeScript, and what each is for.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e4eaeb);--mute:light-dark(#596168,#97a4a7);
+--rule:light-dark(#dde2e4,#22323a);--panel:light-dark(#f4f7f7,#111c20);--code:light-dark(#f2f5f5,#0a1114);
+--teal:light-dark(#0b5d63,#62c0c5);--tint:light-dark(#e6f0f0,#13282b)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--teal);text-underline-offset:2px}
+h1,h2,h3{font-family:Georgia,"Iowan Old Style",Cambria,"Times New Roman",serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,7vw,64px);letter-spacing:-.01em}
+h2{font-size:clamp(27px,3vw,36px);margin:0 0 18px}
+h3{font-size:21px;margin:0 0 8px;font-family:ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;font-weight:500;line-height:1.3}
+p{margin:0 0 14px}
+code{font:0.88em/1.5 ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;overflow-wrap:anywhere}
+p code,li code,td code{background:var(--code);padding:1px 5px;border-radius:4px}
+main{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px) 60px}
+header.top{padding:clamp(40px,5vw,66px) 0 28px;border-bottom:1px solid var(--rule)}
+.hero-kicker{display:flex;flex-wrap:wrap;gap:7px 14px;color:var(--mute);font-size:12.5px;letter-spacing:.02em;margin-bottom:13px}
+.hero-kicker span+span::before{content:"·";margin-right:14px;color:var(--mute)}
+.sub{font-size:clamp(19px,2.1vw,25px);font-weight:500;line-height:1.38;max-width:850px;margin:17px 0 0}
+.lede{font-size:clamp(16px,1.7vw,18px);color:var(--mute);max-width:780px;margin:14px 0 22px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:9px;margin:0}
+.action{display:inline-flex;align-items:center;gap:12px;padding:9px 15px;border:1px solid var(--rule);border-radius:7px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600;background:var(--bg)}
+.action.primary{color:var(--bg);background:var(--teal);border-color:var(--teal)}
+.action:hover{box-shadow:0 0 0 2px var(--tint)}
+.action:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+section{padding:clamp(32px,4vw,52px) 0 14px;border-bottom:1px solid var(--rule)}
+section:last-of-type{border-bottom:0}
+article.type{padding:24px 0 10px;border-top:1px dashed var(--rule)}
+article.type:first-of-type{border-top:0}
+.tmeta{color:var(--mute);font-size:13.5px;margin:0 0 8px}
+nav.sec{position:fixed;top:0;bottom:0;left:0;width:280px;overflow-y:auto;scrollbar-width:thin;background:var(--panel);border-inline-end:1px solid var(--rule);z-index:20;padding:17px 12px 30px}
+nav.sec .brand{display:block;font:400 22px Georgia,"Iowan Old Style",Cambria,serif;color:var(--ink);text-decoration:none;padding:0 8px;margin-bottom:2px}
+nav.sec .ver{color:var(--mute);font-size:13px;margin:0 8px 10px}
+nav.sec .sdk{display:block;font-weight:600;color:var(--teal);border:1px solid var(--rule);background:var(--bg);border-radius:7px;padding:8px 10px;margin:0 0 10px;text-decoration:none;font-size:14px}
+nav.sec input{width:100%;font:14px system-ui,"Segoe UI",sans-serif;padding:8px 10px;border:1px solid var(--rule);border-radius:7px;background:var(--bg);color:var(--ink);margin:0 0 4px}
+nav.sec ul{list-style:none;margin:0;padding:0}
+nav.sec li{margin:0}
+nav.sec .grp{margin:14px 0 4px;padding:9px 8px 0;border-top:1px solid var(--rule);font-size:11.5px;font-weight:700;letter-spacing:.075em;text-transform:uppercase;color:var(--teal)}
+nav.sec a{display:block;color:var(--ink);text-decoration:none;font-size:14px;padding:5px 8px;border-radius:6px}
+nav.sec .toc > li > a{font-size:14px;padding:5px 8px 5px 14px;border-inline-start:2px solid var(--rule);border-radius:0 6px 6px 0}
+nav.sec .toc > li > a.on{border-inline-start-color:var(--teal)}
+nav.sec ul ul{display:none;margin:0 0 6px}
+nav.sec .toc > li.open > ul,nav.sec.filtering .toc > li > ul{display:block}
+nav.sec ul ul a{overflow-wrap:anywhere;color:var(--mute);font:12.5px ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;padding:4px 8px 4px 30px;border-inline-start:2px solid var(--rule);border-radius:0 6px 6px 0}
+nav.sec a:hover,nav.sec a:focus-visible,nav.sec a.on{color:var(--ink);background:color-mix(in srgb,var(--teal) 12%,transparent)}
+nav.sec a.on{font-weight:600}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:0 0 12px;overflow-x:auto;font-size:13.5px;line-height:1.55;tab-size:4}
+pre code{font-size:inherit;white-space:pre;overflow-wrap:normal}
+pre .ck{color:light-dark(#0000ff,#569cd6)}pre .cx{color:light-dark(#8f08c4,#d8a0df)}pre .ct{color:light-dark(#2b91af,#4ec9b0)}pre .cm{color:light-dark(#74531f,#dcdcaa)}pre .cs{color:light-dark(#a31515,#d69d85)}pre .cc{color:light-dark(#008000,#57a64a)}pre .cd{color:light-dark(#808080,#608b4e)}pre .cn{color:light-dark(#098658,#b5cea8)}pre .cp{color:light-dark(#808080,#9b9b9b)}pre .cj{color:light-dark(#0451a5,#9cdcfe)}pre .ca{color:light-dark(#e50000,#9cdcfe)}pre .cg{color:light-dark(#800000,#569cd6)}
+pre.decl{border-inline-start:3px solid var(--teal)}
+.codebox{position:relative;margin:14px 0 20px}
+.codebox pre{margin:0;padding-top:36px}
+.lang{position:absolute;top:8px;right:76px;font-size:12px;color:var(--mute)}
+.copy{position:absolute;top:6px;right:8px;font:500 12.5px system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:4px 10px;min-height:28px;cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:12px 0 22px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:13.5px;color:var(--mute)}
+table.members td:first-child{width:42%}
+table.members td:first-child code{background:none;padding:0;font-size:12.5px}
+.scroll{overflow-x:auto}
+.menu{display:none}
+@media(min-width:1100px){body{padding-inline-start:280px}}
+@media(max-width:1099px){nav.sec{transform:translateX(-100%);transition:transform .2s;width:min(86vw,320px)}nav.sec.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}.menu{display:inline-block;position:fixed;top:10px;left:10px;z-index:19;font:500 14px system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:7px;padding:7px 12px;cursor:pointer}header.top{padding-top:56px}table.members td:first-child{width:auto}}
+@media(max-width:600px){table{font-size:13px}pre{font-size:12.5px;padding:14px}.codebox pre{padding-top:36px}}
+@media(prefers-reduced-motion:reduce){nav.sec{transition:none}}
+</style>
+</head>
+<body>
+<button class="menu" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
+<nav class="sec" id="nav" aria-label="Reference">
+<a class="brand" href="#top">JavaScript SDK</a>
+<p class="ver">Version 22.4.0 · Browsers</p>
+<a class="sdk" href="readme.html">README: concepts and guide</a>
+<a class="sdk" href="sdk-dotnet.html">.NET SDK</a>
+<a class="sdk" href="sdk-java.html">Java SDK</a>
+<a class="sdk" href="sdk-python.html">Python SDK</a>
+<a class="sdk" href="designer.html">Config Designer</a>
+<input id="filter" type="search" placeholder="Filter types" aria-label="Filter types">
+<p class="grp">Getting started</p>
+<ul class="toc">
+<li><a class="ch" href="#install">Installing</a></li>
+<li><a class="ch" href="#services">Services and generated code</a><ul><li><a href="#t-rpcproxy">RpcProxy</a></li><li><a href="#t-rpcservice">RpcService</a></li></ul></li>
+<li><a class="ch" href="#publishing">Publishing a page</a></li>
+</ul>
+<p class="grp">Connecting</p>
+<ul class="toc">
+<li><a class="ch" href="#clients">Connecting</a><ul><li><a href="#t-rpcclient">RpcClient</a></li><li><a href="#t-rpcclientoptions">RpcClientOptions</a></li><li><a href="#t-rpcconnectionmode">RpcConnectionMode</a></li><li><a href="#t-rpcdisconnectreason">RpcDisconnectReason</a></li><li><a href="#t-rpcrejectederror">RpcRejectedError</a></li></ul></li>
+<li><a class="ch" href="#channels">Channels and errors</a><ul><li><a href="#t-rpcchannel">RpcChannel</a></li><li><a href="#t-rpcerror">RpcError</a></li><li><a href="#t-rpcerrorcode">RpcErrorCode</a></li></ul></li>
+<li><a class="ch" href="#log">The log</a><ul><li><a href="#t-rpclog">rpcLog</a></li><li><a href="#t-rpcloglevel">RpcLogLevel</a></li></ul></li>
+</ul>
+<p class="grp">Messages and data</p>
+<ul class="toc">
+<li><a class="ch" href="#serializers">LitePack</a><ul><li><a href="#t-litepack">litepack</a></li><li><a href="#t-codec">Codec</a></li><li><a href="#t-rpcserializername">RpcSerializerName</a></li><li><a href="#t-rpcdecimal">RpcDecimal</a></li><li><a href="#t-rpcdatetime">RpcDateTime</a></li><li><a href="#t-rpcdatetimeoffset">RpcDateTimeOffset</a></li><li><a href="#t-rpctimespan">RpcTimeSpan</a></li><li><a href="#t-rpcbytes">RpcBytes</a></li><li><a href="#t-rpcitems">RpcItems</a></li></ul></li>
+<li><a class="ch" href="#security">Encryption and compression</a></li>
+<li><a class="ch" href="#streams">Streams</a><ul><li><a href="#t-rpcstream">RpcStream</a></li><li><a href="#t-rpcstreamsession">RpcStreamSession</a></li><li><a href="#t-rpcstreamresume">RpcStreamResume</a></li><li><a href="#t-rpcbrowsersessionstore">RpcBrowserSessionStore</a></li><li><a href="#t-rpcmemorysessionstore">RpcMemorySessionStore</a></li><li><a href="#t-defaultsessionstore">defaultSessionStore</a></li><li><a href="#t-setdefaultsessionstore">setDefaultSessionStore</a></li><li><a href="#t-rpcstreamsessionstore">RpcStreamSessionStore</a></li><li><a href="#t-rpcstreamsessionrecord">RpcStreamSessionRecord</a></li><li><a href="#t-rpcstreamjournal">RpcStreamJournal</a></li></ul></li>
+<li><a class="ch" href="#queues">Durable queues</a><ul><li><a href="#t-rpcdurablequeue">RpcDurableQueue</a></li><li><a href="#t-rpcdurablequeueconsumer">RpcDurableQueueConsumer</a></li><li><a href="#t-rpcdurablequeuedelivery">RpcDurableQueueDelivery</a></li><li><a href="#t-rpcdeadletterreason">RpcDeadLetterReason</a></li><li><a href="#t-rpcdurablequeueinfo">RpcDurableQueueInfo</a></li></ul></li>
+<li><a class="ch" href="#durable-streams">Durable streams</a><ul><li><a href="#t-rpcdurablestream">RpcDurableStream</a></li><li><a href="#t-rpcdurablestreamrecord">RpcDurableStreamRecord</a></li><li><a href="#t-rpcdurablestreampage">RpcDurableStreamPage</a></li><li><a href="#t-rpcdurablestreaminfo">RpcDurableStreamInfo</a></li><li><a href="#t-rpcdurablestreamsegment">RpcDurableStreamSegment</a></li><li><a href="#t-rpcdurablestreamreader">RpcDurableStreamReader</a></li><li><a href="#t-rpcdurablestreamerror">RpcDurableStreamError</a></li></ul></li>
+<li><a class="ch" href="#stream-services">Service calls through a durable stream</a><ul><li><a href="#t-rpcdurablestreamparty">RpcDurableStreamParty</a></li><li><a href="#t-rpcdurablestreampartyoptions">RpcDurableStreamPartyOptions</a></li><li><a href="#t-rpcsentmessage">RpcSentMessage</a></li><li><a href="#t-rpcdurablestreammessage">RpcDurableStreamMessage</a></li><li><a href="#t-rpcdurablestreamkind">RpcDurableStreamKind</a></li><li><a href="#t-rpcstreamcontent">RpcStreamContent</a></li><li><a href="#t-rpcdelivery">RpcDelivery</a></li><li><a href="#t-rpcnotdeliverederror">RpcNotDeliveredError</a></li></ul></li>
+<li><a class="ch" href="#blobs">Large payloads and HTTP transfers</a><ul><li><a href="#t-rpcblobticket">RpcBlobTicket</a></li><li><a href="#t-rpcbloberror">RpcBlobError</a></li></ul></li>
+</ul>
+<p class="grp">Under the hood</p>
+<ul class="toc">
+<li><a class="ch" href="#infrastructure">Infrastructure</a><ul><li><a href="#t-rpccontracts">RpcContracts</a></li><li><a href="#t-rpcmethod">RpcMethod</a></li><li><a href="#t-rpccall">RpcCall</a></li><li><a href="#t-rpcproxyclass">RpcProxyClass</a></li></ul></li>
+</ul>
+</nav>
+<main id="top">
+<header class="top">
+<div class="hero-kicker"><span>Browsers</span><span>Version 22.4.0</span><span>Wire protocol 22</span><span>57 public types</span><span>418 members</span></div>
+<h1>JavaScript SDK reference</h1>
+<p class="sub">Every public type and member of WebSocketLite for JavaScript and TypeScript, and what each is for.</p>
+<p class="lede">Generated from the source and its documentation comments. Filter the menu by type name.</p>
+<div class="hero-actions"><a class="action primary" href="readme.html">README <span aria-hidden="true">&rarr;</span></a><a class="action" href="downloads.html">Downloads</a><a class="action" href="https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/JavaScript">Samples</a><a class="action" href="https://github.com/WebSocketLite/WebSocketLite">GitHub</a></div>
+</header>
+<p>This reference lists every public type of the library for browsers (package <code>websocketlite</code>), grouped by what you use it for, with every public member and what it is for. The <a href="readme.html">guide</a> explains the concepts and the wire in depth; this page is where you look up a type or a method.</p>
+<p>The library is a client: it calls the services of a server in .NET, Java or Python, straight from the page, without WebAssembly and without other packages. The page can have services too, which the server calls. Most pages touch a small part of it: they open the generated <code>XxxProxy</code> over an <code>RpcClient</code>.</p>
+<p>The code below is JavaScript, and the same in TypeScript. It uses the contract of the GettingStarted sample (<code>IDemoService</code>), and <code>IMarketData</code> of the TradingDesk sample for streams.</p>
+
+<section id="install">
+<h2>Installing</h2>
+<p>The library is one ES module without dependencies, with its types next to it. It runs in every browser of the last years (Chrome and Edge 94, Firefox 93, Safari 16.4 and later) and in Node 22 and later. It is on <a href="https://www.npmjs.com/package/websocketlite">npm</a>, and the <a href="downloads.html">download page</a> has the same file:</p>
+<div class="codebox"><span class="lang">powershell</span><button class="copy" type="button">Copy</button><pre><code>npm install websocketlite@22.4.0</code></pre></div>
+<p>Without a bundler, unpack it next to the page and tell the browser where it is:</p>
+<div class="codebox"><span class="lang">html</span><button class="copy" type="button">Copy</button><pre><code>&lt;script type=&quot;importmap&quot;&gt;
+    { &quot;imports&quot;: { &quot;websocketlite&quot;: &quot;/websocketlite/websocketlite.js&quot; } }
+&lt;/script&gt;
+&lt;script type=&quot;module&quot; src=&quot;app.js&quot;&gt;&lt;/script&gt;</code></pre></div>
+<p><strong>In the samples:</strong></p>
+<ul>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/DotNet/Source/GettingStarted/WebSocketLite.Examples.GettingStarted.Blazor/wwwroot/js/index.html">GettingStarted.Blazor/wwwroot/js/index.html</a>: a page without a bundler</li>
+</ul>
+</section>
+<section id="services">
+<h2>Services and generated code</h2>
+<p>A service is a C# interface marked <code>[RpcService]</code>, in a .NET contract project that references WebSocketLite.CodeGen. The build of that project also writes the sources for the other languages when the property <code>WslForeignOutput</code> names a folder: <code>typescript</code> in it has a <code>.ts</code> file for each C# namespace, <code>javascript</code> the same as <code>.js</code> with JSDoc types, and <code>javascript-min</code> the same <code>.js</code> files in about a third of the size for a release: no comments, short names for what only the module sees, and a <code>.d.ts</code> file beside each with the types and comments for the editor. Classes, methods and fields keep their names in all of them, since your page uses them. Take the one you like and keep it with your page. The .NET SDK is only needed where the contract changes.</p>
+<div class="codebox"><span class="lang">xml</span><button class="copy" type="button">Copy</button><pre><code>&lt;PropertyGroup&gt;
+  &lt;WslForeignOutput&gt;$(MSBuildProjectDirectory)/obj/foreign&lt;/WslForeignOutput&gt;
+&lt;/PropertyGroup&gt;</code></pre></div>
+<p>For an interface <code>IDemoService</code> you get the types below; <code>M</code> stands for a method such as <code>Sum</code>, <code>m</code> for its name here, <code>sum</code>.</p>
+<div class="scroll"><table><thead><tr><th>Generated type</th><th>What it is</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>DemoServiceProxy</code></td><td>One channel to the service on the server</td><td>Calling it: <code>await open(client)</code>, then <code>mAsync(...)</code> for the answer, <code>mOneWay(...)</code> without one, and <code>onM(handler)</code> for the calls that come back</td></tr>
+<tr><td><code>DemoServiceBase</code></td><td>The abstract host of the service</td><td>Implementing it in the page: extend it, and write an <code>mAsync</code> per method</td></tr>
+<tr><td><code>MRequest</code>, <code>MResponse</code></td><td>A class per message</td><td>What travels on the wire; a method with several results returns its response</td></tr>
+<tr><td>Records of the contract</td><td>Your own data types, each with a <code>CODEC</code></td><td>Parameters and results, and the items of durable queues and streams</td></tr>
+</tbody></table></div>
+<p>The types of C# become those of JavaScript:</p>
+<div class="scroll"><table><thead><tr><th>C#</th><th>JavaScript</th></tr></thead><tbody>
+<tr><td><code>int</code>, <code>short</code>, <code>byte</code>, <code>double</code>, <code>float</code> and the like</td><td><code>number</code></td></tr>
+<tr><td><code>long</code>, <code>ulong</code></td><td><code>bigint</code>: a <code>number</code> is only exact up to 2^53</td></tr>
+<tr><td><code>decimal</code></td><td><code>number</code>, the nearest one</td></tr>
+<tr><td><code>Guid</code>, <code>DateOnly</code>, <code>TimeOnly</code></td><td><code>string</code></td></tr>
+<tr><td><code>DateTime</code>, <code>DateTimeOffset</code></td><td><code>Date</code>; what is read is an <code>RpcDateTime</code>, which has the last digits too</td></tr>
+<tr><td><code>TimeSpan</code></td><td><code>number</code> of milliseconds</td></tr>
+<tr><td><code>byte[]</code></td><td><code>Uint8Array</code></td></tr>
+<tr><td><code>int[]</code>, <code>double[]</code> and the like</td><td><code>Int32Array</code>, <code>Float64Array</code></td></tr>
+<tr><td><code>List&lt;T&gt;</code>, other arrays</td><td><code>Array</code></td></tr>
+<tr><td><code>Dictionary&lt;K, V&gt;</code></td><td><code>Map</code></td></tr>
+<tr><td><code>IAsyncEnumerable&lt;T&gt;</code>, <code>ChannelReader&lt;T&gt;</code></td><td>an <code>RpcStream</code> in the proxy, an async generator in the base</td></tr>
+</tbody></table></div>
+<p>The contract can choose others. <code>[RpcTypeMapping(JsType.X)]</code> on a parameter, a result, or a member of a record selects its type in JavaScript. Only the generated JavaScript and TypeScript change: the bytes on the link and the other languages stay as they are.</p>
+<div class="scroll"><table><thead><tr><th>C#</th><th>Without the attribute</th><th><code>JsType</code> it can have</th></tr></thead><tbody>
+<tr><td><code>long</code>, <code>ulong</code></td><td><code>bigint</code></td><td><code>Number</code>, <code>String</code></td></tr>
+<tr><td><code>decimal</code></td><td><code>number</code></td><td><code>Decimal</code> (<code>RpcDecimal</code>, every digit), <code>String</code></td></tr>
+<tr><td><code>DateTime</code>, <code>DateTimeOffset</code></td><td><code>Date</code></td><td><code>DateTime</code> (<code>RpcDateTime</code>, <code>RpcDateTimeOffset</code>), <code>UnixMilliseconds</code>, <code>UnixSeconds</code> (<code>number</code>), <code>UnixTicks</code>, <code>Ticks</code> (<code>bigint</code>), <code>String</code> (ISO 8601)</td></tr>
+<tr><td><code>TimeSpan</code></td><td><code>number</code> of milliseconds</td><td><code>TimeSpan</code> (<code>RpcTimeSpan</code>), <code>Ticks</code> (<code>bigint</code>), <code>String</code> (<code>&quot;1.02:03:04&quot;</code>)</td></tr>
+<tr><td><code>DateOnly</code></td><td><code>string</code></td><td><code>Date</code> (midnight UTC)</td></tr>
+<tr><td><code>TimeOnly</code></td><td><code>string</code></td><td><code>Number</code> (milliseconds since midnight), <code>Ticks</code> (<code>bigint</code>)</td></tr>
+</tbody></table></div>
+<div class="codebox"><span class="lang">csharp</span><button class="copy" type="button">Copy</button><pre><code>[LitePackable]
+public sealed record Order(
+    [RpcTypeMapping(JsType.Number)] long Id,
+    [RpcTypeMapping(JsType.Decimal)] decimal Amount,
+    [RpcTypeMapping(JsType.UnixMilliseconds)] DateTime Created);</code></pre></div>
+<ul>
+<li>In an array, a list or a stream the attribute is about the items, in a dictionary about the values; <code>Key = JsType.String</code> is for the keys. <code>long[]</code> as <code>Number</code> is an <code>Array</code> of numbers.</li>
+<li>A <code>decimal</code> as a <code>number</code> is the nearest <code>double</code>: good for showing and charts, but 0.1 + 0.2 is not 0.3 there, and <code>12.50</code> comes back as <code>12.5</code>. Use <code>JsType.Decimal</code> for amounts that must stay exact. <code>RpcDecimal</code> converts and compares; it does not calculate.</li>
+<li>A <code>long</code> as a <code>number</code> is exact up to 2^53. One beyond it fails the call with a <code>RangeError</code>; it never becomes another id.</li>
+<li><code>UnixTicks</code> and <code>Ticks</code> count 100 ns and are <code>bigint</code>, since today's are beyond 2^53. The numbers since 1970 lose the offset of a <code>DateTimeOffset</code>; <code>String</code> keeps it.</li>
+<li>A type the value cannot have is the build error WSL011, which names those it can have.</li>
+</ul>
+<p><strong>In the samples:</strong></p>
+<ul>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/DotNet/Source/GettingStarted/WebSocketLite.Examples.GettingStarted.Blazor/wwwroot/WebSocketLite.Examples.GettingStarted.Shared/websocketlite.examples.gettingstarted.shared.js">GettingStarted.Blazor/wwwroot/WebSocketLite.Examples.GettingStarted.Shared/websocketlite.examples.gettingstarted.shared.js</a>: the generated proxy, base and messages of a service</li>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/JavaScript/Source/GettingStarted/WebSocketLite.Examples.GettingStarted.Shared/websocketlite.examples.gettingstarted.shared.ts">GettingStarted.Shared/websocketlite.examples.gettingstarted.shared.ts</a>: the same in TypeScript</li>
+</ul>
+<article class="type" id="t-rpcproxy">
+<h3>RpcProxy</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcProxy</code></pre>
+<p>Base of the generated proxies.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>constructor(channel: RpcChannel)</code></td><td>Over a channel that is open already; open and shared make one.</td></tr>
+<tr><td><code>static readonly TYPE: string</code></td><td>The type of the service, as the server knows it.</td></tr>
+<tr><td><code>static readonly CONTRACTS: RpcContracts</code></td><td>The assembly of the service.</td></tr>
+<tr><td><code>readonly channel: RpcChannel</code></td><td>The channel its calls go over.</td></tr>
+<tr><td><code>static open&lt;T extends RpcProxy&gt;(this: RpcProxyClass&lt;T&gt;, client: RpcClient, options?: { service?: RpcService | null; route?: string | null }): Promise&lt;T&gt;</code></td><td>Opens a channel to the service: with a service of this side for the calls that come back, and by a route such as &quot;@worker&quot;.</td></tr>
+<tr><td><code>static shared&lt;T extends RpcProxy&gt;(this: RpcProxyClass&lt;T&gt;, client: RpcClient): Promise&lt;T&gt;</code></td><td>The one proxy that all callers with this client share. Once it is closed, the next call opens another.</td></tr>
+<tr><td><code>close(): Promise&lt;void&gt;</code></td><td>Closes the channel.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcservice">
+<h3>RpcService</h3>
+<p class="tmeta">abstract class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>abstract class RpcService</code></pre>
+<p>Base of the generated service bases: what this side offers to the other one.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>static readonly TYPE: string</code></td><td>The type of the service, as the server knows it.</td></tr>
+<tr><td><code>static readonly CONTRACTS: RpcContracts</code></td><td>The assembly of the service.</td></tr>
+<tr><td><code>static readonly STREAM_METHODS: readonly RpcMethod[]</code></td><td>The methods that a durable stream can carry.</td></tr>
+<tr><td><code>channel: RpcChannel</code></td><td>The caller's channel: a proxy of it calls the caller back.</td></tr>
+<tr><td><code>abstract accept(call: RpcCall): (() =&gt; Promise&lt;unknown&gt;) | null</code></td><td>Decodes a call and returns what answers it, or null for a method the service does not have.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="publishing">
+<h2>Publishing a page</h2>
+<p>A finished page loads two things: the library and the generated files of your contract.</p>
+<div class="scroll"><table><thead><tr><th>File</th><th>While you develop</th><th>For a release</th></tr></thead><tbody>
+<tr><td>The library</td><td><code>websocketlite.js</code></td><td>The same file: it is small already, and only its public names can be read</td></tr>
+<tr><td>The generated code</td><td><code>javascript/*.js</code>, with comments and types</td><td><code>javascript-min/*.js</code>, or what your bundler makes of <code>javascript</code> or <code>typescript</code></td></tr>
+</tbody></table></div>
+<p>The generated files have the same names in both folders, so nothing in the page changes: put the ones from <code>javascript-min</code> in their place. Their <code>.d.ts</code> files are for the editor and need not be published. The names of services, methods and fields can be read in every version, since your page calls them, so a contract is no place for secrets.</p>
+</section>
+<section id="clients">
+<h2>Connecting</h2>
+<p><code>connect</code> makes the link, and <code>close</code> ends it. After a loss the client dials again by itself: proxies, subscriptions, queues and streams go on. Calls that were under way fail with <code>LinkLost</code>; calls made while there is no link wait for the next one, for at most the time a call may take, and one-way calls made then are dropped.</p>
+<div class="codebox"><span class="lang">javascript</span><button class="copy" type="button">Copy</button><pre><code>import { RpcClient } from &quot;websocketlite&quot;;
+import { DemoServiceProxy } from &quot;./websocketlite.examples.gettingstarted.shared.js&quot;;
+
+const client = new RpcClient(&quot;wss://localhost:8080/ws&quot;, &quot;alice&quot;);
+await client.connect();
+const demo = await DemoServiceProxy.open(client);
+demo.onMessage(message =&gt; console.log(`${message.user}: ${message.text}`));
+const total = await demo.sumAsync(1, 2, 3);
+demo.sendMessageOneWay(&quot;hello&quot;);</code></pre></div>
+<p>A client can have several addresses of its server and tries them in turn. With <code>RpcConnectionMode.Wait</code>, <code>connect</code> returns once a server is there; with <code>Monitor</code> it goes on trying in the background:</p>
+<div class="codebox"><span class="lang">javascript</span><button class="copy" type="button">Copy</button><pre><code>const client = new RpcClient([&quot;wss://one.example.com/ws&quot;, &quot;wss://two.example.com/ws&quot;], &quot;alice&quot;);
+client.onReconnected(() =&gt; console.log(&quot;Back again.&quot;));
+client.onDisconnected(reason =&gt; console.log(`The link ended: ${reason}`));
+await client.connect(RpcConnectionMode.Wait);</code></pre></div>
+<p>A browser may keep a page that the user left as it was, for the button Back. Its link ends at once then, so the server does not take the user for still there, and a client that reconnects has a new link soon after the page is shown again.</p>
+<p>A page can have services that the server calls. Each channel gets an instance of its own, and <code>this.channel</code> in it leads back to the caller:</p>
+<div class="codebox"><span class="lang">javascript</span><button class="copy" type="button">Copy</button><pre><code>class Demo extends DemoServiceBase {
+    async sumAsync(a, b, c) {
+        return a + b + c;
+    }
+    // ... and the other methods
+}
+
+const client = new RpcClient(&quot;wss://localhost:8080/ws&quot;, &quot;alice&quot;, { services: [Demo] });</code></pre></div>
+<p>In TypeScript, and in JavaScript where the browser or bundler knows it, <code>await using client = new RpcClient(...)</code> closes the client at the end of the block.</p>
+<p>A page in the background goes on: the server asks a silent client itself whether it is there, and the browser wakes the page for the answer.</p>
+<p><strong>In the samples:</strong></p>
+<ul>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/DotNet/Source/GettingStarted/WebSocketLite.Examples.GettingStarted.Blazor/wwwroot/js/program.js">GettingStarted.Blazor/wwwroot/js/program.js</a>: connects, signs in, calls, and shows what the server sends</li>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/JavaScript/Source/GettingStarted/WebSocketLite.Examples.GettingStarted.Client.TypeScript/program.ts">GettingStarted.Client.TypeScript/program.ts</a>: the same in TypeScript</li>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/DotNet/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.App/wwwroot/js/trader-session.js">TradingDesk.App/wwwroot/js/trader-session.js</a>: signs in with a token, and again after the page was loaded again</li>
+</ul>
+<article class="type" id="t-rpcclient">
+<h3>RpcClient</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcClient</code></pre>
+<p>A link to a server. After a loss it reconnects and opens its channels again; proxies stay usable.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>constructor(uri: string | URL | (string | URL)[], name?: string, options?: RpcClientOptions)</code></td><td>uri: the address of the server, or several: after an attempt that failed the next one is tried, and the one that answered is kept. A path such as &quot;/ws&quot; means the server the page came from. name: tells the server who this is.</td></tr>
+<tr><td><code>readonly uri: string</code></td><td>The address of the link, or of the next attempt.</td></tr>
+<tr><td><code>readonly name: string</code></td><td>The name of this end.</td></tr>
+<tr><td><code>timeout: number | null</code></td><td>Milliseconds that a call waits for its answer; null: what the host says.</td></tr>
+<tr><td><code>readonly remoteName: string | null</code></td><td>The name of the server; null before the first link.</td></tr>
+<tr><td><code>readonly serializer: RpcSerializerName</code></td><td>The serializer of the link.</td></tr>
+<tr><td><code>readonly services: readonly string[]</code></td><td>The types of the services the server has, and those of its queues and streams.</td></tr>
+<tr><td><code>readonly isConnected: boolean</code></td><td>Whether there is a usable link.</td></tr>
+<tr><td><code>readonly lastPing: Date | null</code></td><td>When the host answered a ping last; null without a link.</td></tr>
+<tr><td><code>readonly lastPingLatency: number | null</code></td><td>How many milliseconds that took.</td></tr>
+<tr><td><code>readonly hasHttpChannel: boolean</code></td><td>Whether large raw payloads of this link go over HTTP.</td></tr>
+<tr><td><code>readonly callLinks: number</code></td><td>How many sockets carry the link's calls.</td></tr>
+<tr><td><code>readonly streamLinks: number</code></td><td>How many further sockets carry its streams; 0: the others do.</td></tr>
+<tr><td><code>connect(mode?: RpcConnectionMode): Promise&lt;boolean&gt;</code></td><td>Connects; resolves with whether there is a link now. Between attempts it waits 100 ms, then twice as long each time, up to the host's reconnect interval.</td></tr>
+<tr><td><code>close(): Promise&lt;void&gt;</code></td><td>Ends the link, once what is queued was sent.</td></tr>
+<tr><td><code>onConnected(handler: () =&gt; unknown): () =&gt; void</code></td><td>Calls the handler once there is the first link, before connect resolves. Returns a function that removes it.</td></tr>
+<tr><td><code>onReconnected(handler: () =&gt; unknown): () =&gt; void</code></td><td>Calls the handler for each later link. The channels are open again then.</td></tr>
+<tr><td><code>onDisconnected(handler: (reason: RpcDisconnectReason) =&gt; unknown): () =&gt; void</code></td><td>Calls the handler when a link ended: Graceful after close, Timeout when the host did not answer a ping.</td></tr>
+<tr><td><code>open(type: string, contracts: RpcContracts, service?: RpcService | null, route?: string | null): Promise&lt;RpcChannel&gt;</code></td><td>Opens a channel; the generated proxies do it with their open function.</td></tr>
+<tr><td><code>shared&lt;T extends RpcProxy&gt;(proxy: RpcProxyClass&lt;T&gt;): Promise&lt;T&gt;</code></td><td>The one proxy of a type that all callers with this client share, see RpcProxy.shared.</td></tr>
+<tr><td><code>routes(proxy?: { readonly TYPE: string } | null): Promise&lt;string[]&gt;</code></td><td>The routes the server offers to a service, by its proxy class, or to any.</td></tr>
+<tr><td><code>durableQueue&lt;T&gt;(name: string, codec: Codec&lt;T&gt;, options?: { route?: string | null }): Promise&lt;RpcDurableQueue&lt;T&gt;&gt;</code></td><td>Opens a durable queue of the server. codec: of its messages, such as OrderRequest.CODEC or litepack.INT32.</td></tr>
+<tr><td><code>durableStream&lt;T&gt;(name: string, codec: Codec&lt;T&gt;, options?: { route?: string | null }): Promise&lt;RpcDurableStream&lt;T&gt;&gt;</code></td><td>Opens a durable stream of the server. codec: of its records; litepack.BYTES: raw records, as byte[] in .NET.</td></tr>
+<tr><td><code>serviceStream(name: string, options?: RpcDurableStreamPartyOptions): Promise&lt;RpcDurableStreamParty&gt;</code></td><td>Takes part in a durable stream that carries services: calls of its proxies are stored in the stream, and everybody's come back in one order, also what was sent while this client was away.</td></tr>
+<tr><td><code>blobUri(ticket: RpcBlobTicket): string</code></td><td>The address of a transfer on the server: for a link, an image or a form of the page.</td></tr>
+<tr><td><code>upload(ticket: RpcBlobTicket, content: Blob | ReadableStream&lt;Uint8Array&gt; | RpcBytes, options?: { onProgress?: ((loaded: number, total: number) =&gt; void) | null; signal?: AbortSignal | null; }): Promise&lt;void&gt;</code></td><td>Uploads with a ticket of the server: a File or Blob, which is not read into memory, bytes, or a ReadableStream where the browser can send one. Settled once the server has all of it.</td></tr>
+<tr><td><code>download(ticket: RpcBlobTicket, options?: { signal?: AbortSignal | null }): Promise&lt;Response&gt;</code></td><td>Downloads with a ticket of the server: a Response, whose blob(), arrayBuffer() or body gives the bytes.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcclientoptions">
+<h3>RpcClientOptions</h3>
+<p class="tmeta">interface in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>interface RpcClientOptions</code></pre>
+<p>Settings of a client.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>serializer?: RpcSerializerName</code></td><td>A host whose settings name one decides. LitePack unless set.</td></tr>
+<tr><td><code>preSharedKey?: RpcBytes | string | null</code></td><td>The host's PreSharedKey, as bytes or .NET's base64 text.</td></tr>
+<tr><td><code>timeout?: number | null</code></td><td>Milliseconds for a call; the host's RequestTimeout when null.</td></tr>
+<tr><td><code>connectTimeout?: number | null</code></td><td>Milliseconds for a connection and its handshake; null: 5000, and what the host says once it is known.</td></tr>
+<tr><td><code>reconnect?: boolean</code></td><td>Whether a lost link is made again; true unless set.</td></tr>
+<tr><td><code>callLinks?: number</code></td><td>The sockets that share the link's calls, as far as the host grants them; 1 unless set.</td></tr>
+<tr><td><code>streamLinks?: number</code></td><td>Further sockets for streams, so that they do not hold calls up; 0 for none, 1 unless set.</td></tr>
+<tr><td><code>httpBlobs?: boolean</code></td><td>Raw payloads from 1 MB on go over HTTP when the host serves them and the link does not encrypt them; true unless set.</td></tr>
+<tr><td><code>services?: ((new () =&gt; RpcService) | (() =&gt; RpcService))[]</code></td><td>What makes the services of this client, for the server to call: classes, or functions. Each channel gets a service of its own.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcconnectionmode">
+<h3>RpcConnectionMode</h3>
+<p class="tmeta">const in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>const RpcConnectionMode</code></pre>
+<p>What connect does when there is no link at once: Connect makes one attempt, which may fail; Monitor one attempt, then further ones in the background until there is a link; Wait attempts until there is a link.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>Connect = 0</code></td><td>One of the values.</td></tr>
+<tr><td><code>Monitor = 1</code></td><td>One of the values.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdisconnectreason">
+<h3>RpcDisconnectReason</h3>
+<p class="tmeta">const in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>const RpcDisconnectReason</code></pre>
+<p>Why a link ended.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>None = 0</code></td><td>One of the values.</td></tr>
+<tr><td><code>Graceful = 1</code></td><td>One of the values.</td></tr>
+<tr><td><code>Error = 2</code></td><td>One of the values.</td></tr>
+<tr><td><code>RemoteClosed = 3</code></td><td>One of the values.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcrejectederror">
+<h3>RpcRejectedError</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcRejectedError extends RpcError</code></pre>
+<p>The host refused the link, or its settings or contracts do not fit this side.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>constructor(message: string)</code></td><td>With what the host said.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="channels">
+<h2>Channels and errors</h2>
+<p>A channel belongs to one service: a proxy has the service's methods over a channel. A failed call throws an <code>RpcError</code>. Its <code>code</code> says why, and its <code>typeName</code> names the exception the server raised.</p>
+<div class="codebox"><span class="lang">javascript</span><button class="copy" type="button">Copy</button><pre><code>try {
+    await demo.sendMessageAsync(&quot;hello&quot;);
+}
+catch (error) {
+    if (error instanceof RpcError &amp;&amp; error.code === RpcErrorCode.Timeout) {
+        console.log(&quot;No answer in time.&quot;);
+    }
+}</code></pre></div>
+<p>A channel can carry a token, which goes with its calls. The service checks it once and remembers the result:</p>
+<div class="codebox"><span class="lang">javascript</span><button class="copy" type="button">Copy</button><pre><code>demo.channel.token = token;</code></pre></div>
+<p><code>await DemoServiceProxy.shared(client)</code> gives the one proxy that all parts of a page share, and <code>open</code> with a <code>route</code> leads to a worker or a mesh agent behind the server: <code>DemoServiceProxy.open(client, { route: &quot;@worker&quot; })</code>.</p>
+<p>A page can be a member of the server's groups. The server puts its channel in one, and what it sends to the group arrives like any other call back, at the page's <code>onM</code> handlers or its service. After a lost link the page is in its groups again. A page cannot send to a group itself; it calls a method of the server that does.</p>
+<article class="type" id="t-rpcchannel">
+<h3>RpcChannel</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcChannel</code></pre>
+<p>A channel between a proxy and a service.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>readonly peer: RpcClient</code></td><td>The client it belongs to.</td></tr>
+<tr><td><code>readonly id: number</code></td><td>Its number on the link.</td></tr>
+<tr><td><code>readonly type: string</code></td><td>The type of the service it was opened for, such as ChatProxy.TYPE.</td></tr>
+<tr><td><code>readonly route: string | null</code></td><td>The route it was opened by, or null.</td></tr>
+<tr><td><code>readonly service: RpcService | null</code></td><td>The service of this side that takes the calls that come in, or null.</td></tr>
+<tr><td><code>readonly isOpen: boolean</code></td><td>Whether it is open on the current link.</td></tr>
+<tr><td><code>readonly isTargetLost: boolean</code></td><td>Whether the target of the channel's route is gone: calls fail at once until the route leads to it again.</td></tr>
+<tr><td><code>onTarget: ((isThere: boolean) =&gt; void) | null</code></td><td>Hears when the target of the channel's route is gone (false) and when it is back (true).</td></tr>
+<tr><td><code>token: Uint8Array | null</code></td><td>What every request on the channel carries for the authorization of the service; a text goes as UTF-8. On a channel that the other side opened: that of its latest request.</td></tr>
+<tr><td><code>setTrust(token: Uint8Array | null, level: unknown, validFor: number): void</code></td><td>Remembers for some milliseconds what a service decided about a token of this channel.</td></tr>
+<tr><td><code>readonly trust: any</code></td><td>The level last given to setTrust; null when the service has to check the token (again).</td></tr>
+<tr><td><code>close(): Promise&lt;void&gt;</code></td><td>Closes the channel on both sides.</td></tr>
+<tr><td><code>call&lt;Q, R&gt;(method: RpcMethod&lt;Q, R&gt;, request: Q, blob?: RpcBytes | null): Promise&lt;R&gt;</code></td><td>Calls a method and gives its result.</td></tr>
+<tr><td><code>callRaw&lt;Q&gt;(method: RpcMethod&lt;Q, any&gt;, request: Q, blob?: RpcBytes | null): Promise&lt;Uint8Array&gt;</code></td><td>Calls a method that returns raw bytes.</td></tr>
+<tr><td><code>callWith&lt;Q, R&gt;(method: RpcMethod&lt;Q, R&gt;, inputs: [Codec&lt;any&gt;, RpcItems&lt;any&gt;][], make: (ids: number[], sessions: Uint8Array | null) =&gt; Q, session?: RpcStreamSession | string | null): Promise&lt;R&gt;</code></td><td>Calls a method with stream parameters.</td></tr>
+<tr><td><code>callRawWith&lt;Q&gt;(method: RpcMethod&lt;Q, any&gt;, inputs: [Codec&lt;any&gt;, RpcItems&lt;any&gt;][], make: (ids: number[], sessions: Uint8Array | null) =&gt; Q, session?: RpcStreamSession | string | null): Promise&lt;Uint8Array&gt;</code></td><td>Calls a method with stream parameters that returns raw bytes.</td></tr>
+<tr><td><code>stream&lt;Q, T&gt;(method: RpcMethod&lt;Q, any&gt;, inputs: [Codec&lt;any&gt;, RpcItems&lt;any&gt;][], make: (ids: number[], sessions: Uint8Array | null) =&gt; Q, codec: Codec&lt;T&gt;, session?: RpcStreamSession | string | null): RpcStream&lt;T&gt;</code></td><td>Calls a method that returns a stream.</td></tr>
+<tr><td><code>send&lt;Q&gt;(method: RpcMethod&lt;Q, any&gt;, request: Q, blob?: RpcBytes | null): void</code></td><td>Calls a method without waiting for anything.</td></tr>
+<tr><td><code>subscribe&lt;Q&gt;(method: RpcMethod&lt;Q, any&gt;, handler: ((request: Q, blob: Uint8Array) =&gt; unknown) | null): void</code></td><td>Sets the handler of a method's calls that come back; null ends it.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcerror">
+<h3>RpcError</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcError extends Error</code></pre>
+<p>A call or stream failed: on the other side, by a timeout or with the link.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>constructor(code: RpcErrorCode, message: string, typeName?: string | null, options?: ErrorOptions)</code></td><td>An error with a code; one that a service throws reaches the caller with its message.</td></tr>
+<tr><td><code>readonly code: RpcErrorCode</code></td><td>Why.</td></tr>
+<tr><td><code>readonly typeName: string | null</code></td><td>The type of the exception on the other side, when it was sent.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcerrorcode">
+<h3>RpcErrorCode</h3>
+<p class="tmeta">const in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>const RpcErrorCode</code></pre>
+<p>Why a call or stream failed.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>None = 0</code></td><td>One of the values.</td></tr>
+<tr><td><code>AuthenticationFailed = 1</code></td><td>One of the values.</td></tr>
+<tr><td><code>Unknown = 2</code></td><td>One of the values.</td></tr>
+<tr><td><code>Timeout = 3</code></td><td>One of the values.</td></tr>
+<tr><td><code>NotReady = 4</code></td><td>One of the values.</td></tr>
+<tr><td><code>LinkLost = 5</code></td><td>One of the values.</td></tr>
+<tr><td><code>Cancelled = 6</code></td><td>One of the values.</td></tr>
+<tr><td><code>SessionBusy = 7</code></td><td>One of the values.</td></tr>
+<tr><td><code>QueueFull = 8</code></td><td>One of the values.</td></tr>
+<tr><td><code>QueueNotFound = 9</code></td><td>One of the values.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="log">
+<h2>The log</h2>
+<p>The library writes to the console from <code>Warning</code> on. Messages of services are logged at the level of their method (<code>LogLevel</code> in C#) once <code>messageLevel</code> lets them through:</p>
+<div class="codebox"><span class="lang">javascript</span><button class="copy" type="button">Copy</button><pre><code>import { RpcLogLevel, rpcLog } from &quot;websocketlite&quot;;
+
+rpcLog.messageLevel = RpcLogLevel.Debug;
+rpcLog.write = (level, text, ...details) =&gt; myLog.push(text);</code></pre></div>
+<article class="type" id="t-rpclog">
+<h3>rpcLog</h3>
+<p class="tmeta">const in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>const rpcLog</code></pre>
+<p>The log.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>level: RpcLogLevel</code></td><td>From which level on it writes what happens to links and handlers; Warning unless set.</td></tr>
+<tr><td><code>messageLevel: RpcLogLevel</code></td><td>The same for the messages of services, each of which has the level of its method.</td></tr>
+<tr><td><code>write(level: RpcLogLevel, text: string, ...details: unknown[]): void</code></td><td>Gets what is written; by default the console does.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcloglevel">
+<h3>RpcLogLevel</h3>
+<p class="tmeta">const in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>const RpcLogLevel</code></pre>
+<p>Levels of the log.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>Trace = 0</code></td><td>One of the values.</td></tr>
+<tr><td><code>Debug = 1</code></td><td>One of the values.</td></tr>
+<tr><td><code>Information = 2</code></td><td>One of the values.</td></tr>
+<tr><td><code>Warning = 3</code></td><td>One of the values.</td></tr>
+<tr><td><code>Error = 4</code></td><td>One of the values.</td></tr>
+<tr><td><code>Critical = 5</code></td><td>One of the values.</td></tr>
+<tr><td><code>None = 6</code></td><td>One of the values.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="serializers">
+<h2>LitePack</h2>
+<p>Messages are written with LitePack, which all languages have in common, or with MessagePack when the host's settings name it. MemoryPack is for .NET alone. The generated classes bring their codecs. You need those of <code>litepack</code> for durable queues and streams of simple values; one that ends with a type, such as <code>INT64_NUMBER</code>, is that of a <code>JsType</code>:</p>
+<div class="codebox"><span class="lang">javascript</span><button class="copy" type="button">Copy</button><pre><code>import { litepack } from &quot;websocketlite&quot;;
+
+const names = litepack.list(litepack.TEXT);
+const prices = litepack.map(litepack.TEXT, litepack.DECIMAL);
+const jobs = await client.durableQueue(&quot;jobs&quot;, litepack.TEXT);</code></pre></div>
+<p>A <code>decimal</code> with <code>JsType.Decimal</code> is an <code>RpcDecimal</code>:</p>
+<div class="codebox"><span class="lang">javascript</span><button class="copy" type="button">Copy</button><pre><code>import { RpcDecimal } from &quot;websocketlite&quot;;
+
+const amount = RpcDecimal.from(&quot;12.50&quot;);   // also a number, a bigint; fromUnits(1250, 2)
+amount.toString();       // &quot;12.50&quot;
+amount.toNumber();       // 12.5
+amount.toNumber(1);      // rounded to 1 place, a number
+amount.toFixed(4);       // &quot;12.5000&quot;
+amount.toInt();          // 12
+amount.equals(&quot;12.5&quot;);   // true; compare gives -1, 0 or 1</code></pre></div>
+<p>With <code>JsType.DateTime</code> a time is an <code>RpcDateTime</code> (a <code>DateTimeOffset</code> an <code>RpcDateTimeOffset</code>), a <code>Date</code> with every tick and with the conversions of .NET, and with <code>JsType.TimeSpan</code> a <code>TimeSpan</code> is an <code>RpcTimeSpan</code>. Local is the time zone of the browser; months count from 1 to 12:</p>
+<div class="codebox"><span class="lang">javascript</span><button class="copy" type="button">Copy</button><pre><code>import { RpcDateTime, RpcTimeSpan } from &quot;websocketlite&quot;;
+
+const due = RpcDateTime.from(&quot;2026-07-01T12:30:00Z&quot;);       // or fromUtc(2026, 7, 1, 12, 30), fromLocal, fromTicks, fromUnixMilliseconds
+due.toLocal().toIso();                                     // &quot;2026-07-01T08:30:00&quot; in New York: what a clock there shows
+due.toOffset(120).toIso();                                 // &quot;2026-07-01T14:30:00+02:00&quot;, an RpcDateTimeOffset
+due.toDate();                                              // a plain Date; an RpcDateTime is one as well
+RpcDateTime.from(&quot;2026-07-01T08:30&quot;).toUtc();              // a text without a zone, as an &lt;input type=&quot;datetime-local&quot;&gt; has it, in local time
+
+const left = due.since(RpcDateTime.utcNow());              // an RpcTimeSpan
+left.totalHours;                                           // a number; days, hours, minutes and seconds are its parts
+due.add(RpcTimeSpan.fromMinutes(90)).add(&quot;1.02:03:04&quot;);    // later by 1.5 hours, a day, 2 hours, 3 minutes and 4 seconds</code></pre></div>
+<article class="type" id="t-litepack">
+<h3>litepack</h3>
+<p class="tmeta">module in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>import { litepack } from &quot;websocketlite&quot;;</code></pre>
+<p>The codecs of values, for durable queues and streams of simple values. The records of a contract have theirs in CODEC.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>INT8: Codec&lt;number&gt;</code></td><td>An sbyte.</td></tr>
+<tr><td><code>UINT8: Codec&lt;number&gt;</code></td><td>A byte.</td></tr>
+<tr><td><code>INT16: Codec&lt;number&gt;</code></td><td>A short.</td></tr>
+<tr><td><code>UINT16: Codec&lt;number&gt;</code></td><td>A ushort.</td></tr>
+<tr><td><code>INT32: Codec&lt;number&gt;</code></td><td>An int.</td></tr>
+<tr><td><code>UINT32: Codec&lt;number&gt;</code></td><td>A uint.</td></tr>
+<tr><td><code>INT64: Codec&lt;bigint&gt;</code></td><td>A long: a bigint.</td></tr>
+<tr><td><code>UINT64: Codec&lt;bigint&gt;</code></td><td>A ulong: a bigint.</td></tr>
+<tr><td><code>FLOAT32: Codec&lt;number&gt;</code></td><td>A float.</td></tr>
+<tr><td><code>FLOAT64: Codec&lt;number&gt;</code></td><td>A double.</td></tr>
+<tr><td><code>CHAR: Codec&lt;string&gt;</code></td><td>A char: a text of one letter.</td></tr>
+<tr><td><code>COMPACT_INT32: Codec&lt;number&gt;</code></td><td>An int that takes fewer bytes the closer it is to 0.</td></tr>
+<tr><td><code>COMPACT_INT64: Codec&lt;bigint&gt;</code></td><td>The same for a long: a bigint.</td></tr>
+<tr><td><code>BOOL: Codec&lt;boolean&gt;</code></td><td>A bool.</td></tr>
+<tr><td><code>TEXT: Codec&lt;string&gt;</code></td><td>A string.</td></tr>
+<tr><td><code>BYTES: Codec&lt;Uint8Array&gt;</code></td><td>A byte[]. In queues and streams: raw records.</td></tr>
+<tr><td><code>DECIMAL: Codec&lt;number&gt;</code></td><td>A decimal: the nearest number.</td></tr>
+<tr><td><code>DECIMAL_EXACT: Codec&lt;RpcDecimal&gt;</code></td><td>A decimal: an RpcDecimal, which keeps every digit.</td></tr>
+<tr><td><code>DECIMAL_STRING: Codec&lt;string&gt;</code></td><td>A decimal: its text, such as &quot;12.50&quot;.</td></tr>
+<tr><td><code>GUID: Codec&lt;string&gt;</code></td><td>A Guid: its text.</td></tr>
+<tr><td><code>DATE_TIME: Codec&lt;Date&gt;</code></td><td>A DateTime: a Date; what is read is an RpcDateTime.</td></tr>
+<tr><td><code>DATE_TIME_OFFSET: Codec&lt;Date&gt;</code></td><td>A DateTimeOffset: a Date; what is read is an RpcDateTimeOffset.</td></tr>
+<tr><td><code>TIME_SPAN: Codec&lt;number&gt;</code></td><td>A TimeSpan: milliseconds, with a fraction.</td></tr>
+<tr><td><code>DATE_ONLY: Codec&lt;string&gt;</code></td><td>A DateOnly: a text such as &quot;2026-12-28&quot;.</td></tr>
+<tr><td><code>TIME_ONLY: Codec&lt;string&gt;</code></td><td>A TimeOnly: a text such as &quot;17:30:00&quot;.</td></tr>
+<tr><td><code>INT32_ARRAY: Codec&lt;Int32Array&gt;</code></td><td>An int[]: an Int32Array.</td></tr>
+<tr><td><code>INT64_ARRAY: Codec&lt;BigInt64Array&gt;</code></td><td>A long[]: a BigInt64Array.</td></tr>
+<tr><td><code>FLOAT32_ARRAY: Codec&lt;Float32Array&gt;</code></td><td>A float[]: a Float32Array.</td></tr>
+<tr><td><code>FLOAT64_ARRAY: Codec&lt;Float64Array&gt;</code></td><td>A double[]: a Float64Array.</td></tr>
+<tr><td><code>COMPACT_INT32_ARRAY: Codec&lt;Int32Array&gt;</code></td><td>An int[] whose numbers take fewer bytes the closer they are to 0: an Int32Array.</td></tr>
+<tr><td><code>COMPACT_INT64_ARRAY: Codec&lt;BigInt64Array&gt;</code></td><td>The same for a long[]: a BigInt64Array.</td></tr>
+<tr><td><code>INT64_NUMBER: Codec&lt;number&gt;</code></td><td>A long: a number; one beyond 2^53 is an error, never another value.</td></tr>
+<tr><td><code>INT64_STRING: Codec&lt;string&gt;</code></td><td>A long: its digits.</td></tr>
+<tr><td><code>UINT64_NUMBER: Codec&lt;number&gt;</code></td><td>A ulong: a number; one beyond 2^53 is an error, never another value.</td></tr>
+<tr><td><code>UINT64_STRING: Codec&lt;string&gt;</code></td><td>A ulong: its digits.</td></tr>
+<tr><td><code>COMPACT_INT64_NUMBER: Codec&lt;number&gt;</code></td><td>A [LitePackCompact] long: a number; one beyond 2^53 is an error.</td></tr>
+<tr><td><code>COMPACT_INT64_STRING: Codec&lt;string&gt;</code></td><td>A [LitePackCompact] long: its digits.</td></tr>
+<tr><td><code>DATE_TIME_STRING: Codec&lt;string&gt;</code></td><td>A DateTime: ISO 8601 with every tick; without a Z when it has no zone.</td></tr>
+<tr><td><code>DATE_TIME_UNIX_MILLISECONDS: Codec&lt;number&gt;</code></td><td>A DateTime: the whole milliseconds since 1970, as Date.now() has them.</td></tr>
+<tr><td><code>DATE_TIME_UNIX_SECONDS: Codec&lt;number&gt;</code></td><td>A DateTime: the whole seconds since 1970.</td></tr>
+<tr><td><code>DATE_TIME_UNIX_TICKS: Codec&lt;bigint&gt;</code></td><td>A DateTime: the ticks of 100 ns since 1970.</td></tr>
+<tr><td><code>DATE_TIME_TICKS: Codec&lt;bigint&gt;</code></td><td>A DateTime: its Ticks in .NET.</td></tr>
+<tr><td><code>DATE_TIME_OFFSET_STRING: Codec&lt;string&gt;</code></td><td>A DateTimeOffset: ISO 8601 with every tick and the offset.</td></tr>
+<tr><td><code>DATE_TIME_EXACT: Codec&lt;RpcDateTime&gt;</code></td><td>A DateTime: an RpcDateTime.</td></tr>
+<tr><td><code>DATE_TIME_OFFSET_EXACT: Codec&lt;RpcDateTimeOffset&gt;</code></td><td>A DateTimeOffset: an RpcDateTimeOffset.</td></tr>
+<tr><td><code>TIME_SPAN_EXACT: Codec&lt;RpcTimeSpan&gt;</code></td><td>A TimeSpan: an RpcTimeSpan.</td></tr>
+<tr><td><code>DATE_TIME_OFFSET_UNIX_MILLISECONDS: Codec&lt;number&gt;</code></td><td>A DateTimeOffset: the whole milliseconds since 1970; what is written has the offset 0.</td></tr>
+<tr><td><code>DATE_TIME_OFFSET_UNIX_SECONDS: Codec&lt;number&gt;</code></td><td>A DateTimeOffset: the whole seconds since 1970; what is written has the offset 0.</td></tr>
+<tr><td><code>DATE_TIME_OFFSET_UNIX_TICKS: Codec&lt;bigint&gt;</code></td><td>A DateTimeOffset: the ticks of 100 ns since 1970; what is written has the offset 0.</td></tr>
+<tr><td><code>DATE_TIME_OFFSET_TICKS: Codec&lt;bigint&gt;</code></td><td>A DateTimeOffset: its UtcTicks in .NET; what is written has the offset 0.</td></tr>
+<tr><td><code>TIME_SPAN_TICKS: Codec&lt;bigint&gt;</code></td><td>A TimeSpan: its Ticks in .NET.</td></tr>
+<tr><td><code>TIME_SPAN_STRING: Codec&lt;string&gt;</code></td><td>A TimeSpan: a text as .NET prints it, such as &quot;1.02:03:04.5000000&quot;.</td></tr>
+<tr><td><code>DATE_ONLY_DATE: Codec&lt;Date&gt;</code></td><td>A DateOnly: a Date at midnight UTC.</td></tr>
+<tr><td><code>TIME_ONLY_NUMBER: Codec&lt;number&gt;</code></td><td>A TimeOnly: milliseconds since midnight, with a fraction.</td></tr>
+<tr><td><code>TIME_ONLY_TICKS: Codec&lt;bigint&gt;</code></td><td>A TimeOnly: its Ticks in .NET.</td></tr>
+<tr><td><code>nullable&lt;T&gt;(codec: Codec&lt;T&gt;): Codec&lt;T | null&gt;</code></td><td>The codec of a value that may be null: for the fields of records and the items of collections.</td></tr>
+<tr><td><code>list&lt;T&gt;(item: Codec&lt;T&gt;): Codec&lt;T[]&gt;</code></td><td>The codec of a list: an array.</td></tr>
+<tr><td><code>map&lt;K, V&gt;(key: Codec&lt;K&gt;, value: Codec&lt;V&gt;): Codec&lt;Map&lt;K, V&gt;&gt;</code></td><td>The codec of a dictionary: a Map.</td></tr>
+<tr><td><code>record&lt;T&gt;(name: string, names: readonly string[], codecs: () =&gt; Codec&lt;any&gt;[], take: (value: T, to: any[], at: number) =&gt; void, make: (from: any[], at: number) =&gt; T): Codec&lt;T&gt;</code></td><td>The codec of a record, for generated code: its name, the names of its fields, a function that gives their codecs, one that puts the fields of a value into an array from an index on, and one that makes a value of such fields.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-codec">
+<h3>Codec</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class Codec&lt;T&gt;</code></pre>
+<p>Writes and reads the values of one type.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>encode(value: T, serializer?: RpcSerializerName): Uint8Array</code></td><td>The bytes of a value.</td></tr>
+<tr><td><code>decode(data: Uint8Array | ArrayBuffer | ArrayBufferView, serializer?: RpcSerializerName): T</code></td><td>The value of some bytes; a RangeError when they are damaged.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcserializername">
+<h3>RpcSerializerName</h3>
+<p class="tmeta">type in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>type RpcSerializerName = &quot;LitePack&quot; | &quot;MessagePack&quot;</code></pre>
+<p>How values are written.</p>
+</article>
+<article class="type" id="t-rpcdecimal">
+<h3>RpcDecimal</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcDecimal</code></pre>
+<p>A decimal of .NET with every digit, for a member with [RpcTypeMapping(JsType.Decimal)]. It converts, it does not calculate, and never changes.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>static from(value: string | number | bigint | RpcDecimal): RpcDecimal</code></td><td>The decimal of a text such as &quot;12.50&quot;, of a number (its shortest text, rounded to 28 places) or of a bigint. A TypeError for anything else, a RangeError for more digits than .NET has.</td></tr>
+<tr><td><code>static fromUnits(units: number | bigint, scale: number): RpcDecimal</code></td><td>The decimal of a whole number of units: fromUnits(1250, 2) is 12.50. scale: 0 to 28.</td></tr>
+<tr><td><code>readonly scale: number</code></td><td>How many digits stand behind the point: 2 for 12.50.</td></tr>
+<tr><td><code>toNumber(places?: number): number</code></td><td>The nearest number. places: of the value rounded to so many places, half away from zero.</td></tr>
+<tr><td><code>toInt(): number</code></td><td>The part before the point; a RangeError when a number cannot hold it exactly.</td></tr>
+<tr><td><code>toBigInt(): bigint</code></td><td>The part before the point.</td></tr>
+<tr><td><code>toFixed(places?: number): string</code></td><td>The text with so many places (0 when left out), rounded half away from zero as .NET prints it.</td></tr>
+<tr><td><code>toString(): string</code></td><td>Every digit: &quot;12.50&quot;.</td></tr>
+<tr><td><code>toJSON(): string</code></td><td>The same text, for JSON.stringify: JSON has no exact numbers.</td></tr>
+<tr><td><code>valueOf(): number</code></td><td>The nearest number, so that &lt; and &gt; work.</td></tr>
+<tr><td><code>compare(other: string | number | bigint | RpcDecimal): number</code></td><td>-1, 0 or 1: less than, equal to or more than another one, exactly.</td></tr>
+<tr><td><code>equals(other: string | number | bigint | RpcDecimal): boolean</code></td><td>Whether it is the same value: 12.5 and 12.50 are.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdatetime">
+<h3>RpcDateTime</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcDateTime extends Date</code></pre>
+<p>A DateTime of .NET: a Date that also has the ticks of 100 ns behind its milliseconds.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>constructor(time: number | Date, ticks?: number, isUtc?: boolean)</code></td><td>time: milliseconds since 1970 or a Date. ticks: 0 to 9999, behind them. isUtc false: a time without a zone, whose clock the UTC methods (getUTCHours) show.</td></tr>
+<tr><td><code>ticks: number</code></td><td>0 to 9999 ticks of 100 ns behind the milliseconds.</td></tr>
+<tr><td><code>isUtc: boolean</code></td><td>false: a time without a zone.</td></tr>
+<tr><td><code>static from(value: string | number | Date): RpcDateTime</code></td><td>The time of an ISO 8601 text (without a Z or an offset one without a zone, such as the value of an input of the type datetime-local), of milliseconds since 1970 or of a Date.</td></tr>
+<tr><td><code>static utcNow(): RpcDateTime</code></td><td>This moment.</td></tr>
+<tr><td><code>static fromUtc(year: number, month: number, day: number, hour?: number, minute?: number, second?: number, millisecond?: number, ticks?: number): RpcDateTime</code></td><td>The time at which a clock of UTC shows this. month: 1 to 12, as in .NET. ticks: 0 to 9999. A RangeError for a day that does not exist.</td></tr>
+<tr><td><code>static fromLocal(year: number, month: number, day: number, hour?: number, minute?: number, second?: number, millisecond?: number, ticks?: number): RpcDateTime</code></td><td>The time, in UTC, at which a clock in the time zone of the browser shows this. month: 1 to 12, as in .NET. ticks: 0 to 9999.</td></tr>
+<tr><td><code>static fromTicks(ticks: bigint, isUtc?: boolean): RpcDateTime</code></td><td>The time of .NET's Ticks. isUtc false: one without a zone.</td></tr>
+<tr><td><code>static fromUnixMilliseconds(value: number): RpcDateTime</code></td><td>The time of milliseconds since 1970.</td></tr>
+<tr><td><code>static fromUnixSeconds(value: number): RpcDateTime</code></td><td>The time of seconds since 1970.</td></tr>
+<tr><td><code>static fromUnixTicks(value: bigint): RpcDateTime</code></td><td>The time of ticks of 100 ns since 1970.</td></tr>
+<tr><td><code>toUtc(): RpcDateTime</code></td><td>The same moment in UTC. The clock of a time without a zone is taken as one in the time zone of the browser.</td></tr>
+<tr><td><code>toLocal(): RpcDateTime</code></td><td>What a clock in the time zone of the browser shows then, as a time without a zone. One without a zone stays as it is.</td></tr>
+<tr><td><code>toOffset(offset?: number): RpcDateTimeOffset</code></td><td>The same moment as an RpcDateTimeOffset. offset: minutes before UTC; that of the browser's time zone when left out.</td></tr>
+<tr><td><code>toDate(): Date</code></td><td>The moment as a plain Date, which has no ticks.</td></tr>
+<tr><td><code>toTicks(): bigint</code></td><td>.NET's Ticks: those of 100 ns since year 1. Of a time without a zone it is what the clock shows, here and in the other numbers: call toUtc first for the moment.</td></tr>
+<tr><td><code>toUnixMilliseconds(): number</code></td><td>The whole milliseconds since 1970.</td></tr>
+<tr><td><code>toUnixSeconds(): number</code></td><td>The whole seconds since 1970.</td></tr>
+<tr><td><code>toUnixTicks(): bigint</code></td><td>The ticks of 100 ns since 1970.</td></tr>
+<tr><td><code>toIso(): string</code></td><td>ISO 8601 with every tick: &quot;2026-12-31T23:59:59.1234567Z&quot;, without the Z for a time without a zone.</td></tr>
+<tr><td><code>add(span: RpcTimeSpan | number | string): RpcDateTime</code></td><td>The time so much later. span: an RpcTimeSpan, milliseconds, or a text such as &quot;1.02:03:04&quot;.</td></tr>
+<tr><td><code>since(other: Date): RpcTimeSpan</code></td><td>How long it is after another time; below zero when it is before it.</td></tr>
+<tr><td><code>compare(other: Date): number</code></td><td>-1, 0 or 1: before, at or after another time, to the tick.</td></tr>
+<tr><td><code>equals(other: Date): boolean</code></td><td>Whether it is the same time, to the tick.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdatetimeoffset">
+<h3>RpcDateTimeOffset</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcDateTimeOffset extends RpcDateTime</code></pre>
+<p>A DateTimeOffset of .NET: a point in time and the offset of the clock that showed it.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>constructor(time: number | Date, offset?: number, ticks?: number)</code></td><td>offset: minutes that the clock is before UTC.</td></tr>
+<tr><td><code>offset: number</code></td><td>Minutes that the clock is before UTC.</td></tr>
+<tr><td><code>static from(value: string | number | Date): RpcDateTimeOffset</code></td><td>The time of an ISO 8601 text with a zone, of milliseconds since 1970 or of a Date (these with the offset 0).</td></tr>
+<tr><td><code>toUtc(): RpcDateTimeOffset</code></td><td>The same moment with the offset 0.</td></tr>
+<tr><td><code>toLocal(): RpcDateTimeOffset</code></td><td>The same moment with the offset that the browser's time zone has then.</td></tr>
+<tr><td><code>toClock(): RpcDateTime</code></td><td>What its own clock shows, as a time without a zone.</td></tr>
+<tr><td><code>toIso(): string</code></td><td>ISO 8601 with every tick and the offset: &quot;2026-12-31T23:59:59.1234567+01:00&quot;.</td></tr>
+<tr><td><code>add(span: RpcTimeSpan | number | string): RpcDateTimeOffset</code></td><td>The time so much later, with the same offset.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpctimespan">
+<h3>RpcTimeSpan</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcTimeSpan</code></pre>
+<p>A TimeSpan of .NET: a length of time in ticks of 100 ns, for a member with [RpcTypeMapping(JsType.TimeSpan)]. It never changes.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>static from(value: string | number | RpcTimeSpan): RpcTimeSpan</code></td><td>The span of a text such as &quot;1.02:03:04.5&quot; (a day, 2 hours, 3 minutes, 4.5 seconds) or of a number of milliseconds.</td></tr>
+<tr><td><code>static fromTicks(ticks: bigint): RpcTimeSpan</code></td><td>The span of ticks of 100 ns.</td></tr>
+<tr><td><code>static fromMilliseconds(value: number): RpcTimeSpan</code></td><td>The span of milliseconds, to the nearest tick.</td></tr>
+<tr><td><code>static fromSeconds(value: number): RpcTimeSpan</code></td><td>The span of seconds.</td></tr>
+<tr><td><code>static fromMinutes(value: number): RpcTimeSpan</code></td><td>The span of minutes.</td></tr>
+<tr><td><code>static fromHours(value: number): RpcTimeSpan</code></td><td>The span of hours.</td></tr>
+<tr><td><code>static fromDays(value: number): RpcTimeSpan</code></td><td>The span of days.</td></tr>
+<tr><td><code>readonly ticks: bigint</code></td><td>All of it in ticks of 100 ns.</td></tr>
+<tr><td><code>readonly days: number</code></td><td>The whole days. This and the other parts are below zero in a span below zero, as in .NET.</td></tr>
+<tr><td><code>readonly hours: number</code></td><td>The hours beside the days: up to 23.</td></tr>
+<tr><td><code>readonly minutes: number</code></td><td>The minutes beside the hours: up to 59.</td></tr>
+<tr><td><code>readonly seconds: number</code></td><td>The seconds beside the minutes: up to 59.</td></tr>
+<tr><td><code>readonly milliseconds: number</code></td><td>The milliseconds beside the seconds: up to 999.</td></tr>
+<tr><td><code>readonly totalDays: number</code></td><td>All of it in days, with a fraction.</td></tr>
+<tr><td><code>readonly totalHours: number</code></td><td>All of it in hours, with a fraction.</td></tr>
+<tr><td><code>readonly totalMinutes: number</code></td><td>All of it in minutes, with a fraction.</td></tr>
+<tr><td><code>readonly totalSeconds: number</code></td><td>All of it in seconds, with a fraction.</td></tr>
+<tr><td><code>readonly totalMilliseconds: number</code></td><td>All of it in milliseconds, with a fraction.</td></tr>
+<tr><td><code>add(other: RpcTimeSpan | number | string): RpcTimeSpan</code></td><td>Both together.</td></tr>
+<tr><td><code>subtract(other: RpcTimeSpan | number | string): RpcTimeSpan</code></td><td>What is left without another one.</td></tr>
+<tr><td><code>negate(): RpcTimeSpan</code></td><td>As long, the other way.</td></tr>
+<tr><td><code>abs(): RpcTimeSpan</code></td><td>As long, never below zero.</td></tr>
+<tr><td><code>toString(): string</code></td><td>As .NET prints it: &quot;1.02:03:04.5000000&quot;.</td></tr>
+<tr><td><code>toJSON(): string</code></td><td>The same text, for JSON.stringify.</td></tr>
+<tr><td><code>valueOf(): number</code></td><td>The milliseconds, so that &lt; and &gt; work.</td></tr>
+<tr><td><code>compare(other: RpcTimeSpan | number | string): number</code></td><td>-1, 0 or 1: shorter than, as long as or longer than another one, to the tick.</td></tr>
+<tr><td><code>equals(other: RpcTimeSpan | number | string): boolean</code></td><td>Whether it is as long as another one, to the tick.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcbytes">
+<h3>RpcBytes</h3>
+<p class="tmeta">type in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>type RpcBytes = Uint8Array | ArrayBuffer | ArrayBufferView</code></pre>
+<p>Bytes.</p>
+</article>
+<article class="type" id="t-rpcitems">
+<h3>RpcItems</h3>
+<p class="tmeta">type in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>type RpcItems&lt;T&gt; = AsyncIterable&lt;T&gt; | Iterable&lt;T&gt;</code></pre>
+<p>What gives the items of a stream.</p>
+</article>
+</section>
+<section id="security">
+<h2>Encryption and compression</h2>
+<p>The server decides both, and tells the client. Over <code>wss</code> the browser protects the link, with the certificates it trusts. Without TLS, and for methods marked <code>RequireEncryption</code>, WebSocketLite encrypts itself with XChaCha20-Poly1305; with a <code>preSharedKey</code> on both sides nobody in between can take part. A key in a page can be read by everybody who can load the page.</p>
+<div class="codebox"><span class="lang">javascript</span><button class="copy" type="button">Copy</button><pre><code>const client = new RpcClient(&quot;ws://localhost:8080/ws&quot;, &quot;alice&quot;, { preSharedKey: key });</code></pre></div>
+<p>Compression is zstd. These settings of a server do not fit a browser, and a client is refused with a message that says so:</p>
+<ul>
+<li>The encryption <code>aesgcm</code>. Leave it at <code>auto</code>, which picks what both sides have.</li>
+<li>Compression with Brotli. A .NET host uses zstd once it references WebSocketLite.Zstd. A Java or Python host without compression of its own needs <code>requiredCompression(&quot;zstd&quot;)</code> or <code>required_compression=&quot;zstd&quot;</code> when the contract has methods with <code>RequireCompression</code>.</li>
+</ul>
+</section>
+<section id="streams">
+<h2>Streams</h2>
+<p>Read a stream with <code>for await</code>; the producer waits when the reader is slow. Leaving the loop closes it.</p>
+<div class="codebox"><span class="lang">javascript</span><button class="copy" type="button">Copy</button><pre><code>const market = await MarketDataProxy.open(client);
+for await (const tick of market.ticksAsync([&quot;MSFT&quot;, &quot;AAPL&quot;])) {
+    console.log(tick.symbol, tick.bid, tick.ask);
+}</code></pre></div>
+<p>A stream parameter takes any iterable or async iterable, such as an async generator or an array.</p>
+<p>A stream goes on by itself after a short loss of the link. With a named session it also goes on after the page was loaded again, behind the last item that was done. The name alone is enough; an <code>RpcStreamSession</code> has settings too:</p>
+<div class="codebox"><span class="lang">javascript</span><button class="copy" type="button">Copy</button><pre><code>const session = new RpcStreamSession(&quot;prices&quot;, { autoCommit: false });
+const ticks = market.ticksAsync([&quot;MSFT&quot;], session);
+for await (const tick of ticks) {
+    console.log(tick);
+    ticks.commit();             // done: the next start begins behind it
+}</code></pre></div>
+<p>The browser keeps positions in <code>localStorage</code> and the items of stream parameters in IndexedDB. A session can be used by one tab at a time.</p>
+<p><strong>In the samples:</strong></p>
+<ul>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/DotNet/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.App/wwwroot/js/pages/trading.js">TradingDesk.App/wwwroot/js/pages/trading.js</a>: reads live prices, and goes on after a lost link</li>
+</ul>
+<article class="type" id="t-rpcstream">
+<h3>RpcStream</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcStream&lt;T&gt; implements AsyncIterableIterator&lt;T&gt;</code></pre>
+<p>The items of a stream, read with for await. Leaving the loop, or close, stops it.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>readonly isInterrupted: boolean</code></td><td>Whether the stream waits for the next link.</td></tr>
+<tr><td><code>readonly sequence: number</code></td><td>The index of the last item that was read, in a session counted over all its calls; -1 before the first.</td></tr>
+<tr><td><code>readonly committed: number</code></td><td>Items of the session that are done.</td></tr>
+<tr><td><code>commit(sequence?: number): void</code></td><td>The items up to an index, by default the last one that was read, are done: a later call of the session starts behind them.</td></tr>
+<tr><td><code>close(): void</code></td><td>Stops the stream; the producer is told.</td></tr>
+<tr><td><code>toArray(): Promise&lt;T[]&gt;</code></td><td>The items as an array.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcstreamsession">
+<h3>RpcStreamSession</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcStreamSession</code></pre>
+<p>A named stream session, given to a streaming call. The same name in a later call, also after the page was loaded again, goes on where this one ended.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>constructor(name: string, options?: { autoCommit?: boolean; store?: RpcStreamSessionStore | null })</code></td><td>autoCommit: an item counts as done when the next one is asked for; else RpcStream.commit says so. store: where the position is kept.</td></tr>
+<tr><td><code>readonly name: string</code></td><td>Its name.</td></tr>
+<tr><td><code>readonly autoCommit: boolean</code></td><td>Whether an item counts as done when the next one is asked for.</td></tr>
+<tr><td><code>readonly store: RpcStreamSessionStore</code></td><td>Where the position is kept.</td></tr>
+<tr><td><code>position(index?: number): Promise&lt;number&gt;</code></td><td>Items of a stream parameter that are kept or done: what the parameter's source is to start with.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcstreamresume">
+<h3>RpcStreamResume</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcStreamResume</code></pre>
+<p>What a service method needs to know of the named session it is called with: where to go on.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>readonly sessionId: string</code></td><td>The id of the result's stream, or of the first stream parameter's.</td></tr>
+<tr><td><code>readonly position: number</code></td><td>The index of the first item the method is to return.</td></tr>
+<tr><td><code>inputPosition(index?: number): number</code></td><td>The index of the first item that a stream parameter gives.</td></tr>
+<tr><td><code>static current(): RpcStreamResume | null</code></td><td>The session of the call that is handled now; null without one. To be asked for before the first await of a method, or anywhere in a generator.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcbrowsersessionstore">
+<h3>RpcBrowserSessionStore</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcBrowserSessionStore implements RpcStreamSessionStore</code></pre>
+<p>Keeps sessions in the browser: positions in localStorage, items that were not confirmed in IndexedDB.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>constructor(options?: { timeout?: number })</code></td><td>Sessions not used for timeout milliseconds (three days unless set) are removed when the store is opened.</td></tr>
+<tr><td><code>ready(): Promise&lt;void&gt;</code></td><td>Settled once the browser gave what it kept.</td></tr>
+<tr><td><code>open(name: string): RpcStreamSessionRecord</code></td><td>The record of a name, made when there is none; one at a time.</td></tr>
+<tr><td><code>delete(name: string): void</code></td><td>Forgets a name and its journal.</td></tr>
+<tr><td><code>openJournal(streamId: Uint8Array): RpcStreamJournal</code></td><td>The journal of a stream's items that the other side did not commit yet; one at a time.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcmemorysessionstore">
+<h3>RpcMemorySessionStore</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcMemorySessionStore implements RpcStreamSessionStore</code></pre>
+<p>Keeps sessions as long as the page is open, or the process runs.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>constructor()</code></td><td>An empty store.</td></tr>
+<tr><td><code>ready(): Promise&lt;void&gt;</code></td><td>Settled at once.</td></tr>
+<tr><td><code>open(name: string): RpcStreamSessionRecord</code></td><td>The record of a name, made when there is none; one at a time.</td></tr>
+<tr><td><code>delete(name: string): void</code></td><td>Forgets a name and its journal.</td></tr>
+<tr><td><code>openJournal(streamId: Uint8Array): RpcStreamJournal</code></td><td>The journal of a stream's items that the other side did not commit yet; one at a time.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-defaultsessionstore">
+<h3>defaultSessionStore</h3>
+<p class="tmeta">function in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>function defaultSessionStore(): RpcStreamSessionStore</code></pre>
+<p>The store of sessions that name none: in a browser one that keeps them there, elsewhere in memory, unless setDefaultSessionStore gave another.</p>
+</article>
+<article class="type" id="t-setdefaultsessionstore">
+<h3>setDefaultSessionStore</h3>
+<p class="tmeta">function in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>function setDefaultSessionStore(store: RpcStreamSessionStore): void</code></pre>
+<p>Sets the store of sessions that name none.</p>
+</article>
+<article class="type" id="t-rpcstreamsessionstore">
+<h3>RpcStreamSessionStore</h3>
+<p class="tmeta">interface in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>interface RpcStreamSessionStore</code></pre>
+<p>Where named stream sessions are kept.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>ready(): Promise&lt;void&gt;</code></td><td>Settled once open and openJournal can be called.</td></tr>
+<tr><td><code>open(name: string): RpcStreamSessionRecord</code></td><td>The record of a name, made when there is none; one at a time.</td></tr>
+<tr><td><code>delete(name: string): void</code></td><td>Forgets a name and its journal.</td></tr>
+<tr><td><code>openJournal(streamId: Uint8Array): RpcStreamJournal</code></td><td>The journal of a stream's items that the other side did not commit yet; one at a time.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcstreamsessionrecord">
+<h3>RpcStreamSessionRecord</h3>
+<p class="tmeta">interface in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>interface RpcStreamSessionRecord</code></pre>
+<p>The position of a session.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>readonly sessionId: Uint8Array</code></td><td>The 16 bytes of the stream's id.</td></tr>
+<tr><td><code>readonly committed: number</code></td><td>Items that are done.</td></tr>
+<tr><td><code>commit(count: number): void</code></td><td>The items below a count are done.</td></tr>
+<tr><td><code>close(): void</code></td><td>Lets go of it.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcstreamjournal">
+<h3>RpcStreamJournal</h3>
+<p class="tmeta">interface in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>interface RpcStreamJournal</code></pre>
+<p>The items of a session that the other side did not commit yet.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>readonly base: number</code></td><td>The index of the first item it has.</td></tr>
+<tr><td><code>readonly end: number</code></td><td>The one behind the last.</td></tr>
+<tr><td><code>append(item: Uint8Array): void</code></td><td>Adds an item.</td></tr>
+<tr><td><code>trim(committed: number): void</code></td><td>Forgets the items below an index.</td></tr>
+<tr><td><code>readFrom(index: number): Uint8Array[]</code></td><td>The items from an index on.</td></tr>
+<tr><td><code>reset(position: number): void</code></td><td>Starts over, empty, at an index.</td></tr>
+<tr><td><code>discard(): void</code></td><td>Forgets everything.</td></tr>
+<tr><td><code>close(): void</code></td><td>Lets go of it; the items stay.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="queues">
+<h2>Durable queues</h2>
+<p>A server keeps durable queues on its disk. <code>publish</code> returns once the message is stored. Each message goes to one consumer, which settles it: <code>ack</code> when it is done, <code>nack</code> to have it again, <code>reject</code> for the dead letters.</p>
+<div class="codebox"><span class="lang">javascript</span><button class="copy" type="button">Copy</button><pre><code>const jobs = await client.durableQueue(&quot;jobs&quot;, litepack.TEXT);
+await jobs.publish(&quot;build&quot;);
+for await (const delivery of jobs.consume({ prefetch: 32 })) {
+    console.log(delivery.value);
+    delivery.ack();
+}</code></pre></div>
+<p>With a handler the queue settles by itself: a message is acknowledged when the handler returns, and comes again when it throws. Here two run at the same time, until the signal ends it:</p>
+<div class="codebox"><span class="lang">javascript</span><button class="copy" type="button">Copy</button><pre><code>const stop = new AbortController();
+const builds = jobs.consumeAsync(async delivery =&gt; console.log(delivery.value), { concurrency: 2, signal: stop.signal });</code></pre></div>
+<article class="type" id="t-rpcdurablequeue">
+<h3>RpcDurableQueue</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcDurableQueue&lt;T&gt;</code></pre>
+<p>A durable queue of the host.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>readonly name: string</code></td><td>The queue's name.</td></tr>
+<tr><td><code>publish(value: T, options?: { ttl?: number; delay?: number }): Promise&lt;void&gt;</code></td><td>Publishes a message; resolves once the queue stored it. ttl and delay: milliseconds.</td></tr>
+<tr><td><code>publishMany(values: Iterable&lt;T&gt;, options?: { ttl?: number; delay?: number }): Promise&lt;void&gt;</code></td><td>Publishes messages in one batch; resolves once the queue stored them.</td></tr>
+<tr><td><code>consume(options?: { prefetch?: number }): RpcDurableQueueConsumer&lt;T&gt;</code></td><td>Consumes the queue, with for await. prefetch: messages that may be here without being settled, 64 unless set. A handle has one consumer at a time.</td></tr>
+<tr><td><code>consumeAsync(handler: (delivery: RpcDurableQueueDelivery&lt;T&gt;) =&gt; unknown, options?: { prefetch?: number; concurrency?: number; signal?: AbortSignal | null; }): Promise&lt;void&gt;</code></td><td>Gives the queue's messages to a handler until signal ends it or the queue is closed. A message is acknowledged when the handler succeeds and goes back with nack when it fails, unless the handler settled it. concurrency: handlers that may run at the same time.</td></tr>
+<tr><td><code>info(): Promise&lt;RpcDurableQueueInfo&gt;</code></td><td>The queue's counters.</td></tr>
+<tr><td><code>close(): Promise&lt;void&gt;</code></td><td>Closes the handle; the queue stays.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablequeueconsumer">
+<h3>RpcDurableQueueConsumer</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcDurableQueueConsumer&lt;T&gt; implements AsyncIterableIterator&lt;RpcDurableQueueDelivery&lt;T&gt;&gt;</code></pre>
+<p>The messages of a queue, read with for await; leaving the loop gives the messages that were not handed out back.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>close(): Promise&lt;void&gt;</code></td><td>Ends it.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablequeuedelivery">
+<h3>RpcDurableQueueDelivery</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcDurableQueueDelivery&lt;T&gt;</code></pre>
+<p>A message that was handed out. Settle it with ack, nack, reject or release; else the queue delivers it again once the link ends.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>readonly value: T</code></td><td>The message.</td></tr>
+<tr><td><code>readonly sequence: number</code></td><td>Its number in the queue.</td></tr>
+<tr><td><code>readonly enqueued: Date</code></td><td>When it was published.</td></tr>
+<tr><td><code>readonly attempt: number</code></td><td>How often it was delivered, this time included; 1 for the first.</td></tr>
+<tr><td><code>readonly isRedelivered: boolean</code></td><td>Whether it was delivered before.</td></tr>
+<tr><td><code>readonly deadLetterReason: RpcDeadLetterReason</code></td><td>In a queue of dead letters: why it is there.</td></tr>
+<tr><td><code>ack(): void</code></td><td>Done: the queue removes the message.</td></tr>
+<tr><td><code>nack(delay?: number): void</code></td><td>Not done: the queue delivers it again, after some milliseconds.</td></tr>
+<tr><td><code>reject(): void</code></td><td>Never: the queue moves it to the dead letters.</td></tr>
+<tr><td><code>release(): void</code></td><td>Not looked at: back to the head of the queue, not counted as an attempt.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdeadletterreason">
+<h3>RpcDeadLetterReason</h3>
+<p class="tmeta">const in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>const RpcDeadLetterReason</code></pre>
+<p>Why a message is in a queue of dead letters.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>None = 0</code></td><td>One of the values.</td></tr>
+<tr><td><code>Rejected = 1</code></td><td>One of the values.</td></tr>
+<tr><td><code>Expired = 2</code></td><td>One of the values.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablequeueinfo">
+<h3>RpcDurableQueueInfo</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcDurableQueueInfo</code></pre>
+<p>The counters of a queue.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>readonly name: string</code></td><td>The queue's name.</td></tr>
+<tr><td><code>readonly ready: number</code></td><td>Messages that wait for a consumer.</td></tr>
+<tr><td><code>readonly unacked: number</code></td><td>Messages that consumers hold.</td></tr>
+<tr><td><code>readonly delayed: number</code></td><td>Messages that wait for their time.</td></tr>
+<tr><td><code>readonly consumers: number</code></td><td>How many consumers it has.</td></tr>
+<tr><td><code>readonly published: number</code></td><td>Messages that were ever published.</td></tr>
+<tr><td><code>readonly acked: number</code></td><td>Messages that were acknowledged.</td></tr>
+<tr><td><code>readonly deadLettered: number</code></td><td>Messages that were moved to the dead letters.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="durable-streams">
+<h2>Durable streams</h2>
+<p>A durable stream is an append-only log on the server's disk. Any number of readers read it, each from where it wants: a number, a time, or only what is new. Reading does not take anything away.</p>
+<div class="codebox"><span class="lang">javascript</span><button class="copy" type="button">Copy</button><pre><code>const prices = await client.durableStream(&quot;prices&quot;, litepack.TEXT);
+const number = await prices.append(&quot;MSFT 512.40&quot;);
+for await (const record of prices.read(0, { follow: true })) {      // from the first record, then live
+    console.log(record.sequence, record.time, record.value);
+}</code></pre></div>
+<article class="type" id="t-rpcdurablestream">
+<h3>RpcDurableStream</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcDurableStream&lt;T&gt;</code></pre>
+<p>A durable stream of the host.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>readonly name: string</code></td><td>The stream's name.</td></tr>
+<tr><td><code>append(value: T, kind?: number): Promise&lt;number&gt;</code></td><td>Appends a record; gives its number once it is stored. The host's stream must allow it (AllowRemoteAppend).</td></tr>
+<tr><td><code>appendMany(values: Iterable&lt;T&gt;, kind?: number): Promise&lt;number&gt;</code></td><td>Appends records behind each other, stored together; gives the first one's number.</td></tr>
+<tr><td><code>read(after?: number | Date | null, options?: { follow?: boolean; kinds?: Iterable&lt;number&gt; | null }): RpcDurableStreamReader&lt;T&gt;</code></td><td>Reads the records behind a number (0: from the first), from a time on, or only new ones (null). follow: go on with new records as they are stored; else the reader ends at the last one. kinds: only records of these.</td></tr>
+<tr><td><code>info(): Promise&lt;RpcDurableStreamInfo&gt;</code></td><td>What the stream holds.</td></tr>
+<tr><td><code>segments(): Promise&lt;RpcDurableStreamSegment[]&gt;</code></td><td>The stream's files, oldest first.</td></tr>
+<tr><td><code>count(from: Date, to: Date, kinds?: Iterable&lt;number&gt; | null): Promise&lt;number&gt;</code></td><td>How many records, of some kinds, were stored from a time on and before another one.</td></tr>
+<tr><td><code>page(from: Date, to: Date, index: number, size: number, options?: { kinds?: Iterable&lt;number&gt; | null; newestFirst?: boolean }): Promise&lt;RpcDurableStreamPage&lt;T&gt;&gt;</code></td><td>A page of the records that were stored from a time on and before another one; the first page is 0.</td></tr>
+<tr><td><code>close(): Promise&lt;void&gt;</code></td><td>Closes the handle and its readers; the stream stays.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamrecord">
+<h3>RpcDurableStreamRecord</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcDurableStreamRecord&lt;T&gt;</code></pre>
+<p>A record.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>readonly sequence: number</code></td><td>Its number; the first record of a stream has 1.</td></tr>
+<tr><td><code>readonly time: Date</code></td><td>When it was stored.</td></tr>
+<tr><td><code>readonly kind: number</code></td><td>What kind it is, 0 to 255: the number given to append.</td></tr>
+<tr><td><code>readonly value: T</code></td><td>What was appended.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreampage">
+<h3>RpcDurableStreamPage</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcDurableStreamPage&lt;T&gt;</code></pre>
+<p>A page of the records of a time range.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>readonly items: RpcDurableStreamRecord&lt;T&gt;[]</code></td><td>The records of the page.</td></tr>
+<tr><td><code>readonly total: number</code></td><td>How many records the range has.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreaminfo">
+<h3>RpcDurableStreamInfo</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcDurableStreamInfo</code></pre>
+<p>What a stream holds.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>readonly name: string</code></td><td>The stream's name.</td></tr>
+<tr><td><code>readonly id: string</code></td><td>Tells it from one of the same name that was deleted: a Guid without dashes.</td></tr>
+<tr><td><code>readonly first: number</code></td><td>The number of the oldest record that is there.</td></tr>
+<tr><td><code>readonly last: number</code></td><td>The number of the last record; 0 for none.</td></tr>
+<tr><td><code>readonly segments: number</code></td><td>Its files.</td></tr>
+<tr><td><code>readonly size: number</code></td><td>Its bytes.</td></tr>
+<tr><td><code>readonly allowsAppend: boolean</code></td><td>Whether clients may append.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamsegment">
+<h3>RpcDurableStreamSegment</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcDurableStreamSegment</code></pre>
+<p>A file of a stream.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>readonly label: string | null</code></td><td>The date its day began on, such as &quot;2026-12-28&quot;; null without days.</td></tr>
+<tr><td><code>readonly first: number</code></td><td>The number of its first record.</td></tr>
+<tr><td><code>readonly last: number</code></td><td>That of its last one.</td></tr>
+<tr><td><code>readonly started: Date</code></td><td>When it was begun.</td></tr>
+<tr><td><code>readonly lastAppended: Date</code></td><td>When its last record was stored.</td></tr>
+<tr><td><code>readonly size: number</code></td><td>Its bytes.</td></tr>
+<tr><td><code>readonly isCurrent: boolean</code></td><td>Whether records are still appended to it.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamreader">
+<h3>RpcDurableStreamReader</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcDurableStreamReader&lt;T&gt; implements AsyncIterable&lt;RpcDurableStreamRecord&lt;T&gt;&gt;</code></pre>
+<p>The records of a stream, read once with for await. It goes on behind the last one after a lost link. Leaving the loop, or close, stops it.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>readonly head: number</code></td><td>The stream's last number when the reader was opened.</td></tr>
+<tr><td><code>close(): void</code></td><td>Stops the reader.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamerror">
+<h3>RpcDurableStreamError</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcDurableStreamError extends RpcError</code></pre>
+<p>A durable stream refused an operation.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>static readonly CLIENT_REPLACED: 13</code></td><td>Another process takes part in the stream under the client's name.</td></tr>
+<tr><td><code>constructor(error: number, message: string)</code></td><td>With the number of the error.</td></tr>
+<tr><td><code>readonly error: number</code></td><td>The number of the RpcDurableStreamError of .NET.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="stream-services">
+<h2>Service calls through a durable stream</h2>
+<p>The calls of a service can go through a durable stream. They are stored, everybody gets them in one order, and a client that was away first gets what it missed. A method marked <code>[RpcMethod(Kind = RpcDurableStreamKind.Action)]</code> is done by one client only, and by another one when that fails.</p>
+<p>A service in a stream extends the same generated base. It has no <code>this.channel</code>, since the call comes out of the stream: <code>RpcDurableStreamMessage.current()</code> is the message under way, with its number, its sender, whether it is a replay, and <code>proxy(...)</code> to answer through the stream.</p>
+<div class="codebox"><span class="lang">javascript</span><button class="copy" type="button">Copy</button><pre><code>class Room extends DemoServiceBase {
+    async messageAsync(user, text) {
+        const message = RpcDurableStreamMessage.current();
+        console.log(message.number, message.isReplay, user, text);
+    }
+    // ... and the other methods
+}
+
+const party = await client.serviceStream(&quot;room&quot;);
+party.handle(new Room(), { start: &quot;resume&quot; });
+await party.caughtUp();
+await party.proxy(DemoServiceProxy).sendMessageAsync(&quot;hello&quot;);      // returns once the server has stored it</code></pre></div>
+<p>The client's name keeps its place, also after the page was loaded again: the browser keeps it in <code>localStorage</code>. Two tabs need two names. A call that could not be stored throws an <code>RpcNotDeliveredError</code>.</p>
+<article class="type" id="t-rpcdurablestreamparty">
+<h3>RpcDurableStreamParty</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcDurableStreamParty</code></pre>
+<p>A client's part in a durable stream that carries services.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>readonly name: string</code></td><td>The stream's name.</td></tr>
+<tr><td><code>readonly client: string</code></td><td>The client's name.</td></tr>
+<tr><td><code>readonly records: RpcDurableStream&lt;RpcStreamContent&gt;</code></td><td>All records of the stream, to be read.</td></tr>
+<tr><td><code>readonly isReady: boolean</code></td><td>Whether messages can be sent now: the host is there, and what it stored so far was handled.</td></tr>
+<tr><td><code>readonly confirmed: number</code></td><td>The last message that was confirmed.</td></tr>
+<tr><td><code>proxy&lt;T extends RpcProxy&gt;(proxy: RpcProxyClass&lt;T&gt;): T</code></td><td>A proxy whose calls are stored in the stream. An async call resolves once the server stored the message, else it fails with an RpcNotDeliveredError; a OneWay call does not say so. Methods that return something cannot be called.</td></tr>
+<tr><td><code>handle(services: RpcService | RpcService[], options?: { start?: &quot;resume&quot; | &quot;new&quot; | &quot;replay&quot; | number | Date }): Promise&lt;void&gt;</code></td><td>Hands the stream's messages to services, one after another; actions next to them. Can be called once. The promise resolves when the stream is closed, and fails when it cannot be read any more. start: &quot;resume&quot;: behind the last message that was confirmed, the first time with new ones; &quot;new&quot;: with new messages; &quot;replay&quot;: with the first message of the day; a number: behind that message, 0 for all; a Date: from then on.</td></tr>
+<tr><td><code>caughtUp(): Promise&lt;void&gt;</code></td><td>Settled once handle has handed over everything that was stored before.</td></tr>
+<tr><td><code>confirm(number: number): void</code></td><td>Everything up to a message was handled: the next start with &quot;resume&quot; goes on behind it. Only needed without autoConfirm.</td></tr>
+<tr><td><code>sent(after?: number): RpcSentMessage[]</code></td><td>The messages this handle sent behind a number, 0 for all, with what became of each. The last 10000 are kept, in memory.</td></tr>
+<tr><td><code>close(): Promise&lt;void&gt;</code></td><td>Ends this client's part. The next start goes on where this one ended.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreampartyoptions">
+<h3>RpcDurableStreamPartyOptions</h3>
+<p class="tmeta">interface in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>interface RpcDurableStreamPartyOptions</code></pre>
+<p>How a client takes part in a durable stream that carries services.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>client?: string</code></td><td>The client's name in the stream; the RpcClient's unless set. One takes part under a name at a time: the newest one.</td></tr>
+<tr><td><code>take?: number</code></td><td>How many actions the client does at a time, 1 unless set; 0 for none that it does not claim itself.</td></tr>
+<tr><td><code>autoConfirm?: boolean</code></td><td>A message is confirmed once it was handled, so that the next start goes on behind it; else confirm does it. true unless set.</td></tr>
+<tr><td><code>autoComplete?: boolean</code></td><td>An action is done when its method succeeds, and for others when it fails; else the message's complete says so. true unless set.</td></tr>
+<tr><td><code>storage?: { getItem(key: string): string | null; setItem(key: string, value: string): void } | null</code></td><td>Where the number of the last confirmed message is kept: localStorage unless set; null: nowhere.</td></tr>
+<tr><td><code>route?: string | null</code></td><td>The route to the server that has the stream.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcsentmessage">
+<h3>RpcSentMessage</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcSentMessage</code></pre>
+<p>A message that this client sent.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>readonly number: number</code></td><td>Its number, which others see as clientNumber.</td></tr>
+<tr><td><code>readonly time: Date</code></td><td>When it was sent.</td></tr>
+<tr><td><code>readonly delivery: RpcDelivery</code></td><td>What became of it.</td></tr>
+<tr><td><code>readonly content: RpcStreamContent</code></td><td>The message itself.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreammessage">
+<h3>RpcDurableStreamMessage</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcDurableStreamMessage</code></pre>
+<p>What a service method needs to know of the durable stream its call came from.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>readonly stream: string</code></td><td>The stream's name.</td></tr>
+<tr><td><code>readonly client: string</code></td><td>The client that sent the message; empty for the server.</td></tr>
+<tr><td><code>readonly number: number</code></td><td>Its number in the stream.</td></tr>
+<tr><td><code>readonly kind: RpcDurableStreamKind</code></td><td>What it is. An action's result is a notification.</td></tr>
+<tr><td><code>readonly action: number</code></td><td>The number of the action it is, or is the result of; else 0.</td></tr>
+<tr><td><code>readonly clientNumber: number</code></td><td>The number the client gave it; 0 for the server's.</td></tr>
+<tr><td><code>readonly storedAt: Date</code></td><td>When it was stored.</td></tr>
+<tr><td><code>readonly isReplay: boolean</code></td><td>It was stored before the client began to read.</td></tr>
+<tr><td><code>readonly isClaimed: boolean</code></td><td>Whether this side has the action.</td></tr>
+<tr><td><code>static current(): RpcDurableStreamMessage | null</code></td><td>The message whose method runs now; null for an ordinary call. To be asked for before the first await of the method.</td></tr>
+<tr><td><code>proxy&lt;T extends RpcProxy&gt;(proxy: RpcProxyClass&lt;T&gt;): T</code></td><td>A proxy whose calls go into the same stream.</td></tr>
+<tr><td><code>claim(): Promise&lt;boolean&gt;</code></td><td>Wants the action, where clients claim them; gives whether this client has it now.</td></tr>
+<tr><td><code>complete(): Promise&lt;boolean&gt;</code></td><td>The action is done; false when it went to another client meanwhile.</td></tr>
+<tr><td><code>complete&lt;T extends RpcProxy&gt;(proxy: RpcProxyClass&lt;T&gt;, result: (proxy: T) =&gt; unknown): Promise&lt;boolean&gt;</code></td><td>The same with a result for all: the call that makes it, as in complete(OrdersProxy, orders =&gt; orders.shippedOneWay(7)).</td></tr>
+<tr><td><code>release(): Promise&lt;boolean&gt;</code></td><td>Gives the action back, for others.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdurablestreamkind">
+<h3>RpcDurableStreamKind</h3>
+<p class="tmeta">const in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>const RpcDurableStreamKind</code></pre>
+<p>What a record of a stream that carries services is.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>readonly Notification: 0</code></td><td>A message for all.</td></tr>
+<tr><td><code>readonly Action: 1</code></td><td>One that one client, or the server, does.</td></tr>
+<tr><td><code>readonly Stored: 2</code></td><td>One that is stored, and not handled by clients.</td></tr>
+<tr><td><code>readonly Claimed: 3</code></td><td>A client has an action.</td></tr>
+<tr><td><code>readonly Released: 4</code></td><td>An action is free again.</td></tr>
+<tr><td><code>readonly Done: 5</code></td><td>An action is done.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcstreamcontent">
+<h3>RpcStreamContent</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcStreamContent</code></pre>
+<p>The value of a record of a stream that carries services: a message, or what became of an action.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>readonly kind: RpcDurableStreamKind</code></td><td>What the record is.</td></tr>
+<tr><td><code>readonly client: string</code></td><td>The client that sent the message, or has the action; empty for the server.</td></tr>
+<tr><td><code>readonly clientNumber: number</code></td><td>The number the client gave its message; 0 for the server's.</td></tr>
+<tr><td><code>readonly action: number</code></td><td>The action the record is about: its own number for an action, 0 for a message that is none.</td></tr>
+<tr><td><code>message&lt;T&gt;(typeName: string, codec: Codec&lt;T&gt;): T | null</code></td><td>The message, when it has a type, such as &quot;Shop.OrderRequest&quot; (its full name in .NET) with OrderRequest.CODEC; else null.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcdelivery">
+<h3>RpcDelivery</h3>
+<p class="tmeta">const in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>const RpcDelivery</code></pre>
+<p>What became of a message that a client sent into a durable stream.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>NotDelivered = 0</code></td><td>One of the values.</td></tr>
+<tr><td><code>Delivered = 1</code></td><td>One of the values.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcnotdeliverederror">
+<h3>RpcNotDeliveredError</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcNotDeliveredError extends RpcError</code></pre>
+<p>A message that a client sent into a durable stream was not delivered, as far as is known.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>constructor(stream: string, delivery: RpcDelivery)</code></td><td>With the stream's name and what is known.</td></tr>
+<tr><td><code>readonly delivery: RpcDelivery</code></td><td>NotDelivered, or Unknown when the answer did not come.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="blobs">
+<h2>Large payloads and HTTP transfers</h2>
+<p>A method marked <code>Blob</code> in the contract takes or returns raw bytes, which skip the serializer. From 1 MB on they go over HTTP by themselves when the server has a <code>BlobPort</code> and the link does not encrypt them.</p>
+<div class="codebox"><span class="lang">javascript</span><button class="copy" type="button">Copy</button><pre><code>const [file] = input.files;
+const received = await demo.uploadAsync(file.name, new Uint8Array(await file.arrayBuffer()));</code></pre></div>
+<p>For files of any size a server makes tickets. A method returns the ticket (<code>RpcBlobTicket</code> in the contract), and the client sends or fetches the bytes over HTTP with it, once. A <code>File</code> is not read into memory:</p>
+<div class="codebox"><span class="lang">javascript</span><button class="copy" type="button">Copy</button><pre><code>await client.upload(ticket, file, { onProgress: (loaded, total) =&gt; { bar.value = loaded / total; } });
+link.href = client.blobUri(other);              // a download by the browser itself
+const text = await (await client.download(third)).text();</code></pre></div>
+<p><strong>In the samples:</strong></p>
+<ul>
+<li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/DotNet/Source/GettingStarted/WebSocketLite.Examples.GettingStarted.Blazor/wwwroot/js/program.js">GettingStarted.Blazor/wwwroot/js/program.js</a>: sends a file as the raw payload of a call</li>
+</ul>
+<article class="type" id="t-rpcblobticket">
+<h3>RpcBlobTicket</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcBlobTicket</code></pre>
+<p>Permission for one transfer over HTTP, made by the server: random, good once, for a short time, and only while the link it was made for is there.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>static readonly CODEC: Codec&lt;RpcBlobTicket&gt;</code></td><td>Writes and reads it.</td></tr>
+<tr><td><code>constructor(id: string, path: string, port: number, isUpload: boolean, length: number, expiresUtc: Date)</code></td><td>A ticket of these values; they come from a server.</td></tr>
+<tr><td><code>id: string</code></td><td>Its random name.</td></tr>
+<tr><td><code>path: string</code></td><td>The path of the transfer on the server.</td></tr>
+<tr><td><code>port: number</code></td><td>The port, 0: that of the link.</td></tr>
+<tr><td><code>isUpload: boolean</code></td><td>An upload (POST or PUT), else a download (GET).</td></tr>
+<tr><td><code>length: number</code></td><td>Upload: the most bytes the server takes; download: the bytes, -1 when that is not known.</td></tr>
+<tr><td><code>expiresUtc: Date</code></td><td>When it ends unless it was used.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcbloberror">
+<h3>RpcBlobError</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcBlobError extends Error</code></pre>
+<p>The server refused a transfer over HTTP: 404 for a ticket that is unknown, used or too old, 413 for more bytes than it allows, 500 when the server's part failed.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>constructor(status: number, message: string)</code></td><td>With the status of the answer.</td></tr>
+<tr><td><code>readonly status: number</code></td><td>The HTTP status of the answer; 0 when there was none.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+<section id="infrastructure">
+<h2>Infrastructure</h2>
+<p>Types that the generated code uses. You see them in its signatures, and need them only to write such code yourself.</p>
+<article class="type" id="t-rpccontracts">
+<h3>RpcContracts</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcContracts</code></pre>
+<p>An assembly with contracts. Both ends compare its hash when a channel is opened.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>constructor(assembly: string, size: number, hash: bigint)</code></td><td>Describes one: its name, the ids it takes, and the hash of its contracts.</td></tr>
+<tr><td><code>readonly assembly: string</code></td><td>The name of the assembly.</td></tr>
+<tr><td><code>readonly size: number</code></td><td>How many ids it takes.</td></tr>
+<tr><td><code>readonly hash: bigint</code></td><td>The hash of its contracts.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcmethod">
+<h3>RpcMethod</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcMethod&lt;Q = any, R = any&gt;</code></pre>
+<p>A method of a service, for generated code.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>constructor(name: string, id: number, flags: number, hash: number, kind: number, request: Codec&lt;Q&gt;, response: Codec&lt;R&gt;, level?: number)</code></td><td>Describes one: what the properties below say.</td></tr>
+<tr><td><code>readonly name: string</code></td><td>Its name in the contract.</td></tr>
+<tr><td><code>readonly id: number</code></td><td>The id of its request in the assembly; the response has the next one.</td></tr>
+<tr><td><code>readonly flags: number</code></td><td>RpcMethodFlags of .NET.</td></tr>
+<tr><td><code>readonly hash: number</code></td><td>Names its request in a durable stream.</td></tr>
+<tr><td><code>readonly kind: number</code></td><td>What a call is in a durable stream.</td></tr>
+<tr><td><code>readonly request: Codec&lt;Q&gt;</code></td><td>Writes and reads its request.</td></tr>
+<tr><td><code>readonly response: Codec&lt;R&gt;</code></td><td>Writes and reads its response.</td></tr>
+<tr><td><code>readonly level: number</code></td><td>The level its messages are logged at.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpccall">
+<h3>RpcCall</h3>
+<p class="tmeta">class in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>class RpcCall</code></pre>
+<p>A call that arrived, for generated code.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>readonly channel: RpcChannel</code></td><td>The channel it came on.</td></tr>
+<tr><td><code>readonly method: number</code></td><td>The id of its request in the assembly.</td></tr>
+<tr><td><code>readonly blob: Uint8Array</code></td><td>The raw payload that came with it; empty for none.</td></tr>
+<tr><td><code>answer: RpcBytes | null</code></td><td>The raw payload that goes with the response.</td></tr>
+<tr><td><code>request&lt;Q&gt;(method: RpcMethod&lt;Q, any&gt;): Q</code></td><td>Reads the request.</td></tr>
+<tr><td><code>begin(sessions: Uint8Array | null, inputs: number): void</code></td><td>Takes the named sessions of its streams.</td></tr>
+<tr><td><code>input&lt;T&gt;(stream: number, codec: Codec&lt;T&gt;): RpcStream&lt;T&gt;</code></td><td>The stream of a parameter.</td></tr>
+<tr><td><code>result&lt;T&gt;(stream: number, codec: Codec&lt;T&gt;, make: () =&gt; RpcItems&lt;T&gt;): void</code></td><td>Starts the stream that the method returns.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpcproxyclass">
+<h3>RpcProxyClass</h3>
+<p class="tmeta">interface in <code>websocketlite</code></p>
+<pre class="decl" data-lang="typescript"><code>interface RpcProxyClass&lt;T extends RpcProxy&gt;</code></pre>
+<p>A generated proxy class.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>new(channel: RpcChannel): T</code></td><td>Makes a proxy over an open channel.</td></tr>
+<tr><td><code>readonly TYPE: string</code></td><td>The type of the service, as the server knows it.</td></tr>
+<tr><td><code>readonly CONTRACTS: RpcContracts</code></td><td>The assembly of the service.</td></tr>
+</tbody></table></div>
+</article>
+</section>
+
+</main>
+<script>
+(function(){
+  var filter=document.getElementById('filter'),aside=document.getElementById('nav');var chapters=aside.querySelectorAll('.toc > li');
+  filter.addEventListener('input',function(){
+    var q=filter.value.trim().toLowerCase();
+    aside.classList.toggle('filtering',q.length>0);
+    chapters.forEach(function(ch){
+      var any=false;
+      ch.querySelectorAll('li').forEach(function(li){
+        var hit=!q||li.textContent.toLowerCase().indexOf(q)>=0;
+        li.style.display=hit?'':'none'; if(hit){any=true;}
+      });
+      var title=ch.querySelector('a.ch').textContent.toLowerCase();
+      ch.style.display=(!q||any||title.indexOf(q)>=0)?'':'none';
+    });
+    aside.querySelectorAll('.grp').forEach(function(g){var ul=g.nextElementSibling,shown=false;ul.querySelectorAll(':scope > li').forEach(function(li){if(li.style.display!=='none'){shown=true;}});g.style.display=ul.style.display=shown?'':'none';});
+  });
+  var menu=document.querySelector('.menu');
+  menu.addEventListener('click',function(){var o=aside.classList.toggle('open');menu.setAttribute('aria-expanded',o);});
+  aside.addEventListener('click',function(e){if(e.target.tagName==='A'){aside.classList.remove('open');menu.setAttribute('aria-expanded','false');}});
+  document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){
+    navigator.clipboard.writeText(b.parentNode.querySelector('code').textContent).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1200);});
+  });});
+  var links={};aside.querySelectorAll('.toc a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+  var current=null;
+  function openChapter(a){var li=a.closest('.toc > li');aside.querySelectorAll('.toc > li.open').forEach(function(o){if(o!==li){o.classList.remove('open');}});if(li){li.classList.add('open');}}
+  var io=new IntersectionObserver(function(entries){entries.forEach(function(en){
+    if(en.isIntersecting){var a=links[en.target.id];if(a){if(current){current.classList.remove('on');}a.classList.add('on');current=a;openChapter(a);}}
+  });},{rootMargin:'0px 0px -80% 0px'});
+  document.querySelectorAll('section[id],article[id]').forEach(function(el){io.observe(el);});
+})();
+</script>
+<script>
+// Syntax colors in the style of Visual Studio (light and dark): C#, JSON, XML, shell. Runs once over every pre; the text stays as it was.
+(function(){
+  var SHARP=new Set('abstract as base bool byte char checked class const decimal default delegate double enum event explicit extern false fixed float implicit in int interface internal is lock long namespace new null object operator out override params private protected public readonly ref sbyte sealed short sizeof stackalloc static string struct this true typeof uint ulong unchecked unsafe ushort using virtual void volatile var dynamic nameof record init required scoped file global managed unmanaged notnull get set add remove value where partial async with and or not when let from select orderby group into join on equals by ascending descending args'.split(' '));
+  var JKW=new Set('abstract assert boolean byte char class default double enum extends final float implements import instanceof int interface long native new non-sealed null package permits private protected public record sealed short static strictfp super synchronized this throws transient true false var void volatile'.split(' '));
+  var PKW=new Set('and as async class def del False from global import in is lambda None nonlocal not or True with match case'.split(' '));
+  var PCTL=new Set('assert await break continue elif else except finally for if pass raise return try while yield'.split(' '));
+  var CTL=new Set('break case catch continue do else finally for foreach goto if return switch throw try while yield await'.split(' '));
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function span(c,s){return '<span class="'+c+'">'+esc(s)+'</span>';}
+  function java(src){return cs(src,JKW);}
+  var TKW=new Set('abstract any as async bigint boolean class const constructor export extends false from function get implements import in instanceof interface keyof let new null number of private protected readonly set static string super this true type typeof undefined unknown var void'.split(' '));
+  function script(src){return src.split(/(`(?:[^`\\]|\\.)*`)/).map(function(p,i){return i%2?span('cs',p):cs(p,TKW);}).join('');}
+  function python(src){
+    return src.replace(/(#[^\n]*)|((?:\b[fbr]{1,2})?(?:"""[\s\S]*?"""|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'))|(@[\w.]+)|(\b\d[\d_]*(?:\.\d+)?\b)|([A-Za-z_]\w*)(?=(\s*\()?)|([&<>])/g,function(x,c,s,d,n,w,call,e){
+      if(c){return span('cc',c);}if(s){return span('cs',s);}if(d){return span('cp',d);}if(n){return span('cn',n);}if(e){return esc(e);}
+      return PCTL.has(w)?span('cx',w):PKW.has(w)||w==='self'?span('ck',w):/^[A-Z]\w*[a-z]/.test(w)?span('ct',w):call?span('cm',w):w;});
+  }
+  function cs(src,words){
+    var KW=words||SHARP;
+    var re=/(\/\/\/[^\n]*)|(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(\$?@"(?:[^"]|"")*"|\$?"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)+')|(\b0x[0-9a-fA-F_]+\b|\b\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?[fFdDmMuUlL]*\b)|(#[a-z]+\b[^\n]*)|([A-Za-z_]\w*)|([\s\S])/g;
+    var out='',m,prev='',prevWord='',ns=false;
+    while((m=re.exec(src))){
+      if(m[1]){out+=span('cd','///')+m[1].slice(3).replace(/(<[^>]*>)|([^<]+)/g,function(x,t,tx){return t?span('cd',t):span('cc',tx);});}
+      else if(m[2]){out+=span('cc',m[2]);}
+      else if(m[3]){out+=span('cs',m[3]);}
+      else if(m[4]){out+=span('cn',m[4]);}
+      else if(m[5]){out+=span('cp',m[5]);}
+      else if(m[6]){
+        var w=m[6],rest=src.slice(re.lastIndex,re.lastIndex+200),cls=null;
+        if((prevWord==='using'||prevWord==='namespace')&&/^[\w.]*\s*[;{\n]/.test(rest)){ns=true;}
+        if(ns){out+=esc(w);if(!/^\./.test(rest)){ns=false;}prevWord=w;prev='';continue;}
+        if(CTL.has(w)){cls='cx';}
+        else if(KW.has(w)&&!(prev==='.'&&!/^(base|this)$/.test(w))){cls='ck';}
+        else if(/^\s*(<[\w\s,.<>?\[\]]*>)?\s*\(/.test(rest)&&!/^(class|interface|struct|record|enum|new)$/.test(prevWord)){cls=/^[A-Z]/.test(w)&&(prev==='['||prevWord==='new')?'ct':'cm';}
+        else if(/^[A-Z]/.test(w)&&(prev!=='.'||/^(class|interface|struct|record|enum)$/.test(prevWord))&&(
+          /^(class|interface|struct|record|enum|new|typeof|is|as|params|readonly|static|const|where)$/.test(prevWord)||prev==='<'||prev===','&&/<[^>]*$/.test(src.slice(Math.max(0,m.index-80),m.index))||prev==='['||prev===':'||prev==='('&&/^\s*\)\s*[\w(]/.test(rest)||
+          /^\s*(<|\[\]|\?\s|\?\[|\?>|\?,|\?\))/.test(rest)||/^\s*>/.test(rest)&&/<[^>]*$/.test(src.slice(Math.max(0,m.index-80),m.index))||/^\s+@?[a-z_]\w*\s*([=;,)(:{]|=>|$)/.test(rest)||/^\.[A-Z]/.test(rest)||/^I[A-Z]/.test(w))){cls='ct';}
+        out+=cls?span(cls,w):esc(w);
+        prevWord=w;prev='';continue;
+      }
+      else{out+=esc(m[7]);if(!/\s/.test(m[7])){prev=m[7];prevWord='';}continue;}
+      prev='';prevWord='';
+    }
+    return out;
+  }
+  function json(src){
+    return src.replace(/(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")(\s*:)?|(\b-?\d+(?:\.\d+)?\b)|\b(true|false|null)\b|([&<>])/g,function(x,c,s,colon,n,k,e){
+      if(c){return span('cc',c);}if(s){return colon?span('cj',s)+colon:span('cs',s);}if(n){return span('cn',n);}if(k){return span('ck',k);}return esc(e);});
+  }
+  function xml(src){
+    return src.replace(/(<!--[\s\S]*?-->)|(<\/?)([\w.:-]+)([^>]*?)(\/?>)|([&<>])/g,function(x,c,open,name,attrs,close,e){
+      if(c){return span('cc',c);}if(e){return esc(e);}
+      return span('ck',open)+span('cg',name)+attrs.replace(/([\w.:-]+)(=)("[^"]*")|([^]+?)/g,function(y,an,eq,av,o){return an?span('ca',an)+esc(eq)+span('ck',av):esc(o);})+span('ck',close);});
+  }
+  function shell(src){
+    return src.replace(/(#[^\n]*|(?<!:)\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")|([&<>])/g,function(x,c,s,e){if(c){return span('cc',c);}if(s){return span('cs',s);}return esc(e);});
+  }
+  document.querySelectorAll('pre').forEach(function(pre){
+    var code=pre.querySelector('code')||pre,lang=(pre.getAttribute('data-lang')||(pre.parentNode.querySelector('.lang')||{}).textContent||(pre.classList.contains('decl')?'C#':'')).toLowerCase();
+    var f=lang==='c#'||lang==='csharp'||lang==='razor'?cs:lang==='java'?java:lang==='javascript'||lang==='typescript'||lang==='js'||lang==='ts'?script:lang==='python'?python:lang==='json'?json:lang==='xml'?xml:lang==='shell'||lang==='bash'||lang==='powershell'?shell:null;
+    if(f){code.innerHTML=f(code.textContent);}
+  });
+})();
+</script>
+</body>
+</html>

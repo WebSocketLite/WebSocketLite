@@ -1,25 +1,25 @@
-**Interactive version:** [the full guide with diagrams and animations](https://websocketlite.github.io/WebSocketLite/) | **SDK reference:** [.NET](https://websocketlite.github.io/WebSocketLite/sdk-dotnet.html), [Java](https://websocketlite.github.io/WebSocketLite/sdk-java.html), [Python](https://websocketlite.github.io/WebSocketLite/sdk-python.html) | **NuGet:** [all packages](https://www.nuget.org/profiles/WebSocketLite)
+**Interactive version:** [the full guide with diagrams and animations](https://websocketlite.github.io/WebSocketLite/) | **SDK reference:** [.NET](https://websocketlite.github.io/WebSocketLite/sdk-dotnet.html), [Java](https://websocketlite.github.io/WebSocketLite/sdk-java.html), [Python](https://websocketlite.github.io/WebSocketLite/sdk-python.html), [JavaScript](https://websocketlite.github.io/WebSocketLite/sdk-javascript.html) | **NuGet:** [all packages](https://www.nuget.org/profiles/WebSocketLite)
 
 # WebSocketLite
 
-**A unified, high-performance communication framework for distributed .NET, Java and Python applications.**
+**A unified, high-performance communication framework for distributed .NET, Java and Python applications, with clients for the browser in Blazor, JavaScript and TypeScript.**
 
 Strongly typed bidirectional RPC, real-time broadcasting, resumable streams, durable queues, transparent forwarding and secure mesh networking — all in one framework. Connect services across processes, machines and browsers using ordinary C# interfaces, with low latency, minimal resource consumption and built-in resilience.
 
 `High Throughput` · `Low Latency` · `Low Allocation` · `Automatic Reconnection` · `Durable Messaging` · `Service Discovery` · `Blazor Native`
 
-**[Quick start](#18-quick-start)** · [Compatibility](#compatibility-matrix) · [Performance at a glance](#performance-at-a-glance) · [.NET SDK](https://websocketlite.github.io/WebSocketLite/sdk-dotnet.html) · [Java SDK](https://websocketlite.github.io/WebSocketLite/sdk-java.html) · [Python SDK](https://websocketlite.github.io/WebSocketLite/sdk-python.html) · [Downloads](https://websocketlite.github.io/WebSocketLite/downloads/) · [GitHub](https://github.com/WebSocketLite/WebSocketLite) · [NuGet](https://www.nuget.org/profiles/WebSocketLite)
+**[Quick start](#18-quick-start)** · [Compatibility](#compatibility-matrix) · [Performance at a glance](#performance-at-a-glance) · [.NET SDK](https://websocketlite.github.io/WebSocketLite/sdk-dotnet.html) · [Java SDK](https://websocketlite.github.io/WebSocketLite/sdk-java.html) · [Python SDK](https://websocketlite.github.io/WebSocketLite/sdk-python.html) · [JavaScript SDK](https://websocketlite.github.io/WebSocketLite/sdk-javascript.html) · [Downloads](https://websocketlite.github.io/WebSocketLite/downloads/) · [GitHub](https://github.com/WebSocketLite/WebSocketLite) · [NuGet](https://www.nuget.org/profiles/WebSocketLite)
 
 ```powershell
 dotnet add package WebSocketLite
 dotnet add package WebSocketLite.CodeGen
 ```
 
-**Author:** Kirill Prokopenko (websocketlite@outlook.com) | **GitHub:** [WebSocketLite/WebSocketLite](https://github.com/WebSocketLite/WebSocketLite) | **Version:** 22.3.1 | **Target:** .NET 10 and .NET 11 | **License:** [Free for personal and educational use · 60-day commercial evaluation](#licensing)
+**Author:** Kirill Prokopenko (websocketlite@outlook.com) | **GitHub:** [WebSocketLite/WebSocketLite](https://github.com/WebSocketLite/WebSocketLite) | **Version:** 22.4.0 | **Target:** .NET 10 and .NET 11 | **License:** [Free for personal and educational use · 60-day commercial evaluation](#licensing)
 
 > **Upgrading.** Version 22 speaks wire protocol 22. A peer on another protocol version is refused in the handshake, so update servers and clients to 22 together.
 
-This file is meant to be complete: it covers every feature, how to turn it on in code and in configuration, and how to use it. You should not need to read the source to set WebSocketLite up. For every public type and member, and what each is for, see the SDK reference of your language: [.NET](https://websocketlite.github.io/WebSocketLite/sdk-dotnet.html), [Java](https://websocketlite.github.io/WebSocketLite/sdk-java.html) or [Python](https://websocketlite.github.io/WebSocketLite/sdk-python.html).
+This file is meant to be complete: it covers every feature, how to turn it on in code and in configuration, and how to use it. You should not need to read the source to set WebSocketLite up. For every public type and member, and what each is for, see the SDK reference of your language: [.NET](https://websocketlite.github.io/WebSocketLite/sdk-dotnet.html), [Java](https://websocketlite.github.io/WebSocketLite/sdk-java.html), [Python](https://websocketlite.github.io/WebSocketLite/sdk-python.html) or [JavaScript and TypeScript](https://websocketlite.github.io/WebSocketLite/sdk-javascript.html).
 
 ---
 
@@ -40,6 +40,7 @@ One programming model for service calls, events, streams and messaging, from loc
 - **[Transparent forwarding](#15-forwarding-proxy-nodes).** A proxy node relays channels to workers behind it by rewriting two header bytes, without deserializing anything.
 - **[Distributed mesh](#16-mesh-networks-roles-and-call-signs).** Agents find each other by network and role, with Ed25519 membership certificates, and call each other by call sign over a direct link or relays.
 - **[Blazor WebAssembly](#12-blazor-webassembly).** Browser apps use the same typed contracts as the back end, with a fast path for large uploads and downloads and file uploads straight from an input.
+- **[JavaScript and TypeScript](#121-javascript-and-typescript).** The same contracts generate typed clients for web pages without WebAssembly: one module of 57 KB (compressed) with calls, streams, queues and services of the page.
 
 Zero-allocation hot paths: the send, receive and dispatch loops, framing and relaying. The architecture is in [How it works](#how-it-works).
 
@@ -47,7 +48,7 @@ Zero-allocation hot paths: the send, receive and dispatch loops, framing and rel
 
 ## Compatibility matrix
 
-.NET, Java and Python have clients, servers and mesh agents, all generated from the same C# contract, and speak the same wire protocol (22) to each other. Any of them can be on either end of a link.
+.NET, Java and Python have clients, servers and mesh agents, all generated from the same C# contract, and speak the same wire protocol (22) to each other. Any of them can be on either end of a link. Browsers have clients: Blazor WebAssembly with the .NET library, and a library of its own for JavaScript and TypeScript.
 
 ### Who connects to whom
 
@@ -57,44 +58,65 @@ Zero-allocation hot paths: the send, receive and dispatch loops, framing and rel
 | **Java** | Unix socket, WebSocket. LitePack or MessagePack | In memory, Unix socket, WebSocket. LitePack or MessagePack | Unix socket, WebSocket. LitePack or MessagePack |
 | **Python** | Unix socket, WebSocket. LitePack or MessagePack | Unix socket, WebSocket. LitePack or MessagePack | In memory (one event loop), Unix socket, WebSocket. LitePack or MessagePack |
 | **Browser** (Blazor) | WebSocket. MemoryPack, MessagePack or LitePack | WebSocket. LitePack or MessagePack | WebSocket. LitePack or MessagePack |
+| **Browser** (JavaScript, TypeScript) | WebSocket. LitePack or MessagePack | WebSocket. LitePack or MessagePack | WebSocket. LitePack or MessagePack |
 
 In memory: both ends in one process ([loopback](#13-loopback-same-process)). Unix socket: both on [one machine](#14-unix-domain-sockets-same-machine). WebSocket: everywhere, with or without TLS. The link takes the fastest one by itself.
 
 ### What each language has
 
-| Feature | .NET | Java | Python | Browser (Blazor) | Details |
-|---|---|---|---|---|---|
-| Runs on | .NET 10, 11 | Java 21 and later | Python 3.11 to 3.14: Windows and Linux x64, macOS on Apple silicon | Blazor WebAssembly on .NET 10, 11 | Packages: [.NET](#171-packages-net), [Java](#172-packages-java), [Python](#173-packages-python) |
-| Client | ✓ | ✓ | ✓ | ✓ | [Services](#2-defining-services) |
-| Server | ✓ | ✓ | ✓ | – | [Java and Python](#12-java-and-python) |
-| Calls, one-way calls, events, calls back | ✓ | ✓ | ✓ | ✓ | [Calls](#5-calling-in-both-directions-events-auth-tokens) |
-| Several server addresses, connection modes, connection events with the reason | ✓ | ✓ | ✓ | ✓ | [Client](#41-creating-and-connecting) |
-| Reconnects by itself; calls made meanwhile wait for the next link | ✓ | ✓ | ✓ | ✓ | [Client](#41-creating-and-connecting) |
-| Services on a client, which the server calls | ✓ | ✓ | ✓ | ✓ | [Calls](#5-calling-in-both-directions-events-auth-tokens) |
-| A client that listens, so that a server dials it | ✓ | ✓ | ✓ | – | [Configuration](#20-configuration-reference) |
-| Refuses a client with a reason, drops silent clients | ✓ | ✓ | ✓ | – | [Server](#34-server-api) |
-| Message log at the level of each method | ✓ | ✓ | ✓ | ✓ | [Logs](#23-descriptive-parameters-in-rpc-logs) |
-| Streams in both directions, resumed after a lost link; named sessions | ✓ | ✓ | ✓ | ✓ | [Streams](#22-streams-iasyncenumerablet-and-channelreadert) |
-| Groups on a server | Hosts | Hosts | Hosts | Member | [Groups](#51-groups-one-call-to-many-channels) |
-| Durable queues | Hosts, uses | Hosts, uses | Hosts, uses | Uses | [Durable queues](#6-durable-queues-rpcdurablequeuet) |
-| Durable streams | Hosts, uses | Hosts, uses | Hosts, uses | Uses | [Durable streams](#61-durable-streams-rpcdurablestreamt) |
-| Service calls through a stream | Hosts, uses | Hosts, uses | Hosts, uses | Uses | [Through a stream](#62-service-calls-through-a-stream-rpcdurablestream) |
-| Forwarding to workers | ✓ | ✓ | ✓ | – | [Forwarding](#15-forwarding-proxy-nodes) |
-| Mesh agent, groups across the mesh | ✓ | ✓ | ✓ | Through a gateway, also as child agent | [Mesh](#16-mesh-networks-roles-and-call-signs), [mesh groups](#52-mesh-groups-group-calls-failover-and-queries), [web clients](#168-web-clients-blazor-through-a-gateway-agent) |
-| Raw `Blob` payloads, large ones over HTTP | ✓ | ✓ | ✓ | ✓ | [Blob](#111-the-blob-flag), [HTTP](#112-transparent-http-side-channel-blobport) |
-| Blob tickets: files over HTTP | Hosts, uses | Hosts, uses | Hosts, uses | Uses | [Tickets](#113-blob-tickets-streaming-files-over-http) |
-| Several sockets per link | ✓ | ✓ | ✓ | Works, no faster | [Sockets](#43-several-sockets-per-link-calllinks-streamlinks) |
-| LitePack, MessagePack | ✓ | ✓ (default LitePack) | ✓ (default LitePack) | ✓ | [Serializers](#11-serializers) |
-| MemoryPack | ✓ (default) | – | – | ✓ | [Serializers](#11-serializers) |
-| zstd | With [its package](#171-packages-net) | ✓ | ✓ | With [its package](#171-packages-net) | [Compression](#9-compression) |
-| Brotli | ✓ | ✓ | ✓ | – | [Compression](#9-compression) |
-| TLS | ✓ | ✓ | ✓ | By the browser | [Security](#8-security-tls-encryption-pre-shared-key) |
-| Link encryption, pre-shared key | AES-GCM, XChaCha20 | AES-GCM, XChaCha20 | AES-GCM, XChaCha20 | XChaCha20 | [Security](#8-security-tls-encryption-pre-shared-key) |
-| Compression and encryption per method | ✓ | ✓ | ✓ | ✓ | [Flags](#10-method-and-service-flags) |
-| Token per channel | ✓ | ✓ | ✓ | ✓ | [Auth tokens](#5-calling-in-both-directions-events-auth-tokens) |
-| Own serializers, compression, encryption | ✓ | – | – | ✓ | [Serializers](#11-serializers) |
-| Schedulers | ✓ | – | – | – | [Schedulers](#44-schedulers-heavy-services-on-threads-of-their-own-advanced) |
-| Settings | `appsettings.json` or code | Code | Code | `appsettings.json` or code | [Configuration](#20-configuration-reference) |
+| Feature | .NET | Java | Python | Browser (Blazor) | Browser (JavaScript) | Details |
+|---|---|---|---|---|---|---|
+| Runs on | .NET 10, 11 | Java 21 and later | Python 3.11 to 3.14: Windows and Linux x64, macOS on Apple silicon | Blazor WebAssembly on .NET 10, 11 | Browsers: Chrome and Edge 94, Firefox 93, Safari 16.4 and later; Node 22 | Packages: [.NET](#171-packages-net), [Java](#172-packages-java), [Python](#173-packages-python), [JavaScript](#174-packages-javascript-and-typescript) |
+| Client | ✓ | ✓ | ✓ | ✓ | ✓ | [Services](#2-defining-services) |
+| Server | ✓ | ✓ | ✓ | – | – | [Java and Python](#12-java-and-python) |
+| Calls, one-way calls, events, calls back | ✓ | ✓ | ✓ | ✓ | ✓ | [Calls](#5-calling-in-both-directions-events-auth-tokens) |
+| Several server addresses, connection modes, connection events with the reason | ✓ | ✓ | ✓ | ✓ | ✓ | [Client](#41-creating-and-connecting) |
+| Reconnects by itself; calls made meanwhile wait for the next link | ✓ | ✓ | ✓ | ✓ | ✓ | [Client](#41-creating-and-connecting) |
+| Services on a client, which the server calls | ✓ | ✓ | ✓ | ✓ | ✓ | [Calls](#5-calling-in-both-directions-events-auth-tokens) |
+| A client that listens, so that a server dials it | ✓ | ✓ | ✓ | – | – | [Configuration](#20-configuration-reference) |
+| Refuses a client with a reason, drops silent clients | ✓ | ✓ | ✓ | – | – | [Server](#34-server-api) |
+| Message log at the level of each method | ✓ | ✓ | ✓ | ✓ | ✓ | [Logs](#23-descriptive-parameters-in-rpc-logs) |
+| Streams in both directions, resumed after a lost link; named sessions | ✓ | ✓ | ✓ | ✓ | ✓ | [Streams](#22-streams-iasyncenumerablet-and-channelreadert) |
+| Groups on a server | Hosts | Hosts | Hosts | Member | Member | [Groups](#51-groups-one-call-to-many-channels) |
+| Durable queues | Hosts, uses | Hosts, uses | Hosts, uses | Uses | Uses | [Durable queues](#6-durable-queues-rpcdurablequeuet) |
+| Durable streams | Hosts, uses | Hosts, uses | Hosts, uses | Uses | Uses | [Durable streams](#61-durable-streams-rpcdurablestreamt) |
+| Service calls through a stream | Hosts, uses | Hosts, uses | Hosts, uses | Uses | Uses | [Through a stream](#62-service-calls-through-a-stream-rpcdurablestream) |
+| Forwarding to workers | ✓ | ✓ | ✓ | – | – | [Forwarding](#15-forwarding-proxy-nodes) |
+| Mesh agent, groups across the mesh | ✓ | ✓ | ✓ | Through a gateway, also as child agent | Through a gateway, also as child agent | [Mesh](#16-mesh-networks-roles-and-call-signs), [mesh groups](#52-mesh-groups-group-calls-failover-and-queries), [web clients](#168-web-clients-blazor-through-a-gateway-agent) |
+| Raw `Blob` payloads, large ones over HTTP | ✓ | ✓ | ✓ | ✓ | ✓ | [Blob](#111-the-blob-flag), [HTTP](#112-transparent-http-side-channel-blobport) |
+| Blob tickets: files over HTTP | Hosts, uses | Hosts, uses | Hosts, uses | Uses | Uses | [Tickets](#113-blob-tickets-streaming-files-over-http) |
+| Several sockets per link | ✓ | ✓ | ✓ | Works, no faster | ✓ | [Sockets](#43-several-sockets-per-link-calllinks-streamlinks) |
+| LitePack, MessagePack | ✓ | ✓ (default LitePack) | ✓ (default LitePack) | ✓ | ✓ (default LitePack) | [Serializers](#11-serializers) |
+| MemoryPack | ✓ (default) | – | – | ✓ | – | [Serializers](#11-serializers) |
+| zstd | With [its package](#171-packages-net) | ✓ | ✓ | With [its package](#171-packages-net) | ✓ | [Compression](#9-compression) |
+| Brotli | ✓ | ✓ | ✓ | – | – | [Compression](#9-compression) |
+| TLS | ✓ | ✓ | ✓ | By the browser | By the browser | [Security](#8-security-tls-encryption-pre-shared-key) |
+| Link encryption, pre-shared key | AES-GCM, XChaCha20 | AES-GCM, XChaCha20 | AES-GCM, XChaCha20 | XChaCha20 | XChaCha20 | [Security](#8-security-tls-encryption-pre-shared-key) |
+| Compression and encryption per method | ✓ | ✓ | ✓ | ✓ | ✓ | [Flags](#10-method-and-service-flags) |
+| Token per channel | ✓ | ✓ | ✓ | ✓ | ✓ | [Auth tokens](#5-calling-in-both-directions-events-auth-tokens) |
+| Own serializers, compression, encryption | ✓ | – | – | ✓ | – | [Serializers](#11-serializers) |
+| Schedulers | ✓ | – | – | – | – | [Schedulers](#44-schedulers-heavy-services-on-threads-of-their-own-advanced) |
+| Settings | `appsettings.json` or code | Code | Code | `appsettings.json` or code | Code | [Configuration](#20-configuration-reference) |
+
+### Blazor or JavaScript in the browser
+
+Both are full clients, for the same servers and services. They differ in this:
+
+| | Blazor | JavaScript, TypeScript |
+|---|---|---|
+| Runs on | WebAssembly: the page loads the .NET runtime | The browser itself, or Node 22: one module of 57 KB |
+| Written in | C#, with the types of the contract | JavaScript or TypeScript, with generated types; `[RpcTypeMapping]` chooses the browser type of a value ([12.1](#121-javascript-and-typescript)) |
+| Serializers | MemoryPack, MessagePack, LitePack, your own | LitePack, MessagePack. A .NET server that has only MemoryPack needs one of the two as well |
+| Compression, encryption | zstd and XChaCha20, or your own | zstd and XChaCha20 |
+| Settings | `appsettings.json` or code | Code |
+
+The JavaScript client is for JavaScript and TypeScript alike:
+
+| | Language |
+|---|---|
+| The package `websocketlite` | JavaScript, with hand-written declarations (`.d.ts`) for TypeScript and editors |
+| Generated code | Both, from every build: TypeScript, readable JavaScript and small JavaScript with declarations |
+| Samples | GettingStarted: a page in JavaScript and one in TypeScript. TradingDesk: JavaScript |
 
 ---
 
@@ -184,7 +206,7 @@ git clone https://github.com/WebSocketLite/WebSocketLite.Samples.git
 cd WebSocketLite.Samples/DotNet/Source/TradingDesk/WebSocketLite.Examples.TradingDesk.Launcher; dotnet run
 ```
 
-The first start makes a certificate for localhost and prints the command that lets your system trust it. Run that once, then open https://localhost:7443 in up to three browser windows and sign in as `alice` / `alice-demo`, `bob` / `bob-demo` or `carol` / `carol-demo`.
+The first start makes a certificate for localhost and prints the command that lets your system trust it. Run that once, then open https://localhost:7443 in up to three browser windows and sign in as `alice` / `alice-demo`, `bob` / `bob-demo` or `carol` / `carol-demo`. The app is there twice, in Blazor and in plain JavaScript and CSS, from the same gateway: the link **JavaScript version** in the header changes to the other one, and the trader stays signed in.
 
 #### Architecture
 
@@ -338,7 +360,7 @@ For comparison, here is how the same functionality is usually assembled from com
 | Reconnect | Channels, streams and group memberships restored by the library | `WithAutomaticReconnect`, then app code rejoins groups and restarts streams |
 | What to run | 6 programs of your own, one configuration file | 3 programs of your own plus Redis, RabbitMQ (3 nodes for quorum queues), PostgreSQL and Consul (plus sidecars); 5 protocols, 5 client libraries, each with its own configuration, security, backups and upgrades |
 
-**Where the third-party stack is the better choice:** clients that are not .NET (JavaScript, mobile, other languages); a team that already runs RabbitMQ, Redis, PostgreSQL or Kubernetes and has the tooling and on-call knowledge for them; managed services (Azure SignalR Service, hosted RabbitMQ and PostgreSQL) instead of servers you run; very large history kept in a database with ad-hoc queries and reporting; independent scaling and replacement of each part by different teams. **Where WebSocketLite is the better choice:** .NET services and Blazor apps that call each other a lot, where one library, one set of contracts and one configuration file replace five products and there is far less to install and operate.
+**Where the third-party stack is the better choice:** mobile clients and languages other than .NET, Java, Python and JavaScript; a team that already runs RabbitMQ, Redis, PostgreSQL or Kubernetes and has the tooling and on-call knowledge for them; managed services (Azure SignalR Service, hosted RabbitMQ and PostgreSQL) instead of servers you run; very large history kept in a database with ad-hoc queries and reporting; independent scaling and replacement of each part by different teams. **Where WebSocketLite is the better choice:** .NET services and Blazor apps that call each other a lot, where one library, one set of contracts and one configuration file replace five products and there is far less to install and operate.
 
 ---
 
@@ -355,12 +377,12 @@ For comparison, here is how the same functionality is usually assembled from com
 9. [Compression](#9-compression)
 10. [Method and service flags](#10-method-and-service-flags)
 11. [Large payloads: Blobs](#11-large-payloads-blobs)
-12. [Blazor WebAssembly](#12-blazor-webassembly)
+12. [Blazor WebAssembly](#12-blazor-webassembly), [JavaScript and TypeScript](#121-javascript-and-typescript)
 13. [Loopback (same process)](#13-loopback-same-process)
 14. [Unix domain sockets (same machine)](#14-unix-domain-sockets-same-machine)
 15. [Forwarding (proxy nodes)](#15-forwarding-proxy-nodes)
 16. [Mesh: networks, roles and call signs](#16-mesh-networks-roles-and-call-signs)
-17. [Packages](#17-packages): [.NET](#171-packages-net), [Java](#172-packages-java), [Python](#173-packages-python)
+17. [Packages](#17-packages): [.NET](#171-packages-net), [Java](#172-packages-java), [Python](#173-packages-python), [JavaScript and TypeScript](#174-packages-javascript-and-typescript)
 18. [Quick start](#18-quick-start)
 19. [Setup checklist for a new project](#19-setup-checklist-for-a-new-project)
 20. [Configuration reference](#20-configuration-reference)
@@ -386,9 +408,9 @@ Put the `[RpcService]` interfaces and the DTOs they use in a class library that 
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="WebSocketLite" Version="22.3.1" />
-    <PackageReference Include="WebSocketLite.CodeGen" Version="22.3.1" PrivateAssets="all" />
-    <PackageReference Include="WebSocketLite.MemoryPack" Version="22.3.1" />
+    <PackageReference Include="WebSocketLite" Version="22.4.0" />
+    <PackageReference Include="WebSocketLite.CodeGen" Version="22.4.0" PrivateAssets="all" />
+    <PackageReference Include="WebSocketLite.MemoryPack" Version="22.4.0" />
   </ItemGroup>
 </Project>
 ```
@@ -434,7 +456,7 @@ Java 21 and Python 3.11 have clients, servers and mesh agents of their own. They
   <WslForeignOutput>$(MSBuildProjectDirectory)/obj/foreign</WslForeignOutput>   <!-- a full path: java/ and python/ are made in it -->
 </PropertyGroup>
 <ItemGroup>
-  <PackageReference Include="WebSocketLite.LitePack" Version="22.3.1" />
+  <PackageReference Include="WebSocketLite.LitePack" Version="22.4.0" />
 </ItemGroup>
 ```
 
@@ -1700,7 +1722,7 @@ server.Streams.Declare("broker-1", new RpcDurableStreamHostOptions
 - One name is joined once at a time. The name is `RpcDurableStreamPartyOptions.Client` (default: the endpoint's `Name`). When another process joins under the same name, the older one ends: its handling and its sends fail with `ClientReplaced`. `RpcDurableStreamHostOptions.Authorize` decides which peer may use which name.
 - On the server, a message that was stored and whose handler had not returned when the server ended comes again after the restart with `IsRecovered` set. It may be old and may have been carried out already, so an order should be refused or looked up, not sent.
 
-**Storage.** The stream is in `<Storage.Path>/<server name>/streams/<stream>/`, like any durable stream, with the server's positions in its `host/` folder. A party keeps what it sent in `<Storage.Path>/<endpoint name>/streams/<stream>/sent/<client>/` (or `RpcDurableStreamPartyOptions.Directory`). Both use `Durability` `Write` by default: a message is in the operating system's cache before anything is sent, which survives a crash of the process and costs no wait for the disk. Set it in one place with `RpcDurableStreamHostOptions.Durability` on the server and `RpcDurableStreamPartyOptions.Durability` at a party:
+**Storage.** The stream is in `<Storage.Path>/<server name>/streams/<stream>/`, like any durable stream, with the server's positions in its `host/` folder. A party keeps what it sent in `<Storage.Path>/<endpoint name>/streams/<stream>/sent/<client>/` (or `RpcDurableStreamPartyOptions.Directory`). A web page has no folder: it keeps its position in localStorage, so after a reload `Resume` goes on after the last message it confirmed (Blazor with `AddWebSocketLiteBlazor()`, and JavaScript), and what it sent only in memory. Both use `Durability` `Write` by default: a message is in the operating system's cache before anything is sent, which survives a crash of the process and costs no wait for the disk. Set it in one place with `RpcDurableStreamHostOptions.Durability` on the server and `RpcDurableStreamPartyOptions.Durability` at a party:
 
 | `Durability` | Before a message goes out, or counts as delivered, it is | Survives | Cost |
 |---|---|---|---|
@@ -2063,6 +2085,114 @@ Recommendations for browsers:
 ```
 
 - **CORS:** the app is usually on another origin than the API. Blob transfers answer preflights; restrict them with `BlobOrigins` on the server. The WebSocket itself needs no CORS.
+
+### 12.1 JavaScript and TypeScript
+
+A web page can use the services without WebAssembly. The package `websocketlite` ([17.4](#174-packages-javascript-and-typescript)) is a client for browsers, written in JavaScript, and WebSocketLite.CodeGen writes the proxies, service bases and records of the contract for it. The property is the one of [Java and Python](#12-java-and-python):
+
+```xml
+<PropertyGroup>
+  <WslForeignOutput>$(MSBuildProjectDirectory)/obj/foreign</WslForeignOutput>   <!-- a full path: typescript/, javascript/ and javascript-min/ are made in it, next to java/ and python/ -->
+</PropertyGroup>
+```
+
+Each C# namespace becomes one file: `typescript/shop.ts` with types, or `javascript/shop.js` with the same code and its types in comments, which editors read. `javascript-min/shop.js` is that code again in about a third of the size, for a release: no comments, short names for what only the module sees, and the types in a `.d.ts` file beside it. The names of the contract stay, since the page uses them. The file names are the same in both folders, so you develop with one and publish the other. A page needs one of the three.
+
+```javascript
+import { RpcClient } from "websocketlite";
+import { QuotesProxy } from "./shop.js";          // written by the contract project
+
+const client = new RpcClient("wss://api.example.com/ws", "browser-1");
+await client.connect();
+const quotes = await QuotesProxy.open(client);
+const quote = await quotes.getQuoteAsync("MSFT");
+for await (const next of quotes.liveAsync("MSFT")) {
+    console.log(next.symbol, next.bid);
+}
+```
+
+It has what the Blazor client has: calls both ways, events, services of the page that the server calls, streams in both directions that go on after a lost link and, with a name, after the page was loaded again, groups as a member, durable queues and streams, service calls through a stream, routes through a gateway to mesh agents, raw `Blob` payloads and files over HTTP, encryption and compression per method. It behaves as the other clients do when it reconnects, holds calls and paces streams.
+
+| C# | JavaScript |
+|---|---|
+| `int`, `double` and other small numbers | `number` |
+| `long`, `ulong` | `bigint`, since a `number` is only exact up to 2^53 |
+| `decimal` | `number`, the nearest one; exact with `JsType.Decimal` |
+| `Guid`, `DateOnly`, `TimeOnly` | `string` |
+| `DateTime`, `DateTimeOffset` | `Date` (what is read keeps the last digits: `RpcDateTime`) |
+| `TimeSpan` | `number` of milliseconds |
+| `byte[]`, `int[]`, `double[]` | `Uint8Array`, `Int32Array`, `Float64Array` |
+| `List<T>`, `Dictionary<K, V>` | `Array`, `Map` |
+
+**Choosing the types.** `[RpcTypeMapping(JsType.X)]` on a parameter, a result, or a member of a record selects its type in JavaScript. Only the generated JavaScript and TypeScript change: the bytes on the link and the other languages stay as they are.
+
+```csharp
+[LitePackable]
+public sealed record Order(
+    [RpcTypeMapping(JsType.Number)] long Id,                // a number instead of a bigint
+    [RpcTypeMapping(JsType.Decimal)] decimal Amount,        // an RpcDecimal, every digit
+    decimal Rate,                                           // no attribute: a number
+    [RpcTypeMapping(JsType.DateTime)] DateTime Due,         // an RpcDateTime: UTC, local time, ticks
+    [RpcTypeMapping(JsType.UnixMilliseconds)] DateTime Created,       // as Date.now() has it
+    [RpcTypeMapping(JsType.Decimal)] List<decimal> Fills);  // the items: RpcDecimal[]
+
+[RpcService]
+public interface IOrders
+{
+    [return: RpcTypeMapping(JsType.Decimal)]
+    Task<decimal> PayAsync(Order order, [RpcTypeMapping(JsType.UnixTicks)] DateTime due);
+
+    [return: RpcTypeMapping(JsType.Decimal, Member = "Total")]        // one of several results
+    Task<(decimal Total, int Count)> SumAsync();
+}
+```
+
+| C# | Without the attribute | `JsType` it can have |
+| --- | --- | --- |
+| `long`, `ulong` | `bigint` | `Number`, `String` |
+| `decimal` | `number` | `Decimal` (`RpcDecimal`, every digit), `String` |
+| `DateTime`, `DateTimeOffset` | `Date` | `DateTime` (`RpcDateTime`, `RpcDateTimeOffset`), `UnixMilliseconds`, `UnixSeconds` (`number`), `UnixTicks`, `Ticks` (`bigint`), `String` (ISO 8601) |
+| `TimeSpan` | `number` of milliseconds | `TimeSpan` (`RpcTimeSpan`), `Ticks` (`bigint`), `String` (`"1.02:03:04"`) |
+| `DateOnly` | `string` | `Date` (midnight UTC) |
+| `TimeOnly` | `string` | `Number` (milliseconds since midnight), `Ticks` (`bigint`) |
+
+- In an array, a list or a stream the attribute is about the items, in a dictionary about the values; `Key = JsType.String` is for the keys. `long[]` as `Number` is an `Array` of numbers.
+- A `decimal` as a `number` is the nearest `double`: good for showing and charts, but 0.1 + 0.2 is not 0.3 there, and `12.50` comes back as `12.5`. Use `JsType.Decimal` for amounts that must stay exact. `RpcDecimal` converts and compares; it does not calculate.
+- A `long` as a `number` is exact up to 2^53. One beyond it fails the call with a `RangeError`; it never becomes another id.
+- `UnixTicks` and `Ticks` count 100 ns and are `bigint`, since today's are beyond 2^53. The numbers since 1970 lose the offset of a `DateTimeOffset`; `String` keeps it.
+- A type the value cannot have is the build error WSL011, which names those it can have.
+
+```javascript
+const amount = RpcDecimal.from("12.50");   // also a number, a bigint; fromUnits(1250, 2)
+amount.toString();       // "12.50"
+amount.toNumber();       // 12.5
+amount.toNumber(1);      // rounded to 1 place, a number
+amount.toFixed(4);       // "12.5000"
+amount.toInt();          // 12
+amount.equals("12.5");   // true; compare gives -1, 0 or 1
+```
+
+With `JsType.DateTime` a time is an `RpcDateTime` (a `DateTimeOffset` an `RpcDateTimeOffset`), a `Date` with every tick and with the conversions of .NET, and with `JsType.TimeSpan` a `TimeSpan` is an `RpcTimeSpan`. Local is the time zone of the browser; months count from 1 to 12:
+
+```javascript
+const due = RpcDateTime.from("2026-07-01T12:30:00Z");       // or fromUtc(2026, 7, 1, 12, 30), fromLocal, fromTicks, fromUnixMilliseconds
+due.toLocal().toIso();                                     // "2026-07-01T08:30:00" in New York: what a clock there shows
+due.toOffset(120).toIso();                                 // "2026-07-01T14:30:00+02:00", an RpcDateTimeOffset
+due.toDate();                                              // a plain Date; an RpcDateTime is one as well
+RpcDateTime.from("2026-07-01T08:30").toUtc();              // a text without a zone, as an <input type="datetime-local"> has it, in local time
+
+const left = due.since(RpcDateTime.utcNow());              // an RpcTimeSpan
+left.totalHours;                                           // a number; days, hours, minutes and seconds are its parts
+due.add(RpcTimeSpan.fromMinutes(90)).add("1.02:03:04");    // later by 1.5 hours, a day, 2 hours, 3 minutes and 4 seconds
+```
+
+What to set on the server:
+
+- **Use TLS** (`wss://`). WebSocketLite's own encryption works too (XChaCha20, also with a pre-shared key), but everybody who can load a page can read the key in it. Leave the encryption provider at `auto`: a server that insists on `aesgcm` is refused with a message that says so.
+- **Compress with zstd.** The client has no Brotli. A .NET server uses zstd once it references WebSocketLite.Zstd; for Java and Python see the table in [section 1.2](#12-java-and-python).
+- **Allow the origin of the page** with `BlobOrigins` when files or large payloads go over HTTP (default: any).
+
+Not there: MemoryPack, AES-GCM, Brotli, serializers of your own, and everything that listens. One browser tab at a time can use a named stream session, or a name in a stream that carries services.
 
 ---
 
@@ -2518,7 +2648,7 @@ The packages of the three languages. All of them can be downloaded from the [dow
 The packages are on [NuGet.org](https://www.nuget.org/profiles/WebSocketLite), and as files on the [download page](https://websocketlite.github.io/WebSocketLite/downloads/#dotnet), which is a NuGet source of its own. Both have the same files.
 
 ```powershell
-dotnet add package WebSocketLite --version 22.3.1
+dotnet add package WebSocketLite --version 22.4.0
 
 # without NuGet.org: this site as the source of the WebSocketLite packages
 dotnet nuget add source https://websocketlite.github.io/WebSocketLite/downloads/nuget/index.json --name WebSocketLite
@@ -2540,12 +2670,12 @@ A usual solution has a contract project that server and client share:
 
 ```xml
 <!-- Contracts -->
-<PackageReference Include="WebSocketLite" Version="22.3.1" />
-<PackageReference Include="WebSocketLite.CodeGen" Version="22.3.1" PrivateAssets="all" />
-<PackageReference Include="WebSocketLite.MemoryPack" Version="22.3.1" />   <!-- and LitePack for Java or Python -->
+<PackageReference Include="WebSocketLite" Version="22.4.0" />
+<PackageReference Include="WebSocketLite.CodeGen" Version="22.4.0" PrivateAssets="all" />
+<PackageReference Include="WebSocketLite.MemoryPack" Version="22.4.0" />   <!-- and LitePack for Java or Python -->
 
 <!-- Server: the contract project, and -->
-<PackageReference Include="WebSocketLite.Kestrel" Version="22.3.1" />
+<PackageReference Include="WebSocketLite.Kestrel" Version="22.4.0" />
 
 <!-- Client: the contract project alone; a Blazor app adds WebSocketLite.Blazor -->
 ```
@@ -2572,12 +2702,12 @@ repositories {
 }
 
 // shared: the Java code WebSocketLite.CodeGen wrote
-dependencies { api("io.github.websocketlite:websocketlite-contracts:22.3.1") }
+dependencies { api("io.github.websocketlite:websocketlite-contracts:22.4.0") }
 
 // client or server
 dependencies {
     implementation(project(":shared"))
-    implementation("io.github.websocketlite:websocketlite:22.3.1")
+    implementation("io.github.websocketlite:websocketlite:22.4.0")
 }
 ```
 
@@ -2606,10 +2736,10 @@ Two packages for Python 3.11 and later. The [download page](https://websocketlit
 
 ```bash
 # client or server
-pip install websocketlite==22.3.1 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/
+pip install websocketlite==22.4.0 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/
 
 # a package of generated contracts
-pip install websocketlite-contracts==22.3.1 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/
+pip install websocketlite-contracts==22.4.0 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/
 ```
 
 ```python
@@ -2619,12 +2749,12 @@ async with RpcClient("ws://localhost:5000/ws", "python-1") as client:
 ```
 
 - The proxies, service bases and records come from the C# contract project: see [Java and Python](#12-java-and-python).
-- Name the index once and leave the address out from then on. For the user: `pip config --user set global.extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/`, then `pip install websocketlite==22.3.1`. For a project: `--extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/` on a line of its own in `requirements.txt`.
+- Name the index once and leave the address out from then on. For the user: `pip config --user set global.extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/`, then `pip install websocketlite==22.4.0`. For a project: `--extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/` on a line of its own in `requirements.txt`.
 - In a `pyproject.toml` for uv, with an index that is asked for these two packages only (name both, uv looks there only for what the project itself names):
 
   ```toml
   [project]
-  dependencies = ["websocketlite==22.3.1", "websocketlite-contracts==22.3.1"]
+  dependencies = ["websocketlite==22.4.0", "websocketlite-contracts==22.4.0"]
 
   [[tool.uv.index]]
   name = "websocketlite"
@@ -2641,6 +2771,29 @@ async with RpcClient("ws://localhost:5000/ws", "python-1") as client:
 - Without a network: `Python/Binaries` of the [samples](https://github.com/WebSocketLite/WebSocketLite.Samples) has both packages with everything they need.
 
 Every public type is in the [Python SDK reference](https://websocketlite.github.io/WebSocketLite/sdk-python.html).
+
+### 17.4 Packages: JavaScript and TypeScript
+
+One package without dependencies, for browsers and Node 22: an ES module of 57 KB (compressed) and its TypeScript declarations. It is on [npm](https://www.npmjs.com/package/websocketlite), and the [download page](https://websocketlite.github.io/WebSocketLite/downloads/#javascript) has the same file:
+
+```bash
+npm install websocketlite@22.4.0
+```
+
+Without a bundler, unpack it next to the page and name it in an import map:
+
+```html
+<script type="importmap">
+    { "imports": { "websocketlite": "/websocketlite/websocketlite.js" } }
+</script>
+<script type="module" src="app.js"></script>
+```
+
+- The proxies, service bases and records come from the C# contract project, as TypeScript or as JavaScript: see [JavaScript and TypeScript](#121-javascript-and-typescript).
+- The package always has the version of the .NET packages.
+- Without a network: `JavaScript/Binaries` of the [samples](https://github.com/WebSocketLite/WebSocketLite.Samples) has it.
+
+Every public type is in the [JavaScript SDK reference](https://websocketlite.github.io/WebSocketLite/sdk-javascript.html).
 
 ---
 
@@ -2732,12 +2885,12 @@ greeter.SayHelloOneWay("fire and forget");
 }
 ```
 
-**Runnable samples** are in the [WebSocketLite.Samples](https://github.com/WebSocketLite/WebSocketLite.Samples) repository (how to run each: [README.md](https://github.com/WebSocketLite/WebSocketLite.Samples#readme)). Both are there in .NET, Java and Python, which can be mixed, and every library they use is in the repository: building them needs only the .NET SDK, a JDK or Python:
+**Runnable samples** are in the [WebSocketLite.Samples](https://github.com/WebSocketLite/WebSocketLite.Samples) repository (how to run each: [README.md](https://github.com/WebSocketLite/WebSocketLite.Samples#readme)). Both are there in .NET, Java and Python, which can be mixed. The browser page of each is there in Blazor and in plain JavaScript, with a link in the page to change between them, and the first one in TypeScript too. Every library they use is in the repository: building them needs only the .NET SDK, a JDK or Python:
 
 | Sample | Shows |
 |---|---|
-| GettingStarted ([.NET](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/DotNet/Source/GettingStarted), [Java](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/Java/Source/GettingStarted), [Python](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/Python/Source/GettingStarted)) | The smallest thing to run: one service (sign-in, chat from the server to every client, three calls and a Blob upload), a console server, a console client and, in .NET, a Blazor client |
-| TradingDesk ([.NET](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/DotNet/Source/TradingDesk), [Java](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/Java/Source/TradingDesk), [Python](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/Python/Source/TradingDesk)) | Everything together: Blazor traders behind an HTTPS gateway, a hub, an orders node, a SQLite db node, a market data node and three dealing desks on a mesh, started by one launcher; a login page, a floor chat, quotes, a price stream, an order queue, FIX-style execution reports replayed after restarts, mesh groups, app-to-app messages, per-method encryption and compression |
+| GettingStarted ([.NET](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/DotNet/Source/GettingStarted), [Java](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/Java/Source/GettingStarted), [Python](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/Python/Source/GettingStarted), [JavaScript](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/DotNet/Source/GettingStarted/WebSocketLite.Examples.GettingStarted.Blazor/wwwroot/js), [TypeScript](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/JavaScript/Source/GettingStarted)) | The smallest thing to run: one service (sign-in, chat from the server to every client, three calls and a Blob upload), a console server, a console client and a browser page in Blazor, JavaScript and TypeScript, a client for any of the servers |
+| TradingDesk ([.NET](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/DotNet/Source/TradingDesk), [Java](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/Java/Source/TradingDesk), [Python](https://github.com/WebSocketLite/WebSocketLite.Samples/tree/main/Python/Source/TradingDesk)) | Everything together: traders in the browser (Blazor or JavaScript) behind an HTTPS gateway, a hub, an orders node, a SQLite db node, a market data node and three dealing desks on a mesh, started by one launcher; a login page, a floor chat, quotes, a price stream, an order queue, FIX-style execution reports replayed after restarts, mesh groups, app-to-app messages, per-method encryption and compression |
 
 ---
 
@@ -2989,7 +3142,7 @@ var options = new RpcOptions
 dotnet build WebSocketLite.sln
 dotnet run --project WebSocketLite.Tools -- network-key                       # mesh keys and certificates (section 16.2)
 dotnet test WebSocketLite.Tests -c Release --filter "Category!=Performance"
-WebSocketLite.Interop/Verify.ps1                                             # .NET, Java and Python against each other (needs JDK 21 and Python)
+WebSocketLite.Interop/Verify.ps1                                             # .NET, Java, Python and JavaScript against each other (needs JDK 21, Python, Node 22 and Chrome)
 dotnet test WebSocketLite.Tests -c Release --filter Category=Performance   # writes WebSocketLite.Tests/PerformanceResults/<time>-perf-run.md
 dotnet run --project WebSocketLite.Benchmark -c Release -- --suite standard --resume
 ```
@@ -3082,10 +3235,10 @@ With 100 clients, WebSocketLite delivered 1.76× as many 1 KB group messages per
 | Server-to-server routing | Forwarding proxies; a mesh with networks, roles and call signs | None built in |
 | Fan-out and scale-out | Groups (rooms, users, filters, except / union / intersect), serialized once per send and kept across reconnects; reach agents through the mesh; no backplane | Groups and users, Redis backplane, Azure SignalR Service |
 | Durable queues | `RpcDurableQueue<T>`: messages stored on the server (fsync, OS cache or memory), publisher confirms, competing consumers with acks, retries, dead letters, TTL and delays | None built in; a separate broker |
-| Clients | .NET, including Blazor WebAssembly | .NET, JavaScript / TypeScript, Java and more |
+| Clients | .NET, including Blazor WebAssembly, Java, Python, JavaScript / TypeScript | .NET, JavaScript / TypeScript, Java and more |
 | Support | One author | Microsoft, part of ASP.NET Core, large ecosystem |
 
-**When SignalR fits better:** plain JavaScript or mobile clients, browsers behind proxies that block WebSockets, groups that span many servers without a mesh, or a managed service to scale out. **When WebSocketLite fits better:** .NET services and Blazor apps that call each other heavily, need many independent conversations on one link, move large binary payloads, run several processes on one machine, or route between servers.
+**When SignalR fits better:** mobile clients, browsers behind proxies that block WebSockets, groups that span many servers without a mesh, or a managed service to scale out. **When WebSocketLite fits better:** .NET services and Blazor apps that call each other heavily, need many independent conversations on one link, move large binary payloads, run several processes on one machine, or route between servers.
 
 </details>
 
@@ -3234,7 +3387,7 @@ Each pair shows **WebSocketLite / RabbitMQ**. CPU includes client and broker. Re
 |---|---|---|
 | Where the queue runs | Inside a WebSocketLite server (any mesh agent can host queues) | A separate broker process (Erlang), clustered for availability |
 | Protocol and security | The WebSocketLite link: TLS or WSL encryption, the link's compression, auth tokens checked once per channel | AMQP 0-9-1 (also MQTT, STOMP with plugins), TLS, users and virtual hosts |
-| Who can connect | .NET peers, Blazor WebAssembly in the browser (straight over the WebSocket), any node through a gateway or mesh route (`GetQueueAsync<T>(name, "@agent")`) | Clients in many languages; browsers through the Web STOMP or Web MQTT plugin |
+| Who can connect | .NET, Java and Python peers, Blazor WebAssembly and JavaScript in the browser (straight over the WebSocket), any node through a gateway or mesh route (`GetQueueAsync<T>(name, "@agent")`) | Clients in many languages; browsers through the Web STOMP or Web MQTT plugin |
 | Publisher confirms | Every publish; batched automatically (`MaxInFlight` batches in flight) | Opt in per channel |
 | Durability | Per queue: `Flush` (fsync, grouped), `Write` (OS cache), `None` (memory) | Durable queues with persistent or transient messages |
 | Delivery | Round robin over consumers, prefetch per consumer, ack / nack with retry delay / reject / release, `Redelivered` flag | Round robin, prefetch (basic.qos), ack / nack / reject, redelivered flag |

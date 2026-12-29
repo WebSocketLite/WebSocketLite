@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WebSocketLite downloads for .NET, Java and Python</title>
-<meta name="description" content="WebSocketLite packages: NuGet packages for .NET, jars with a Maven repository, and Python packages for Windows, Linux and macOS.">
-<!-- _artifacts/scripts/downloads-page.ps1 writes the version and the tables of files. Their links lead to _artifacts/packages; nuget-publish.ps1
-     makes them lead to the folders of the site. The tools need the full address of the site in their settings. -->
+<title>WebSocketLite downloads for .NET, Java, Python and JavaScript</title>
+<meta name="description" content="WebSocketLite packages: NuGet packages for .NET, jars with a Maven repository, Python packages for Windows, Linux and macOS, and the npm package for browsers.">
+<!-- _artifacts/scripts/downloads-page.ps1 writes the version and the tables of files. Their links are the addresses on the site, where
+     nuget-publish.ps1 puts the files. The tools need the full address of the site in their settings. -->
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e4eaeb);--mute:light-dark(#596168,#97a4a7);
@@ -33,10 +33,10 @@ td.hash code{font-size:12px;overflow-wrap:anywhere;color:var(--mute)}
 </style>
 </head>
 <body>
-<main data-version="22.3.1">
+<main data-version="22.4.0">
 <h1>Downloads</h1>
-<p>WebSocketLite 22.3.1 for .NET, Java and Python. The guide says which package is for what: <a href="readme.html#packages-dotnet">.NET</a>, <a href="readme.html#packages-java">Java</a>, <a href="readme.html#packages-python">Python</a>. Using the libraries means accepting the <a href="LICENSE.txt">license</a>.</p>
-<p>On this page: <a href="#dotnet">.NET</a> · <a href="#java">Java</a> · <a href="#python">Python</a></p>
+<p>WebSocketLite 22.4.0 for .NET, Java, Python and JavaScript. The guide says which package is for what: <a href="readme.html#packages-dotnet">.NET</a>, <a href="readme.html#packages-java">Java</a>, <a href="readme.html#packages-python">Python</a>, <a href="readme.html#packages-javascript">JavaScript</a>. Using the libraries means accepting the <a href="https://websocketlite.github.io/WebSocketLite/LICENSE.txt">license</a>.</p>
+<p>On this page: <a href="#dotnet">.NET</a> · <a href="#java">Java</a> · <a href="#python">Python</a> · <a href="#javascript">JavaScript</a></p>
 
 <h2 id="dotnet">.NET 10 and 11</h2>
 <p>The packages are on <a href="https://www.nuget.org/profiles/WebSocketLite">NuGet.org</a>, where <code>dotnet add package WebSocketLite</code> finds them. The same files are here, and this site is a NuGet source of its own:</p>
@@ -48,15 +48,15 @@ dotnet add package WebSocketLite</code></pre>
 <thead><tr><th>File</th><th>Size</th><th>SHA-256</th></tr></thead>
 <tbody>
 <!-- files: dotnet -->
-<tr><td><a href="downloads/nuget/packages/websocketlite/22.3.1/websocketlite.22.3.1.nupkg">WebSocketLite.22.3.1.nupkg</a></td><td>935 KB</td><td class="hash"><code>651b343e55fc236c31806d8e3c98345c643ba4de7d07a66433f9cf4b5b4dfa24</code></td></tr>
-<tr><td><a href="downloads/nuget/packages/websocketlite.blazor/22.3.1/websocketlite.blazor.22.3.1.nupkg">WebSocketLite.Blazor.22.3.1.nupkg</a></td><td>49 KB</td><td class="hash"><code>8d4aaf0c21387e71fb4d5ac4f3e1b570bb14d058ad488805c28e46a6c7612ad3</code></td></tr>
-<tr><td><a href="downloads/nuget/packages/websocketlite.codegen/22.3.1/websocketlite.codegen.22.3.1.nupkg">WebSocketLite.CodeGen.22.3.1.nupkg</a></td><td>82 KB</td><td class="hash"><code>1a7cccee3e5ca0ef3a0b5cdb4bd796a6b7e8b044104df27ab7a8ef75db1c1bfb</code></td></tr>
-<tr><td><a href="downloads/nuget/packages/websocketlite.kestrel/22.3.1/websocketlite.kestrel.22.3.1.nupkg">WebSocketLite.Kestrel.22.3.1.nupkg</a></td><td>27 KB</td><td class="hash"><code>2966bdac940999797d7d4e5c980da1dcefbc66ecc635249edc22138c052de174</code></td></tr>
-<tr><td><a href="downloads/nuget/packages/websocketlite.litepack/22.3.1/websocketlite.litepack.22.3.1.nupkg">WebSocketLite.LitePack.22.3.1.nupkg</a></td><td>35 KB</td><td class="hash"><code>de96bdc3da5f64647cb595344400205ec3fd50933075d7a57f14211c28cb7f1a</code></td></tr>
-<tr><td><a href="downloads/nuget/packages/websocketlite.memorypack/22.3.1/websocketlite.memorypack.22.3.1.nupkg">WebSocketLite.MemoryPack.22.3.1.nupkg</a></td><td>17 KB</td><td class="hash"><code>5f1b2b7fbbb9851516e354dd2dc237c3218048cba6fcb6a30a2bcb5532c28d0d</code></td></tr>
-<tr><td><a href="downloads/nuget/packages/websocketlite.messagepack/22.3.1/websocketlite.messagepack.22.3.1.nupkg">WebSocketLite.MessagePack.22.3.1.nupkg</a></td><td>18 KB</td><td class="hash"><code>b7022baad1ff1ba40b40c062c571f4f7cc76e3d096209acb1078daca7b51ac1b</code></td></tr>
-<tr><td><a href="downloads/nuget/packages/websocketlite.xchacha20/22.3.1/websocketlite.xchacha20.22.3.1.nupkg">WebSocketLite.XChaCha20.22.3.1.nupkg</a></td><td>15 KB</td><td class="hash"><code>115293b38bf91f7bd70884bc14d9d86a455f91a1bdceb4dc74082cc39f94b003</code></td></tr>
-<tr><td><a href="downloads/nuget/packages/websocketlite.zstd/22.3.1/websocketlite.zstd.22.3.1.nupkg">WebSocketLite.Zstd.22.3.1.nupkg</a></td><td>17 KB</td><td class="hash"><code>bdd896a12ad7193270971359262a4fb4cfde79e1dbe9bcc32b675cb4ba1965fc</code></td></tr>
+<tr><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/nuget/packages/websocketlite/22.4.0/websocketlite.22.4.0.nupkg">WebSocketLite.22.4.0.nupkg</a></td><td>937 KB</td><td class="hash"><code>1a5cacaca87a4b976177f44b7dda2eb9b3793607911532af6e35fb6e9da33ab3</code></td></tr>
+<tr><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/nuget/packages/websocketlite.blazor/22.4.0/websocketlite.blazor.22.4.0.nupkg">WebSocketLite.Blazor.22.4.0.nupkg</a></td><td>51 KB</td><td class="hash"><code>ba9996c7f1607246a035d16d1b8d047fd89d9103c8b3cafed5d2f6cf6d836924</code></td></tr>
+<tr><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/nuget/packages/websocketlite.codegen/22.4.0/websocketlite.codegen.22.4.0.nupkg">WebSocketLite.CodeGen.22.4.0.nupkg</a></td><td>97 KB</td><td class="hash"><code>3795cbf912b9e9fe3cb1a6cf94b6cea8d8083dee3e05548ae23920e09b631922</code></td></tr>
+<tr><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/nuget/packages/websocketlite.kestrel/22.4.0/websocketlite.kestrel.22.4.0.nupkg">WebSocketLite.Kestrel.22.4.0.nupkg</a></td><td>27 KB</td><td class="hash"><code>7cd1985101590e69469c3c1f34770495553779bf03ea2f125b3da33800f9155a</code></td></tr>
+<tr><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/nuget/packages/websocketlite.litepack/22.4.0/websocketlite.litepack.22.4.0.nupkg">WebSocketLite.LitePack.22.4.0.nupkg</a></td><td>34 KB</td><td class="hash"><code>72d99606a46632363f4854112bf412a5005be6d6594824b8ce09ab1b6cdf54c7</code></td></tr>
+<tr><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/nuget/packages/websocketlite.memorypack/22.4.0/websocketlite.memorypack.22.4.0.nupkg">WebSocketLite.MemoryPack.22.4.0.nupkg</a></td><td>17 KB</td><td class="hash"><code>876d8a9908edec92ee1ee714e093f3f64e3e9586731f395ea2ecdc9ec55da34f</code></td></tr>
+<tr><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/nuget/packages/websocketlite.messagepack/22.4.0/websocketlite.messagepack.22.4.0.nupkg">WebSocketLite.MessagePack.22.4.0.nupkg</a></td><td>18 KB</td><td class="hash"><code>d24f818cfc674a8511d8d7e2fcb68e75d16b7ab08515500204511d1a78b0a147</code></td></tr>
+<tr><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/nuget/packages/websocketlite.xchacha20/22.4.0/websocketlite.xchacha20.22.4.0.nupkg">WebSocketLite.XChaCha20.22.4.0.nupkg</a></td><td>15 KB</td><td class="hash"><code>d805a5b1f4d2dfd99e4cb629078e22ac563aa2682543518f21d7c8112794ae8a</code></td></tr>
+<tr><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/nuget/packages/websocketlite.zstd/22.4.0/websocketlite.zstd.22.4.0.nupkg">WebSocketLite.Zstd.22.4.0.nupkg</a></td><td>17 KB</td><td class="hash"><code>8c0a74a70089ecd2bbf4061f4016db849767b35c9e6b16f7d612c9f43d7f8cc1</code></td></tr>
 <!-- end of files -->
 </tbody>
 </table></div>
@@ -69,7 +69,7 @@ repositories {
     maven { url = uri("https://websocketlite.github.io/WebSocketLite/downloads/maven") }
 }
 dependencies {
-    implementation("io.github.websocketlite:websocketlite:22.3.1")
+    implementation("io.github.websocketlite:websocketlite:22.4.0")
 }</code></pre>
 <pre><code>&lt;!-- Maven --&gt;
 &lt;repositories&gt;
@@ -82,7 +82,7 @@ dependencies {
   &lt;dependency&gt;
     &lt;groupId&gt;io.github.websocketlite&lt;/groupId&gt;
     &lt;artifactId&gt;websocketlite&lt;/artifactId&gt;
-    &lt;version&gt;22.3.1&lt;/version&gt;
+    &lt;version&gt;22.4.0&lt;/version&gt;
   &lt;/dependency&gt;
 &lt;/dependencies&gt;</code></pre>
 <p>A project that only holds the generated contracts needs <code>websocketlite-contracts</code> instead. Without a build tool, put both jars on the class path.</p>
@@ -90,41 +90,55 @@ dependencies {
 <thead><tr><th>File</th><th>Size</th><th>SHA-256</th></tr></thead>
 <tbody>
 <!-- files: java -->
-<tr><td><a href="downloads/maven/io/github/websocketlite/websocketlite/22.3.1/websocketlite-22.3.1.jar">websocketlite-22.3.1.jar</a></td><td>479 KB</td><td class="hash"><code>7f4a4856af890395d2f4846b8ad51ddccd5d75991216addbacf71253b8be5d78</code></td></tr>
-<tr><td><a href="downloads/maven/io/github/websocketlite/websocketlite-contracts/22.3.1/websocketlite-contracts-22.3.1.jar">websocketlite-contracts-22.3.1.jar</a></td><td>64 KB</td><td class="hash"><code>2f7747d9719c5efda22266049205c3578e7b0f2e6c0d5b8a00d08385e3b162b1</code></td></tr>
+<tr><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/maven/io/github/websocketlite/websocketlite/22.4.0/websocketlite-22.4.0.jar">websocketlite-22.4.0.jar</a></td><td>479 KB</td><td class="hash"><code>2ffbda3378533563bfd88f8a4b57e3973e230543930efcf148f45fb71cdf9220</code></td></tr>
+<tr><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/maven/io/github/websocketlite/websocketlite-contracts/22.4.0/websocketlite-contracts-22.4.0.jar">websocketlite-contracts-22.4.0.jar</a></td><td>64 KB</td><td class="hash"><code>83f74b8522175a133a8dfa4b52957a3f6ea596205099b16d5018d0007318bf8f</code></td></tr>
 <!-- end of files -->
 </tbody>
 </table></div>
 
 <h2 id="python">Python 3.11 to 3.14</h2>
 <p>This site is also a package index: pip picks the package of your Python version and system. The libraries WebSocketLite needs come from PyPI.</p>
-<pre><code>pip install websocketlite==22.3.1 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/</code></pre>
+<pre><code>pip install websocketlite==22.4.0 --extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/</code></pre>
 <p>Or name the index once, and leave the address out from then on:</p>
 <pre><code>pip config --user set global.extra-index-url https://websocketlite.github.io/WebSocketLite/downloads/python/simple/
-pip install websocketlite==22.3.1</code></pre>
+pip install websocketlite==22.4.0</code></pre>
 <p>The <a href="readme.html#packages-python">guide</a> has the same for <code>requirements.txt</code> and uv.</p>
-<p>A project that only holds the generated contracts needs <code>websocketlite-contracts==22.3.1</code> instead. With downloaded files, install both: <code>websocketlite</code> needs <code>websocketlite_contracts</code>.</p>
+<p>A project that only holds the generated contracts needs <code>websocketlite-contracts==22.4.0</code> instead. With downloaded files, install both: <code>websocketlite</code> needs <code>websocketlite_contracts</code>.</p>
 <div class="wide"><table>
 <thead><tr><th>Python</th><th>System</th><th>File</th><th>Size</th><th>SHA-256</th></tr></thead>
 <tbody>
 <!-- files: python -->
-<tr><td>3.11 and later</td><td>every system</td><td><a href="downloads/python/simple/websocketlite-contracts/websocketlite_contracts-22.3.1-py3-none-any.whl">websocketlite_contracts-22.3.1-py3-none-any.whl</a></td><td>15 KB</td><td class="hash"><code>92bc5db820069aee892c61a93ae8ce78f0346fb69347bd7a8a848ec6e80839fc</code></td></tr>
-<tr><td>3.11</td><td>macOS, Apple silicon</td><td><a href="downloads/python/simple/websocketlite/websocketlite-22.3.1-cp311-cp311-macosx_11_0_arm64.whl">websocketlite-22.3.1-cp311-cp311-macosx_11_0_arm64.whl</a></td><td>3.4 MB</td><td class="hash"><code>5625791d6354109cb40f32c48aad3d644a9676a614d8fcd32a43481a2ea68237</code></td></tr>
-<tr><td>3.11</td><td>Linux x64</td><td><a href="downloads/python/simple/websocketlite/websocketlite-22.3.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl">websocketlite-22.3.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl</a></td><td>3.6 MB</td><td class="hash"><code>cd5bfb71cc30a771532480a16862bb93cb7fe852c61c318c60fc58cbb973f4d9</code></td></tr>
-<tr><td>3.11</td><td>Windows x64</td><td><a href="downloads/python/simple/websocketlite/websocketlite-22.3.1-cp311-cp311-win_amd64.whl">websocketlite-22.3.1-cp311-cp311-win_amd64.whl</a></td><td>4.4 MB</td><td class="hash"><code>bd8b839b22ec065ae7092f837502853468a3c413dac0d5abd72e50baf3b7e069</code></td></tr>
-<tr><td>3.12</td><td>macOS, Apple silicon</td><td><a href="downloads/python/simple/websocketlite/websocketlite-22.3.1-cp312-cp312-macosx_11_0_arm64.whl">websocketlite-22.3.1-cp312-cp312-macosx_11_0_arm64.whl</a></td><td>3.4 MB</td><td class="hash"><code>ddea5d4b18362664f32018cc4b3ff4e0ab064d172b09429b43e23d74be7b95f5</code></td></tr>
-<tr><td>3.12</td><td>Linux x64</td><td><a href="downloads/python/simple/websocketlite/websocketlite-22.3.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl">websocketlite-22.3.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl</a></td><td>3.6 MB</td><td class="hash"><code>981589f014ec8bf5726aa293b79331d38a3a56b8de9e151214b7447e1bec5d6c</code></td></tr>
-<tr><td>3.12</td><td>Windows x64</td><td><a href="downloads/python/simple/websocketlite/websocketlite-22.3.1-cp312-cp312-win_amd64.whl">websocketlite-22.3.1-cp312-cp312-win_amd64.whl</a></td><td>4.4 MB</td><td class="hash"><code>646b4d0657c2de97854b47e3a510830dd753e1ef595166cc284cfbe489778532</code></td></tr>
-<tr><td>3.13</td><td>macOS, Apple silicon</td><td><a href="downloads/python/simple/websocketlite/websocketlite-22.3.1-cp313-cp313-macosx_11_0_arm64.whl">websocketlite-22.3.1-cp313-cp313-macosx_11_0_arm64.whl</a></td><td>3.4 MB</td><td class="hash"><code>57140b3d85618edb4a6c036bcee7f64555f16e88d2e0e9bf1177fd715af92360</code></td></tr>
-<tr><td>3.13</td><td>Linux x64</td><td><a href="downloads/python/simple/websocketlite/websocketlite-22.3.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl">websocketlite-22.3.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl</a></td><td>3.6 MB</td><td class="hash"><code>5acab4d5d73404d1772c069e6baec3a1b2bf5d15ea65fc026845c63da9a4fe07</code></td></tr>
-<tr><td>3.13</td><td>Windows x64</td><td><a href="downloads/python/simple/websocketlite/websocketlite-22.3.1-cp313-cp313-win_amd64.whl">websocketlite-22.3.1-cp313-cp313-win_amd64.whl</a></td><td>4.4 MB</td><td class="hash"><code>64a7c453e73dec2d7f821cebc9ef26470eeb087d6c96c943201a077978a43bcb</code></td></tr>
-<tr><td>3.14</td><td>macOS, Apple silicon</td><td><a href="downloads/python/simple/websocketlite/websocketlite-22.3.1-cp314-cp314-macosx_11_0_arm64.whl">websocketlite-22.3.1-cp314-cp314-macosx_11_0_arm64.whl</a></td><td>3.5 MB</td><td class="hash"><code>1300a401e0b5dfc6f9184fe14cd2f1b03e8322a395c1d2c61b6c66c321c970a6</code></td></tr>
-<tr><td>3.14</td><td>Linux x64</td><td><a href="downloads/python/simple/websocketlite/websocketlite-22.3.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl">websocketlite-22.3.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl</a></td><td>3.6 MB</td><td class="hash"><code>a2492685a513ec0981fcd65a9e62c59b9165b86a5657d68308ea94395ae50e0c</code></td></tr>
-<tr><td>3.14</td><td>Windows x64</td><td><a href="downloads/python/simple/websocketlite/websocketlite-22.3.1-cp314-cp314-win_amd64.whl">websocketlite-22.3.1-cp314-cp314-win_amd64.whl</a></td><td>4.4 MB</td><td class="hash"><code>d96e938ac86eb0820e741517a826642e8e7e4049b2cbc4ca6b844a4c3455601c</code></td></tr>
+<tr><td>3.11 and later</td><td>every system</td><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/python/simple/websocketlite-contracts/websocketlite_contracts-22.4.0-py3-none-any.whl">websocketlite_contracts-22.4.0-py3-none-any.whl</a></td><td>15 KB</td><td class="hash"><code>eaa25926d9c170348265ad69dd9ad6f663d6794b1350ef456eef44349f2048c4</code></td></tr>
+<tr><td>3.11</td><td>macOS, Apple silicon</td><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/python/simple/websocketlite/websocketlite-22.4.0-cp311-cp311-macosx_11_0_arm64.whl">websocketlite-22.4.0-cp311-cp311-macosx_11_0_arm64.whl</a></td><td>3.4 MB</td><td class="hash"><code>10c7d778d6e7964bd29325bd424e389e4f3968e0d5a1f953e8724863f15e20e2</code></td></tr>
+<tr><td>3.11</td><td>Linux x64</td><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/python/simple/websocketlite/websocketlite-22.4.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl">websocketlite-22.4.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl</a></td><td>3.6 MB</td><td class="hash"><code>cd382a06ae9f10db39f98f455655d7e03cdf4da413fa9ee67e7f492b64097589</code></td></tr>
+<tr><td>3.11</td><td>Windows x64</td><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/python/simple/websocketlite/websocketlite-22.4.0-cp311-cp311-win_amd64.whl">websocketlite-22.4.0-cp311-cp311-win_amd64.whl</a></td><td>4.4 MB</td><td class="hash"><code>73067206f87b607940eb349812a499797b518c67408ae6dff38fb87d8f1b38f9</code></td></tr>
+<tr><td>3.12</td><td>macOS, Apple silicon</td><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/python/simple/websocketlite/websocketlite-22.4.0-cp312-cp312-macosx_11_0_arm64.whl">websocketlite-22.4.0-cp312-cp312-macosx_11_0_arm64.whl</a></td><td>3.4 MB</td><td class="hash"><code>e2d6af479dc2bc9f61d2c6b16b09bea5daea89db7ff0428aa2773115a22181ac</code></td></tr>
+<tr><td>3.12</td><td>Linux x64</td><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/python/simple/websocketlite/websocketlite-22.4.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl">websocketlite-22.4.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl</a></td><td>3.6 MB</td><td class="hash"><code>63defc7ee8b9cd9493899ece531ddb05873e92151f1e3e9f1ad8317420de9b71</code></td></tr>
+<tr><td>3.12</td><td>Windows x64</td><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/python/simple/websocketlite/websocketlite-22.4.0-cp312-cp312-win_amd64.whl">websocketlite-22.4.0-cp312-cp312-win_amd64.whl</a></td><td>4.4 MB</td><td class="hash"><code>cb33810f0fb58ee0c4f237929a23d4788bee48e0eb99896aa1743a614516b23f</code></td></tr>
+<tr><td>3.13</td><td>macOS, Apple silicon</td><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/python/simple/websocketlite/websocketlite-22.4.0-cp313-cp313-macosx_11_0_arm64.whl">websocketlite-22.4.0-cp313-cp313-macosx_11_0_arm64.whl</a></td><td>3.4 MB</td><td class="hash"><code>9649b8cac9afb715af6dfb133ca10c55cae89d421c2ac5e4474d44ac4d3df061</code></td></tr>
+<tr><td>3.13</td><td>Linux x64</td><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/python/simple/websocketlite/websocketlite-22.4.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl">websocketlite-22.4.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl</a></td><td>3.6 MB</td><td class="hash"><code>eb848a0b7ab9438f94ccfec7cb7e882c5a1ea386cbc39d803b2481dc6591e657</code></td></tr>
+<tr><td>3.13</td><td>Windows x64</td><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/python/simple/websocketlite/websocketlite-22.4.0-cp313-cp313-win_amd64.whl">websocketlite-22.4.0-cp313-cp313-win_amd64.whl</a></td><td>4.4 MB</td><td class="hash"><code>caa48351d2721cd03b1631e404749086589ac7ca98a433ea158084f940c405b5</code></td></tr>
+<tr><td>3.14</td><td>macOS, Apple silicon</td><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/python/simple/websocketlite/websocketlite-22.4.0-cp314-cp314-macosx_11_0_arm64.whl">websocketlite-22.4.0-cp314-cp314-macosx_11_0_arm64.whl</a></td><td>3.5 MB</td><td class="hash"><code>957cdd163eeb0165b120c943f13cadae89661c1bdaf7f04cd86df3e1fea642f0</code></td></tr>
+<tr><td>3.14</td><td>Linux x64</td><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/python/simple/websocketlite/websocketlite-22.4.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl">websocketlite-22.4.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl</a></td><td>3.6 MB</td><td class="hash"><code>8d432007c5d6777e555c12f68cb504930cef7473289688e302a4df1be4d446ec</code></td></tr>
+<tr><td>3.14</td><td>Windows x64</td><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/python/simple/websocketlite/websocketlite-22.4.0-cp314-cp314-win_amd64.whl">websocketlite-22.4.0-cp314-cp314-win_amd64.whl</a></td><td>4.4 MB</td><td class="hash"><code>719867c7dd63b81f429bd858018d2f876fb124d8fd60add6ddbefe1deea14b81</code></td></tr>
 <!-- end of files -->
 </tbody>
 </table></div>
 <p class="mute">Linux: glibc 2.17 or later. macOS: 11 or later, Apple silicon.</p>
+
+<h2 id="javascript">JavaScript and TypeScript</h2>
+<p>One package for browsers, without dependencies, on <a href="https://www.npmjs.com/package/websocketlite">npm</a>. The same file is here, and npm, pnpm and yarn take it by its address as well:</p>
+<pre><code>npm install websocketlite@22.4.0
+npm install https://websocketlite.github.io/WebSocketLite/downloads/javascript/websocketlite-22.4.0.tgz</code></pre>
+<p>Without a bundler, unpack the file next to the page. The <a href="readme.html#packages-javascript">guide</a> has the import map for it.</p>
+<div class="wide"><table>
+<thead><tr><th>File</th><th>Size</th><th>SHA-256</th></tr></thead>
+<tbody>
+<!-- files: javascript -->
+<tr><td><a href="https://websocketlite.github.io/WebSocketLite/downloads/javascript/websocketlite-22.4.0.tgz">websocketlite-22.4.0.tgz</a></td><td>76 KB</td><td class="hash"><code>eae6097e236996eb63d7fe38fd2647696568a994ea0c50fa5a37fee363d19bf5</code></td></tr>
+<!-- end of files -->
+</tbody>
+</table></div>
 </main>
 </body>
 </html>

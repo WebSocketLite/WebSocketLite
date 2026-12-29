@@ -79,16 +79,17 @@ table.members td:first-child code{background:none;padding:0;font-size:12.5px}
 <button class="menu" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
 <nav class="sec" id="nav" aria-label="Reference">
 <a class="brand" href="#top">.NET SDK</a>
-<p class="ver">Version 22.3.1 · .NET 10 / 11</p>
+<p class="ver">Version 22.4.0 · .NET 10 / 11</p>
 <a class="sdk" href="readme.html">README: concepts and guide</a>
 <a class="sdk" href="sdk-java.html">Java SDK</a>
 <a class="sdk" href="sdk-python.html">Python SDK</a>
+<a class="sdk" href="sdk-javascript.html">JavaScript SDK</a>
 <a class="sdk" href="designer.html">Config Designer</a>
 <input id="filter" type="search" placeholder="Filter types" aria-label="Filter types">
 <p class="grp">Getting started</p>
 <ul class="toc">
 <li><a class="ch" href="#packages">Packages</a></li>
-<li><a class="ch" href="#services">Defining services</a><ul><li><a href="#t-rpcserviceattribute">RpcServiceAttribute</a></li><li><a href="#t-rpcmethodattribute">RpcMethodAttribute</a></li><li><a href="#t-rpcmethodflags">RpcMethodFlags</a></li><li><a href="#t-rpcgenerationmode">RpcGenerationMode</a></li><li><a href="#t-rpcinherit">RpcInherit</a></li><li><a href="#t-rpcincludeattribute">RpcIncludeAttribute</a></li><li><a href="#t-rpcexcludeattribute">RpcExcludeAttribute</a></li><li><a href="#t-stringformatterattribute">StringFormatterAttribute</a></li><li><a href="#t-istringformatter">IStringFormatter</a></li><li><a href="#t-stringformattern0attribute">StringFormatterN0Attribute</a></li><li><a href="#t-stringformattern2attribute">StringFormatterN2Attribute</a></li><li><a href="#t-stringformattern4attribute">StringFormatterN4Attribute</a></li><li><a href="#t-stringformatterpricen2attribute">StringFormatterPriceN2Attribute</a></li><li><a href="#t-stringformatterpricen4attribute">StringFormatterPriceN4Attribute</a></li><li><a href="#t-stringformatterdateattribute">StringFormatterDateAttribute</a></li><li><a href="#t-stringformatterdatetimef0attribute">StringFormatterDateTimeF0Attribute</a></li><li><a href="#t-stringformatterdatetimef2attribute">StringFormatterDateTimeF2Attribute</a></li><li><a href="#t-stringformatterdatetimef3attribute">StringFormatterDateTimeF3Attribute</a></li><li><a href="#t-stringformattertimef0attribute">StringFormatterTimeF0Attribute</a></li><li><a href="#t-stringformattertimef2attribute">StringFormatterTimeF2Attribute</a></li><li><a href="#t-stringformattertimef3attribute">StringFormatterTimeF3Attribute</a></li><li><a href="#t-stringformatterbytescountattribute">StringFormatterBytesCountAttribute</a></li><li><a href="#t-stringformatteritemscountattribute">StringFormatterItemsCountAttribute</a></li><li><a href="#t-stringformatteritemslistattribute">StringFormatterItemsListAttribute</a></li><li><a href="#t-stringformattertextattribute">StringFormatterTextAttribute</a></li></ul></li>
+<li><a class="ch" href="#services">Defining services</a><ul><li><a href="#t-rpcserviceattribute">RpcServiceAttribute</a></li><li><a href="#t-rpcmethodattribute">RpcMethodAttribute</a></li><li><a href="#t-rpcmethodflags">RpcMethodFlags</a></li><li><a href="#t-rpcgenerationmode">RpcGenerationMode</a></li><li><a href="#t-rpcinherit">RpcInherit</a></li><li><a href="#t-rpcincludeattribute">RpcIncludeAttribute</a></li><li><a href="#t-rpcexcludeattribute">RpcExcludeAttribute</a></li><li><a href="#t-rpctypemappingattribute">RpcTypeMappingAttribute</a></li><li><a href="#t-jstype">JsType</a></li><li><a href="#t-stringformatterattribute">StringFormatterAttribute</a></li><li><a href="#t-istringformatter">IStringFormatter</a></li><li><a href="#t-stringformattern0attribute">StringFormatterN0Attribute</a></li><li><a href="#t-stringformattern2attribute">StringFormatterN2Attribute</a></li><li><a href="#t-stringformattern4attribute">StringFormatterN4Attribute</a></li><li><a href="#t-stringformatterpricen2attribute">StringFormatterPriceN2Attribute</a></li><li><a href="#t-stringformatterpricen4attribute">StringFormatterPriceN4Attribute</a></li><li><a href="#t-stringformatterdateattribute">StringFormatterDateAttribute</a></li><li><a href="#t-stringformatterdatetimef0attribute">StringFormatterDateTimeF0Attribute</a></li><li><a href="#t-stringformatterdatetimef2attribute">StringFormatterDateTimeF2Attribute</a></li><li><a href="#t-stringformatterdatetimef3attribute">StringFormatterDateTimeF3Attribute</a></li><li><a href="#t-stringformattertimef0attribute">StringFormatterTimeF0Attribute</a></li><li><a href="#t-stringformattertimef2attribute">StringFormatterTimeF2Attribute</a></li><li><a href="#t-stringformattertimef3attribute">StringFormatterTimeF3Attribute</a></li><li><a href="#t-stringformatterbytescountattribute">StringFormatterBytesCountAttribute</a></li><li><a href="#t-stringformatteritemscountattribute">StringFormatterItemsCountAttribute</a></li><li><a href="#t-stringformatteritemslistattribute">StringFormatterItemsListAttribute</a></li><li><a href="#t-stringformattertextattribute">StringFormatterTextAttribute</a></li></ul></li>
 <li><a class="ch" href="#generated">Generated code</a></li>
 </ul>
 <p class="grp">Hosting and connecting</p>
@@ -119,7 +120,7 @@ table.members td:first-child code{background:none;padding:0;font-size:12.5px}
 </nav>
 <main id="top">
 <header class="top">
-<div class="hero-kicker"><span>.NET 10 / 11</span><span>Version 22.3.1</span><span>Wire protocol 22</span><span>171 public types</span><span>971 members</span></div>
+<div class="hero-kicker"><span>.NET 10 / 11</span><span>Version 22.4.0</span><span>Wire protocol 22</span><span>173 public types</span><span>987 members</span></div>
 <h1>.NET SDK reference</h1>
 <p class="sub">Every public type and member of WebSocketLite and its packages, and what each is for.</p>
 <p class="lede">Generated from the source and its documentation comments. Filter the menu by type name.</p>
@@ -128,7 +129,7 @@ table.members td:first-child code{background:none;padding:0;font-size:12.5px}
 <p>This reference lists every public type of WebSocketLite and its packages, grouped by what you use it for, with every public member and what it is for. The README explains the concepts and the wire in depth; this page is where you look up a type or a method.</p>
 <p>Most apps touch a small part of it: they mark interfaces with <code>[RpcService]</code>, host the generated <code>XxxBase</code> classes on an <code>RpcServerHost</code> or an <code>RpcClient</code>, call through the generated <code>XxxProxy</code>, and configure everything from the <code>Rpc</code> configuration section. The chapters are in that order. The library's own plumbing is internal and not listed; &quot;Infrastructure&quot; at the end explains what is left.</p>
 <p>Each type shows its namespace and package, its declaration, what it is for, and a table of its public members. Members of an interface implementation say what the interface says.</p>
-<p>The <a href="https://github.com/WebSocketLite/WebSocketLite.Samples">samples</a> show most of it in whole programs, and the chapters link to the places. Java and Python have references of their own: <a href="sdk-java.html">Java SDK</a>, <a href="sdk-python.html">Python SDK</a>.</p>
+<p>The <a href="https://github.com/WebSocketLite/WebSocketLite.Samples">samples</a> show most of it in whole programs, and the chapters link to the places. The other languages have references of their own: <a href="sdk-java.html">Java SDK</a>, <a href="sdk-python.html">Python SDK</a>, <a href="sdk-javascript.html">JavaScript and TypeScript SDK</a>.</p>
 
 <section id="packages">
 <h2>Packages</h2>
@@ -257,6 +258,38 @@ public interface IChat
 <tr><td><code>string[] Members</code></td><td>The members of <code>Base</code> to leave out; empty for all of them.</td></tr>
 <tr><td><code>RpcExcludeAttribute()</code></td><td>On a method: leave it out of every service that has it.</td></tr>
 <tr><td><code>RpcExcludeAttribute(Type @base, params string[] members)</code></td><td>On a service interface: leave out <code>members</code> of <code>base</code>, or all of them when none are named.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-rpctypemappingattribute">
+<h3>RpcTypeMappingAttribute</h3>
+<p class="tmeta">attribute in <code>WebSocketLite.Shared</code> · package WebSocketLite</p>
+<pre class="decl" data-lang="csharp"><code>public sealed class RpcTypeMappingAttribute : Attribute</code></pre>
+<p>Selects the type that a value has in generated JavaScript and TypeScript, for example <code>Task PayAsync([RpcTypeMapping(JsType.Decimal)] decimal amount)</code>. On parameters, results (<code>[return: RpcTypeMapping(...)]</code>), and the fields, properties and constructor parameters of records. In a collection or a stream it is the type of the items, in a dictionary that of the values; <code>Key</code> is that of the keys. What is sent stays the same:.NET, Java and Python do not see a difference, and two pages may be generated with other choices. A choice that does not fit the value's type is the build error WSL011 where the JavaScript is generated.</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>JsType Type</code></td><td>The type of the value, or of the items of a collection or a stream.</td></tr>
+<tr><td><code>JsType Key</code></td><td>The type of a dictionary's keys.</td></tr>
+<tr><td><code>string? Member</code></td><td>For a result of several values, the one it is about: <code>[return: RpcTypeMapping(JsType.Decimal, Member = &quot;Price&quot;)]</code>. Repeat the attribute for others.</td></tr>
+<tr><td><code>RpcTypeMappingAttribute(JsType type = JsType.Default)</code></td><td>Selects <code>type</code>.</td></tr>
+</tbody></table></div>
+</article>
+<article class="type" id="t-jstype">
+<h3>JsType</h3>
+<p class="tmeta">enum in <code>WebSocketLite.Shared</code> · package WebSocketLite</p>
+<pre class="decl" data-lang="csharp"><code>public enum JsType : byte</code></pre>
+<p>What a value is in generated JavaScript and TypeScript (<code>RpcTypeMappingAttribute</code>).</p>
+<div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>Default = 0</code></td><td>As without the attribute: decimal and every number of up to 32 bits a <code>number</code>, long and ulong a <code>bigint</code>, DateTime and DateTimeOffset a <code>Date</code>, TimeSpan a <code>number</code> of milliseconds, Guid, DateOnly and TimeOnly a <code>string</code>.</td></tr>
+<tr><td><code>Number = 1</code></td><td>A <code>number</code>: long, ulong, decimal, TimeSpan (milliseconds) and TimeOnly (milliseconds since midnight). A long that is not exact as a number (beyond 2^53) is an error where it is read, never another value.</td></tr>
+<tr><td><code>BigInt = 2</code></td><td>A <code>bigint</code>: long and ulong.</td></tr>
+<tr><td><code>String = 3</code></td><td>A <code>string</code>: long, ulong and decimal as digits, DateTime and DateTimeOffset as ISO 8601 with every tick, TimeSpan as.NET prints it (&quot;1.02:03:04.5000000&quot;), Guid, DateOnly and TimeOnly.</td></tr>
+<tr><td><code>Decimal = 4</code></td><td>An <code>RpcDecimal</code>, which keeps every digit and the scale: decimal.</td></tr>
+<tr><td><code>Date = 5</code></td><td>A <code>Date</code>: DateTime, DateTimeOffset and DateOnly (midnight UTC).</td></tr>
+<tr><td><code>UnixMilliseconds = 6</code></td><td>A <code>number</code>, the whole milliseconds since 1970 as <code>Date.now()</code> has them: DateTime and DateTimeOffset.</td></tr>
+<tr><td><code>UnixSeconds = 7</code></td><td>A <code>number</code>, the whole seconds since 1970: DateTime and DateTimeOffset.</td></tr>
+<tr><td><code>UnixTicks = 8</code></td><td>A <code>bigint</code>, the ticks of 100 ns since 1970, which a number cannot hold: DateTime and DateTimeOffset.</td></tr>
+<tr><td><code>Ticks = 9</code></td><td>A <code>bigint</code>, the property Ticks of.NET: DateTime and DateTimeOffset (UTC, since year 1), TimeSpan and TimeOnly.</td></tr>
+<tr><td><code>DateTime = 10</code></td><td>An <code>RpcDateTime</code>, or for a DateTimeOffset an <code>RpcDateTimeOffset</code>: a <code>Date</code> with every tick and with conversions to and from UTC, the browser's time zone, offsets, ticks and texts.</td></tr>
+<tr><td><code>TimeSpan = 11</code></td><td>An <code>RpcTimeSpan</code>, which has every tick, and the parts and totals of.NET: TimeSpan.</td></tr>
 </tbody></table></div>
 </article>
 <article class="type" id="t-stringformatterattribute">
@@ -2269,12 +2302,12 @@ PostOneWay(room.Except(sender), roomId, text);</code></pre></div>
 <p>How a party joins a stream that carries the messages of services (<code>RpcDurableStream</code>).</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
 <tr><td><code>string? Client</code></td><td>The party's name in the stream (letters, digits, '.', '-', '_' and spaces inside): every message it sends carries it, and one name is joined once at a time; joining again ends the one before. Null (default): the client endpoint's <code>RpcOptions.Name</code>.</td></tr>
-<tr><td><code>string? Directory</code></td><td>The folder of what this party sent and of its position. Null (default): <code>&lt;endpoint name&gt;/streams/&lt;stream&gt;/sent/&lt;client&gt;</code> in the endpoint's storage folder.</td></tr>
+<tr><td><code>string? Directory</code></td><td>The folder of what this party sent and of its position. Null (default): <code>&lt;endpoint name&gt;/streams/&lt;stream&gt;/sent/&lt;client&gt;</code> in the endpoint's storage folder. A browser has no folders: WebSocketLite.Blazor keeps the position in localStorage, and what was sent stays in memory.</td></tr>
 <tr><td><code>RpcDurableStreamOptions Sent</code></td><td>How the party keeps what it sent. Default: <code>RpcDurableStreamDurability.Write</code> (a message is in the operating system's cache before it is sent, which survives the process but not a power loss) and 30 days.</td></tr>
 <tr><td><code>bool AutoConfirm</code></td><td>For a stream of service messages (<code>RpcDurableStream</code>): confirm each message of the server once its handler returned, so that <code>RpcDurableStreamBegin.Resume</code> goes on after it. Default true. Turn it off to confirm yourself, or when the app keeps the number with its own state.</td></tr>
 <tr><td><code>int Take</code></td><td>For a stream of service messages whose server gives actions out (<code>RpcDistributionMode.Assign</code>): how many actions this client holds at a time, once it handles the stream's messages with handlers. Default 1; 0: it takes none.</td></tr>
 <tr><td><code>bool AutoComplete</code></td><td>An action is done when its handler returns, and given back when the handler throws; with claiming, when the handler claimed it. Default true. Turn it off to call <code>RpcDurableStreamMessage.CompleteAsync(...)</code> and <code>RpcDurableStreamMessage.ReleaseAsync</code> yourself.</td></tr>
-<tr><td><code>RpcDurableStreamDurability Durability</code></td><td>How safely this party keeps what it sends, short for <code>Sent</code>.Durability. <code>RpcDurableStreamDurability.Flush</code>: on disk before a message is sent (survives a power loss; a send then waits for the disk). <code>RpcDurableStreamDurability.Write</code> (default): in the operating system's cache. <code>RpcDurableStreamDurability.None</code>: in memory, fastest, and a crash of the client forgets what it sent.</td></tr>
+<tr><td><code>RpcDurableStreamDurability Durability</code></td><td>How safely this party keeps what it sends, short for <code>Sent</code>.Durability. <code>RpcDurableStreamDurability.Flush</code>: on disk before a message is sent (survives a power loss; a send then waits for the disk). <code>RpcDurableStreamDurability.Write</code> (default): in the operating system's cache. <code>RpcDurableStreamDurability.None</code>: in memory, fastest, and a crash of the client forgets what it sent and its position.</td></tr>
 </tbody></table></div>
 </article>
 <article class="type" id="t-rpcdurablestreamhostoptions">
@@ -2408,7 +2441,7 @@ PostOneWay(room.Except(sender), roomId, text);</code></pre></div>
 </section>
 <section id="blazor">
 <h2>Blazor WebAssembly</h2>
-<p><code>AddWebSocketLiteBlazor()</code> gives a browser client the same features as a desktop one: the HTTP side channel at browser speed, uploads straight from a file input, and named stream sessions kept in localStorage and IndexedDB, so a reloaded tab continues its streams.</p>
+<p><code>AddWebSocketLiteBlazor()</code> gives a browser client the same features as a desktop one: the HTTP side channel at browser speed, uploads straight from a file input, and named stream sessions kept in localStorage and IndexedDB, so a reloaded tab continues its streams. Its position in a stream of service calls is in localStorage too: <code>HandleAsync(RpcDurableStreamBegin.Resume, ...)</code> goes on after the last message the page confirmed.</p>
 <p><strong>In the samples:</strong></p>
 <ul>
 <li><a href="https://github.com/WebSocketLite/WebSocketLite.Samples/blob/main/DotNet/Source/GettingStarted/WebSocketLite.Examples.GettingStarted.Blazor/Program.cs">GettingStarted.Blazor/Program.cs</a>: a browser client</li>
@@ -2420,7 +2453,7 @@ PostOneWay(room.Except(sender), roomId, text);</code></pre></div>
 <pre class="decl" data-lang="csharp"><code>public static class WebSocketLiteBlazorExtensions</code></pre>
 <p>Sets up WebSocketLite in a Blazor WebAssembly app: browser-speed HTTP transfers, file uploads from file inputs and named stream sessions in browser storage.</p>
 <div class="scroll"><table class="members"><thead><tr><th>Member</th><th>What it is for</th></tr></thead><tbody>
-<tr><td><code>static IServiceCollection AddWebSocketLiteBlazor(this IServiceCollection services)</code></td><td>Blazor WebAssembly: large Blob payloads take the server's HTTP side channel (when it has a BlobPort) at browser speed instead of HttpClient's, transparently; <code>BrowserFiles</code> uploads files straight from a file input; named stream sessions (<code>RpcStreamSession</code>) keep their ids, committed counts and journals in localStorage and IndexedDB, so a reloaded tab continues them. Call it before the RpcClient connects.</td></tr>
+<tr><td><code>static IServiceCollection AddWebSocketLiteBlazor(this IServiceCollection services)</code></td><td>Blazor WebAssembly: large Blob payloads take the server's HTTP side channel (when it has a BlobPort) at browser speed instead of HttpClient's, transparently; <code>BrowserFiles</code> uploads files straight from a file input; named stream sessions (<code>RpcStreamSession</code>) keep their ids, committed counts and journals in localStorage and IndexedDB, so a reloaded tab continues them, and so does its part in a stream of service messages (<code>DurableStreams.RpcDurableStream</code>), after the last message it confirmed. Call it before the RpcClient connects.</td></tr>
 </tbody></table></div>
 </article>
 <article class="type" id="t-browserfiles">
@@ -2687,6 +2720,8 @@ PostOneWay(room.Except(sender), roomId, text);</code></pre></div>
   function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
   function span(c,s){return '<span class="'+c+'">'+esc(s)+'</span>';}
   function java(src){return cs(src,JKW);}
+  var TKW=new Set('abstract any as async bigint boolean class const constructor export extends false from function get implements import in instanceof interface keyof let new null number of private protected readonly set static string super this true type typeof undefined unknown var void'.split(' '));
+  function script(src){return src.split(/(`(?:[^`\\]|\\.)*`)/).map(function(p,i){return i%2?span('cs',p):cs(p,TKW);}).join('');}
   function python(src){
     return src.replace(/(#[^\n]*)|((?:\b[fbr]{1,2})?(?:"""[\s\S]*?"""|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'))|(@[\w.]+)|(\b\d[\d_]*(?:\.\d+)?\b)|([A-Za-z_]\w*)(?=(\s*\()?)|([&<>])/g,function(x,c,s,d,n,w,call,e){
       if(c){return span('cc',c);}if(s){return span('cs',s);}if(d){return span('cp',d);}if(n){return span('cn',n);}if(e){return esc(e);}
@@ -2734,7 +2769,7 @@ PostOneWay(room.Except(sender), roomId, text);</code></pre></div>
   }
   document.querySelectorAll('pre').forEach(function(pre){
     var code=pre.querySelector('code')||pre,lang=(pre.getAttribute('data-lang')||(pre.parentNode.querySelector('.lang')||{}).textContent||(pre.classList.contains('decl')?'C#':'')).toLowerCase();
-    var f=lang==='c#'||lang==='csharp'||lang==='razor'?cs:lang==='java'?java:lang==='python'?python:lang==='json'?json:lang==='xml'?xml:lang==='shell'||lang==='bash'||lang==='powershell'?shell:null;
+    var f=lang==='c#'||lang==='csharp'||lang==='razor'?cs:lang==='java'?java:lang==='javascript'||lang==='typescript'||lang==='js'||lang==='ts'?script:lang==='python'?python:lang==='json'?json:lang==='xml'?xml:lang==='shell'||lang==='bash'||lang==='powershell'?shell:null;
     if(f){code.innerHTML=f(code.textContent);}
   });
 })();
